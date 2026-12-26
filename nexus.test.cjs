@@ -13,10 +13,10 @@ function temp(t){
 }
 
 test('Comparaison numérique et compatibilité des versions',()=>{
-  const latest={version:'0.10.0',protocol:1,saveFormat:1}
+  const latest={version:'0.10.0',protocol:2,saveFormat:1}
   assert.deepEqual(compare(latest),{version:'0.10.0',newer:true,compatible:true})
   assert.equal(compare({...latest,version:'0.2.9'}).newer,false)
-  assert.equal(compare({...latest,protocol:2}).compatible,false)
+  assert.equal(compare({...latest,protocol:3}).compatible,false)
   assert.throws(()=>compare({version:'latest'}))
 })
 
@@ -43,7 +43,11 @@ test('Administration locale, persistance, archivage et restauration',async t=>{
     body:JSON.stringify(body)
   })
   const admin=async(action,options={})=>(await send('/nexus',{action,...options})).json()
-  const play=async(client,actions=[])=>(await send('/sync',{client:client.repeat(24),actions},server.invite)).json()
+  async function play(client,actions=[]){
+    const {link}=await admin('issue',{role:'player',hours:24})
+    const {token}=await (await send('/auth',{action:'register',name:'Nom'+client,password:'pass-test-only',invite:link.split('#')[1]},server.invite)).json()
+    return (await send('/sync',{actions},'#'+token)).json()
+  }
   try{
     assert.equal((await send('/nexus',{action:'status'},server.invite)).status,403)
     const oldAdmin=server.nexus

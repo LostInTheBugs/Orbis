@@ -10,6 +10,19 @@
 #coop{position:fixed;left:2%;top:85px;font-size:13px;padding:6px 12px 9px;background:#d8f6ac}
 @media(max-width:920px){#coop{top:128px}}
 @media(max-height:540px){#coop{top:91px;zoom:.78}}
+
+#login{width:min(390px,94vw);color:#482f29;border:3px solid #482f29;background:#fff0c8;border-radius:16px;padding:24px;box-shadow:inset 0 4px #fffadf,inset 0 -5px #edba79,0 5px #75422c,0 12px 40px #18342c66}
+#login::backdrop{background:#19332955;backdrop-filter:blur(3px)}
+#login h1{font:bold 30px Georgia;margin:5px 0 10px;overflow-wrap:anywhere}
+#login small{color:#8e4928;letter-spacing:2px}
+#login p{font-weight:400;line-height:1.45}
+#login input,.member select{display:block;width:100%;margin:5px 0 14px;padding:10px;border:2px solid #ae7547;border-radius:7px;background:#fffaf0;font:inherit;color:inherit;user-select:text}
+#login button{background:#f9d99d;padding:11px;width:100%;margin-top:7px}
+#login button[hidden]{display:none}
+#login a{display:block;color:#734422;text-align:center;margin-top:16px}
+#authError{color:#99311c;margin:8px 0}
+.member{padding:10px 0;border-top:1px solid #d5aa64}
+button:disabled{opacity:.55;cursor:default}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i>Belle-Rive <span>▾</span></button>
@@ -17,4 +30,14 @@
 <div class="box time"><i data-icon="sun"></i><b id="day"></b><button title="Pause (espace)" onclick="speed(0)">Ⅱ</button><button onclick="speed(1)">1×</button><button onclick="speed(2)">2×</button><button onclick="speed(4)">4×</button></div></header>
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
-<script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="online.js"></script><script src="game.js"></script></body></html>
+<dialog id="login" aria-labelledby="villageName">
+<small>ORBIS · COOPÉRATION</small>
+<h1 id="villageName">Le village</h1>
+<p id="accessHint">Connexion au serveur…</p>
+<form id="authForm" hidden>
+<label>Pseudo<input autocomplete="username" id="nickname" minlength="2" maxlength="24" required></label>
+<label>Mot de passe<input autocomplete="current-password" type="password" id="pass" minlength="12" maxlength="128" required placeholder="12 caractères minimum"></label>
+<button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
+</form>
+<div id="authError" role="alert"></div><a href="/">Jouer en solo</a></dialog>
+<script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="online.js"></script><script src="game.js"></script></body></html>

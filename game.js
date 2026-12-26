@@ -62,12 +62,12 @@ world.onpointerleave=()=>mouse=null
 world.onpointercancel=()=>down=null
 world.oncontextmenu=e=>{e.preventDefault();select(0)}
 world.onwheel=e=>{let p=point(e);zoom(e.deltaY>0?.9:1.1);let q=point(e);camX+=p.x-q.x;camY+=p.y-q.y}
-window.onkeydown=e=>{if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('login').open)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)
 paint();resize();select(0);displayRate(1);hud()
-if(coop)online.connect()
+if(coop)accounts.init()
 window.onpagehide=()=>save()
 setInterval(hud,400);setInterval(()=>save(),10000)
 let last=performance.now()

@@ -8,3 +8,5 @@ Thumbs.db
 
 .orbis/
 publication/
+*.pem
+*.key

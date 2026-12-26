@@ -19,14 +19,15 @@ const online = (()=>{
       r(x+5,y+8,1,3,color(slot))
     }
   }
-  let version=-1, connected=false, badge, client, token, lastLog
-  const help=()=>'<small>Village coopératif · Les constructions, les ressources et la vitesse sont communes. Le serveur sauvegarde la partie et la met en pause quand tout le monde est parti.</small><button onclick="online.invite()">Inviter à jouer</button><button onclick="location.href=\'/\'">Retour en solo</button>'
-  function invite(){
-    if(navigator.clipboard) navigator.clipboard.writeText(location.href).then(()=>toast('Lien copié')).catch(copy)
-    else copy()
-    function copy(){prompt('Copie ce lien pour inviter un proche sur ton réseau.',location.href)}
+  let version=-1, connected=false, badge, lastLog
+  const help=()=>accounts.user?accounts.help():'<p>Connexion en cours…</p>'
+  function resume(){
+    version=-1
+    queue.length=0
+    sync()
   }
   function enqueue(action){
+    if(accounts.user?.role==='visitor')return toast('Observation uniquement')
     if(!connected)return toast('En attente du serveur…')
     if(queue.length>=24)return toast('Patiente un instant…')
     queue.push(action)
@@ -63,13 +64,14 @@ const online = (()=>{
     try{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
-        headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-        body:JSON.stringify({client,actions,version,pointer:mouse})
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
+        body:JSON.stringify({actions,version,pointer:mouse})
       })
       if(response.status===403){
         connected=false
-        badge.textContent='Invitation expirée'
-        panel('Lien invalide','Demande le lien actuel à la personne qui héberge le village.<button onclick="location.href=\'/\'">Jouer en solo</button>')
+        queue.length=0
+        badge.textContent='Déconnecté'
+        accounts.expired()
         return
       }
       if(!response.ok)throw Error()
@@ -78,9 +80,12 @@ const online = (()=>{
         connected=false
         queue.length=0
         badge.textContent='Village complet'
+        badge.onclick=()=>{if(confirm('Quitter la file et se déconnecter ?'))accounts.logout()}
         setTimeout(sync,3000)
         return
       }
+      badge.onclick=menu
+      accounts.setUser(data.user)
       document.title='Orbis · '+data.name
       apply(data)
     }catch{
@@ -95,8 +100,6 @@ const online = (()=>{
     setTimeout(sync,connected?180:1200)
   }
   function connect(){
-    token=location.hash.slice(1)
-    client=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')
     badge=document.createElement('button')
     badge.id='coop'
     badge.className='box'
@@ -106,5 +109,5 @@ const online = (()=>{
     window.addEventListener('hashchange',()=>location.reload())
     sync()
   }
-  return {connect,enqueue,help,invite,drawCursors,position}
+  return {connect,enqueue,help,resume,drawCursors,position}
 })()

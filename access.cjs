@@ -1,0 +1,139 @@
+const fs = require('node:fs')
+const path = require('node:path')
+const {randomUUID, randomBytes, createHash, scrypt, timingSafeEqual} = require('node:crypto')
+const derive = require('node:util').promisify(scrypt)
+const roles = ['visitor','player','moderator','admin']
+const secret = () => randomBytes(32).toString('hex')
+const fingerprint = text => createHash('sha256').update(text).digest('hex')
+const denied = {error:'Accès refusé. Vérifie ton compte ou demande une invitation.'}
+
+// Aucun mot de passe, lien d’invitation ou jeton brut dans les fichiers de données.
+function access(folder, mode, disconnect, now=Date.now) {
+  const file=path.join(folder,'accounts.json')
+  let data=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):
+    {nodeId:randomUUID(),users:[],tickets:[],log:[]}
+  const sessions=new Map(), buckets=new Map()
+  let busy=0
+  function commit(next){
+    fs.writeFileSync(file+'.tmp',JSON.stringify(next),{mode:0o600})
+    fs.renameSync(file+'.tmp',file)
+    data=next
+  }
+  if(!fs.existsSync(file))commit(data)
+  function log(actor,event,next=data){
+    const row={time:now(),actor,event}
+    commit({...next,log:[row,...next.log].slice(0,200)})
+  }
+  function publicUser({id,name,role,allowed,banned}){
+    return {id,name,role,allowed,banned}
+  }
+  function active(){
+    return data.tickets.filter(t=>t.expires>now())
+  }
+  function report(){
+    return {nodeId:data.nodeId,users:data.users.map(publicUser),
+      tickets:active().map(({id,expires,role})=>({id,expires,role})),log:data.log}
+  }
+  function issue(role,hours){
+    if(!['player','visitor'].includes(role)||![1,24,168].includes(hours)||active().length>=50)
+      return {error:'Vérifie le rôle, la durée et la limite de 50 invitations.'}
+    const code=secret()
+    const ticket={id:randomUUID(),role,expires:now()+hours*3600000,hash:fingerprint(code)}
+    log('Nexus','Invitation créée · '+ticket.id.slice(0,8),{...data,tickets:[ticket,...active()]})
+    return {code,ticketId:ticket.id}
+  }
+  function revoke(id){
+    if(!active().some(t=>t.id===id))return {error:'Invitation déjà utilisée ou expirée.'}
+    log('Nexus','Invitation révoquée · '+id.slice(0,8),{...data,tickets:active().filter(t=>t.id!==id)})
+    return {}
+  }
+  const eligible=(user,local)=>user&&!user.banned &&
+    (mode()==='public'||user.allowed) && (mode()!=='standalone'||local)
+  function invalidate(id){
+    sessions.delete(id)
+    disconnect(id)
+  }
+  function prune(){
+    for(const [id,s] of sessions){
+      const user=data.users.find(u=>u.id===id)
+      if(s.ends<=now()||!eligible(user,s.local))invalidate(id)
+    }
+    for(const [ip,b] of buckets)if(b.until<=now())buckets.delete(ip)
+  }
+  function resolve(token,local){
+    if(typeof token!=='string'||!token.includes('.'))return
+    const id=token.split('.')[0],session=sessions.get(id)
+    if(!session||session.token!==token||session.ends<=now())return
+    const user=data.users.find(u=>u.id===id)
+    if(eligible(user,local))return user
+  }
+  function change(actor,{id,field,value}){
+    const target=data.users.find(u=>u.id===id)
+    const rank=actor?roles.indexOf(actor.role):4
+    if(!target||rank<=roles.indexOf(target.role))return denied
+    if(field==='role'){
+      if(rank<3||!roles.includes(value)||roles.indexOf(value)>=rank)return denied
+    }else if(field==='banned'||field==='allowed'){
+      if(typeof value!=='boolean'||rank<(field==='banned'?2:3))return denied
+    }else return denied
+    const updated={...target,[field]:value}
+    const label=field==='role'?({admin:'Administrateur',moderator:'Modérateur',player:'Joueur',visitor:'Visiteur'})[value]:
+      field==='allowed'?(value?'Ajout à la liste blanche':'Retrait de la liste blanche'):(value?'Bannissement':'Fin du bannissement')
+    log(actor?.name||'Nexus',label+' · '+target.name,{...data,users:data.users.map(u=>u===target?updated:u)})
+    if(updated.banned||(!updated.allowed&&mode()!=='public'))invalidate(id)
+    return {}
+  }
+  async function auth(body,ip,local){
+    if(mode()==='standalone'&&!local)return denied
+    const {action,password,invite}=body
+    const name=typeof body.name==='string'?body.name.normalize('NFC').trim():''
+    if(!/^[\p{L}\p{N}_-]{2,24}$/u.test(name)||['nexus','système'].includes(name.toLowerCase()))
+      return {error:'Pseudo de 2 à 24 lettres, chiffres, tirets ou tirets bas.'}
+    if(typeof password!=='string'||password.length<12||password.length>128)
+      return {error:'Choisis un mot de passe de 12 à 128 caractères.'}
+    if(!['register','login'].includes(action))return denied
+    prune()
+    const bucket=buckets.get(ip)||{count:0,until:now()+60000}
+    buckets.set(ip,bucket)
+    if(++bucket.count>15||busy>=3)return {error:'Trop de tentatives. Réessaie dans une minute.'}
+    const find=()=>data.users.find(u=>u.name.toLowerCase()===name.toLowerCase())
+    let user=find()
+    const salt=user?.salt||randomBytes(16).toString('hex')
+    let hash
+    busy++
+    try{hash=await derive(password,salt,32,{N:32768,r:8,p:3,maxmem:64*1024*1024})}
+    finally{busy--}
+    // Revalider après le calcul asynchrone, notamment si deux inscriptions sont concurrentes.
+    user=find()
+    if(action==='register'){
+      if(user||data.users.length>=1000)return {error:'Inscription impossible. Essaie un autre pseudo ou connecte-toi.'}
+      const ticket=typeof invite==='string'&&active().find(t=>t.hash===fingerprint(invite))
+      if(!ticket&&(mode()!=='public'||invite))return {error:'Invitation requise, expirée ou déjà utilisée.'}
+      user={id:randomUUID(),name,salt,hash:hash.toString('hex'),role:ticket?.role||'visitor',allowed:!!ticket,banned:false}
+      if(!eligible(user,local))return denied
+      log(name,'Création du compte'+(ticket?' · '+ticket.id.slice(0,8):''),{
+        ...data,users:[...data.users,user],tickets:active().filter(t=>t!==ticket)})
+    }else if(!eligible(user,local)||!timingSafeEqual(hash,Buffer.from(user.hash,'hex')))return denied
+    const token=user.id+'.'+secret()
+    log(name,'Connexion')
+    invalidate(user.id)
+    sessions.set(user.id,{token,local,ends:now()+12*3600000})
+    return {token,user:publicUser(user)}
+  }
+  function account(actor,body){
+    if(body.action==='logout'){
+      invalidate(actor.id)
+      log(actor.name,'Déconnexion')
+      return {ok:true}
+    }
+    if(!['moderator','admin'].includes(actor.role))return denied
+    if(body.action==='change'){
+      const result=change(actor,body)
+      if(result.error)return result
+    }else if(body.action!=='members')return denied
+    return {users:data.users.map(publicUser)}
+  }
+  return {issue,revoke,change,resolve,auth,account,prune,report,log,publicUser,
+    nodeId:data.nodeId}
+}
+module.exports={access}

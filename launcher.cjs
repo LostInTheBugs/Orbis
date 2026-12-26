@@ -14,19 +14,20 @@ async function start(){
   console.log('ORBIS   /   Belle-Rive\n')
   console.log('1   Sur ce PC uniquement')
   local.slice(1).forEach((ip,i)=>console.log((i+2)+'   Réseau local · '+ip))
-  console.log('\nSur un réseau de confiance uniquement. Toute personne avec le lien peut modifier le village.')
+  console.log('\nSur un réseau de confiance uniquement. Crée les invitations dans Orbis Nexus.')
   const prompt=readline.createInterface({input:process.stdin,output:process.stdout})
   const answer=await prompt.question('Choix [1] > ')
   prompt.close()
   const address=local[Number(answer.trim()||1)-1]
   if(!address)throw Error('Choix inconnu. Relance le jeu.')
+  if(address!==local[0]&&!process.env.ORBIS_TLS_CERT)console.log('Attention · HTTP en clair. Réseau de confiance et mots de passe dédiés uniquement.')
   const server=host({address})
   server.on('error',e=>{
     console.error(e.code==='EADDRINUSE'?'Le port 8787 est déjà utilisé. Ferme l’autre serveur Orbis puis réessaie.':e.message)
     process.exit(1)
   })
   server.on('listening',()=>{
-    console.log('\nOuvre ce lien dans les deux navigateurs\n\n'+server.invite+'\n')
+    console.log('\nConnexion au village · compte requis\n\n'+server.invite+'\n')
     console.log('Orbis Nexus · lien administrateur à garder privé\n'+server.nexus+'\n')
     console.log('Garde la fenêtre ouverte. Ctrl+C pour sauvegarder et arrêter.')
   })

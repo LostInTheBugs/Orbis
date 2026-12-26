@@ -22,8 +22,9 @@ Deux personnes peuvent gérer le même village. Chacune dispose de sa caméra et
 
 1. Sur le PC qui héberge, lancer **Jouer-ensemble.cmd** avec Node.js 22 ou plus récent. Le lanceur peut aussi utiliser la version de Node fournie avec Codex.
 2. Choisir **1** pour tester avec deux navigateurs sur ce PC, ou sélectionner l’adresse du réseau local commun aux joueurs.
-3. Ouvrir le lien affiché et le transmettre à l’autre joueur. Le bouton **Coop** permet de le copier depuis le jeu.
-4. Garder la fenêtre du serveur ouverte. Utiliser **Ctrl+C** pour arrêter le serveur. Au prochain lancement, le village sera restauré avec un nouveau lien.
+3. Ouvrir le lien **Orbis Nexus** sur le PC hôte. Dans **Communauté et accès**, créer une invitation par personne, y compris pour soi-même. Ouvrir son propre lien et envoyer uniquement le lien de l’autre joueur à ce dernier.
+4. Choisir un pseudo et un mot de passe dédié de 12 à 128 caractères, puis **Créer mon compte**. Pour revenir, ouvrir le lien de connexion au village (`/coop`) et choisir **Se connecter**.
+5. Garder la fenêtre du serveur ouverte. Utiliser **Ctrl+C** pour arrêter le serveur. Au prochain lancement, le village et les comptes seront restaurés. Le lien administrateur change à chaque démarrage.
 
 ### En ligne de commande
 
@@ -31,13 +32,43 @@ Dans le dossier du jeu, exécuter `node launcher.cjs` pour choisir l’interface
 
 Le serveur tourne sans dépendance externe. Il conserve un monde dans `.orbis/village.json`, indépendamment des sauvegardes solo. Il enregistre après chaque commande et toutes les cinq secondes. Par défaut, quand aucun navigateur ne donne signe de vie pendant cinq secondes, la simulation se met en pause.
 
-**Limites de cette version.** Réserver ce serveur HTTP à un réseau privé de confiance. Quiconque possède le lien peut modifier le village, y compris retirer des bâtiments. Éviter la redirection de port sur Internet. Le jeu public reste en solo. Les comptes individuels, la fédération et les échanges entre serveurs restent à développer.
+**Réseau et confidentialité.** Par défaut le serveur local utilise HTTP en clair. Réserver ce mode aux essais sur un ordinateur ou sur un réseau de confiance, avec des mots de passe dédiés. Pour utiliser HTTPS, renseigner les chemins des fichiers PEM dans `ORBIS_TLS_CERT` (chaîne de certificats) et `ORBIS_TLS_KEY` (clé privée conservée hors dépôt), avant le lancement. Le certificat doit couvrir l’adresse choisie et être reconnu par les appareils. Aucun port Internet n’est ouvert automatiquement. Ne pas exposer cette version directement sur Internet ni placer un proxy local devant Nexus, car le contrôle de proximité repose sur l’adresse du pair TCP.
 
-## Orbis Nexus 0.3.0
+## Orbis Nexus 0.4.0
+
+### Communauté et accès
+
+![Comptes et invitations dans Nexus](Communaute.png)
+
+Le serveur démarre en **privé** lors de la première utilisation ou de la migration depuis la 0.3. Le protocole passe à 2. Les anciennes invitations partagées cessent de fonctionner. Les sauvegardes du village restent au format 1.
+
+| Mode | Accès |
+| --- | --- |
+| Autonome | Comptes de la liste blanche sur la machine hôte uniquement |
+| Privé | Comptes de la liste blanche sur le réseau choisi |
+| Public | Inscription ouverte aux visiteurs sur le réseau choisi. Les comptes existants non bannis gardent leur rôle, même hors liste blanche. |
+
+Le mode public ne référence pas le serveur dans un annuaire. Les modes règlent l’admission au village et ne changent pas l’interface réseau choisie au lancement.
+
+Chaque invitation donne un rôle de joueur ou de visiteur et ajoute le nouveau compte à la liste blanche. Le lien est à usage unique et reste valable 1 heure, 24 heures ou 7 jours. Il est révocable avant utilisation. Après inscription, gérer le compte lui-même. Retirer un compte de la liste blanche le prive des modes privé et autonome. Bannir un compte ferme sa session dans tous les modes. Le bannissement porte sur le compte, pas sur la personne.
+
+| Rôle | Droits |
+| --- | --- |
+| Visiteur | Observer et suivre les habitants |
+| Joueur | Construire, retirer, modifier la vitesse et la pause |
+| Modérateur | Droits du joueur et gestion des bannissements des joueurs et visiteurs |
+| Administrateur | Droits du modérateur et gestion des rôles, de la liste blanche et des bannissements des comptes de rang inférieur |
+
+Le menu **Coop** donne accès à la déconnexion et à la modération selon le rôle. Seul l’hébergeur disposant du lien Nexus local peut nommer des administrateurs, modifier les paramètres du serveur, créer des invitations et restaurer le monde.
+
+![Création d’un compte](Connexion.png)
+
+Les comptes sont propres à ce serveur. Une nouvelle connexion au même compte remplace la précédente. Les sessions expirent après 12 heures ou au redémarrage. Le serveur stocke l’identité du nœud, les comptes, les empreintes des invitations et les 200 dernières entrées du journal dans `.orbis/accounts.json`. Protéger ce fichier et sauvegarder le dossier de données complet. Restaurer une archive du village ne modifie ni les droits ni les comptes. La récupération de mot de passe et la fédération ne sont pas incluses.
+
+### Vue d’ensemble
 
 ![Tableau de bord local](Nexus.png)
 
-Au lancement, le terminal affiche deux liens. Transmettre uniquement le lien de coopération. Ouvrir le lien **Orbis Nexus** sur le PC hôte et le garder privé. Les deux liens sont renouvelés à chaque démarrage.
 
 - La carte se rafraîchit toutes les trois secondes. Le bouton Jouer ouvre une session dans un autre onglet.
 - Définir le nom du serveur, sa capacité de 1 à 16 joueurs et le fonctionnement en l’absence de joueurs. Les réglages sont conservés dans `.orbis/nexus.json`. Activer **Continuer sans joueurs** permet aux habitants de vieillir même lorsque tout le monde est déconnecté. Une partie mise en pause reste arrêtée.
@@ -52,5 +83,5 @@ Le moteur commun se trouve dans `engine.js`. Le rendu et les commandes utilisent
 
 - Ouvrir `index.html` pour tester les sources en solo.
 - Exécuter `node build.cjs` pour régénérer `Belle-Rive.html` après toute modification du client ou du moteur, avant de relancer le serveur.
-- Exécuter `node --test simulation.test.cjs nexus.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
+- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
 - Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs` et `node check-nexus.cjs` pour tester les deux modes et l’administration en navigateur.

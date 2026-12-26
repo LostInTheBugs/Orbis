@@ -49,15 +49,32 @@ form button{width:100%;margin-top:10px}
 footer{padding:0 0 30px}
 [hidden]{display:none!important}
 @media(max-width:850px){.grid{grid-template-columns:1fr}main,nav{padding:0 14px}section{padding:18px}.intro{margin:20px 0}.stats canvas{display:none}.stats div{grid-template-columns:auto}nav strong{font-size:21px}}
+
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tabs [aria-pressed=true]{background:#153d34;color:#fff4d9}
+.member,.ticket{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #d6dacb;padding:12px 0}
+.member div:first-child,.ticket div{flex:1;min-width:145px;overflow-wrap:anywhere}
+.member select{width:auto;margin:0}
+.member button,.member select,.ticket button{font-size:14px;padding:7px}
+#userList,#tickets,#events{max-height:380px;overflow:auto}
+#events div{padding:9px 0;border-top:1px solid #d6dacb;overflow-wrap:anywhere}
+#events time{display:inline-block;min-width:145px;color:#576c60;font-size:13px}
+#nodeId{display:block;overflow-wrap:anywhere}
+#created{padding:10px 0}
+#created input{font-family:monospace}
+#communityView .grid:first-child{grid-template-columns:1fr 1.15fr}
+@media(max-width:850px){#communityView .grid:first-child{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><nav><strong id="brand">Orbis Nexus</strong><span id="status">Connexion…</span></nav></header>
 <main>
 <div class="intro row"><div><small>Administration locale</small><h1 id="title">Mon serveur</h1></div>
-<div class="actions" id="actions" hidden><button onclick="invite()">Copier l’invitation</button><a id="join" target="_blank" rel="noreferrer" class="primary">Jouer ↗</a></div></div>
+<div class="actions" id="actions" hidden><button onclick="switchView(true);$('inviteRole').focus()">Inviter</button><a id="join" target="_blank" rel="noreferrer" class="primary">Jouer ↗</a></div></div>
 <div role="alert" id="warning"></div>
 <div id="dashboard" hidden>
+<div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
+<div id="overviewView">
 <div class="grid">
 <section class="island"><canvas id="world" width="640" height="360" aria-label="Vue en direct du village"></canvas>
 <div class="stats">
@@ -95,10 +112,46 @@ footer{padding:0 0 30px}
 <p class="muted">Aucune installation automatique. Crée une archive avant de changer de version.</p>
 </section>
 </div>
-<footer class="muted">Ce lien est réservé à l’hébergeur. Utilise « Copier l’invitation » pour partager le jeu.</footer>
+</div>
+<div id="communityView" hidden>
+<div class="grid">
+<section>
+<h2>Accès au village</h2>
+<label>Mode réseau<select id="mode">
+<option value="standalone">Autonome · sur ce PC</option>
+<option value="private">Privé · liste blanche</option>
+<option value="public">Public · inscription ouverte</option>
+</select></label>
+<p id="modeHelp" class="muted"></p>
+<button class="primary" id="setMode">Appliquer le mode</button>
+<p class="muted">Le mode public reste limité aux appareils qui peuvent joindre ce serveur. Aucun référencement dans un annuaire.</p>
+<small>Identifiant permanent du nœud</small><code id="nodeId"></code>
+</section>
+<section>
+<h2>Invitations</h2>
+<div class="pair">
+<label>Rôle<select id="inviteRole"><option value="player">Joueur</option><option value="visitor">Visiteur</option></select></label>
+<label>Validité<select id="hours"><option value="1">1 heure</option><option value="24" selected>24 heures</option><option value="168">7 jours</option></select></label></div>
+<button class="primary" id="issue">Créer une invitation</button>
+<div id="created" hidden>
+<label>Lien à usage unique<input readonly id="ticketUrl" onclick="this.select()"></label>
+<button onclick="invite()">Copier le lien</button>
+</div>
+<p class="muted">Un lien par nouveau compte. Copie-le dès sa création. L’inscription ajoute le compte à la liste blanche.</p>
+<div id="tickets"></div>
+</section>
+</div>
+<section style="margin-bottom:20px">
+<h2>Comptes et liste blanche</h2>
+<p class="muted">Les visiteurs observent. Les joueurs construisent et contrôlent le temps. Les modérateurs peuvent bannir les rôles inférieurs. Les administrateurs gèrent aussi leurs rôles et leur accès privé. Seul l’hébergeur contrôle Nexus.</p>
+<div id="userList"></div>
+</section>
+<section style="margin-bottom:20px"><h2>Journal d’activité</h2><div id="events"></div></section>
+</div>
+<footer class="muted">Ce lien est réservé à l’hébergeur. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
-<script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script>
+<script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script>
 <script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
@@ -111,9 +164,65 @@ function notice(msg){
   clearTimeout(timer)
   timer=setTimeout(()=>$('notice').textContent='',4500)
 }
+let latestConfig, membersShown='',lastTicket
+function switchView(community){
+  $('overviewView').hidden=community
+  $('communityView').hidden=!community
+  $('overview').setAttribute('aria-pressed',String(!community))
+  $('communityTab').setAttribute('aria-pressed',String(community))
+}
+function describeMode(){
+  $('modeHelp').textContent={
+    standalone:'Seuls les comptes autorisés depuis la machine hôte peuvent rejoindre le village.',
+    private:'Seuls les comptes de la liste blanche peuvent se connecter. Une invitation donne accès à un nouveau joueur.',
+    public:'Toute personne qui accède au serveur peut créer un compte visiteur. Les comptes existants non bannis conservent leur rôle, même hors liste blanche.'
+  }[$('mode').value]
+}
+$('mode').onchange=describeMode
+$('setMode').onclick=()=>{
+  const mode=$('mode').value
+  if(mode===latestConfig.mode)return notice('Ce mode est déjà actif.')
+  if(confirm('Changer le mode d’accès ? Les comptes qui perdent leur accès seront déconnectés.'))
+    request('config',{config:{...latestConfig,mode}},'Mode enregistré')
+}
+$('issue').onclick=async()=>{
+  $('issue').disabled=true
+  await request('issue',{role:$('inviteRole').value,hours:Number($('hours').value)})
+  $('issue').disabled=false
+}
+function showAccess({nodeId,users,tickets,log},connected){
+  $('nodeId').textContent=nodeId
+  const key=JSON.stringify([users,connected,tickets])
+  if(key!==membersShown){
+    membersShown=key
+    memberList($('userList'),users,null,change=>request('change',change,'Compte mis à jour'),connected)
+    $('tickets').replaceChildren()
+    if(lastTicket&&!tickets.some(t=>t.id===lastTicket)){
+      $('created').hidden=true
+      $('ticketUrl').value=''
+    }
+    for(const t of tickets){
+      const row=element('div')
+      row.className='ticket'
+      const button=element('button','Révoquer')
+      button.onclick=()=>request('revoke',{id:t.id},'Invitation révoquée')
+      const desc=element('div',roleLabel(t.role)+' · '+t.id.slice(0,8))
+      desc.append(element('div','Expire le '+new Date(t.expires).toLocaleString('fr-FR')))
+      row.append(desc,button)
+      $('tickets').append(row)
+    }
+  }
+  $('events').replaceChildren()
+  if(!log.length)$('events').textContent='Aucune activité enregistrée.'
+  for(const entry of log){
+    const row=element('div')
+    row.append(element('time',new Date(entry.time).toLocaleString('fr-FR')),element('strong',entry.actor),' · '+entry.event)
+    $('events').append(row)
+  }
+}
 async function invite(){
-  try{await navigator.clipboard.writeText($('join').href); notice('Invitation copiée')}
-  catch{prompt('Copie ce lien de jeu',$('join').href)}
+  try{await navigator.clipboard.writeText($('ticketUrl').value); notice('Invitation copiée')}
+  catch{prompt('Copie ce lien de jeu',$('ticketUrl').value)}
 }
 function list(ids){
   if(archiveList===JSON.stringify(ids))return
@@ -137,6 +246,12 @@ function list(ids){
 function show(data){
   const first=!S
   const {config,players,day,world,rate,release}=data
+  if(first||latestConfig.mode!==config.mode){
+    $('mode').value=config.mode
+    describeMode()
+  }
+  latestConfig=config
+  showAccess(data.access,data.connected)
   S=world
   if(revision!==data.revision){
     revision=data.revision
@@ -171,6 +286,13 @@ async function request(action,extra={},success){
       else notice(data.error)
       return
     }
+    if(data.link){
+      lastTicket=data.ticketId
+      $('created').hidden=false
+      $('ticketUrl').value=data.link
+      await request('status')
+      return
+    }
     if(data.update){
       const u=data.update
       $('release').textContent=(u.newer?'Version disponible · '+u.version:'Aucune version plus récente sur main.')+(!u.compatible?' Protocole ou sauvegarde différents. Consulte les notes de migration.':'')
@@ -185,7 +307,7 @@ async function request(action,extra={},success){
 }
 $('settings').onsubmit=e=>{
   e.preventDefault()
-  request('config',{config:{name:$('name').value,capacity:Number($('capacity').value),interval:Number($('interval').value),persistent:$('persistent').checked}},'Réglages enregistrés')
+  request('config',{config:{mode:latestConfig.mode,name:$('name').value,capacity:Number($('capacity').value),interval:Number($('interval').value),persistent:$('persistent').checked}},'Réglages enregistrés')
 }
 $('backup').onclick=()=>request('backup',{},'Archive créée')
 $('check').onclick=async()=>{

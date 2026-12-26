@@ -10,6 +10,19 @@
 #coop{position:fixed;left:2%;top:85px;font-size:13px;padding:6px 12px 9px;background:#d8f6ac}
 @media(max-width:920px){#coop{top:128px}}
 @media(max-height:540px){#coop{top:91px;zoom:.78}}
+
+#login{width:min(390px,94vw);color:#482f29;border:3px solid #482f29;background:#fff0c8;border-radius:16px;padding:24px;box-shadow:inset 0 4px #fffadf,inset 0 -5px #edba79,0 5px #75422c,0 12px 40px #18342c66}
+#login::backdrop{background:#19332955;backdrop-filter:blur(3px)}
+#login h1{font:bold 30px Georgia;margin:5px 0 10px;overflow-wrap:anywhere}
+#login small{color:#8e4928;letter-spacing:2px}
+#login p{font-weight:400;line-height:1.45}
+#login input,.member select{display:block;width:100%;margin:5px 0 14px;padding:10px;border:2px solid #ae7547;border-radius:7px;background:#fffaf0;font:inherit;color:inherit;user-select:text}
+#login button{background:#f9d99d;padding:11px;width:100%;margin-top:7px}
+#login button[hidden]{display:none}
+#login a{display:block;color:#734422;text-align:center;margin-top:16px}
+#authError{color:#99311c;margin:8px 0}
+.member{padding:10px 0;border-top:1px solid #d5aa64}
+button:disabled{opacity:.55;cursor:default}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i>Belle-Rive <span>▾</span></button>
@@ -17,6 +30,16 @@
 <div class="box time"><i data-icon="sun"></i><b id="day"></b><button title="Pause (espace)" onclick="speed(0)">Ⅱ</button><button onclick="speed(1)">1×</button><button onclick="speed(2)">2×</button><button onclick="speed(4)">4×</button></div></header>
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
+<dialog id="login" aria-labelledby="villageName">
+<small>ORBIS · COOPÉRATION</small>
+<h1 id="villageName">Le village</h1>
+<p id="accessHint">Connexion au serveur…</p>
+<form id="authForm" hidden>
+<label>Pseudo<input autocomplete="username" id="nickname" minlength="2" maxlength="24" required></label>
+<label>Mot de passe<input autocomplete="current-password" type="password" id="pass" minlength="12" maxlength="128" required placeholder="12 caractères minimum"></label>
+<button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
+</form>
+<div id="authError" role="alert"></div><a href="/">Jouer en solo</a></dialog>
 <script>
 // La simulation ne dépend ni du navigateur, ni de l’horloge, ni du rendu.
 const names='Lison Marin Rose Hugo Alma Félix Iris Noé Louise Léon Jade Arthur Anna Jules Romy Oscar Nina Paul Mila Tom Alice Lucie Émile Léo Zoé Louis Inès Rémi Jeanne Éloi'.split(' ')
@@ -338,6 +361,171 @@ function draw(){
 }
 
 </script><script>
+const rolesUI = ['visitor','player','moderator','admin']
+const titlesUI = ['Visiteur','Joueur','Modérateur','Administrateur']
+const roleLabel=role=>titlesUI[rolesUI.indexOf(role)]
+function element(tag,text){
+  const node=document.createElement(tag)
+  if(text!==undefined)node.textContent=text
+  return node
+}
+function memberList(parent,users,role,change,connected=[]){
+  const rank=role?rolesUI.indexOf(role):4
+  parent.replaceChildren()
+  if(!users.length)parent.append(element('p','Aucun compte pour le moment.'))
+  for(const u of users){
+    const row=element('div')
+    row.className='member'
+    const info=element('div')
+    info.append(element('strong',u.name+(connected.includes(u.id)?' · en ligne':'')),
+      element('div',roleLabel(u.role)+' · '+(u.banned?'Banni':u.allowed?'Liste blanche':'Accès public')))
+    row.append(info)
+    if(rank>rolesUI.indexOf(u.role)){
+      const set=(field,value)=>change({id:u.id,field,value})
+      if(rank>=3){
+        const select=element('select')
+        select.setAttribute('aria-label','Rôle · '+u.name)
+        rolesUI.slice(0,rank).forEach(r=>select.add(new Option(roleLabel(r),r)))
+        select.value=u.role
+        select.onchange=()=>{
+          const next=select.value
+          select.value=u.role
+          if(confirm('Attribuer le rôle '+roleLabel(next)+' à '+u.name+' ?'))set('role',next)
+        }
+        const allow=element('button',u.allowed?'Retirer de la liste':'Autoriser')
+        allow.onclick=()=>set('allowed',!u.allowed)
+        row.append(select,allow)
+      }
+      const ban=element('button',u.banned?'Réintégrer':'Bannir')
+      ban.onclick=()=>{
+        if(u.banned||confirm('Bannir '+u.name+' et fermer sa session ?'))set('banned',!u.banned)
+      }
+      row.append(ban)
+    }
+    parent.append(row)
+  }
+}
+
+</script><script>
+const accounts=(()=>{
+  let activeRole,info,session,user,invite='',storageKey,started=false
+  const privileged=()=>['moderator','admin'].includes(user?.role)
+  function remember(value){
+    session=value
+    try{
+      if(value)sessionStorage.setItem(storageKey,value)
+      else sessionStorage.removeItem(storageKey)
+    }catch{}
+  }
+  async function send(url,body){
+    const headers={'Content-Type':'application/json'}
+    if(session)headers.Authorization='Bearer '+session
+    const response=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(12000)})
+    if(!response.ok)throw Error('Connexion impossible. Réessaie.')
+    return response.json()
+  }
+  function login(message=''){
+    remember(null)
+    user=null
+    activeRole=null
+    const form=$('authForm')
+    const register=$('signup')
+    $('villageName').textContent=info.name
+    $('authError').textContent=message
+    const available=!!invite||info.mode==='public'
+    $('accessHint').textContent=!info.available?'Ce serveur est en mode autonome.':invite?
+      'Invitation individuelle · Choisis ton pseudo et un mot de passe réservé à ce village.':
+      available?'Les nouveaux comptes publics commencent comme visiteurs.':'Nouveau joueur ? Demande un lien d’invitation à l’hébergeur.'
+    if(location.protocol==='http:'&&location.hostname!=='127.0.0.1'&&location.hostname!=='localhost'){
+      $('accessHint').textContent+=' HTTP en clair. Utilise uniquement un réseau de confiance et un mot de passe dédié.'
+    }
+    form.hidden=!info.available
+    register.hidden=!available
+    $('signup').classList.toggle('on',!!invite)
+    $('signin').classList.toggle('on',!invite)
+    if(invite)form.append(register,$('signin'))
+    else form.append($('signin'),register)
+    $('login').showModal()
+    if(info.available)$('nickname').focus()
+    form.onsubmit=async e=>{
+      e.preventDefault()
+      const action=e.submitter===register?'register':'login'
+      $('authError').textContent='Connexion…'
+      $('signin').disabled=register.disabled=true
+      try{
+        const result=await send('/auth',{action,name:$('nickname').value,password:$('pass').value,invite})
+        if(result.error){$('authError').textContent=result.error;return}
+        remember(result.token)
+        user=result.user
+        $('pass').value=''
+        invite=''
+        history.replaceState(null,'',location.pathname)
+        $('login').close()
+        begin()
+      }catch(error){$('authError').textContent=error.message}
+      finally{$('signin').disabled=register.disabled=false}
+    }
+  }
+  function begin(){
+    if(!started){started=true;online.connect()}
+    else online.resume()
+  }
+  async function init(){
+    $('login').oncancel=e=>e.preventDefault()
+    $('login').showModal()
+    try{
+      const response=await fetch('/info')
+      info=await response.json()
+      if(info.protocol!==2)throw Error()
+      storageKey='orbis-session-'+info.nodeId
+      invite=location.hash.slice(1)
+      try{session=sessionStorage.getItem(storageKey)}catch{}
+      if(!invite&&session&&info.available){$('login').close();begin()}
+      else login()
+    }catch{
+      $('authError').textContent='Serveur indisponible ou incompatible. Recharge la page.'
+    }
+  }
+  function setUser(next){
+    const changed=activeRole!==next.role
+    activeRole=next.role
+    user=next
+    if(!changed)return
+    closePanel()
+    const readonly=user.role==='visitor'
+    if(readonly)select(0)
+    document.querySelectorAll('#bar button:not(:first-child), .time button').forEach(el=>el.disabled=readonly)
+    if(readonly)toast('Mode visiteur · Observation uniquement')
+  }
+  function help(){
+    return '<p><b>'+user.name+' · '+roleLabel(user.role)+'</b></p>'+
+      (privileged()?'<button onclick="accounts.members()">Gérer les joueurs</button>':'')+
+      '<button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/\'">Retour en solo</button>'
+  }
+  async function members(change){
+    try{
+      const data=await send('/account',change?{action:'change',...change}:{action:'members'})
+      if(data.error)return toast(data.error)
+      closePanel()
+      panel('Communauté','<div id="community"></div>')
+      memberList($('community'),data.users,user.role,members)
+    }catch(error){toast(error.message)}
+  }
+  async function logout(){
+    try{
+      await send('/account',{action:'logout'})
+      remember(null)
+      location.reload()
+    }catch(error){toast(error.message)}
+  }
+  function expired(){
+    closePanel()
+    login('Session terminée. Reconnecte-toi ou contacte l’hébergeur.')
+  }
+  return {init,help,logout,members,expired,setUser,get session(){return session},get user(){return user}}
+})()
+
+</script><script>
 const online = (()=>{
   const queue=[]
   let cursors=[]
@@ -359,14 +547,15 @@ const online = (()=>{
       r(x+5,y+8,1,3,color(slot))
     }
   }
-  let version=-1, connected=false, badge, client, token, lastLog
-  const help=()=>'<small>Village coopératif · Les constructions, les ressources et la vitesse sont communes. Le serveur sauvegarde la partie et la met en pause quand tout le monde est parti.</small><button onclick="online.invite()">Inviter à jouer</button><button onclick="location.href=\'/\'">Retour en solo</button>'
-  function invite(){
-    if(navigator.clipboard) navigator.clipboard.writeText(location.href).then(()=>toast('Lien copié')).catch(copy)
-    else copy()
-    function copy(){prompt('Copie ce lien pour inviter un proche sur ton réseau.',location.href)}
+  let version=-1, connected=false, badge, lastLog
+  const help=()=>accounts.user?accounts.help():'<p>Connexion en cours…</p>'
+  function resume(){
+    version=-1
+    queue.length=0
+    sync()
   }
   function enqueue(action){
+    if(accounts.user?.role==='visitor')return toast('Observation uniquement')
     if(!connected)return toast('En attente du serveur…')
     if(queue.length>=24)return toast('Patiente un instant…')
     queue.push(action)
@@ -403,13 +592,14 @@ const online = (()=>{
     try{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
-        headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-        body:JSON.stringify({client,actions,version,pointer:mouse})
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
+        body:JSON.stringify({actions,version,pointer:mouse})
       })
       if(response.status===403){
         connected=false
-        badge.textContent='Invitation expirée'
-        panel('Lien invalide','Demande le lien actuel à la personne qui héberge le village.<button onclick="location.href=\'/\'">Jouer en solo</button>')
+        queue.length=0
+        badge.textContent='Déconnecté'
+        accounts.expired()
         return
       }
       if(!response.ok)throw Error()
@@ -418,9 +608,12 @@ const online = (()=>{
         connected=false
         queue.length=0
         badge.textContent='Village complet'
+        badge.onclick=()=>{if(confirm('Quitter la file et se déconnecter ?'))accounts.logout()}
         setTimeout(sync,3000)
         return
       }
+      badge.onclick=menu
+      accounts.setUser(data.user)
       document.title='Orbis · '+data.name
       apply(data)
     }catch{
@@ -435,8 +628,6 @@ const online = (()=>{
     setTimeout(sync,connected?180:1200)
   }
   function connect(){
-    token=location.hash.slice(1)
-    client=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')
     badge=document.createElement('button')
     badge.id='coop'
     badge.className='box'
@@ -446,7 +637,7 @@ const online = (()=>{
     window.addEventListener('hashchange',()=>location.reload())
     sync()
   }
-  return {connect,enqueue,help,invite,drawCursors,position}
+  return {connect,enqueue,help,resume,drawCursors,position}
 })()
 
 </script><script>
@@ -514,12 +705,12 @@ world.onpointerleave=()=>mouse=null
 world.onpointercancel=()=>down=null
 world.oncontextmenu=e=>{e.preventDefault();select(0)}
 world.onwheel=e=>{let p=point(e);zoom(e.deltaY>0?.9:1.1);let q=point(e);camX+=p.x-q.x;camY+=p.y-q.y}
-window.onkeydown=e=>{if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('login').open)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)
 paint();resize();select(0);displayRate(1);hud()
-if(coop)online.connect()
+if(coop)accounts.init()
 window.onpagehide=()=>save()
 setInterval(hud,400);setInterval(()=>save(),10000)
 let last=performance.now()

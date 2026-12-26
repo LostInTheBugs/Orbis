@@ -4,17 +4,17 @@ const {randomBytes} = require('node:crypto')
 const {execFile} = require('node:child_process')
 const run = require('node:util').promisify(execFile)
 const release = require('./version.json')
-const defaults = {name:'Belle-Rive', capacity:16, persistent:false, interval:30}
+const defaults = {name:'Belle-Rive', capacity:16, persistent:false, interval:30,mode:'private'}
 const archivePattern = /^\d{13}-(auto|manuel|avant)-[a-f0-9]{8}\.json$/
 
 function settings(input) {
-  const {name, capacity, persistent, interval} = input || {}
-  if(typeof name!=='string'|| !name.trim() ||name.length>36 ||
+  const {name, capacity, persistent, interval, mode='private'} = input || {}
+  if(!['standalone','private','public'].includes(mode)||typeof name!=='string'|| !name.trim() ||name.length>36 ||
     !Number.isInteger(capacity)||capacity<1||capacity>16||
     typeof persistent!=='boolean'||![0,15,30,60,360].includes(interval)) {
     throw new Error('Paramètres invalides.')
   }
-  return {name:name.trim(),capacity,persistent,interval}
+  return {name:name.trim(),capacity,persistent,interval,mode}
 }
 
 function write(file, value) {
