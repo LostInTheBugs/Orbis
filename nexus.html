@@ -64,32 +64,41 @@ footer{padding:0 0 30px}
 #created input{font-family:monospace}
 #communityView .grid:first-child{grid-template-columns:1fr 1.15fr}
 @media(max-width:850px){#communityView .grid:first-child{grid-template-columns:1fr}}
+
+.nexus .worldOnly,.monde .serverOnly{display:none!important}
+.monde header{background:#304964}
+.monde .primary{background:#304964;border-color:#304964}
+.monde .grid,.nexus #overviewView>.grid:first-of-type{grid-template-columns:1fr}
+.nexus .grid:has(.island){grid-template-columns:1fr}
+#created input{font-family:monospace}
+#brand{font-size:21px}
+@media(max-width:600px){nav{height:auto;min-height:74px;padding-block:10px}#brand{font-size:18px}}
 </style>
 </head>
-<body>
+<body class="__SCOPE__">
 <header><nav><strong id="brand">Orbis Nexus</strong><span id="status">Connexion…</span></nav></header>
 <main>
-<div class="intro row"><div><small>Administration du monde</small><h1 id="title">Mon serveur</h1></div>
-<div class="actions" id="actions" hidden><button onclick="Worlds.open()">Créer un monde</button><a href="/atlas" target="_blank" rel="noreferrer">Atlas ↗</a><button onclick="switchView(true);$('inviteRole').focus()">Inviter</button><a id="join" target="_blank" rel="noreferrer" class="primary">Jouer ↗</a></div></div>
+<div class="intro row"><div><small>Administration <span id="scopeLabel"></span></small><h1 id="title">Mon serveur</h1></div>
+<div class="actions" id="actions" hidden><button class="worldOnly" onclick="Worlds.open()">Créer un monde</button><a class="serverOnly" href="/atlas" target="_blank" rel="noreferrer">Atlas ↗</a><button onclick="switchView(true);$('inviteRole').focus()">Inviter</button><a id="join" target="_blank" rel="noreferrer" class="primary">Jouer ↗</a></div></div>
 <form id="unlock" method="post" hidden>
-<section><h2>Accès de l’hébergeur</h2>
-<p>Utilise la clé Nexus du serveur. Elle reste en mémoire jusqu’à la fermeture ou au rechargement de cet onglet.</p>
+<section><h2 id="gate"></h2>
+<p>Utilise la clé correspondant à cet espace. Elle reste en mémoire jusqu’à la fermeture ou au rechargement de cet onglet.</p>
 <label>Clé d’administration<input id="secret" type="password" required autocomplete="off" maxlength="64" pattern="[a-f0-9]{64}"></label>
 <button class="primary">Ouvrir Nexus</button> <a href="/">Accueil</a></section></form>
 <div role="alert" id="warning"></div>
 <div id="dashboard" hidden>
 <div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
 <div id="overviewView">
-<section><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse du serveur<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
+<section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
 <div class="grid">
-<section class="island"><canvas id="world" width="640" height="360" aria-label="Vue en direct du village"></canvas>
+<section class="island worldOnly"><canvas id="world" width="640" height="360" aria-label="Vue en direct du village"></canvas>
 <div class="stats">
 <div><b id="day"></b><span>Jour</span></div>
 <div><b id="people"></b><span>Habitants</span></div>
 <div><b id="food"></b><span>Vivres</span></div>
 <div><b id="wood"></b><span>Bois</span></div>
 </div></section>
-<section>
+<section class="serverOnly">
 <h2>Réglages du serveur</h2>
 <form id="settings">
 <label>Nom du serveur<input id="name" required maxlength="36"></label>
@@ -109,7 +118,7 @@ footer{padding:0 0 30px}
 <p class="muted">Une archive couvre toutes les îles. Le serveur enregistre la partie toutes les cinq secondes. Il conserve les 24 dernières archives automatiques et toutes les copies manuelles.</p>
 <div id="archives"></div>
 </section>
-<section>
+<section class="serverOnly">
 <h2>Mises à jour</h2>
 <strong id="version"></strong>
 <p class="muted" id="format"></p>
@@ -121,12 +130,12 @@ footer{padding:0 0 30px}
 </div>
 <div id="communityView" hidden>
 <div class="grid">
-<section>
+<section class="serverOnly">
 <h2>Accès au village</h2>
 <label>Mode réseau<select id="mode">
 <option value="standalone">Autonome · sur ce PC</option>
 <option value="private">Privé · liste blanche</option>
-<option value="public">Public · inscription ouverte</option>
+<option value="public">Public · sur invitation</option>
 </select></label>
 <p id="modeHelp" class="muted"></p>
 <button class="primary" id="setMode">Appliquer le mode</button>
@@ -140,14 +149,14 @@ footer{padding:0 0 30px}
 <label>Validité<select id="hours"><option value="1">1 heure</option><option value="24" selected>24 heures</option><option value="168">7 jours</option></select></label></div>
 <button class="primary" id="issue">Créer une invitation</button>
 <div id="created" hidden>
-<label>Lien à usage unique<input readonly id="ticketUrl" onclick="this.select()"></label>
+<label>Code à usage unique<input readonly id="ticketCode" onclick="this.select()"></label><label>Lien à usage unique<input readonly id="ticketUrl" onclick="this.select()"></label>
 <button onclick="invite()">Copier le lien</button>
 </div>
-<p class="muted">Un lien par nouveau compte. Copie-le dès sa création. L’inscription ajoute le compte à la liste blanche.</p>
+<p class="muted">Autant de codes que nécessaire, un seul compte par code. Copie-le dès sa création. L’inscription ajoute le compte à la liste blanche.</p>
 <div id="tickets"></div>
 </section>
 </div>
-<section style="margin-bottom:20px">
+<section class="serverOnly" style="margin-bottom:20px">
 <div class="row"><h2>Publication dans Atlas</h2><a href="/atlas" target="_blank" rel="noreferrer">Explorer les mondes ↗</a></div>
 <p class="muted" id="atlasHint"></p>
 <form id="atlasForm" hidden>
@@ -157,14 +166,14 @@ footer{padding:0 0 30px}
 </form>
 <div id="atlasTargets"></div>
 </section>
-<section style="margin-bottom:20px">
+<section class="worldOnly" style="margin-bottom:20px">
 <h2>Comptes et liste blanche</h2>
-<p class="muted">Les visiteurs observent. Dans l’archipel, chaque joueur construit et contrôle le temps sur sa propre île. Les modérateurs peuvent bannir les rôles inférieurs. Les administrateurs gèrent aussi leurs rôles et leur accès privé. Seul l’hébergeur contrôle Nexus.</p>
+<p class="muted">Les joueurs construisent sur leur île. Les modérateurs peuvent bannir les rôles inférieurs. La clé du monde permet de nommer un administrateur du monde.</p>
 <div id="userList"></div>
 </section>
 <section style="margin-bottom:20px"><h2>Journal d’activité</h2><div id="events"></div></section>
 </div>
-<footer class="muted">Ce lien est réservé à l’hébergeur. Utilise « Inviter » pour partager le jeu.</footer>
+<footer class="muted">Cet espace est confidentiel. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
 <script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script>
@@ -172,11 +181,16 @@ footer{padding:0 0 30px}
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
 let S,water=0,revision=-1,archiveList='',timer,serial=0,shown=0
+const isWorld='__SCOPE__'==='monde'
+const endpoint='/__SCOPE__'
+$('scopeLabel').textContent=isWorld?'du monde':'du serveur'
+$('brand').textContent=document.title=isWorld?'Orbis · Monde':'Orbis · Nexus'
+$('gate').textContent=isWorld?'Administration du monde':'Administration du serveur'
 const publicSite='__ONLINE__'==='yes'
 let token=publicSite?'':location.hash.slice(1)
-if(publicSite){
+if(publicSite||!token){
   $('unlock').hidden=false
-  $('check').hidden=true
+  $('check').hidden=publicSite
   $('release').textContent='Installation Linux · les versions sont déployées par l’hébergeur depuis le dépôt ou une archive. Le service ne conserve aucun identifiant GitHub.'
   $('status').textContent='Accès protégé'
   $('unlock').onsubmit=async e=>{
@@ -204,7 +218,7 @@ function describeMode(){
   $('modeHelp').textContent={
     standalone:'Seuls les comptes autorisés depuis la machine hôte peuvent rejoindre le village.',
     private:'Seuls les comptes de la liste blanche peuvent se connecter. Une invitation donne accès à un nouveau joueur.',
-    public:'Toute personne peut s’inscrire. En archipel, chaque joueur construit sur son île. Les comptes existants non bannis conservent leur rôle, même hors liste blanche.'
+    public:'Le serveur peut être publié dans Atlas. Un code reste obligatoire pour créer un compte. Les comptes existants non bannis conservent leur rôle, même hors liste blanche.'
   }[$('mode').value]
 }
 $('mode').onchange=describeMode
@@ -219,16 +233,16 @@ $('issue').onclick=async()=>{
   await request('issue',{role:$('inviteRole').value,hours:Number($('hours').value)})
   $('issue').disabled=false
 }
-function showAccess({nodeId,users,tickets,log},connected){
+function showAccess({nodeId,users,tickets,log},connected,role){
   $('nodeId').textContent=nodeId
   const key=JSON.stringify([users,connected,tickets])
   if(key!==membersShown){
     membersShown=key
-    memberList($('userList'),users,null,change=>request('change',change,'Compte mis à jour'),connected)
+    memberList($('userList'),users,role,change=>request('change',change,'Compte mis à jour'),connected)
     $('tickets').replaceChildren()
     if(lastTicket&&!tickets.some(t=>t.id===lastTicket)){
       $('created').hidden=true
-      $('ticketUrl').value=''
+      $('ticketUrl').value=$('ticketCode').value=''
     }
     for(const t of tickets){
       const row=element('div')
@@ -268,7 +282,7 @@ function list(ids){
     action.onclick=()=>{
       if(confirm('Restaurer cette archive du '+title+' ? Le village actuel sera archivé avant son remplacement.'))request('restore',{id},'Village restauré')
     }
-    row.append(action)
+    if(isWorld)row.append(action)
     $('archives').append(row)
   }
 }
@@ -321,15 +335,16 @@ function show(data){
   $('adminRate').onchange=()=>request('setRate',{rate:Number($('adminRate').value)})
   $('pauseIsland').textContent=data.rate?'Mettre en pause':'Reprendre'
   $('pauseIsland').onclick=()=>request('setRate',{rate:data.rate?0:1})
-  const first=!S
+  const first=!latestConfig
   const {config,players,day,world,rate,release}=data
   if(first||latestConfig.mode!==config.mode){
     $('mode').value=config.mode
     describeMode()
   }
   latestConfig=config
-  showAccess(data.access,data.connected)
-  showAtlas(data)
+  showAccess(data.access,data.connected,data.actorRole)
+  if(!isWorld)showAtlas(data)
+  if(isWorld){
   S=world
   if(revision!==data.revision){
     revision=data.revision
@@ -337,12 +352,15 @@ function show(data){
   }
   water=S.time
   draw()
+  }
   $('dashboard').hidden=$('actions').hidden=false
   $('title').textContent=config.name
   $('join').href=data.invite
+  if(isWorld){
   $('day').textContent=day+' · '+Aetas.ages[S.aetas.age].name+' · '+Natura.seasons[Natura.season(S)]
   for(const k of ['people','food','wood'])$(k).textContent=k==='people'?S.people.length:S[k]
   $('status').textContent=players+'/'+config.capacity+' en ligne · '+(!rate?'Pause':data.idleSlow?'Un jour en 30 min':players||config.persistent?'Vitesse ×'+rate:'En veille')
+  }else $('status').textContent=players+'/'+config.capacity+' en ligne · v'+release.version
   $('warning').textContent=data.savingError?'Échec de la sauvegarde sur disque.':data.archiveError?'Échec de l’archivage automatique.':''
   $('version').textContent='Orbis Nexus '+release.version
   $('format').textContent='Protocole '+release.protocol+' · Sauvegarde '+release.saveFormat
@@ -355,12 +373,12 @@ function show(data){
 async function request(action,extra={},success){
   const id=++serial
   try{
-    const res=await fetch('/nexus',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,isle:picked,...extra})})
-    if(publicSite&&res.status===403){
+    const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,isle:picked,...extra})})
+    if(res.status===403){
       token=''
       $('unlock').hidden=false
       $('actions').hidden=$('dashboard').hidden=true
-      $('warning').textContent='Clé refusée. Vérifie la clé Nexus de ce serveur.'
+      $('warning').textContent='Clé refusée. Vérifie les droits de cet espace.'
       return
     }
     if(res.status===403)throw Error('Ouvre le lien administrateur affiché dans la fenêtre du serveur.')
@@ -375,6 +393,7 @@ async function request(action,extra={},success){
       lastTicket=data.ticketId
       $('created').hidden=false
       $('ticketUrl').value=data.link
+      $('ticketCode').value=data.link.split('#')[1]
       await request('status')
       return
     }
@@ -403,7 +422,13 @@ $('check').onclick=async()=>{
   $('check').disabled=false
 }
 window.onhashchange=()=>location.reload()
-if(!publicSite)request('status')
+if(token)request('status')
+else if(isWorld){
+  fetch('/info').then(r=>r.json()).then(info=>{
+   const session=sessionStorage.getItem('orbis-session-'+info.nodeId)
+   if(session&&!token){token=session;request('status')}
+  }).catch(()=>{})
+}
 setInterval(()=>{if(token)request('status')},3000)
 </script>
 </body></html>

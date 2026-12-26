@@ -13,6 +13,8 @@ function internet(folder,address,publicOrigin,metadata){
   const url=origin(publicOrigin)
   if(!url.startsWith('https://')||address!=='127.0.0.1')throw Error('Mode Internet · HTTPS public et écoute locale 127.0.0.1 requis.')
   const adminKey=secret(folder,'nexus')
+  const worldKey=secret(folder,'monde')
+  if(worldKey===adminKey)throw Error('Les clés du serveur et du monde doivent être distinctes.')
   const key=secret(folder,'atlas')
   const directory=directoryHandler({key,localEntry:()=>({...metadata(),url})})
   const home=fs.readFileSync(path.join(__dirname,'home.html'))
@@ -33,6 +35,6 @@ function internet(folder,address,publicOrigin,metadata){
     }
     return false
   }
-  return {url,adminKey,serve}
+  return {url,adminKey,worldKey,serve}
 }
 module.exports={internet}

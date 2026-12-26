@@ -4,20 +4,22 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
-## Feuille de route · Séparer l’administration de l’application et des mondes
+## Orbis 0.14.0 · Installation, administrations et invitations
 
-Cette évolution est prévue après Anima. La version 0.13.0 conserve le fonctionnement actuel de Nexus.
+**Solo** · Ouvrir index.html dans un navigateur. Aucun compte requis.
 
-| Espace prévu | Périmètre | Exemples de commandes |
-|---|---|---|
-| Administration de l’application | Instance du serveur | État du service, mises à jour, capacité, réseau, annuaire des serveurs |
-| Administration du monde | Monde désigné, qui peut comprendre plusieurs îles | Règles de simulation, temps, événements, modération du monde |
+**Windows x64** · Extraire tout le paquet portable, puis ouvrir Jouer-ensemble.cmd. Node.js est inclus dans ce paquet. Avec les sources Git uniquement, installer Node.js 22 ou plus récent. Sous Linux ou macOS, lancer `node launcher.cjs`. Choisir son PC ou son réseau local. Au premier lancement, ouvrir le lien d’inscription affiché dans le terminal. Ce lien crée un joueur et expire après une heure. Les deux liens d’administration sont personnels et changent au redémarrage. Pour mettre à jour le paquet, arrêter le serveur, sauvegarder .orbis, puis extraire les nouveaux fichiers au même endroit en conservant .orbis.
 
-Les deux rôles sont indépendants et cumulables. Administrer un serveur ne confère aucun mandat sur les mondes qu’il héberge. Administrer un monde ne donne accès ni aux réglages de l’application ni aux autres mondes. Le propriétaire d’une île reste un joueur.
+**Serveur Internet** · Consulter le [guide Linux et Nginx](deploy/README.md). Le serveur héberge actuellement un seul monde, avec plusieurs îles en mode Internet.
 
-Pour la mise en œuvre, prévoir deux pages et des autorisations contrôlées côté serveur pour chaque opération, y compris les routes existantes. Identifier séparément le serveur, le monde et l’île. L’attribution des mandats relève de la gouvernance du monde. Une clé technique du serveur ne doit pas permettre de s’attribuer un mandat. Distinguer les sauvegardes techniques des restaurations qui modifient la partie. Avant la migration, définir explicitement les responsables de chaque monde.
+| Espace | Autorisations |
+|---|---|
+| /nexus · Serveur | Réglages techniques, réseau, Atlas, mises à jour et archives |
+| /monde · Monde | Temps, génération, restauration, gestion des joueurs et modération |
 
-Tester les refus par appel direct, la révocation d’un mandat, le cumul des deux rôles et l’isolation de deux mondes sur la même instance. Dans un réseau fédéré, les autres nœuds doivent pouvoir refuser une décision de simulation non autorisée, même si elle provient de l’hébergeur.
+Les clés sont distinctes. Les deux espaces permettent de créer des invitations sans plafond de création via **Communauté et accès**. La clé du monde permet de déléguer l’administration à un compte via le rôle **Admin du monde**. Ce rôle n’accorde aucun accès à la gestion du serveur. L’isolation est applicative, une personne disposant d’un accès système complet peut lire les deux clés.
+
+Une invitation est obligatoire pour toute inscription, y compris en mode public. Les comptes existants peuvent se connecter sans code. Dans **Coop → Mon profil · Invitations**, chaque joueur ou modérateur trouve un code personnel permanent et son solde. Il permet dix inscriptions réussies au total sur ce serveur. Les visiteurs ne parrainent pas de joueurs. Les codes administratifs sont à usage unique. Les limites de capacité des comptes et des connexions restent distinctes des invitations.
 
 ## Anima 0.13.0
 
@@ -36,7 +38,7 @@ Clique sur **Natura** en haut à droite pour consulter la saison et les événem
 - Clique sur un troupeau pour repérer un cerf, un mouflon sauvage ou un animal domestiqué. Les petits naissent au printemps dans la nature.
 - Au stade Village, construis une **bergerie** pour 16 bois et 2 pierres. Le berger domestique deux mouflons et récolte du lait. Dès le Bourg, la **pépinière** coûte 14 bois et 2 pierres. Le forestier aide les arbres à repousser. Après cinq coupes ou dix extractions, les ressources se renouvellent plus lentement.
 - Dès le jour 12, tous les six jours, une famille peut construire une maison en lisière de forêt pour 12 bois si elle trouve une parcelle. Il faut 15 habitants, 60 bois en réserve et 70 % de bonheur. Le hameau peut atteindre trois maisons. Les installations sont activées par défaut et peuvent être suspendues dans Natura.
-- Sur une île visitée, les commandes d’aménagement et d’installation sont désactivées. Le contrôle du temps multijoueur reste réservé à Nexus.
+- Sur une île visitée, les commandes d’aménagement et d’installation sont désactivées. Le contrôle du temps multijoueur reste réservé à l’administration du monde.
 
 ![Le carnet Natura en automne](Natura.png)
 
@@ -80,14 +82,14 @@ Sur le serveur Internet, les deux partenaires doivent avoir un chantier naval po
 
 ## Archipelago 0.9.0
 
-Sur le serveur Internet, chaque compte dispose d’une île avec son propre terrain, ses habitants, ses ressources et son horloge. Les inscriptions publiques donnent le rôle de joueur sur son territoire. Une invitation en lecture seule ou un déclassement en visiteur désactive la construction et le contrôle du temps. Le mode réseau local classique conserve le village coopératif partagé.
+Sur le serveur Internet, chaque compte dispose d’une île avec son propre terrain, ses habitants, ses ressources et son horloge. Le rôle dépend du code utilisé. Une invitation en lecture seule ou un déclassement en visiteur désactive la construction et le contrôle du temps. Le mode réseau local classique conserve le village coopératif partagé.
 
 ![Carte de trois îles sur le serveur de test](Archipelago.png)
 
 - Dans **Archipel**, clique sur une île ou choisis une destination puis **Naviguer**. Dézoomer au-delà du niveau minimum ouvre également la carte. Les boutons + et − changent son échelle. **Mon île** te ramène chez toi.
 - Les îles sont visitables en lecture seule par les membres du serveur. Le bateau représente la traversée entre deux destinations. Les lieux restent fixes sur la carte commune. Les visites sont distinctes des voyages marchands de Maris.
 - À la première migration, le village existant devient le port de Belle-Rive. Les anciens comptes visiteurs issus des inscriptions libres, hors liste blanche et non bannis, deviennent joueurs sur leur île. Les comptes invités conservent leur rôle. Limite de 64 comptes par archipel pour cette version, avec 16 connexions simultanées par défaut.
-- Dans Nexus, choisir le territoire pour le surveiller, le mettre en pause ou le régénérer. La régénération demande que personne ne soit sur cette île. Une restauration concerne tout l’archipel et demande que tout le monde soit déconnecté. Une archive antérieure à la création d’une île laisse cette dernière intacte.
+- Dans /monde, choisir le territoire pour le surveiller, le mettre en pause ou le régénérer. La régénération demande que personne ne soit sur cette île. Une restauration concerne tout l’archipel et demande que tout le monde soit déconnecté. Une archive antérieure à la création d’une île laisse cette dernière intacte.
 - Le serveur utilise le protocole 4 et le format de sauvegarde 3. Les anciens formats 1 et 2 restent lisibles. Recharger les pages et se reconnecter après la migration.
 
 
@@ -129,7 +131,7 @@ Dans **Terra**, choisissez une petite île, une grande île, un archipel ou un c
 ![Choix du monde et aperçu de l’archipel](Terra.png)
 
 - **En solo**, le menu Belle-Rive permet de revenir au monde précédent. Une seule partie précédente est conservée par navigateur et par adresse.
-- **Sur un serveur**, l’hébergeur choisit **Créer un monde** dans Nexus après déconnexion des joueurs. Une archive est créée avant le changement. Les comptes et les réglages sont conservés. Les joueurs peuvent consulter la graine dans Terra.
+- **Sur un serveur**, l’administrateur du monde choisit **Créer un monde** dans /monde après déconnexion des joueurs. Une archive est créée avant le changement. Les comptes et les réglages sont conservés. Les joueurs peuvent consulter la graine dans Terra.
 - **Observer** indique la fertilité du sol. Un champ donne de 2 à 4 vivres par récolte. La pluie raccourcit le délai de repousse. La neige et les collines ralentissent les habitants. Les sommets sont infranchissables. Cliquez sur l’heure pour consulter la météo du lendemain.
 - **Retirer** sur un rocher rapporte trois pierres. **Terre** en consomme une en eau profonde. Reliez les îlots au village pour y construire. Utilisez la molette ou pincez la carte sur écran tactile pour zoomer.
 
@@ -145,7 +147,7 @@ Le fichier conserve son nom d’origine pour que les joueurs puissent rouvrir le
 
 ## Coopération sur réseau local
 
-Deux personnes peuvent gérer le même village. Chacune dispose de sa caméra et voit le curseur de l’autre. Les matériaux et les constructions sont partagés. En multijoueur, seul l’administrateur règle la vitesse et la pause dans Nexus, y compris sur les îles personnelles.
+Deux personnes peuvent gérer le même village. Chacune dispose de sa caméra et voit le curseur de l’autre. Les matériaux et les constructions sont partagés. En multijoueur, seul l’administrateur règle la vitesse et la pause dans /monde, y compris sur les îles personnelles.
 
 ### Sous Windows
 
@@ -180,7 +182,7 @@ Depuis **Jouer-ensemble.cmd**, ouvrir l’adresse Atlas affichée au démarrage 
 
 1. Lancer **Lancer-Atlas.cmd** et choisir l’interface réseau. Autre possibilité, exécuter `node atlas.cjs` (par défaut sur `127.0.0.1:8790`, variables `ATLAS_HOST` et `ATLAS_PORT`). Pour HTTPS, fournir `ATLAS_TLS_CERT` et `ATLAS_TLS_KEY`. Utiliser HTTP uniquement sur un réseau de confiance.
 2. Partager l’adresse de consultation avec les joueurs. Le second lien contient une clé de publication commune à l’annuaire. Le réserver aux hébergeurs de confiance. La clé est dans `.orbis-atlas/publication.key`. Les annonces actives sont en mémoire et reviennent après redémarrage lors de la prochaine actualisation.
-3. Dans **Nexus → Communauté et accès**, passer en mode public uniquement pour ouvrir les inscriptions. La publication est un choix distinct. Renseigner une adresse de jeu accessible aux joueurs et le lien de publication Atlas. Répéter pour chaque annuaire souhaité (six maximum). Les adresses de bouclage ne fonctionnent que sur le même PC. Les secrets des annonces sont stockés dans `.orbis/atlas.json`. Protéger ces deux dossiers.
+3. Dans **Nexus → Communauté et accès**, passer en mode public pour permettre la publication. La publication est un choix distinct. Renseigner une adresse de jeu accessible aux joueurs et le lien de publication Atlas. Répéter pour chaque annuaire souhaité (six maximum). Les adresses de bouclage ne fonctionnent que sur le même PC. Les secrets des annonces sont stockés dans `.orbis/atlas.json`. Protéger ces deux dossiers.
 4. Le serveur envoie une annonce toutes les 30 secondes. Elle contient uniquement le nom, l’adresse, la version, le protocole, l’identifiant du nœud et les compteurs. Après 90 secondes sans nouvelles, Atlas marque le monde hors ligne. Après trois minutes, il l’oublie.
 5. Pour arrêter le partage, retirer chaque annonce ou choisir le mode privé ou autonome. Nexus demande alors le retrait aux annuaires. Si un annuaire reste injoignable, la fiche expire. Repasser en public ne réactive pas les anciennes annonces supprimées.
 
@@ -198,11 +200,11 @@ Le serveur démarre en **privé** lors de la première utilisation ou de la migr
 | --- | --- |
 | Autonome | Comptes de la liste blanche sur la machine hôte uniquement |
 | Privé | Comptes de la liste blanche sur le réseau choisi |
-| Public | Inscription ouverte aux visiteurs sur le réseau local et aux propriétaires dans l’archipel Internet. Les comptes existants non bannis gardent leur rôle, même hors liste blanche. |
+| Public | Inscription sur invitation. Les comptes existants non bannis gardent leur rôle, même hors liste blanche. |
 
 Le mode public seul ne référence pas le serveur dans un annuaire. Les modes règlent l’admission au village et ne changent pas l’interface réseau choisie au lancement.
 
-Chaque invitation donne un rôle de joueur ou de visiteur et ajoute le nouveau compte à la liste blanche. Le lien est à usage unique et reste valable 1 heure, 24 heures ou 7 jours. Il est révocable avant utilisation. Après inscription, gérer le compte lui-même. Retirer un compte de la liste blanche le prive des modes privé et autonome. Bannir un compte ferme sa session dans tous les modes. Le bannissement porte sur le compte, pas sur la personne.
+Chaque invitation administrative donne un rôle de joueur ou de visiteur et ajoute le nouveau compte à la liste blanche. Le lien est à usage unique et reste valable 1 heure, 24 heures ou 7 jours. Il est révocable avant utilisation. Après inscription, gérer le compte lui-même. Retirer un compte de la liste blanche le prive des modes privé et autonome. Bannir un compte ferme sa session dans tous les modes. Le bannissement porte sur le compte, pas sur la personne.
 
 | Rôle | Droits |
 | --- | --- |
@@ -211,7 +213,7 @@ Chaque invitation donne un rôle de joueur ou de visiteur et ajoute le nouveau c
 | Modérateur | Droits du joueur et gestion des bannissements des joueurs et visiteurs |
 | Administrateur | Droits du modérateur et gestion des rôles, de la liste blanche et des bannissements des comptes de rang inférieur |
 
-Le menu **Coop** donne accès à la déconnexion et à la modération selon le rôle. Seul l’hébergeur disposant du lien Nexus local peut nommer des administrateurs, modifier les paramètres du serveur, créer des invitations et restaurer le monde.
+Le menu **Coop** donne accès à la déconnexion et à la modération selon le rôle. Seule la clé du monde peut nommer des administrateurs du monde.
 
 ![Création d’un compte](Connexion.png)
 

@@ -69,5 +69,9 @@ curl -fsS --retry 8 --retry-connrefused --retry-delay 1 --max-time 3 http://127.
     grep -F "name=\"orbis-version\" content=\"$version\"" >/dev/null
 curl -fsS http://127.0.0.1:8787/info >/dev/null
 curl -fsS http://127.0.0.1:8787/v1/servers >/dev/null
+for page in nexus monde; do
+    curl -fsS "http://127.0.0.1:8787/$page" >/dev/null
+done
 trap - ERR
 echo "Orbis $version prêt sur 127.0.0.1:8787. Vérifier le vhost Nginx avant publication."
+echo "Accès distincts /nexus et /monde. Clés privées dans $state/nexus.key et $state/monde.key."

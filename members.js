@@ -1,5 +1,5 @@
 const rolesUI = ['visitor','player','moderator','admin']
-const titlesUI = ['Visiteur','Joueur','Modérateur','Administrateur']
+const titlesUI = ['Visiteur','Joueur','Modérateur','Admin du monde']
 const roleLabel=role=>titlesUI[rolesUI.indexOf(role)]
 function element(tag,text){
   const node=document.createElement(tag)

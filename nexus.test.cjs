@@ -13,8 +13,8 @@ function temp(t){
 }
 
 test('Comparaison numérique et compatibilité des versions',()=>{
-  const latest={version:'0.14.0',protocol:4,saveFormat:3}
-  assert.deepEqual(compare(latest),{version:'0.14.0',newer:true,compatible:true})
+  const latest={version:'0.15.0',protocol:4,saveFormat:3}
+  assert.deepEqual(compare(latest),{version:'0.15.0',newer:true,compatible:true})
   assert.equal(compare({...latest,version:'0.2.9'}).newer,false)
   assert.equal(compare({...latest,protocol:5}).compatible,false)
   assert.throws(()=>compare({version:'latest'}))
@@ -42,7 +42,10 @@ test('Administration locale, persistance, archivage et restauration',async t=>{
     method:'POST',headers:{Authorization:'Bearer '+link.split('#')[1],'Content-Type':'application/json'},
     body:JSON.stringify(body)
   })
-  const admin=async(action,options={})=>(await send('/nexus',{action,...options})).json()
+  const admin=async(action,options={})=>{
+    const route=action==='config'?'nexus':'monde'
+    return (await send('/'+route,{action,...options},server[route])).json()
+  }
   async function play(client,actions=[]){
     const {link}=await admin('issue',{role:'player',hours:24})
     const {token}=await (await send('/auth',{action:'register',name:'Nom'+client,password:'pass-test-only',invite:link.split('#')[1]},server.invite)).json()

@@ -15,7 +15,7 @@ const {once}=require('node:events')
     const pages=[a,b]
     const nexus=await browser.newPage()
     nexus.on('pageerror',e=>errors.push(e.message))
-    await nexus.goto(server.nexus)
+    await nexus.goto(server.monde)
     await nexus.locator('#communityTab').click()
     const links=[]
     for(let i=0;i<2;i++){

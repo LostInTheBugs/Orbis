@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.13.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.14.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -159,6 +159,7 @@ button:disabled{opacity:.55;cursor:default}
 #lifeNav{justify-content:space-between}
 #lifeNav #trace{background:#29614e;color:#fff1c7;border-color:#153c34}
 @media(max-width:500px){#animaTop{padding:12px;gap:9px}#animaTop canvas{width:56px}#anima h2{font-size:20px}#animaTop small{font-size:10px}#animaInfo{padding:12px}#anima button{font-size:12px;padding:7px}#traits span{font-size:12px;padding:4px 6px}}
+#panel #myCode{user-select:text;display:block;width:100%;font:13px monospace;padding:8px;background:#fff9e6;border:1px solid #af8242;border-radius:6px;color:inherit}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
@@ -222,6 +223,7 @@ button:disabled{opacity:.55;cursor:default}
 <form id="authForm" hidden>
 <label>Pseudo<input autocomplete="username" id="nickname" minlength="2" maxlength="24" required></label>
 <label>Mot de passe<input autocomplete="current-password" type="password" id="pass" minlength="12" maxlength="128" required placeholder="12 caractères minimum"></label>
+<label>Code d’invitation <small>Inscription</small><input id="inviteCode" maxlength="256" placeholder="Code ou lien reçu" autocomplete="off" spellcheck="false"></label>
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
@@ -2019,7 +2021,7 @@ const Worlds=(()=>{
 
 </script><script>
 const rolesUI = ['visitor','player','moderator','admin']
-const titlesUI = ['Visiteur','Joueur','Modérateur','Administrateur']
+const titlesUI = ['Visiteur','Joueur','Modérateur','Admin du monde']
 const roleLabel=role=>titlesUI[rolesUI.indexOf(role)]
 function element(tag,text){
   const node=document.createElement(tag)
@@ -2089,15 +2091,15 @@ const accounts=(()=>{
     const register=$('signup')
     $('villageName').textContent=info.name
     $('authError').textContent=message
-    const available=!!invite||info.mode==='public'
+    $('inviteCode').value=invite
     $('accessHint').textContent=!info.available?'Ce serveur est en mode autonome.':invite?
-      'Invitation individuelle · Choisis ton pseudo et un mot de passe réservé à ce village.':
-      available?(info.islands?'Crée ton compte pour recevoir ton île dans l’archipel.':'Les nouveaux comptes publics commencent comme visiteurs.'):'Nouveau joueur ? Demande un lien d’invitation à l’hébergeur.'
+      'Invitation reçue. Choisis un pseudo et un mot de passe réservé à ce village.':
+      'Un code est nécessaire pour créer un compte. Pour te connecter, laisse le code vide.'
     if(location.protocol==='http:'&&location.hostname!=='127.0.0.1'&&location.hostname!=='localhost'){
       $('accessHint').textContent+=' HTTP en clair. Utilise uniquement un réseau de confiance et un mot de passe dédié.'
     }
     form.hidden=!info.available
-    register.hidden=!available
+    register.hidden=!info.available
     $('signup').classList.toggle('on',!!invite)
     $('signin').classList.toggle('on',!invite)
     if(invite)form.append(register,$('signin'))
@@ -2107,15 +2109,21 @@ const accounts=(()=>{
     form.onsubmit=async e=>{
       e.preventDefault()
       const action=e.submitter===register?'register':'login'
+      const code=$('inviteCode').value.trim().split('#').at(-1)
+      if(action==='register'&&!code){
+        $('authError').textContent='Entre le code ou le lien reçu pour créer ton compte.'
+        $('inviteCode').focus()
+        return
+      }
       $('authError').textContent='Connexion…'
       $('signin').disabled=register.disabled=true
       try{
-        const result=await send('/auth',{action,name:$('nickname').value,password:$('pass').value,invite})
+        const result=await send('/auth',{action,name:$('nickname').value,password:$('pass').value,invite:action==='register'?code:''})
         if(result.error){$('authError').textContent=result.error;return}
         remember(result.token)
         user=result.user
         $('pass').value=''
-        invite=''
+        $('inviteCode').value=invite=''
         history.replaceState(null,'',location.pathname)
         $('login').close()
         begin()
@@ -2157,8 +2165,32 @@ const accounts=(()=>{
   }
   function help(){
     return '<p><b>'+user.name+' · '+roleLabel(user.role)+'</b></p>'+
+      '<button onclick="accounts.profile()">Mon profil · Invitations</button>'+
+      (user.role==='admin'?'<button onclick="location.href=\'/monde\'">Administrer le monde</button>':'')+
       (privileged()?'<button onclick="accounts.members()">Gérer les joueurs</button>':'')+
       '<button onclick="location.href=\'/atlas\'">Explorer Orbis Atlas</button><button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/solo\'">Retour en solo</button>'
+  }
+  async function profile(){
+    try{
+      const data=await send('/account',{action:'profile'})
+      if(!user||!data.user)return
+      closePanel()
+      const i=data.invitation
+      panel('Mon profil','<b>'+data.user.name+' · '+roleLabel(data.user.role)+'</b>'+
+        (i?'<p>Ton code personnel peut servir à dix personnes. Il reste <b>'+i.remaining+' invitation'+(i.remaining>1?'s':'')+'</b>.</p><input readonly id="myCode" aria-label="Mon code personnel"><button id="copyCode">Copier le code</button><button id="copyLink">Copier le lien</button><small id="copied"></small>':
+         data.user.role==='admin'?'<p>Crée tes invitations dans l’administration du monde.</p><button onclick="location.href=\'/monde\'">Administrer le monde</button>':'<p>Les invitations sont réservées aux joueurs.</p>'))
+      if(!i)return
+      $('myCode').value=i.code
+      $('myCode').onclick=()=>$('myCode').select()
+      for(const id of ['copyCode','copyLink']){
+        $(id).disabled=!i.remaining
+        $(id).onclick=async()=>{
+          const text=id==='copyCode'?i.code:location.origin+'/coop#'+i.code
+          try{await navigator.clipboard.writeText(text);$('copied').textContent='Copié !'}
+          catch{prompt('Copie ton invitation',text)}
+        }
+      }
+    }catch(error){toast(error.message)}
   }
   async function members(change){
     try{
@@ -2180,7 +2212,7 @@ const accounts=(()=>{
     closePanel()
     login('Session terminée. Reconnecte-toi ou contacte l’hébergeur.')
   }
-  return {init,help,logout,members,expired,setUser,get session(){return session},get user(){return user}}
+  return {init,help,profile,logout,members,expired,setUser,get session(){return session},get user(){return user}}
 })()
 
 </script><script>

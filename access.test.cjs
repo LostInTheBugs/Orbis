@@ -43,7 +43,7 @@ test('Invitations uniques, révocation, échéance et identité du nœud',async 
 test('Autonome, privé et public · liste blanche, bannissement et hiérarchie',async t=>{
   let mode='public'
   const a=access(temp(t),()=>mode,()=>{})
-  const auth=(name,action='register',local=false)=>a.auth({action,name,password},'local',local)
+  const auth=(name,action='register',local=false)=>a.auth({action,name,password,invite:action==='register'?a.issue('visitor',24).code:undefined},'local',local)
   const visitor=await auth('Rose')
   const mod=await auth('Hugo')
   const admin=await auth('Mina')
@@ -59,6 +59,7 @@ test('Autonome, privé et public · liste blanche, bannissement et hiérarchie',
   assert.ok(!a.resolve(visitor.token,false))
   assert.ok((await auth('Rose','login')).error)
   assert.ok(!update(mod,visitor.user.id,'banned',false).error)
+  a.change(null,change(visitor.user.id,'allowed',false))
   mode='private'
   a.prune()
   assert.ok((await auth('Rose','login')).error)
@@ -110,8 +111,8 @@ test('Migration 0.3 · conserver le village et les réglages, démarrer en priv�
   const server=host({folder:dir,port:0})
   await once(server,'listening')
   try{
-    const response=await fetch(server.nexus.split('#')[0],{method:'POST',
-      headers:{'Content-Type':'application/json',Authorization:'Bearer '+server.nexus.split('#')[1]},
+    const response=await fetch(server.monde.split('#')[0],{method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+server.monde.split('#')[1]},
       body:JSON.stringify({action:'status'})})
     const data=await response.json()
     assert.deepEqual(data.config,{...oldConfig,mode:'private'})

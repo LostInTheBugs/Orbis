@@ -99,7 +99,7 @@ test('Le serveur vérifie le palier, les droits et la découverte du récif',asy
  const folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'orbis-maris-'))
  const auth=require('./access.cjs').access(folder,()=> 'public',()=>{},Date.now,true)
  const credentials={name:'Alma',password:'essai-local-12345'}
- await auth.auth({...credentials,action:'register'},'local',false)
+ await auth.auth({...credentials,action:'register',invite:auth.issue('player',1).code},'local',false)
  const sea=archipelago(null,auth.report().users,true)
  const home=sea.all[1],g=home.game
  progress(g)

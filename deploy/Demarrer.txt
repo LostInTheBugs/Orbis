@@ -1,0 +1,24 @@
+ORBIS · WINDOWS 64 BITS
+
+Extrais tout le dossier Orbis dans tes Documents. Aucun logiciel à installer.
+
+SOLO
+Ouvre index.html. La partie est conservée dans ce navigateur.
+
+MULTIJOUEUR
+1. Ouvre Jouer-ensemble.cmd. Appuie sur Entrée pour jouer sur ce PC ou choisis
+   l’adresse de ton réseau local de confiance. Garde cette fenêtre ouverte.
+2. Ouvre le lien de première partie affiché dans la fenêtre. Il contient déjà
+   ton code à usage unique. Choisis un pseudo et un mot de passe de 12 caractères
+   minimum. Si tu as déjà un compte, connecte-toi sans code.
+3. Dans Coop → Mon profil · Invitations, copie ton lien pour inviter tes amis.
+   Le même code ouvre dix inscriptions. Le réseau local utilise HTTP en clair.
+   Réserve-le à un réseau de confiance et utilise un mot de passe dédié.
+4. Les deux liens privés d’administration sont distincts et changent au redémarrage.
+   Nexus gère le serveur. Monde gère les îles, les comptes et la simulation.
+   Chacun peut créer des invitations dans Communauté et accès.
+5. Pour arrêter le serveur, appuie sur Ctrl+C. Pour la mise à jour, sauvegarde
+   le dossier .orbis et garde-le dans le dossier du jeu avec les nouveaux fichiers.
+   Ne le partage jamais. Il contient les comptes, les sauvegardes et les secrets.
+
+Le dossier runtime contient Node.js et sa licence. Ne déplace pas ses fichiers.

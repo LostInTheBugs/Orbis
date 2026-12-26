@@ -48,12 +48,12 @@ dialog button{float:right;cursor:pointer;background:#ffcf71;color:inherit;border
 <figure><div class="land" role="img" aria-label="Illustration du village de Belle-Rive"></div>
 <figcaption><h2 id="name">Belle-Rive</h2><div class="stats" id="stats" aria-live="polite"></div></figcaption></figure>
 </section>
-<footer><span id="version">Orbis Online</span><a href="#heberger" id="guide">Héberger un monde</a><a href="/nexus">Administration</a></footer>
+<footer><span id="version">Orbis Online</span><a href="#heberger" id="guide">Héberger un monde</a><a href="/nexus">Admin serveur</a><a href="/monde">Admin monde</a></footer>
 </main>
 <dialog id="hosting"><form method="dialog"><button>Fermer ×</button></form>
 <h2>Héberger un monde</h2>
 <p>Avec une copie du projet Orbis et Node.js 22 ou plus récent, lance <b>Jouer-ensemble.cmd</b> sous Windows ou <b>node launcher.cjs</b> dans le dossier du jeu.</p>
-<p>Nexus te permet de choisir une carte, de créer des invitations et de garder le monde privé.</p>
+<p>Nexus gère le serveur. L’administration du monde gère la carte et la simulation. Les deux espaces permettent de créer des invitations.</p>
 <p>Pour ouvrir un serveur Internet, suis le guide de déploiement Linux du projet. Demande à l’hébergeur de cet Atlas un lien de publication pour rejoindre l’annuaire.</p>
 <a href="https://github.com/LostInTheBugs/Orbis" target="_blank" rel="noreferrer">Dépôt Orbis · accès requis ↗</a></dialog>
 <script>
@@ -65,7 +65,7 @@ async function update(){
   if(!res.ok)throw Error()
   const data=await res.json()
   el('status').classList.toggle('live',data.available)
-  el('status').textContent=!data.available?'Monde hors ligne':data.mode==='public'?'Monde public':'Sur invitation'
+  el('status').textContent=!data.available?'Monde hors ligne':data.mode==='public'?'Public · sur invitation':'Sur invitation'
   el('play').hidden=!data.available
   el('name').textContent=data.available?'Archipel de '+data.name:data.name
   el('version').textContent='Orbis Online'+(data.version?' · '+data.version:'')
@@ -74,7 +74,7 @@ async function update(){
    for(const label of [data.islands+' îles',data.population+' habitants',data.players+' / '+data.capacity+' en ligne']){
     const item=document.createElement('b');item.textContent=label;el('stats').append(item)
    }
-   el('intro').textContent=data.mode==='public'?'Bâtis ton village, suis tes familles au fil des générations et prends la mer pour visiter les îles des autres joueurs.':'Connecte-toi avec ton compte ou utilise une invitation de l’hébergeur pour découvrir ce village.'
+   el('intro').textContent=data.mode==='public'?'Connecte-toi ou crée ton compte avec un code d’invitation. Bâtis ton village et visite les autres îles.':'Connecte-toi avec ton compte ou utilise une invitation de l’hébergeur pour découvrir ce village.'
   }else el('intro').textContent='Tu peux toujours retrouver ton village en solo.'
  }catch{
   el('status').classList.remove('live');el('status').textContent='Serveur indisponible'

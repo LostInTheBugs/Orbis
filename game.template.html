@@ -159,6 +159,7 @@ button:disabled{opacity:.55;cursor:default}
 #lifeNav{justify-content:space-between}
 #lifeNav #trace{background:#29614e;color:#fff1c7;border-color:#153c34}
 @media(max-width:500px){#animaTop{padding:12px;gap:9px}#animaTop canvas{width:56px}#anima h2{font-size:20px}#animaTop small{font-size:10px}#animaInfo{padding:12px}#anima button{font-size:12px;padding:7px}#traits span{font-size:12px;padding:4px 6px}}
+#panel #myCode{user-select:text;display:block;width:100%;font:13px monospace;padding:8px;background:#fff9e6;border:1px solid #af8242;border-radius:6px;color:inherit}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
@@ -222,6 +223,7 @@ button:disabled{opacity:.55;cursor:default}
 <form id="authForm" hidden>
 <label>Pseudo<input autocomplete="username" id="nickname" minlength="2" maxlength="24" required></label>
 <label>Mot de passe<input autocomplete="current-password" type="password" id="pass" minlength="12" maxlength="128" required placeholder="12 caractères minimum"></label>
+<label>Code d’invitation <small>Inscription</small><input id="inviteCode" maxlength="256" placeholder="Code ou lien reçu" autocomplete="off" spellcheck="false"></label>
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>

@@ -23,15 +23,15 @@ const accounts=(()=>{
     const register=$('signup')
     $('villageName').textContent=info.name
     $('authError').textContent=message
-    const available=!!invite||info.mode==='public'
+    $('inviteCode').value=invite
     $('accessHint').textContent=!info.available?'Ce serveur est en mode autonome.':invite?
-      'Invitation individuelle · Choisis ton pseudo et un mot de passe réservé à ce village.':
-      available?(info.islands?'Crée ton compte pour recevoir ton île dans l’archipel.':'Les nouveaux comptes publics commencent comme visiteurs.'):'Nouveau joueur ? Demande un lien d’invitation à l’hébergeur.'
+      'Invitation reçue. Choisis un pseudo et un mot de passe réservé à ce village.':
+      'Un code est nécessaire pour créer un compte. Pour te connecter, laisse le code vide.'
     if(location.protocol==='http:'&&location.hostname!=='127.0.0.1'&&location.hostname!=='localhost'){
       $('accessHint').textContent+=' HTTP en clair. Utilise uniquement un réseau de confiance et un mot de passe dédié.'
     }
     form.hidden=!info.available
-    register.hidden=!available
+    register.hidden=!info.available
     $('signup').classList.toggle('on',!!invite)
     $('signin').classList.toggle('on',!invite)
     if(invite)form.append(register,$('signin'))
@@ -41,15 +41,21 @@ const accounts=(()=>{
     form.onsubmit=async e=>{
       e.preventDefault()
       const action=e.submitter===register?'register':'login'
+      const code=$('inviteCode').value.trim().split('#').at(-1)
+      if(action==='register'&&!code){
+        $('authError').textContent='Entre le code ou le lien reçu pour créer ton compte.'
+        $('inviteCode').focus()
+        return
+      }
       $('authError').textContent='Connexion…'
       $('signin').disabled=register.disabled=true
       try{
-        const result=await send('/auth',{action,name:$('nickname').value,password:$('pass').value,invite})
+        const result=await send('/auth',{action,name:$('nickname').value,password:$('pass').value,invite:action==='register'?code:''})
         if(result.error){$('authError').textContent=result.error;return}
         remember(result.token)
         user=result.user
         $('pass').value=''
-        invite=''
+        $('inviteCode').value=invite=''
         history.replaceState(null,'',location.pathname)
         $('login').close()
         begin()
@@ -91,8 +97,32 @@ const accounts=(()=>{
   }
   function help(){
     return '<p><b>'+user.name+' · '+roleLabel(user.role)+'</b></p>'+
+      '<button onclick="accounts.profile()">Mon profil · Invitations</button>'+
+      (user.role==='admin'?'<button onclick="location.href=\'/monde\'">Administrer le monde</button>':'')+
       (privileged()?'<button onclick="accounts.members()">Gérer les joueurs</button>':'')+
       '<button onclick="location.href=\'/atlas\'">Explorer Orbis Atlas</button><button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/solo\'">Retour en solo</button>'
+  }
+  async function profile(){
+    try{
+      const data=await send('/account',{action:'profile'})
+      if(!user||!data.user)return
+      closePanel()
+      const i=data.invitation
+      panel('Mon profil','<b>'+data.user.name+' · '+roleLabel(data.user.role)+'</b>'+
+        (i?'<p>Ton code personnel peut servir à dix personnes. Il reste <b>'+i.remaining+' invitation'+(i.remaining>1?'s':'')+'</b>.</p><input readonly id="myCode" aria-label="Mon code personnel"><button id="copyCode">Copier le code</button><button id="copyLink">Copier le lien</button><small id="copied"></small>':
+         data.user.role==='admin'?'<p>Crée tes invitations dans l’administration du monde.</p><button onclick="location.href=\'/monde\'">Administrer le monde</button>':'<p>Les invitations sont réservées aux joueurs.</p>'))
+      if(!i)return
+      $('myCode').value=i.code
+      $('myCode').onclick=()=>$('myCode').select()
+      for(const id of ['copyCode','copyLink']){
+        $(id).disabled=!i.remaining
+        $(id).onclick=async()=>{
+          const text=id==='copyCode'?i.code:location.origin+'/coop#'+i.code
+          try{await navigator.clipboard.writeText(text);$('copied').textContent='Copié !'}
+          catch{prompt('Copie ton invitation',text)}
+        }
+      }
+    }catch(error){toast(error.message)}
   }
   async function members(change){
     try{
@@ -114,5 +144,5 @@ const accounts=(()=>{
     closePanel()
     login('Session terminée. Reconnecte-toi ou contacte l’hébergeur.')
   }
-  return {init,help,logout,members,expired,setUser,get session(){return session},get user(){return user}}
+  return {init,help,profile,logout,members,expired,setUser,get session(){return session},get user(){return user}}
 })()

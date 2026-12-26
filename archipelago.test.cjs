@@ -28,20 +28,24 @@ test('Deux comptes 0.8, propriétés, visite, sauvegarde, Nexus et restauration'
   const legacy=store.archive(data,'manuel')
   const access=require('./access.cjs').access(folder,()=> 'public',()=>{})
   const auth=(name,action='login')=>({name,action,password:'Archipel-local-456'})
-  for(const n of ['Iris','Marc'])assert.equal((await access.auth(auth(n,'register'),'local',false)).user.role,'visitor')
+  for(const n of ['Iris','Marc'])assert.equal((await access.auth({...auth(n,'register'),invite:access.issue('visitor',1).code},'local',false)).user.role,'visitor')
+  const file=path.join(folder,'accounts.json')
+  const legacyAccounts=JSON.parse(fs.readFileSync(file))
+  for(const u of legacyAccounts.users)u.allowed=false
+  fs.writeFileSync(file,JSON.stringify(legacyAccounts))
   const start=async()=>{
     server=host({folder,port:0,publicOrigin:'https://isles.example'})
     await once(server,'listening')
     url='http://127.0.0.1:'+server.address().port
   }
   await start()
-  const key=fs.readFileSync(path.join(folder,'nexus.key'),'utf8').trim()
+  const key=fs.readFileSync(path.join(folder,'monde.key'),'utf8').trim()
   const post=async(route,body,token)=>{
     const res=await fetch(url+route,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)})
     assert.equal(res.status,200)
     return res.json()
   }
-  const admin=(action,body={})=>post('/nexus',{action,...body},key)
+  const admin=(action,body={})=>post('/monde',{action,...body},key)
   const login=async name=>(await post('/auth',auth(name))).token
   const sync=(token,options={})=>post('/sync',{actions:[],...options},token)
   const initial=await admin('status')

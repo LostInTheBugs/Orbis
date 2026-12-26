@@ -23,14 +23,16 @@ async function start(){
   if(!address)throw Error('Choix inconnu. Relance le jeu.')
   if(atlas)return require('./atlas.cjs').startDirectory(address)
   if(address!==local[0]&&!process.env.ORBIS_TLS_CERT)console.log('Attention · HTTP en clair. Réseau de confiance et mots de passe dédiés uniquement.')
-  const server=host({address})
+  const server=host({address,firstInvite:true})
   server.on('error',e=>{
     console.error(e.code==='EADDRINUSE'?'Le port 8787 est déjà utilisé. Ferme l’autre serveur Orbis puis réessaie.':e.message)
     process.exit(1)
   })
   server.on('listening',()=>{
     console.log('\nConnexion au village · compte requis\n\n'+server.invite+'\n')
+    if(server.firstInvite)console.log('Premiere partie · ouvre ce lien pour creer ton compte (1 heure)\n'+server.firstInvite+'\n')
     console.log('Orbis Nexus · lien administrateur à garder privé\n'+server.nexus+'\n')
+    console.log('Monde · lien distinct à confier au responsable du monde\n'+server.monde+'\n')
     console.log('Orbis Atlas · '+server.atlas)
     console.log('Garde la fenêtre ouverte. Ctrl+C pour sauvegarder et arrêter.')
   })

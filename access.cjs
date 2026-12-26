@@ -1,6 +1,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const {randomUUID, randomBytes, createHash, scrypt, timingSafeEqual} = require('node:crypto')
+const {randomUUID, randomBytes, createHash, createHmac, scrypt, timingSafeEqual} = require('node:crypto')
 const derive = require('node:util').promisify(scrypt)
 const roles = ['visitor','player','moderator','admin']
 const secret = () => randomBytes(32).toString('hex')
@@ -12,6 +12,12 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
   const file=path.join(folder,'accounts.json')
   let data=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):
     {nodeId:randomUUID(),users:[],tickets:[],log:[]}
+  const referralKey=path.join(folder,'invitations.key')
+  if(!fs.existsSync(referralKey))fs.writeFileSync(referralKey,secret(),{mode:0o600,flag:'wx'})
+  const key=fs.readFileSync(referralKey,'utf8').trim()
+  if(!/^[a-f0-9]{64}$/.test(key))throw Error('Clé des invitations invalide.')
+  const referral=u=>'ORB-'+createHmac('sha256',key).update(u.id).digest('hex').slice(0,24).toUpperCase()
+  const standard=u=>['player','moderator'].includes(u.role)
   const sessions=new Map(), buckets=new Map()
   let busy=0
   function commit(next){
@@ -39,17 +45,17 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
     return {nodeId:data.nodeId,users:data.users.map(publicUser),
       tickets:active().map(({id,expires,role})=>({id,expires,role})),log:data.log}
   }
-  function issue(role,hours){
-    if(!['player','visitor'].includes(role)||![1,24,168].includes(hours)||active().length>=50)
-      return {error:'Vérifie le rôle, la durée et la limite de 50 invitations.'}
-    const code=secret()
+  function issue(role,hours,issuer="Nexus"){
+    if(!['player','visitor'].includes(role)||![1,24,168].includes(hours))
+      return {error:'Vérifie le rôle, la durée de l’invitation.'}
+    const code=randomBytes(16).toString('hex')
     const ticket={id:randomUUID(),role,expires:now()+hours*3600000,hash:fingerprint(code)}
-    log('Nexus','Invitation créée · '+ticket.id.slice(0,8),{...data,tickets:[ticket,...active()]})
+    log(issuer,'Invitation créée · '+ticket.id.slice(0,8),{...data,tickets:[ticket,...active()]})
     return {code,ticketId:ticket.id}
   }
-  function revoke(id){
+  function revoke(id,issuer='Nexus'){
     if(!active().some(t=>t.id===id))return {error:'Invitation déjà utilisée ou expirée.'}
-    log('Nexus','Invitation révoquée · '+id.slice(0,8),{...data,tickets:active().filter(t=>t.id!==id)})
+    log(issuer,'Invitation révoquée · '+id.slice(0,8),{...data,tickets:active().filter(t=>t.id!==id)})
     return {}
   }
   const eligible=(user,local)=>user&&!user.banned &&
@@ -90,7 +96,19 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
   }
   async function auth(body,ip,local){
     if(mode()==='standalone'&&!local)return denied
-    const {action,password,invite}=body
+    const {action,password}=body
+    const invite=typeof body.invite==='string'?body.invite.trim():''
+    function invitation(){
+      if(/^ORB-[A-F0-9]{24}$/i.test(invite)){
+        const sponsor=data.users.find(u=>standard(u)&&eligible(u,local)&&(u.invited||0)<10&&referral(u)===invite.toUpperCase())
+        return sponsor?{sponsor}:null
+      }
+      if(!/^(?:[a-f0-9]{32}|[a-f0-9]{64})$/i.test(invite))return null
+      const codeHash=fingerprint(invite.toLowerCase())
+      const ticket=active().find(t=>t.hash===codeHash)
+      return ticket?{ticket}:null
+    }
+    const invalid={error:'Code obligatoire, invalide, expiré ou épuisé.'}
     const name=typeof body.name==='string'?body.name.normalize('NFC').trim():''
     if(!/^[\p{L}\p{N}_-]{2,24}$/u.test(name)||['nexus','système'].includes(name.toLowerCase()))
       return {error:'Pseudo de 2 à 24 lettres, chiffres, tirets ou tirets bas.'}
@@ -101,6 +119,7 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
     const bucket=buckets.get(ip)||{count:0,until:now()+60000}
     buckets.set(ip,bucket)
     if(++bucket.count>15||busy>=3)return {error:'Trop de tentatives. Réessaie dans une minute.'}
+    if(action==='register'&&!invitation())return invalid
     const find=()=>data.users.find(u=>u.name.toLowerCase()===name.toLowerCase())
     let user=find()
     const salt=user?.salt||randomBytes(16).toString('hex')
@@ -113,12 +132,14 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
     if(action==='register'){
       if(personal&&data.users.length>=64)return {error:'Les 64 emplacements de l’archipel sont occupés.'}
       if(user||data.users.length>=1000)return {error:'Inscription impossible. Essaie un autre pseudo ou connecte-toi.'}
-      const ticket=typeof invite==='string'&&active().find(t=>t.hash===fingerprint(invite))
-      if(!ticket&&(mode()!=='public'||invite))return {error:'Invitation requise, expirée ou déjà utilisée.'}
-      user={id:randomUUID(),name,salt,hash:hash.toString('hex'),role:ticket?.role||(personal?'player':'visitor'),allowed:!!ticket,banned:false}
+      const accepted=invitation()
+      if(!accepted)return invalid
+      const {ticket,sponsor}=accepted
+      user={id:randomUUID(),name,salt,hash:hash.toString('hex'),role:ticket?.role||'player',allowed:true,banned:false}
       if(!eligible(user,local))return denied
-      log(name,'Création du compte'+(ticket?' · '+ticket.id.slice(0,8):''),{
-        ...data,users:[...data.users,user],tickets:active().filter(t=>t!==ticket)})
+      const users=data.users.map(u=>u===sponsor?{...u,invited:(u.invited||0)+1}:u)
+      log(name,'Création du compte · '+(ticket?ticket.id.slice(0,8):'parrainage de '+sponsor.name),{
+        ...data,users:[...users,user],tickets:active().filter(t=>t!==ticket)})
     }else if(!eligible(user,local)||!timingSafeEqual(hash,Buffer.from(user.hash,'hex')))return denied
     const token=user.id+'.'+secret()
     log(name,'Connexion')
@@ -131,6 +152,10 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
       invalidate(actor.id)
       log(actor.name,'Déconnexion')
       return {ok:true}
+    }
+    if(body.action==='profile'){
+      const current=data.users.find(u=>u.id===actor.id)
+      return {user:publicUser(current),invitation:standard(current)?{code:referral(current),remaining:10-(current.invited||0)}:null}
     }
     if(!['moderator','admin'].includes(actor.role))return denied
     if(body.action==='change'){

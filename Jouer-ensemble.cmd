@@ -1,5 +1,10 @@
 @echo off
 cd /d "%~dp0"
+if exist "runtime\node.exe" (
+  "runtime\node.exe" launcher.cjs
+  pause
+  exit /b
+)
 where node.exe >nul 2>nul
 if not errorlevel 1 (
   node.exe launcher.cjs

@@ -8,7 +8,7 @@ const {archipelago}=require('./archipelago.cjs')
 const {storage,settings,release,checkUpdates}=require('./nexus.cjs')
 
 // En mode Internet, le proxy local transporte uniquement des clients distants.
-function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '127.0.0.1', publicOrigin} = {}) {
+function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '127.0.0.1', firstInvite=false, publicOrigin} = {}) {
   const certPath=process.env.ORBIS_TLS_CERT, keyPath=process.env.ORBIS_TLS_KEY
   if(!!certPath!==!!keyPath)throw Error('Indique à la fois ORBIS_TLS_CERT et ORBIS_TLS_KEY.')
   const tls=certPath?{cert:fs.readFileSync(certPath),key:fs.readFileSync(keyPath)}:null
@@ -21,6 +21,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   }
   let config=store.config
   const adminKey=web?.adminKey||randomBytes(32).toString('hex')
+  const worldKey=web?.worldKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
     .replace(/<script src="(terra|maris|aetas|natura|anima|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
@@ -46,7 +47,13 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   let dirty=!saved||sea.all.length-1!==(saved?.islands?.length||0)
   let savingError=false
   const snapshot=(map=sea)=>({format:release.saveFormat,...map.snapshot()})
-  async function manage(body){
+  const common=['status','issue','revoke','backup']
+  const actions={
+    '/nexus':new Set([...common,'config','atlasAdd','atlasRemove','check']),
+    '/monde':new Set([...common,'setRate','generate','restore','change'])
+  }
+  async function manage(body,worldAdmin,actor){
+    const issuer=actor?.name||(worldAdmin?'Monde':'Nexus')
     let target=sea.find(body?.isle||'port')
     if(!target&&body?.action!=='status')return {error:'Île introuvable.'}
     target??=sea.capital
@@ -60,17 +67,17 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         break
       }
       case 'issue': {
-        const {code,error,ticketId}=access.issue(body.role,body.hours)
+        const {code,error,ticketId}=access.issue(body.role,body.hours,issuer)
         if(error)return {error}
         return {link:server.invite+'#'+code,ticketId}
       }
       case 'revoke': {
-        const result=access.revoke(body.id)
+        const result=access.revoke(body.id,issuer)
         if(result.error)return result
         break
       }
       case 'change': {
-        const result=access.change(null,body)
+        const result=access.change(actor,body)
         if(result.error)return result
         break
       }
@@ -95,7 +102,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         target.rate=body.rate
         dirty=true
         save()
-        access.log('Nexus','Vitesse de '+summary(target).name+' ×'+body.rate)
+        access.log(issuer,'Vitesse de '+summary(target).name+' ×'+body.rate)
         break
       case 'generate': {
         if([...clients.values()].some(p=>p.isle===target.id))return {error:'Déconnecte les joueurs de cette île avant de la remplacer.'}
@@ -114,7 +121,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         target.preview=null
         target.revision++
         dirty=savingError=false
-        access.log('Nexus','Nouveau monde généré')
+        access.log(issuer,'Nouveau monde généré')
         break
       }
       case 'restore': {
@@ -136,7 +143,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         target=sea.find(target.id)||sea.capital
         for(const t of sea.all)t.revision=Date.now()
         dirty=savingError=false
-        access.log('Nexus','Restauration du village')
+        access.log(issuer,'Restauration du village')
         break
       }
       case 'check':
@@ -148,7 +155,12 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       default:return {error:'Commande inconnue.'}
     }
     const island=target.game
-    return {release,isle:target.id,islands:personal?manifest():undefined,idleSlow:!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,atlas:atlas.report(),access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
+    if(!worldAdmin){
+      const {nodeId,tickets,log}=access.report()
+      return {release,config,atlas:atlas.report(),access:{nodeId,tickets,log,users:[]},connected:[],players:clients.size,
+        invite:server.invite,archives:store.list(),savingError,archiveError}
+    }
+    return {release,actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
       invite:server.invite,archives:store.list(),savingError,archiveError}
   }
 
@@ -232,15 +244,15 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       if(req.method==='POST'&&req.headers.origin&&req.headers.origin!==web.url)return reject(403)
       if(web.serve(req,res))return
     }
-    const admin=req.url==='/nexus'
+    const admin=Object.hasOwn(actions,req.url),worldAdmin=req.url==='/monde'
     const {remoteAddress,localAddress}=req.socket
     const local=!web&&(remoteAddress===localAddress||remoteAddress==='127.0.0.1'||remoteAddress==='::1')
     if(!admin && !local && !(web&&['/solo','/atlas'].includes(req.url)) && config.mode==='standalone' && req.url!=='/info' && req.url!=='/coop')return reject(403)
     if(admin){
-      if(!web&&!local)return reject(403)
+      if(!web&&!local&&!worldAdmin)return reject(403)
       res.setHeader('X-Frame-Options','DENY')
       if(req.method==='GET'){
-        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(adminPage)
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(adminPage.replaceAll('__SCOPE__',worldAdmin?'monde':'nexus'))
         return
       }
     }
@@ -256,9 +268,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       return res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'})
         .end(JSON.stringify({...details,available}))
     }
-    if (req.method!=='POST' || !['/nexus','/sync','/auth','/account'].includes(req.url)) return reject(404)
-    if(admin&&req.headers.authorization!=='Bearer '+adminKey)return reject(403)
+    if (req.method!=='POST' || !['/nexus','/monde','/sync','/auth','/account'].includes(req.url)) return reject(404)
     const token=req.headers.authorization?.match(/^Bearer (.+)$/)?.[1]
+    const actor=worldAdmin&&token!==worldKey?access.resolve(token,local):null
+    if(admin&&(worldAdmin?token!==worldKey&&actor?.role!=='admin':token!==adminKey))return reject(403)
     if (req.headers['content-type']!=='application/json') return reject(415)
     req.setEncoding('utf8')
     let body=''
@@ -270,7 +283,9 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       const payload=JSON.parse(body)
       let result
       if(admin){
-        try{result=await manage(payload)}
+        if(!actions[req.url].has(payload?.action))return reject(403)
+        if(actor&&access.resolve(token,local)?.role!=='admin')return reject(403)
+        try{result=await manage(payload,worldAdmin,actor?access.resolve(token,local):null)}
         catch{result={error:'Opération refusée. Vérifie les paramètres, le fichier et l’espace disque.'}}
       }else if(req.url==='/auth'){
         if(!payload)return reject(400)
@@ -331,12 +346,16 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     save()
     const url=web?.url||(tls?'https://':'http://')+address+':'+server.address().port
     server.nexus=url+'/nexus'+(web?'':'#'+adminKey)
+    server.monde=url+'/monde'+(web?'':'#'+worldKey)
     server.invite=url+'/coop'
+    if(!web&&firstInvite&&!users().length){
+      server.firstInvite=server.invite+'#'+access.issue('player',1).code
+    }
     server.atlas=url+'/atlas'
     atlas.refresh()
     if(require.main===module) {
       console.log('Orbis · Belle-Rive\nConnexion au village · invitations dans Nexus\n'+server.invite)
-      console.log('Administration Nexus\n'+server.nexus)
+      console.log('Administration du serveur\n'+server.nexus+'\nAdministration du monde\n'+server.monde)
       console.log('Explorer les mondes · '+server.atlas)
       console.log('Solo · '+url+'/solo\nArrêter et sauvegarder avec Ctrl+C')
     }
