@@ -4,6 +4,25 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Maris 0.10.0
+
+Dans **Maris**, consulte les plans et les stocks, puis choisis **Placer**. Les zones vertes indiquent les emplacements possibles. La population et le jour du village doivent tous les deux atteindre le seuil. Chaque plan obtenu reste disponible, même après un décès. Si tu reprends une ancienne partie, le jeu vérifie ces critères au chargement. Les habitations et les champs restent disponibles dès le début.
+
+| Plan | Population | Jour | Coût | Emplacement et effet |
+|---|---:|---:|---|---|
+| Port | 10 | 3 | 14 bois | Plage reliée au village, face à la mer. La barque rapporte 3 poissons par jour. |
+| Chantier naval | 12 | 5 | 20 bois, 3 pierres | Terrain libre à 110 unités au plus du port. Ouvre les expéditions, le commerce et la production de spécialités. |
+| Phare | 16 | 9 | 18 bois, 6 pierres | Côte, après le chantier naval. Divise la durée des voyages par deux et double la production de spécialités. |
+
+Pour passer de 12 à 16 habitants, construis une quatrième maison et garde assez de vivres pour les naissances.
+
+![Panneau Maris pendant une partie de test](Maris.png)
+
+Chaque île produit de l’ambre, des perles ou du corail dès la construction du chantier. Une expédition coûte 5 vivres et 3 bois. La goélette rapporte une autre spécialité après 40 secondes de simulation, ou 20 avec le phare. Dans l’archipel en ligne, la première expédition révèle l’Atoll des Brumes, une île sauvage que l’on peut visiter.
+
+Sur le serveur Internet, les deux partenaires doivent avoir un chantier naval pour commercer. Une offre ne réserve aucun stock. À l’acceptation, le serveur vérifie les quantités et la disponibilité des bateaux, débite les deux lots et enregistre les cargaisons en transit. La livraison suit l’horloge de chaque île. Une alliance acceptée réduit de moitié la durée des trajets commerciaux. Le village autonome de Belle-Rive échange directement ses surplus et peut construire des maisons ou des champs selon ses besoins.
+
+
 ## Archipelago 0.9.0
 
 Sur le serveur Internet, chaque compte dispose d’une île avec son propre terrain, ses habitants, ses ressources et son horloge. Les inscriptions publiques donnent le rôle de joueur sur son territoire. Une invitation en lecture seule ou un déclassement en visiteur désactive la construction et le contrôle du temps. Le mode réseau local classique conserve le village coopératif partagé.
@@ -11,7 +30,7 @@ Sur le serveur Internet, chaque compte dispose d’une île avec son propre terr
 ![Carte de trois îles sur le serveur de test](Archipelago.png)
 
 - Dans **Archipel**, clique sur une île ou choisis une destination puis **Naviguer**. Dézoomer au-delà du niveau minimum ouvre également la carte. Les boutons + et − changent son échelle. **Mon île** te ramène chez toi.
-- Les îles sont visitables en lecture seule par les membres du serveur. Le bateau représente la traversée entre deux destinations. Les lieux restent fixes sur la carte commune. Les traversées ne transportent aucune ressource.
+- Les îles sont visitables en lecture seule par les membres du serveur. Le bateau représente la traversée entre deux destinations. Les lieux restent fixes sur la carte commune. Les visites sont distinctes des voyages marchands de Maris.
 - À la première migration, le village existant devient le port de Belle-Rive. Les anciens comptes visiteurs issus des inscriptions libres, hors liste blanche et non bannis, deviennent joueurs sur leur île. Les comptes invités conservent leur rôle. Limite de 64 comptes par archipel pour cette version, avec 16 connexions simultanées par défaut.
 - Dans Nexus, choisir le territoire pour le surveiller, le mettre en pause ou le régénérer. La régénération demande que personne ne soit sur cette île. Une restauration concerne tout l’archipel et demande que tout le monde soit déconnecté. Une archive antérieure à la création d’une île laisse cette dernière intacte.
 - Le serveur utilise le protocole 4 et le format de sauvegarde 3. Les anciens formats 1 et 2 restent lisibles. Recharger les pages et se reconnecter après la migration.
@@ -161,5 +180,5 @@ Le moteur commun se trouve dans `engine.js`. Le rendu et les commandes utilisent
 
 - Ouvrir `game.template.html` pour tester les sources en solo.
 - Exécuter `node build.cjs` pour régénérer `index.html` et `Belle-Rive.html` après toute modification du client ou du moteur, avant de relancer le serveur.
-- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs terra.test.cjs vitae.test.cjs internet.test.cjs archipelago.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
-- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs`, `node check-nexus.cjs`, `node check-atlas.cjs`, `node check-terra.cjs`, `node check-vitae.cjs` et `node check-online.cjs` pour tester le jeu et les interfaces dans Edge.
+- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs terra.test.cjs vitae.test.cjs internet.test.cjs archipelago.test.cjs maris.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
+- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs`, `node check-nexus.cjs`, `node check-atlas.cjs`, `node check-terra.cjs`, `node check-vitae.cjs` `node check-online.cjs` et `node check-maris.cjs` pour tester le jeu et les interfaces dans Edge.

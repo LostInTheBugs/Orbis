@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.9.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.10.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -62,6 +62,31 @@ button:disabled{opacity:.55;cursor:default}
 #voyage{text-align:center;font-size:13px}
 @media(max-width:920px){#arch{top:172px;font-size:12px}#islandName{max-width:21vw}#ocean{padding:0 7px 8px}.seaRow{gap:4px}.seaRow button,#ports{font-size:13px;padding:7px}.seaRow h2{font-size:20px}}
 @media(max-height:540px){#arch{top:137px;zoom:.78}#seaView{height:48dvh}}
+#maris{position:fixed;top:88px;left:calc(2% + 104px);font-size:13px;padding:7px 12px 10px;background:#ffe19b}
+#harbour{background:#fff0c8;color:inherit;width:min(610px,95vw);max-height:91dvh;overflow:auto;padding:5px 18px 16px;border:3px solid #482f29;border-radius:16px;box-shadow:0 6px #75422c}
+#harbour::backdrop{background:#12333c94;backdrop-filter:blur(3px)}
+#harbour [hidden]{display:none}
+#harbour h3{margin:9px 0;font:700 19px Georgia}
+#harbour button,#harbour select{border:2px solid #8e552b;background:#ffca65;color:#482f29;padding:7px 10px;font:700 14px "Trebuchet MS",sans-serif;border-radius:8px}
+#harbour select{display:block;width:100%;margin-top:4px;background:#fff9e8}
+#harbour button:disabled{background:#eddfbd;border-color:#bc9f72;color:#826c4f;cursor:default}
+#harbour button:hover:enabled{background:#ffb443}
+#harbour small,#dealHelp{font-size:13px;line-height:1.35;font-weight:400}
+#marineStats{padding:9px 12px;background:#255e62;color:#fff4d5;border-radius:8px;font-size:14px}
+#plans article{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #d5ab73}
+#plans article b{font:bold 18px Georgia}
+#plans article small{display:block;margin:3px 0}
+#plans article strong{display:block;font-size:13px;color:#974b24}
+#plans article strong.ready{color:#246250}
+#plans canvas{width:58px;background:#7cd3cc;border-radius:12px}
+#fleetInfo,#dealHelp,#proposals{font-size:14px;margin:12px 0}
+#commerce{border-top:1px solid #d5ab73;margin:12px 0 0;padding-top:5px}
+#commerce label{font-size:13px;flex:1;min-width:0}
+#fleetBtns,#dealBtns,.market,#proposals article{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+#marineNotice:not(:empty){position:sticky;bottom:0;background:#fff4d5;border-radius:6px;padding:9px;color:#8f421d}
+@media(max-width:920px){#maris{top:128px;left:calc(2% + 90px);font-size:12px;padding:5px 9px 8px}}
+@media(max-height:540px){#maris{top:90px;zoom:.78}}
+@media(max-width:530px){#harbour{padding:4px 11px 12px}#plans article{grid-template-columns:46px 1fr;gap:6px}#plans article button{grid-column:2;justify-self:start}#plans canvas{width:44px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
@@ -71,6 +96,22 @@ button:disabled{opacity:.55;cursor:default}
 <button id="terra" class="box" title="Monde et graine" onclick="Worlds.open()">Terra</button><button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <button hidden id="arch" class="box">⚑ Archipel</button>
+<button id="maris" class="box" title="Constructions et navigation">Maris</button>
+<dialog id="harbour" aria-labelledby="marineTitle">
+<div class="seaRow"><h2 id="marineTitle">Vie maritime</h2><button id="marineClose" aria-label="Fermer">×</button></div>
+<div id="marineStats"></div>
+<div id="plans"></div>
+<div id="fleetInfo"></div>
+<div id="fleetBtns"><button id="expedition">Explorer · 5 vivres et 3 bois</button><button id="seeMap">Archipel ↗</button></div>
+<section id="commerce" hidden>
+<h3>Commerce et alliances</h3>
+<label>Destination<select id="partner"></select></label>
+<div class="market"><label>Envoyer<select id="outLot"></select></label><label>Recevoir<select id="inLot"></select></label></div>
+<div id="dealBtns"><button id="barter">Proposer l’échange</button><button id="pact">Proposer une alliance</button></div>
+<p id="dealHelp"></p><div id="proposals"></div>
+</section>
+<div id="marineNotice" role="status"></div>
+</dialog>
 <dialog id="ocean" aria-labelledby="oceanTitle">
 <div class="seaRow"><h2 id="oceanTitle">L’archipel</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
 <div id="seaView"><div id="waters"><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
@@ -199,6 +240,102 @@ const Terra = (() => {
 if(typeof module!=='undefined')module.exports=Terra
 
 </script><script>
+const Maris=(()=>{
+  const plans=[
+    {type:'Port',pop:10,day:3,wood:14,stone:0,use:'Une barque rapporte 3 poissons par jour. À placer sur la plage.'},
+    {type:'Chantier naval',pop:12,day:5,wood:20,stone:3,requires:'Port',use:'Lance des expéditions et arme un navire marchand. À placer près du port.'},
+    {type:'Phare',pop:16,day:9,wood:18,stone:6,requires:'Chantier naval',use:'Réduit de moitié les traversées et double la récolte de spécialités.'}
+  ]
+  const goods={food:'Vivres',wood:'Bois',stone:'Pierres',amber:'Ambre',pearl:'Perles',coral:'Corail'}
+  const rare=['amber','pearl','coral']
+  const lots={food:8,wood:6,stone:3,amber:1,pearl:1,coral:1}
+  const find=(s,type)=>s.objects.find(o=>o.type===type)
+  const day=s=>1+Math.floor(s.time/50)
+  function unlock(s,log){
+    for(const plan of plans){
+      if(s.maris.plans.includes(plan.type))continue
+      if((s.people.length>=plan.pop&&day(s)>=plan.day)||find(s,plan.type)){
+        s.maris.plans.push(plan.type)
+        log?.('Nouveau plan disponible · '+plan.type)
+      }
+    }
+  }
+  function init(s,hash){
+    s.maris??={plans:[],native:rare[hash%3],routes:0,expedition:null,cargo:[]}
+    for(const k of rare)s[k]??=0
+    s.stone??=0
+    unlock(s)
+  }
+  function reason(s,plan){
+    if(find(s,plan.type))return 'Déjà construit'
+    if(!s.maris.plans.includes(plan.type))return plan.pop+' habitants et jour '+plan.day+' requis'
+    if(plan.requires&&!find(s,plan.requires))return 'Prérequis · '+plan.requires
+    if(s.wood<plan.wood||s.stone<plan.stone)return 'Réserves insuffisantes'
+  }
+  function site(s,plan,p,{elevation,reachable,soil}){
+    const {x,y}=p,h=elevation(x,y)
+    if(x<14||y<28||x>625||y>348||h<2||!reachable(p)||soil(x,y).type===6)return
+    if(s.objects.some(a=>Math.abs(a.x-x)<(a.type==='Forêt'?14:27)&&Math.abs(a.y-y)<20))return
+    if(plan.type==='Chantier naval'){
+      const port=find(s,'Port')
+      return port&&h>=12&&Math.hypot(port.x-x,port.y-y)<=110?{}:undefined
+    }
+    if(h>14)return
+    for(const [a,b] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+      const u=x+18*a,v=y+18*b
+      if(u>0&&u<640&&v>0&&v<360&&elevation(u,v)<0&&soil(u,v).type!==7)return {dx:a,dy:b}
+    }
+  }
+  function build(s,index,p,api){
+    const plan=plans[index]
+    const error=reason(s,plan)
+    if(error)return error
+    const location=site(s,plan,p,api)
+    if(!location)return index===1?'Choisis un terrain libre à moins de 110 unités du port.':'Choisis une plage libre reliée au village, face à la mer.'
+    s.wood-=plan.wood;s.stone-=plan.stone
+    Object.assign(api.add(plan.type,p.x,p.y),location)
+    api.record(plan.type+' · Construction terminée !')
+  }
+  function remove(s,o){
+    if(plans.some(p=>p.requires===o.type&&find(s,p.type)))return 'Retire d’abord le bâtiment qui en dépend.'
+    if(o.type==='Chantier naval'&&(s.maris.expedition||s.maris.cargo.length))return 'Attends le retour des navires.'
+    const plan=plans.find(p=>p.type===o.type)
+    if(plan){s.wood+=Math.floor(plan.wood/2);s.stone+=Math.floor(plan.stone/2)}
+  }
+  const duration=s=>find(s,'Phare')?20:40
+  function explore(s,log){
+    if(!find(s,'Chantier naval'))return 'Un chantier naval est nécessaire.'
+    if(s.maris.expedition)return 'Une expédition est déjà en mer.'
+    if(s.food<5||s.wood<3)return 'Il faut 5 vivres et 3 bois.'
+    s.food-=5;s.wood-=3
+    s.maris.expedition={start:s.time,end:s.time+duration(s)}
+    log('La goélette part explorer les alentours.')
+  }
+  function tick(s,newDay,log){
+    const m=s.maris
+    if(newDay){
+      unlock(s,log)
+      if(find(s,'Port')){s.food+=3;s.fish+=3}
+      if(find(s,'Chantier naval'))s[m.native]+=find(s,'Phare')?2:1
+    }
+    if(m.expedition&&s.time>=m.expedition.end){
+      m.expedition=null
+      const k=rare[(rare.indexOf(m.native)+1+m.routes%2)%3]
+      m.routes++;s[k]+=2
+      log((m.routes===1?'Île sauvage découverte · ':'Retour de voyage · ')+goods[k]+' +2')
+    }
+    while(m.cargo.length&&m.cargo[0].end<=s.time){
+      const delivery=m.cargo.shift()
+      s[delivery.kind]+=delivery.qty
+      log('Cargaison livrée · '+goods[delivery.kind]+' +'+delivery.qty)
+    }
+  }
+  return {plans,goods,rare,lots,find,init,reason,site,build,remove,duration,explore,tick}
+})()
+if(typeof module!=='undefined')module.exports=Maris
+
+</script><script>
+const Marine=typeof module==='undefined'?Maris:require('./maris.js')
 const Geography=typeof module==='undefined'?Terra:require('./terra.js')
 // La simulation ne dépend ni du navigateur, ni de l’horloge, ni du rendu.
 const names='Lison Marin Rose Hugo Alma Félix Iris Noé Louise Léon Jade Arthur Anna Jules Romy Oscar Nina Paul Mila Tom Alice Lucie Émile Léo Zoé Louis Inès Rémi Jeanne Éloi'.split(' ')
@@ -472,6 +609,7 @@ function tick(dt){
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
+ Marine.tick(S,day()!==old,record)
  for(let p of S.people){
  const resting=p.task==='Dort à la maison'||p.task==='Reprend des forces'
  p.energy=clamp(p.energy+dt*(resting?6:p.path.length?-1.35:-.25))
@@ -501,8 +639,9 @@ function tick(dt){
  function hit(p){return S.objects.slice().sort((a,b)=>b.y-a.y).find(o=>Math.abs(p.x-o.x)<(o.type=='Champ'?21:15)&&p.y>=o.y- (o.type=='Moulin'?42:o.type=='Rocher'?10:27)&&p.y<=o.y+3)}
 
  function act(selected,p){
- if(!Number.isInteger(selected)||selected<1||selected>6||!Number.isInteger(p?.x)||!Number.isInteger(p?.y))return 'Action invalide.'
+ if(!Number.isInteger(selected)||selected<1||selected>9||!Number.isInteger(p?.x)||!Number.isInteger(p?.y))return 'Action invalide.'
  let {x,y}=p;if(x<0||x>=640||y<0||y>=360)return 'Hors de la carte.';let h=elevation(x,y),k=labels[selected]
+ if(selected>=7)return Marine.build(S,selected-7,p,{add,record,soil,reachable,elevation})
  if(selected===5){
  if(x<19||x>620||y<19||y>340||h>12)return 'Choisis le bord de l’eau.'
  if(h< -10){
@@ -513,6 +652,8 @@ function tick(dt){
  if(selected===6){
  let o=hit(p)
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
+ const blocked=Marine.remove(S,o)
+ if(blocked)return blocked
  if(o.type==='Rocher'){
    S.stone=(S.stone||0)+3
    record('Granit extrait · +3 pierres')
@@ -550,8 +691,9 @@ function tick(dt){
  S.tools??=0
  S.crafted??=0
  S.fish??=0
+ Marine.init(S,Geography.hash(S.terra?.seed||"Belle-Rive"))
  for(const p of S.people)identity(p)
- return {state:S,tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -764,6 +906,62 @@ function mountain(x,y,h){
   }
 }
 
+function ship(x,y,color){
+ oval(x,y+1,12,2,'#acfff0')
+ line(x-8,y,x+7,y,dark,2);r(x-10,y-3,21,3,dark);r(x-8,y-2,16,2,'#c36a33')
+ r(x,y-17,1,14,dark)
+ for(let i=0;i<10;i++){
+   const w=2+Math.floor(i*.65)
+   r(x-w,y-14+i,w,1,i%4===0?'#ffe7a4':color)
+   r(x+2,y-14+i,w-1,1,'#fff9de')
+ }
+ r(x+1,y-17,6,3,'#da4836')
+}
+function coastal(o,time,state){
+ const {x,y,type,dx=1,dy=0}=o
+ oval(x,y,15,4,shade)
+ if(type==='Port'){
+   for(let i=0;i<=22;i+=3){
+     const u=x+i*dx,v=y+i*dy
+     r(u-4,v-3,10,7,dark);r(u-3,v-2,8,5,'#c88548');r(u-3,v-2,8,1,'#fcd785')
+   }
+   for(const a of [-8,7]){
+     r(x+a,y-12,3,14,dark);r(x+a,y-12,3,2,cream)
+   }
+   r(x-6,y-7,12,8,wood);r(x-5,y-6,9,5,gold)
+   for(let i=0;i<6;i++)r(x-10+i,y-8-i,21-i*2,2,i%2?'#236778':'#348aa4')
+   r(x-2,y-18,2,6,dark);r(x,y-18,6,4,'#e34d30')
+   if(state){
+     let u=x+dx*18,v=y+dy*18
+     const distance=32+sin(time*.25)*10
+     for(let i=19;i<distance;i++){if(elevation(x+dx*i,y+dy*i)>=0)break;u=x+dx*i;v=y+dy*i}
+     ship(u,v+sin(time*2),'#fbf2bb')
+     const journey=state.maris.expedition||state.maris.cargo[0]
+     if(journey)ship(x+(u-x)*.68,y+(v-y)*.68,journey.kind?'#d8893f':'#65cde0')
+   }
+ }else if(type==='Chantier naval'){
+   r(x-15,y-13,31,14,dark);r(x-14,y-12,29,11,'#cc8042')
+   for(let i=-12;i<=12;i+=4)r(x+i,y-12,1,11,wood)
+   for(let i=0;i<8;i++)r(x-17+i,y-13-i,35-2*i,2,i%2?'#97412d':'#d06933')
+   r(x-7,y-10,15,11,dark);r(x-6,y-9,13,9,'#694137')
+   r(x+11,y-28,3,25,wood);r(x-2,y-28,18,3,dark)
+   line(x+1,y-25,x+11,y-17,wood,2);r(x,y-25,1,12,dark)
+   r(x-9,y-4,19,4,'#db9247');r(x-12,y-6,24,2,gold)
+ }else{
+   for(let j=0;j<24;j++){
+     let w=7-Math.floor(j/7)
+     r(x-w,y-j,w*2+1,1,dark);r(x-w+1,y-j,w*2-1,1,j%12<6?'#fdf6cf':'#dc5033')
+     r(x-w+1,y-j,2,1,j%12<6?'#d7c6a3':'#b7422f')
+   }
+   r(x-2,y-6,5,7,dark);r(x-7,y-26,15,3,dark);r(x-5,y-32,11,6,dark)
+   r(x-4,y-31,9,5,gold);r(x-3,y-31,5,5,'#fffedf')
+   for(let j=0;j<5;j++)r(x-6+j,y-33-j,13-j*2,1,'#ae402b')
+   if(state&&Terra.sky(state).night>.25){
+     for(let j=0;j<58;j++){let w=2+Math.floor(j/6);r(x+cos(time)*j,y-29-w+sin(time)*j*.35,2,w*2,'#fff49f35')}
+   }
+ }
+}
+
 </script><script>
 let baseKey,basePixels,baseHeight
 function paint(state=S){
@@ -808,7 +1006,7 @@ function draw(){
  if(elevation(x,y)>-5)continue
  oval(x,y,13,5,'#58d4ce');oval(x,y,10,3,'#b3f3de');rock(x,y);r(x-7,y+1,14,2,'#69dfd4')
  }
- for(let [x,y] of [[225,170],[268,162],[307,141],[352,146],[391,212],[275,255],[215,226]]){
+ if(!S.wild)for(let [x,y] of [[225,170],[268,162],[307,141],[352,146],[391,212],[275,255],[215,226]]){
  r(x,y-5,21,2,wood);r(x,y-3,21,1,dark)
  for(let j=0;j<=20;j+=10){r(x+j,y-7,3,8,wood);r(x+j,y-7,3,2,'#ffd484')}
  }
@@ -822,6 +1020,7 @@ function draw(){
  else if(type=='Moulin')mill(x,y,time)
  else if(type=='Forêt'){if(o.ready-time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,t)}
  else if(type=='Rocher')rock(x,y)
+ else if(type)coastal(o,time,S)
  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
  }
  for(let i=0;i<5;i++){
@@ -829,6 +1028,7 @@ function draw(){
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
  }
  atmosphere(S,X,Y)
+ if(typeof Harbour!=='undefined'&&selected>=7)Harbour.guides()
  if(mouse&&!down&&selected){let {x,y}=mouse;oval(x,y,selected===5?18:10,6,'#fff9ce88');r(x-4,y,9,1,dark);r(x,y-4,1,9,dark)}
  if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
  if(coop)online.drawCursors()
@@ -948,6 +1148,7 @@ const Worlds=(()=>{
         if(type==='Maison')house(x,y,t)
         if(type==='Champ')farm(x,y)
         if(type==='Moulin')mill(x,y,0)
+        if(Maris.plans.some(p=>p.type===type))coastal(o,0)
       }
       const trees=source.objects.filter(o=>o.type==='Forêt').length
       const stone=source.objects.filter(o=>o.type==='Rocher').length
@@ -1212,7 +1413,7 @@ const Ocean=(()=>{
        ctx.fillStyle='#5eab3e';ctx.fillRect(x,y-3,1,2)
      }
    }
-   for(const [x,y] of [[48,29],[55,25],[57,33]]){
+   if(row.population)for(const [x,y] of [[48,29],[55,25],[57,33]]){
      ctx.fillStyle='#644437';ctx.fillRect(x,y,5,4)
      ctx.fillStyle='#fff0c8';ctx.fillRect(x+1,y,3,3)
      ctx.fillStyle='#bd4729';ctx.fillRect(x-1,y-1,7,2);ctx.fillRect(x,y-2,5,1)
@@ -1393,13 +1594,14 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,pointer:mouse,isle:destination,chart:Ocean.load})
+        body:JSON.stringify({actions,version,pointer:mouse,isle:destination,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
         queue.length=0
         badge.textContent='Déconnecté'
         Ocean.reset()
+        $("harbour").close()
         accounts.expired()
         return
       }
@@ -1424,8 +1626,10 @@ const online = (()=>{
       }
       accounts.setUser(data.user,data.territory)
       document.title='Orbis · '+data.name
+      Harbour.receive(data)
       apply(data)
       Ocean.update(data)
+      if(selected>=7&&Maris.find(S,Maris.plans[selected-7].type))select(0)
     }catch{
       // Une requête perdue a pu être appliquée. Ne jamais la rejouer à l’aveugle.
       if(actions.length||queue.length)toast('Connexion perdue. Vérifie tes dernières actions.')
@@ -1448,6 +1652,144 @@ const online = (()=>{
     sync()
   }
   return {travel,connect,enqueue,help,resume,drawCursors,position}
+})()
+
+</script><script>
+const Harbour=(()=>{
+ const dialog=$('harbour')
+ let reports,reportKey='',timer,markers=[],source
+ const lot=k=>Maris.lots[k]+' '+Maris.goods[k].toLowerCase()
+ function message(text){
+   if(!dialog.open)return
+   clearTimeout(timer)
+   $('marineNotice').textContent=text
+   timer=setTimeout(()=>$('marineNotice').textContent='',4500)
+ }
+ function open(){
+   closePanel()
+   select(0)
+   $('marineNotice').textContent=''
+   update(true)
+   dialog.showModal()
+ }
+ function command(action){
+   if(coop)online.enqueue(action)
+   else if(action.command==='explore')message(island.explore()||'La goélette quitte le port.')
+   update()
+ }
+ function guides(){
+   if(source!==island||markers.tool!==selected){
+     source=island
+     markers=[]
+     markers.tool=selected
+     const plan=Maris.plans[selected-7]
+     for(let y=28;y<350;y+=4)for(let x=14;x<626;x+=4){
+       if(Maris.site(S,plan,{x,y},island))markers.push({x,y})
+     }
+   }
+   for(const p of markers)r(p.x-2,p.y-2,4,4,'#0c87569c')
+   if(mouse){
+     const valid=Maris.site(S,Maris.plans[selected-7],mouse,island)
+     oval(mouse.x,mouse.y,9,5,valid?'#c3ff5a':'#d74836')
+   }
+ }
+ function update(force=false){
+   const m=S.maris
+   $('maris').classList.toggle('on',selected>=7)
+   $('maris').title='Constructions maritimes · '+m.plans.length+'/3 plans débloqués'
+   if(!dialog.open&&!force)return
+   const locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
+   $('marineStats').textContent=S.people.length+' habitants · Jour '+day()+' · '+S.wood+' bois · '+S.stone+' pierres · '+S.food+' vivres'
+   const yard=Maris.find(S,'Chantier naval')
+   Maris.plans.forEach((plan,i)=>{
+     const row=$('plans').children[i]
+     const built=Maris.find(S,plan.type)
+     const ready=m.plans.includes(plan.type)
+     const problem=Maris.reason(S,plan)
+     const state=row.querySelector('strong')
+     state.className=ready?'ready':''
+     const missing=[]
+     if(S.people.length<plan.pop)missing.push((plan.pop-S.people.length)+' hab.')
+     if(day()<plan.day)missing.push((plan.day-day())+' j')
+     state.textContent=built?'En service':!ready?plan.pop+' hab. · Jour '+plan.day+' · Il manque '+missing.join(' et '):(problem||'Plan débloqué')
+     const button=row.querySelector('button')
+     button.disabled=!!problem||!!locked
+     button.textContent=built?'Construit':ready?'Placer':'Verrouillé'
+   })
+   const underway=m.expedition||m.cargo.length
+   $('fleetInfo').textContent=(locked?'Observation uniquement · ':'')+'Spécialité · '+Maris.goods[m.native]+
+     (yard?' · '+Maris.rare.map(k=>Maris.goods[k]+' '+S[k]).join(' · '):'')+
+     (underway?' · '+[m.expedition,...m.cargo].filter(Boolean).map(v=>(v.kind?'Marchand':'Exploration')+' '+Math.ceil(v.end-S.time)+' s').join(' · '):'')+
+     (m.routes?' · '+m.routes+' expédition(s) achevée(s)':'')
+   $('expedition').disabled=!!locked||!yard||!!m.expedition||S.wood<3||S.food<5
+   $('seeMap').hidden=!Ocean.enabled
+   $('commerce').hidden=!!locked||!Ocean.enabled||!yard
+   if(!$('commerce').hidden)partnerInfo()
+ }
+ function partnerInfo(){
+   const p=reports?.partners.find(row=>row.id===$('partner').value)
+   $('barter').disabled=!p?.ready||$('outLot').value===$('inLot').value||!!S.maris.cargo.length
+   $('pact').hidden=!p||p.id==='port'
+   $('pact').disabled=!p?.ready&&!p?.allied
+   $('pact').textContent=p?.allied?'Quitter l’alliance':'Proposer une alliance'
+   $('barter').textContent=p?.id==='port'?'Échanger avec le port':'Proposer un échange'
+   $('dealHelp').textContent=!p?'Recherche des autres ports…':!p.ready?'Ce village ne possède pas encore de chantier naval.':
+     (p.allied?'Alliés · Traversée deux fois plus rapide. ':'')+(p.id==='port'?'Belle-Rive accepte immédiatement si ses réserves le permettent.':'Le destinataire doit accepter. Les stocks sont vérifiés au moment de l’accord.')
+ }
+ function receive(data){
+   if(data.error)message(data.error)
+   else if(dialog.open&&data.state.logs?.[0]!==S.logs[0])message(data.state.logs[0])
+   if(!data.maritime)return
+   reports=data.maritime
+   const key=JSON.stringify(reports)
+   if(key===reportKey)return
+   reportKey=key
+   const select=$('partner'),old=select.value
+   select.replaceChildren()
+   for(const p of reports.partners)select.add(new Option(p.name+' · '+Maris.goods[p.native],p.id))
+   if(reports.partners.some(p=>p.id===old))select.value=old
+   $('proposals').replaceChildren()
+   for(const o of reports.offers){
+     const incoming=o.to===data.territory.id
+     const p=reports.partners.find(row=>row.id===(incoming?o.from:o.to))
+     if(!p)continue
+     const row=document.createElement('article')
+     row.textContent=p.name+' · '+(o.alliance?'Alliance':(incoming?'Recevoir '+lot(o.give)+' contre '+lot(o.take):'Envoyer '+lot(o.give)+' contre '+lot(o.take)))
+     for(const kind of incoming?['accept','cancel']:['cancel']){
+       const b=document.createElement('button')
+       b.textContent=kind==='accept'?'Accepter':incoming?'Refuser':'Annuler'
+       b.onclick=()=>command({command:kind,id:o.id})
+       row.append(b)
+     }
+     $('proposals').append(row)
+   }
+   partnerInfo()
+ }
+ for(const [i,plan] of Maris.plans.entries()){
+   const article=document.createElement('article')
+   const canvas=make(44,44),prev=c
+   c=canvas.getContext('2d');coastal({type:plan.type,x:21,y:36,dx:0,dy:0},0);c=prev
+   const desc=document.createElement('div')
+   desc.innerHTML='<b>'+plan.type+'</b><small>'+plan.use+'</small><small>'+plan.wood+' bois'+(plan.stone?' · '+plan.stone+' pierres':'')+'</small><strong></strong>'
+   const b=document.createElement('button')
+   b.onclick=()=>{dialog.close();select(7+i)}
+   article.append(canvas,desc,b);$('plans').append(article)
+ }
+ for(const k of Object.keys(Maris.goods)){
+   $('outLot').add(new Option(lot(k),k));$('inLot').add(new Option(lot(k),k))
+ }
+ $('inLot').value='wood'
+ for(const id of ['partner','outLot','inLot'])$(id).onchange=partnerInfo
+ $('maris').onclick=open
+ $('marineClose').onclick=()=>dialog.close()
+ $('expedition').onclick=()=>command({command:'explore'})
+ $('seeMap').onclick=()=>{dialog.close();Ocean.open()}
+ $('pact').onclick=()=>{
+   const to=$('partner').value
+   command({command:reports.partners.find(row=>row.id===to).allied?'leave':'ally',to})
+ }
+ $('barter').onclick=()=>command({command:'trade',to:$('partner').value,give:$('outLot').value,take:$('inLot').value})
+ return {open,update,receive,guides,get active(){return dialog.open}}
 })()
 
 </script><script>
@@ -1596,15 +1938,17 @@ function inspect(p){
    toast(site.name+(site.fertility?' · Fertilité '+site.fertility+' % · '+site.yield+' vivres par récolte':'')+access)
    return
  }
+ if(Maris.plans.some(plan=>plan.type===o.type))return Harbour.open()
  focus=o;panel(o.type,{'Maison':(S.hamlets[o.id]?.name||$('islandName').textContent)+' · Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique deux outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
-function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=tips[i];$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
+function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(!selected)return inspect(p)
  if(coop)return online.enqueue({tool:selected,x:p.x,y:p.y})
  const error=island.act(selected,p)
  if(error)toast(error)
+ else if(selected>=7)select(0)
  else if(selected>=4)paint()
 }
 function speed(n){if(coop)return online.enqueue({rate:n});displayRate(n)}
@@ -1613,7 +1957,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh()}
+function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}
 world.onpointermove=e=>{mouse=point(e);if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];if(hypot(dx,dy)>5)moved=true;if(moved&&selected===4){if(elevation(mouse.x,mouse.y)>=14)clickMap(mouse);return}if(moved){if(following)closePanel();camX=Math.max(0,Math.min(640,down[2]-dx/scale));camY=Math.max(0,Math.min(360,down[3]-dy/scale))}}
@@ -1646,7 +1990,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if($('login').open||Worlds.active()||Ocean.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('login').open||Worlds.active()||Ocean.active||Harbour.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)

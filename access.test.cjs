@@ -117,7 +117,7 @@ test('Migration 0.3 · conserver le village et les réglages, démarrer en priv�
     assert.deepEqual(data.config,{...oldConfig,mode:'private'})
     assert.equal(data.release.protocol,4)
     assert.equal(data.rate,2)
-    assert.deepEqual(data.world,JSON.parse(JSON.stringify(island.state)))
+    assert.deepEqual(data.world,{...JSON.parse(JSON.stringify(island.state)),stone:0})
     assert.equal(data.access.users.length,0)
   }finally{await new Promise(resolve=>server.close(resolve))}
 })

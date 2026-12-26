@@ -72,13 +72,14 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,pointer:mouse,isle:destination,chart:Ocean.load})
+        body:JSON.stringify({actions,version,pointer:mouse,isle:destination,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
         queue.length=0
         badge.textContent='Déconnecté'
         Ocean.reset()
+        $("harbour").close()
         accounts.expired()
         return
       }
@@ -103,8 +104,10 @@ const online = (()=>{
       }
       accounts.setUser(data.user,data.territory)
       document.title='Orbis · '+data.name
+      Harbour.receive(data)
       apply(data)
       Ocean.update(data)
+      if(selected>=7&&Maris.find(S,Maris.plans[selected-7].type))select(0)
     }catch{
       // Une requête perdue a pu être appliquée. Ne jamais la rejouer à l’aveugle.
       if(actions.length||queue.length)toast('Connexion perdue. Vérifie tes dernières actions.')

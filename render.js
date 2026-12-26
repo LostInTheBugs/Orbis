@@ -41,7 +41,7 @@ function draw(){
  if(elevation(x,y)>-5)continue
  oval(x,y,13,5,'#58d4ce');oval(x,y,10,3,'#b3f3de');rock(x,y);r(x-7,y+1,14,2,'#69dfd4')
  }
- for(let [x,y] of [[225,170],[268,162],[307,141],[352,146],[391,212],[275,255],[215,226]]){
+ if(!S.wild)for(let [x,y] of [[225,170],[268,162],[307,141],[352,146],[391,212],[275,255],[215,226]]){
  r(x,y-5,21,2,wood);r(x,y-3,21,1,dark)
  for(let j=0;j<=20;j+=10){r(x+j,y-7,3,8,wood);r(x+j,y-7,3,2,'#ffd484')}
  }
@@ -55,6 +55,7 @@ function draw(){
  else if(type=='Moulin')mill(x,y,time)
  else if(type=='Forêt'){if(o.ready-time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,t)}
  else if(type=='Rocher')rock(x,y)
+ else if(type)coastal(o,time,S)
  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
  }
  for(let i=0;i<5;i++){
@@ -62,6 +63,7 @@ function draw(){
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
  }
  atmosphere(S,X,Y)
+ if(typeof Harbour!=='undefined'&&selected>=7)Harbour.guides()
  if(mouse&&!down&&selected){let {x,y}=mouse;oval(x,y,selected===5?18:10,6,'#fff9ce88');r(x-4,y,9,1,dark);r(x,y-4,1,9,dark)}
  if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
  if(coop)online.drawCursors()

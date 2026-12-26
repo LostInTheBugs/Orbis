@@ -1,3 +1,4 @@
+const Marine=typeof module==='undefined'?Maris:require('./maris.js')
 const Geography=typeof module==='undefined'?Terra:require('./terra.js')
 // La simulation ne dépend ni du navigateur, ni de l’horloge, ni du rendu.
 const names='Lison Marin Rose Hugo Alma Félix Iris Noé Louise Léon Jade Arthur Anna Jules Romy Oscar Nina Paul Mila Tom Alice Lucie Émile Léo Zoé Louis Inès Rémi Jeanne Éloi'.split(' ')
@@ -271,6 +272,7 @@ function tick(dt){
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
+ Marine.tick(S,day()!==old,record)
  for(let p of S.people){
  const resting=p.task==='Dort à la maison'||p.task==='Reprend des forces'
  p.energy=clamp(p.energy+dt*(resting?6:p.path.length?-1.35:-.25))
@@ -300,8 +302,9 @@ function tick(dt){
  function hit(p){return S.objects.slice().sort((a,b)=>b.y-a.y).find(o=>Math.abs(p.x-o.x)<(o.type=='Champ'?21:15)&&p.y>=o.y- (o.type=='Moulin'?42:o.type=='Rocher'?10:27)&&p.y<=o.y+3)}
 
  function act(selected,p){
- if(!Number.isInteger(selected)||selected<1||selected>6||!Number.isInteger(p?.x)||!Number.isInteger(p?.y))return 'Action invalide.'
+ if(!Number.isInteger(selected)||selected<1||selected>9||!Number.isInteger(p?.x)||!Number.isInteger(p?.y))return 'Action invalide.'
  let {x,y}=p;if(x<0||x>=640||y<0||y>=360)return 'Hors de la carte.';let h=elevation(x,y),k=labels[selected]
+ if(selected>=7)return Marine.build(S,selected-7,p,{add,record,soil,reachable,elevation})
  if(selected===5){
  if(x<19||x>620||y<19||y>340||h>12)return 'Choisis le bord de l’eau.'
  if(h< -10){
@@ -312,6 +315,8 @@ function tick(dt){
  if(selected===6){
  let o=hit(p)
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
+ const blocked=Marine.remove(S,o)
+ if(blocked)return blocked
  if(o.type==='Rocher'){
    S.stone=(S.stone||0)+3
    record('Granit extrait · +3 pierres')
@@ -349,7 +354,8 @@ function tick(dt){
  S.tools??=0
  S.crafted??=0
  S.fish??=0
+ Marine.init(S,Geography.hash(S.terra?.seed||"Belle-Rive"))
  for(const p of S.people)identity(p)
- return {state:S,tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

@@ -62,6 +62,7 @@ const Worlds=(()=>{
         if(type==='Maison')house(x,y,t)
         if(type==='Champ')farm(x,y)
         if(type==='Moulin')mill(x,y,0)
+        if(Maris.plans.some(p=>p.type===type))coastal(o,0)
       }
       const trees=source.objects.filter(o=>o.type==='Forêt').length
       const stone=source.objects.filter(o=>o.type==='Rocher').length

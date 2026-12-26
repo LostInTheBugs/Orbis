@@ -18,7 +18,7 @@ const Ocean=(()=>{
        ctx.fillStyle='#5eab3e';ctx.fillRect(x,y-3,1,2)
      }
    }
-   for(const [x,y] of [[48,29],[55,25],[57,33]]){
+   if(row.population)for(const [x,y] of [[48,29],[55,25],[57,33]]){
      ctx.fillStyle='#644437';ctx.fillRect(x,y,5,4)
      ctx.fillStyle='#fff0c8';ctx.fillRect(x+1,y,3,3)
      ctx.fillStyle='#bd4729';ctx.fillRect(x-1,y-1,7,2);ctx.fillRect(x,y-2,5,1)

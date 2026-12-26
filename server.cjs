@@ -23,7 +23,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const adminKey=web?.adminKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|maris|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -31,9 +31,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const users=()=>access.report().users
   let sea=archipelago(saved,users(),personal)
   function summary(t,preview=false){return sea.describe(t,users(),clients,preview)}
-  function manifest(preview=false){
+  function manifest(preview=false,home){
     const accounts=users()
-    return sea.all.map(t=>sea.describe(t,accounts,clients,preview))
+    const wild=sea.discover(home)
+    return (wild?[...sea.all,wild]:sea.all).map(t=>sea.describe(t,accounts,clients,preview))
   }
   const html = fs.readFileSync(path.join(__dirname, 'index.html'))
   const atlasPage=require('./atlas.cjs').page(web?'online':'node')
@@ -103,9 +104,11 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         store.archive(snapshot(),'avant')
         const data=snapshot()
         const row=target.owner?data.islands.find(t=>t.id===target.id):data
+        for(const k of ['offers','pacts'])if(data[k])data[k]=data[k].filter(o=>o.from!==target.id&&o.to!==target.id)
         row.world=next.state
         row.rate=1
         store.save(data)
+        sea.clearDeals(target.id)
         target.game=next
         target.rate=1
         target.preview=null
@@ -166,7 +169,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     if ( !Array.isArray(actions) || actions.length>24) return null
     if (clients.size>=config.capacity && !clients.has(client)) return {full:true}
     const home=personal?sea.byOwner(client):sea.capital
-    const target=personal&&request.isle?sea.find(request.isle):home
+    const target=personal&&request.isle?(request.isle==='reef'?sea.discover(home):sea.find(request.isle)):home
     if(!target||!home)return null
     const island=target.game
     const writable=target===home&&user.role!=='visitor'
@@ -187,7 +190,11 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const applied=new Set()
     for (const action of actions) {
       if(!writable){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
-      if ([0,1,2,4].includes(action?.rate)) {
+      if(action?.command){
+        const error=action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
+        if(error){errors.push(error);continue}
+        applied.add('Navigation')
+      }else if ([0,1,2,4].includes(action?.rate)) {
         target.rate = action.rate
         applied.add(target.rate?'Vitesse ×'+target.rate:'Pause')
       } else {
@@ -195,7 +202,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         if (error) {errors.push(error);continue}
         target.revision++
         if(action.tool===5)target.preview=null
-        applied.add(['','Maison','Champ','Forêt','Route','Terre','Retrait'][action.tool])
+        applied.add(['','Maison','Champ','Forêt','Route','Terre','Retrait','Port','Chantier naval','Phare'][action.tool])
       }
       dirty = true
     }
@@ -210,7 +217,8 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const state = version === revision ? {...dynamic,ready:objects.map(o=>o.ready)} : island.state
     return {user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
       territory:personal?{id:target.id,home:home.id,writable,name:summary(target).name}:undefined,
-      chart:personal&&request.chart===true?manifest(true):undefined,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}
+      maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,
+      chart:personal&&request.chart===true?manifest(true,home):undefined,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}
   }
 
   async function handle(req,res){
@@ -292,6 +300,21 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         t.idle=0
         t.game.tick(.2/36)
       }else for(let i=0;i<t.rate;i++)t.game.tick(.05)
+      if(personal&&t===sea.capital){
+        const s=t.game.state
+        if(s.maris.lastDecision!==t.game.day()){
+          s.maris.lastDecision=t.game.day()
+          if(s.people.length>=10){
+            s[s.maris.native]++
+            const tool=s.food<s.people.length*2?2:s.people.length===t.game.houses().length*4&&s.people.length<20?1:0
+            if(tool&&s.wood>=30){
+              search:for(let y=100;y<=260;y+=10)for(let x=185;x<=455;x+=10){
+                if(!t.game.act(tool,{x,y})){t.revision++;break search}
+              }
+            }
+          }
+        }
+      }
       dirty=true
     }
   },50)

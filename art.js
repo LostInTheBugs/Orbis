@@ -205,3 +205,59 @@ function mountain(x,y,h){
     }
   }
 }
+
+function ship(x,y,color){
+ oval(x,y+1,12,2,'#acfff0')
+ line(x-8,y,x+7,y,dark,2);r(x-10,y-3,21,3,dark);r(x-8,y-2,16,2,'#c36a33')
+ r(x,y-17,1,14,dark)
+ for(let i=0;i<10;i++){
+   const w=2+Math.floor(i*.65)
+   r(x-w,y-14+i,w,1,i%4===0?'#ffe7a4':color)
+   r(x+2,y-14+i,w-1,1,'#fff9de')
+ }
+ r(x+1,y-17,6,3,'#da4836')
+}
+function coastal(o,time,state){
+ const {x,y,type,dx=1,dy=0}=o
+ oval(x,y,15,4,shade)
+ if(type==='Port'){
+   for(let i=0;i<=22;i+=3){
+     const u=x+i*dx,v=y+i*dy
+     r(u-4,v-3,10,7,dark);r(u-3,v-2,8,5,'#c88548');r(u-3,v-2,8,1,'#fcd785')
+   }
+   for(const a of [-8,7]){
+     r(x+a,y-12,3,14,dark);r(x+a,y-12,3,2,cream)
+   }
+   r(x-6,y-7,12,8,wood);r(x-5,y-6,9,5,gold)
+   for(let i=0;i<6;i++)r(x-10+i,y-8-i,21-i*2,2,i%2?'#236778':'#348aa4')
+   r(x-2,y-18,2,6,dark);r(x,y-18,6,4,'#e34d30')
+   if(state){
+     let u=x+dx*18,v=y+dy*18
+     const distance=32+sin(time*.25)*10
+     for(let i=19;i<distance;i++){if(elevation(x+dx*i,y+dy*i)>=0)break;u=x+dx*i;v=y+dy*i}
+     ship(u,v+sin(time*2),'#fbf2bb')
+     const journey=state.maris.expedition||state.maris.cargo[0]
+     if(journey)ship(x+(u-x)*.68,y+(v-y)*.68,journey.kind?'#d8893f':'#65cde0')
+   }
+ }else if(type==='Chantier naval'){
+   r(x-15,y-13,31,14,dark);r(x-14,y-12,29,11,'#cc8042')
+   for(let i=-12;i<=12;i+=4)r(x+i,y-12,1,11,wood)
+   for(let i=0;i<8;i++)r(x-17+i,y-13-i,35-2*i,2,i%2?'#97412d':'#d06933')
+   r(x-7,y-10,15,11,dark);r(x-6,y-9,13,9,'#694137')
+   r(x+11,y-28,3,25,wood);r(x-2,y-28,18,3,dark)
+   line(x+1,y-25,x+11,y-17,wood,2);r(x,y-25,1,12,dark)
+   r(x-9,y-4,19,4,'#db9247');r(x-12,y-6,24,2,gold)
+ }else{
+   for(let j=0;j<24;j++){
+     let w=7-Math.floor(j/7)
+     r(x-w,y-j,w*2+1,1,dark);r(x-w+1,y-j,w*2-1,1,j%12<6?'#fdf6cf':'#dc5033')
+     r(x-w+1,y-j,2,1,j%12<6?'#d7c6a3':'#b7422f')
+   }
+   r(x-2,y-6,5,7,dark);r(x-7,y-26,15,3,dark);r(x-5,y-32,11,6,dark)
+   r(x-4,y-31,9,5,gold);r(x-3,y-31,5,5,'#fffedf')
+   for(let j=0;j<5;j++)r(x-6+j,y-33-j,13-j*2,1,'#ae402b')
+   if(state&&Terra.sky(state).night>.25){
+     for(let j=0;j<58;j++){let w=2+Math.floor(j/6);r(x+cos(time)*j,y-29-w+sin(time)*j*.35,2,w*2,'#fff49f35')}
+   }
+ }
+}
