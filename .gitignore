@@ -10,3 +10,4 @@ Thumbs.db
 publication/
 *.pem
 *.key
+.orbis-atlas/

@@ -91,7 +91,7 @@ const accounts=(()=>{
   function help(){
     return '<p><b>'+user.name+' · '+roleLabel(user.role)+'</b></p>'+
       (privileged()?'<button onclick="accounts.members()">Gérer les joueurs</button>':'')+
-      '<button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/\'">Retour en solo</button>'
+      '<button onclick="location.href=\'/atlas\'">Explorer Orbis Atlas</button><button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/\'">Retour en solo</button>'
   }
   async function members(change){
     try{

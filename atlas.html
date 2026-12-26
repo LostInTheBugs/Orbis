@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbis Atlas · Mondes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4e9;color:#183f37;font:15px/1.5 "Segoe UI",sans-serif}header{background:#143e36;color:#fff4d9;border-bottom:4px solid #e8bd73}main,nav{max-width:1120px;padding:0 28px;margin:auto}
+nav,.row,.tools,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.row{justify-content:space-between}nav{min-height:74px}nav button{color:#153d34}nav b{font: bold 26px Georgia;display:flex;align-items:center;gap:10px}
+canvas{image-rendering:pixelated}button,input,a,select{font:inherit;border:1px solid #bcc8b9;color:inherit;background:#fffef8;border-radius:8px;padding:9px 13px}
+button,a{font-weight:600;cursor:pointer;text-decoration:none}
+button:hover,a:hover{background:#efebda}button:disabled{opacity:.55;cursor:default}
+.primary,[aria-pressed=true]{background:#1b5649;border-color:#1b5649;color:white}
+.primary:hover,[aria-pressed=true]:hover{background:#256956}
+h1,h2,h3{font-family:Georgia;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,4vw,44px);margin-bottom:8px}h2{font-size:24px}h3{font-size:20px;overflow-wrap:anywhere}
+.hero{background:#e2efd9;overflow:hidden;border:1px solid #c8d6bf;border-radius:18px;margin:28px 0;display:flex;align-items:center;justify-content:space-between}
+.hero div{padding:25px 28px}.hero canvas{width:44%;min-height:158px;object-fit:cover;object-position:right}
+.hero p{margin:0;color:#3c6555}
+.tabs{gap:7px}.tools{margin:20px 0 16px}.tools input{flex:1;min-width:170px}
+small,.muted{color:#546d63;font-size:14px}
+.card,section{background:#fffef9;border:1px solid #d5dacb;border-radius:14px;padding:18px 22px;box-shadow:0 2px 0 #3331}
+.card{margin:12px 0;display:grid;grid-template-columns:58px 1.6fr 1fr 1fr auto;align-items:center;gap:16px}
+.card>div{min-width:0;overflow-wrap:anywhere}
+.card b,small{display:block}
+.star{font-size:28px;padding:0 5px;border:none;color:#a26717;background:transparent}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.ok{color:#1c7354}.warn{color:#99531d}#message{margin:10px 0}
+#list{margin-bottom:20px}#manage{margin:20px 0}
+#manage .row{padding:10px 0;border-bottom:1px solid #e3e3da;overflow-wrap:anywhere}
+dialog{background:#fffef8;border:1px solid #dfd6ba;color:inherit;padding:26px;border-radius:16px;width:min(95vw,460px)}
+dialog::backdrop{background:#123a3280}dialog input{width:100%;margin:5px 0 18px}label{font-weight:600}
+footer{padding:12px 0 30px}
+[hidden]{display:none!important}
+@media(max-width:850px){.hero canvas{width:35%}.card{grid-template-columns:48px 1fr 1fr;gap:9px}.card .title{grid-column:span 2}.card .stats{grid-column:2}.actions{grid-column:2/4}main,nav{padding:0 14px}.tabs{gap:4px}button,a{padding:8px 10px}}
+@media(max-width:560px){.hero{display:block;margin:16px 0}.hero div{padding:16px}.hero canvas{display:block;width:100%;min-height:0}nav b{font-size:21px}.card{padding:12px;grid-template-columns:40px 1fr 1fr}.card canvas{width:40px}input{min-width:0}#add{width:100%}}
+</style></head>
+<body>
+<header><nav><b id="brand">Orbis Atlas</b><button id="refresh">↻ Actualiser</button></nav></header>
+<main>
+<div class="hero"><div><h1>Explorer les mondes</h1><p id="subtitle">Choisis un village à rejoindre.</p></div><canvas id="coast" width="240" height="84" aria-hidden="true"></canvas></div>
+<div class="row"><div class="tabs">
+<button data-tab="all" aria-pressed="true">Mondes</button>
+<button data-tab="stars">★ Favoris</button>
+<button data-tab="manual">Mes serveurs</button>
+<button data-tab="directories">Annuaires</button>
+</div><button id="add" class="primary">+ Ajouter un serveur</button></div>
+<div id="filters" class="tools">
+<input id="search" type="search" aria-label="Rechercher" placeholder="Nom du village ou adresse">
+<select id="filter" aria-label="Filtrer les mondes"><option value="all">Tous les mondes</option><option value="free">Places libres</option><option value="compatible">Compatibles</option><option value="private">Privés</option></select>
+</div>
+<div id="message" role="status" class="warn"></div>
+<div id="list"></div>
+<section id="manage" hidden><h2>Sources de découverte</h2><p>Ajoute l’adresse de chaque annuaire que tu souhaites consulter. Tes serveurs personnels et tes favoris restent dans ce navigateur.</p><div id="sources"></div></section>
+<footer class="muted">Les annonces sont déclarées par les hébergeurs. Vérifie l’adresse du serveur avant de te connecter. La latence mesure le temps de réponse HTTP depuis ton navigateur.</footer>
+</main>
+<dialog id="dialog"><form id="form"><h2 id="heading"></h2>
+<p id="explain"></p>
+<label>Adresse<input type="url" required id="address" placeholder="https://…" maxlength="255" autocomplete="off"></label>
+<div class="warn" id="invalid" role="alert"></div>
+<div class="row"><button id="cancel" type="button">Annuler</button><button class="primary">Ajouter</button></div></form></dialog>
+<script>/* ART */</script>
+<script>
+const kind='__KIND__', protocol=__PROTOCOL__
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function button(label,fn,cls){const node=el('button',label,cls);node.onclick=fn;return node}
+function lighthouse(){
+  $('brand').prepend(icon('flag',38))
+  c=$('coast').getContext('2d')
+  r(0,0,240,84,'#e2efd9')
+  oval(166,33,23,23,'#ffd77e')
+  for(let i=0;i<30;i++)r(0,54+i,240,1,i<3?'#9ae0c6':i<11?'#58c8bb':'#33b4b6')
+  for(let i=0;i<90;i++)r(rnd(240),55+rnd(29),2+rnd(10),1,i%3?'#8fdfce':'#ebf3cf')
+  for(const [x,y] of [[56,55],[69,50],[100,57],[152,43],[45,22],[55,17]]){
+    line(x-3,y,x,y+2,green);line(x,y+2,x+3,y,green)
+  }
+  for(const [x,y,w] of [[95,61,32],[215,74,47]]){
+    oval(x,y+2,w,8,'#15675e');oval(x,y,w,8,'#d39054');oval(x,y-3,w,7,'#f1cb83');oval(x,y-5,w-2,7,'#8dc348')
+  }
+  tree(86,55,1);tree(103,56);tree(118,58,1)
+  tree(233,66,1);tree(218,66,3)
+  for(let y=0;y<35;y++){
+    const w=5+Math.floor(y/8)
+    r(197-w,29+y,2*w+1,1,dark);r(198-w,29+y,2*w-1,1,y%16<8?'#fff5cd':'#dc5435')
+    r(197+w-2,29+y,2,1,y%16<8?'#e1ba86':'#ad3827')
+  }
+  r(190,18,15,12,dark);r(192,20,11,8,gold);r(195,21,5,6,cream);r(186,29,23,3,dark)
+  for(let j=0;j<8;j++)r(197-j,11+j,1+j*2,1,j===7?dark:'#b63e23')
+  r(196,55,4,9,dark);r(197,4,1,8,dark);r(198,4,7,4,'#e85130')
+  for(let i=0;i<75;i++)r(i,0,1,84,'rgba(226,239,217,'+(1-i/75)+')')
+}
+lighthouse()
+if(location.hash)history.replaceState(null,'',location.pathname)
+const storage='orbis-atlas-v1'
+let prefs={manual:[],stars:[],directories:[]}
+try{const stored=JSON.parse(localStorage.getItem(storage));if(stored)prefs=stored}catch{}
+let tab='all',roundId=0,worlds=new Map(),reports=new Map()
+const fixed=kind==='directory'?[location.origin]:[]
+const dirs=()=>[...new Set([...fixed,...prefs.directories])]
+function canonical(text,server){
+  const u=new URL(text)
+  if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.search||u.hash||
+    !['/',server?'/coop':'/atlas'].includes(u.pathname))throw Error()
+  return u.origin
+}
+function keep(){
+  try{localStorage.setItem(storage,JSON.stringify(prefs))}
+  catch{$('message').textContent='Stockage du navigateur indisponible.'}
+}
+async function read(url){
+  const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(4200)})
+  if(!response.ok)throw Error()
+  return response.json()
+}
+function accepts(d){
+  return typeof d?.name==='string' && d.name.length<=36 && Number.isInteger(d.protocol) &&
+    typeof d.nodeId==='string' && typeof d.version==='string' && d.version.length<24 &&
+    [d.players,d.capacity,d.population].every(Number.isSafeInteger)
+}
+async function probe(url){
+  const id=roundId, start=performance.now(), prev=worlds.get(url)||{}
+  try{
+    const d=await read(url+'/info')
+    if(!accepts(d)||d.available!==true)throw Error()
+    if(id!==roundId)return
+    worlds.set(url,{...d,url,online:true,ms:Math.round(performance.now()-start),
+      expected:prev.expected||prev.nodeId,mismatch:!!(prev.expected||prev.nodeId)&&(prev.expected||prev.nodeId)!==d.nodeId})
+  }catch{
+    if(id===roundId)worlds.set(url,{...prev,url,online:false,ms:undefined,failed:true})
+  }
+  if(id===roundId)render()
+}
+async function refresh(){
+  const id=++roundId
+  $('refresh').disabled=true
+  $('message').textContent=''
+  const results=await Promise.all(dirs().map(async url=>{
+    try{
+      const data=await read(url+'/v1/servers')
+      if(data.schema!==1||!Array.isArray(data.servers))throw Error()
+      const valid=[]
+      for(const row of data.servers.slice(0,500)){
+        try{
+          if(accepts(row)&&canonical(row.url,true)===row.url)valid.push(row)
+        }catch{}
+      }
+      return {url,valid}
+    }catch{return {url,error:true,valid:[]}}
+  }))
+  if(id!==roundId)return
+  reports=new Map(results.map(x=>[x.url,x]))
+  const next=new Map()
+  for(const {valid} of results)for(const d of valid){
+    const old=next.get(d.url)
+    if(!old||(!old.online&&d.online))next.set(d.url,{...d,mode:'public',advertised:true,ms:undefined,mismatch:false,failed:false})
+  }
+  const known=[...new Set([...prefs.manual,...prefs.stars,...(kind==='node'?[location.origin]:[])])]
+  for(const url of known)next.set(url,{url})
+  worlds=next
+  render()
+  await Promise.all(known.map(probe))
+  if(id===roundId)$('refresh').disabled=false
+}
+function card(d){
+  const row=el('article',null,'card'), title=el('div',null,'title')
+  const star=prefs.stars.includes(d.url)
+  const own=prefs.manual.includes(d.url)
+  const stats=el('div',null,'stats'),health=el('div'),actions=el('div',null,'actions')
+  const incompatible=d.protocol!==undefined&&d.protocol!==protocol
+  const full=d.players>=d.capacity
+  const blocked=d.mismatch||incompatible||!d.online||full
+  const label=d.mismatch?'Identité différente':d.failed?'Non joignable':d.online===false?'Hors ligne':!d.online?'Vérification…':incompatible?'Incompatible':full?'Complet':d.ms===undefined?'Annoncé en ligne':'En ligne · '+d.ms+' ms'
+  title.append(el('h3',d.name||new URL(d.url).host),el('small',d.url))
+  stats.append(el('b',d.capacity?d.players+' / '+d.capacity+' joueurs':'—'),el('small',Number.isInteger(d.population)?d.population+' habitants':'État inconnu'))
+  health.append(el('b',label,blocked?'warn':'ok'),el('small',({private:'Privé',standalone:'Autonome',public:'Public'}[d.mode]||'Manuel')+(d.version?' · v'+d.version:'')))
+  const fav=button(star?'★':'☆',()=>{
+    if(!star&&prefs.stars.length>=32)return $('message').textContent='Limite de 32 favoris atteinte.'
+    prefs.stars=star?prefs.stars.filter(x=>x!==d.url):prefs.stars.concat(d.url)
+    keep();render()
+  },'star')
+  fav.title=star?'Retirer des favoris':'Ajouter aux favoris'
+  const test=button('Tester',async()=>{test.disabled=true;test.textContent='…';await probe(d.url)})
+  actions.append(fav,test)
+  if(!blocked){
+    const a=el('a','Rejoindre ↗','primary')
+    a.href=d.url+'/coop';a.target='_blank';a.rel='noopener noreferrer'
+    actions.append(a)
+  }
+  if(own&&tab==='manual')actions.append(button('Retirer',()=>{
+    prefs.manual=prefs.manual.filter(x=>x!==d.url);keep();refresh()
+  }))
+  row.append(icon(d.mode==='private'?'Forêt':d.mode==='standalone'?'Champ':'Maison',42),title,stats,health,actions)
+  return row
+}
+function render(){
+  const manage=tab==='directories'
+  $('filters').hidden=manage
+  $('manage').hidden=!manage
+  $('list').hidden=manage
+  $('add').textContent=manage?'+ Ajouter un annuaire':'+ Ajouter un serveur'
+  for(const btn of document.querySelectorAll('[data-tab]'))btn.setAttribute('aria-pressed',String(btn.dataset.tab===tab))
+  const values=[...worlds.values()]
+  $('subtitle').textContent=values.length+' monde'+(values.length===1?'':'s')+' · '+values.filter(d=>d.online).length+' en ligne · Protocole '+protocol
+  $('sources').replaceChildren()
+  if(!dirs().length)$('sources').append(el('p','Aucun annuaire configuré.'))
+  for(const url of dirs()){
+    const item=el('div',null,'row'),report=reports.get(url)
+    item.append(el('strong',url),el('span',report?.error?'Injoignable':(report?.valid.length??0)+' monde(s)'))
+    if(!fixed.includes(url))item.append(button('Retirer',()=>{
+      prefs.directories=prefs.directories.filter(x=>x!==url);keep();refresh()
+    }))
+    $('sources').append(item)
+  }
+  const filter=$('filter').value, q=$('search').value.trim().toLowerCase()
+  const rows=values.filter(d=>(tab==='all'||prefs[tab]?.includes(d.url))&&
+    ((d.name||'')+' '+d.url).toLowerCase().includes(q)&&
+    (filter==='all'||filter==='compatible'&&d.protocol===protocol||filter==='free'&&d.online&&d.players<d.capacity||filter===d.mode))
+  $('list').replaceChildren(...rows.map(card))
+  if(!rows.length)$('list').append(el('section',tab==='stars'?'Sélectionne ☆ sur un monde pour le retrouver ici.':tab==='manual'?'Ajoute une adresse de serveur pour la retrouver ici.':'Aucun monde trouvé. Ajoute une adresse ou consulte tes annuaires.'))
+  if([...reports.values()].some(d=>d.error))$('message').textContent='Au moins un annuaire est injoignable. Consulte l’onglet Annuaires.'
+}
+for(const btn of document.querySelectorAll('[data-tab]'))btn.onclick=()=>{tab=btn.dataset.tab;$('search').value='';$('filter').value='all';render()}
+$('refresh').onclick=refresh
+$('search').oninput=render
+$('filter').onchange=render
+$('cancel').onclick=()=>$('dialog').close()
+$('add').onclick=()=>{
+  const directory=tab==='directories'
+  $('heading').textContent=directory?'Ajouter un annuaire':'Ajouter un serveur'
+  $('explain').textContent=directory?'Indique l’adresse de consultation sans clé de publication.':'Indique l’adresse du jeu sans code d’invitation. L’accès à un village privé demande toujours un compte.'
+  $('invalid').textContent=''
+  $('address').value=''
+  $('dialog').showModal()
+}
+$('form').onsubmit=e=>{
+  e.preventDefault()
+  const directory=tab==='directories'
+  const items=directory?prefs.directories:prefs.manual
+  try{
+    const url=canonical($('address').value,!directory)
+    if(items.includes(url)||directory&&fixed.includes(url))return $('invalid').textContent='Adresse déjà enregistrée.'
+    if(items.length>=(directory?6:32))return $('invalid').textContent='Limite atteinte.'
+    items.push(url)
+    keep()
+    $('dialog').close()
+    if(!directory)tab='manual'
+    $('search').value='';$('filter').value='all'
+    refresh()
+  }catch{$('invalid').textContent='Utilise une adresse HTTP ou HTTPS sans paramètres ni code secret.'}
+}
+render()
+refresh()
+setInterval(()=>{if(!document.hidden&&!$('refresh').disabled)refresh()},30000)
+</script></body></html>

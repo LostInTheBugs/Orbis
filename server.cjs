@@ -22,6 +22,12 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const access = require('./access.cjs').access(folder,()=>config.mode,id=>clients.delete(id))
   const clients = new Map()
   const html = fs.readFileSync(path.join(__dirname, 'Belle-Rive.html'))
+  const atlasPage=require('./atlas.cjs').page('node')
+  function metadata(){
+    return {name:config.name,nodeId:access.nodeId,mode:config.mode,protocol:release.protocol,
+      version:release.version,players:clients.size,capacity:config.capacity,population:island.state.people.length}
+  }
+  const atlas=require('./publisher.cjs').publisher(folder,metadata)
   let rate = saved?.rate ?? 1
   let revision = 0
   let dirty = false
@@ -34,6 +40,13 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   async function manage(body){
     switch(body?.action){
       case 'status': break
+      case 'atlasAdd':
+      case 'atlasRemove': {
+        const result=atlas.configure(body)
+        if(result.error)return result
+        access.log('Nexus',body.action==='atlasAdd'?'Ajout d’un annuaire Atlas':'Retrait d’un annuaire Atlas')
+        break
+      }
       case 'issue': {
         const {code,error,ticketId}=access.issue(body.role,body.hours)
         if(error)return {error}
@@ -52,10 +65,12 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       case 'config': {
         const next=settings(body.config)
         if(next.capacity<clients.size)return {error:'Des joueurs sont encore connectés au-delà de cette limite.'}
+        if(next.mode!=='public'&&atlas.report().targets.length)atlas.configure({action:'atlasClear'})
         store.configure(next)
         if(next.interval!==config.interval)lastArchive=Date.now()
         config=next
         access.prune()
+        if(config.mode==='public')atlas.refresh()
         access.log('Nexus','Réglages modifiés · '+config.mode)
         break
       }
@@ -84,7 +99,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         finally{checking=false}
       default:return {error:'Commande inconnue.'}
     }
-    return {release,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate,revision,
+    return {release,config,atlas:atlas.report(),access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate,revision,
       invite:server.invite,archives:store.list(),savingError,archiveError}
   }
 
@@ -159,15 +174,17 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         return
       }
     }
+    if(req.method==='GET'&&req.url==='/atlas')
+      return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(atlasPage)
     if (req.method==='GET' && ['/','/coop'].includes(req.url)) {
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html)
       return
     }
     if(req.method==='GET'&&req.url==='/info'){
-      return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({
-        name:config.name,nodeId:access.nodeId,mode:config.mode,protocol:release.protocol,
-        available:local||config.mode!=='standalone'
-      }))
+      const available=local||config.mode!=='standalone'
+      const details=available?metadata():{name:'Serveur autonome',mode:'standalone',protocol:release.protocol}
+      return res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'})
+        .end(JSON.stringify({...details,available}))
     }
     if (req.method!=='POST' || !['/nexus','/sync','/auth','/account'].includes(req.url)) return reject(404)
     if(admin&&req.headers.authorization!=='Bearer '+adminKey)return reject(403)
@@ -216,14 +233,17 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       }catch{archiveError=true}
     }
   },5000)
-  server.on('close',()=>{clearInterval(clock);clearInterval(autosave);save()})
+  server.on('close',()=>{atlas.close();clearInterval(clock);clearInterval(autosave);save()})
   server.listen(port,address,()=>{
     const url=(tls?'https://':'http://')+address+':'+server.address().port
     server.nexus=url+'/nexus#'+adminKey
     server.invite=url+'/coop'
+    server.atlas=url+'/atlas'
+    atlas.refresh()
     if(require.main===module) {
       console.log('Orbis · Belle-Rive\nConnexion au village · invitations dans Nexus\n'+server.invite)
       console.log('Administration locale · lien personnel à garder privé\n'+server.nexus)
+      console.log('Explorer les mondes · '+server.atlas)
       console.log('Solo · '+url+'\nArrêter et sauvegarder avec Ctrl+C')
     }
   })

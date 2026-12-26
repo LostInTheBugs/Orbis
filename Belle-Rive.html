@@ -39,7 +39,7 @@ button:disabled{opacity:.55;cursor:default}
 <label>Mot de passe<input autocomplete="current-password" type="password" id="pass" minlength="12" maxlength="128" required placeholder="12 caractères minimum"></label>
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
-<div id="authError" role="alert"></div><a href="/">Jouer en solo</a></dialog>
+<div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/">Jouer en solo</a></dialog>
 <script>
 // La simulation ne dépend ni du navigateur, ni de l’horloge, ni du rendu.
 const names='Lison Marin Rose Hugo Alma Félix Iris Noé Louise Léon Jade Arthur Anna Jules Romy Oscar Nina Paul Mila Tom Alice Lucie Émile Léo Zoé Louis Inès Rémi Jeanne Éloi'.split(' ')
@@ -500,7 +500,7 @@ const accounts=(()=>{
   function help(){
     return '<p><b>'+user.name+' · '+roleLabel(user.role)+'</b></p>'+
       (privileged()?'<button onclick="accounts.members()">Gérer les joueurs</button>':'')+
-      '<button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/\'">Retour en solo</button>'
+      '<button onclick="location.href=\'/atlas\'">Explorer Orbis Atlas</button><button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/\'">Retour en solo</button>'
   }
   async function members(change){
     try{

@@ -34,7 +34,30 @@ Le serveur tourne sans dépendance externe. Il conserve un monde dans `.orbis/vi
 
 **Réseau et confidentialité.** Par défaut le serveur local utilise HTTP en clair. Réserver ce mode aux essais sur un ordinateur ou sur un réseau de confiance, avec des mots de passe dédiés. Pour utiliser HTTPS, renseigner les chemins des fichiers PEM dans `ORBIS_TLS_CERT` (chaîne de certificats) et `ORBIS_TLS_KEY` (clé privée conservée hors dépôt), avant le lancement. Le certificat doit couvrir l’adresse choisie et être reconnu par les appareils. Aucun port Internet n’est ouvert automatiquement. Ne pas exposer cette version directement sur Internet ni placer un proxy local devant Nexus, car le contrôle de proximité repose sur l’adresse du pair TCP.
 
-## Orbis Nexus 0.4.0
+## Orbis Atlas 0.5.0
+
+![Liste des mondes Atlas pendant un essai local](Atlas.png)
+
+Depuis **Jouer-ensemble.cmd**, ouvrir l’adresse Atlas affichée au démarrage ou le bouton **Atlas** dans Nexus. Le serveur du village fournit cette page sur `/atlas`. Aucun annuaire distant n’est imposé.
+
+### Rejoindre un monde
+
+- **Mes serveurs** enregistre l’adresse de jeu d’un serveur privé ou public. Ajouter l’adresse de base ou le lien de connexion `/coop`, sans code d’invitation. Pour créer un compte privé, utiliser d’abord son invitation dans le navigateur.
+- **Annuaires** accepte jusqu’à six adresses de consultation. Les résultats sont regroupés par adresse de serveur. Une étoile conserve le monde dans les favoris.
+- Les adresses personnelles et les favoris sont enregistrés dans le navigateur, pour cette origine Atlas. Ils ne sont jamais ajoutés aux annonces. Le navigateur interroge directement les mondes enregistrés ainsi que les annuaires choisis. Pour les autres annonces, le bouton **Tester** vérifie la réponse du serveur.
+- **Rejoindre** ouvre le monde dans un autre onglet. Un protocole incompatible, un serveur complet ou un échec du test empêchent de rejoindre depuis la fiche. Une annonce seule ne garantit ni l’identité ni la disponibilité du serveur. Vérifier son adresse. Un navigateur peut bloquer les requêtes vers une adresse locale ou HTTP depuis un site HTTPS.
+
+### Héberger un annuaire de communauté
+
+1. Lancer **Lancer-Atlas.cmd** et choisir l’interface réseau. Autre possibilité, exécuter `node atlas.cjs` (par défaut sur `127.0.0.1:8790`, variables `ATLAS_HOST` et `ATLAS_PORT`). Pour HTTPS, fournir `ATLAS_TLS_CERT` et `ATLAS_TLS_KEY`. Utiliser HTTP uniquement sur un réseau de confiance.
+2. Partager l’adresse de consultation avec les joueurs. Le second lien contient une clé de publication commune à l’annuaire. Le réserver aux hébergeurs de confiance. La clé est dans `.orbis-atlas/publication.key`. Les annonces actives sont en mémoire et reviennent après redémarrage lors de la prochaine actualisation.
+3. Dans **Nexus → Communauté et accès**, passer en mode public uniquement pour ouvrir les inscriptions. La publication est un choix distinct. Renseigner une adresse de jeu accessible aux joueurs et le lien de publication Atlas. Répéter pour chaque annuaire souhaité (six maximum). Les adresses de bouclage ne fonctionnent que sur le même PC. Les secrets des annonces sont stockés dans `.orbis/atlas.json`. Protéger ces deux dossiers.
+4. Le serveur envoie une annonce toutes les 30 secondes. Elle contient uniquement le nom, l’adresse, la version, le protocole, l’identifiant du nœud et les compteurs. Après 90 secondes sans nouvelles, Atlas marque le monde hors ligne. Après trois minutes, il l’oublie.
+5. Pour arrêter le partage, retirer chaque annonce ou choisir le mode privé ou autonome. Nexus demande alors le retrait aux annuaires. Si un annuaire reste injoignable, la fiche expire. Repasser en public ne réactive pas les anciennes annonces supprimées.
+
+Atlas permet de découvrir des mondes indépendants. Les comptes, ressources et habitants restent propres à chaque serveur. Aucun transport entre mondes, aucun annuaire Internet officiel et aucune ouverture de port automatique ne sont activés.
+
+## Orbis Nexus 0.5.0
 
 ### Communauté et accès
 
@@ -48,7 +71,7 @@ Le serveur démarre en **privé** lors de la première utilisation ou de la migr
 | Privé | Comptes de la liste blanche sur le réseau choisi |
 | Public | Inscription ouverte aux visiteurs sur le réseau choisi. Les comptes existants non bannis gardent leur rôle, même hors liste blanche. |
 
-Le mode public ne référence pas le serveur dans un annuaire. Les modes règlent l’admission au village et ne changent pas l’interface réseau choisie au lancement.
+Le mode public seul ne référence pas le serveur dans un annuaire. Les modes règlent l’admission au village et ne changent pas l’interface réseau choisie au lancement.
 
 Chaque invitation donne un rôle de joueur ou de visiteur et ajoute le nouveau compte à la liste blanche. Le lien est à usage unique et reste valable 1 heure, 24 heures ou 7 jours. Il est révocable avant utilisation. Après inscription, gérer le compte lui-même. Retirer un compte de la liste blanche le prive des modes privé et autonome. Bannir un compte ferme sa session dans tous les modes. Le bannissement porte sur le compte, pas sur la personne.
 
@@ -83,5 +106,5 @@ Le moteur commun se trouve dans `engine.js`. Le rendu et les commandes utilisent
 
 - Ouvrir `index.html` pour tester les sources en solo.
 - Exécuter `node build.cjs` pour régénérer `Belle-Rive.html` après toute modification du client ou du moteur, avant de relancer le serveur.
-- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
-- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs` et `node check-nexus.cjs` pour tester les deux modes et l’administration en navigateur.
+- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
+- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs`, `node check-nexus.cjs` et `node check-atlas.cjs` pour tester le jeu et les interfaces dans Edge.

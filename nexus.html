@@ -70,7 +70,7 @@ footer{padding:0 0 30px}
 <header><nav><strong id="brand">Orbis Nexus</strong><span id="status">Connexion…</span></nav></header>
 <main>
 <div class="intro row"><div><small>Administration locale</small><h1 id="title">Mon serveur</h1></div>
-<div class="actions" id="actions" hidden><button onclick="switchView(true);$('inviteRole').focus()">Inviter</button><a id="join" target="_blank" rel="noreferrer" class="primary">Jouer ↗</a></div></div>
+<div class="actions" id="actions" hidden><a href="/atlas" target="_blank" rel="noreferrer">Atlas ↗</a><button onclick="switchView(true);$('inviteRole').focus()">Inviter</button><a id="join" target="_blank" rel="noreferrer" class="primary">Jouer ↗</a></div></div>
 <div role="alert" id="warning"></div>
 <div id="dashboard" hidden>
 <div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
@@ -124,7 +124,7 @@ footer{padding:0 0 30px}
 </select></label>
 <p id="modeHelp" class="muted"></p>
 <button class="primary" id="setMode">Appliquer le mode</button>
-<p class="muted">Le mode public reste limité aux appareils qui peuvent joindre ce serveur. Aucun référencement dans un annuaire.</p>
+<p class="muted">Le mode public reste limité aux appareils qui peuvent joindre ce serveur. Les annonces Atlas sont facultatives. Repasser en privé ou autonome retire toutes les annonces.</p>
 <small>Identifiant permanent du nœud</small><code id="nodeId"></code>
 </section>
 <section>
@@ -141,6 +141,16 @@ footer{padding:0 0 30px}
 <div id="tickets"></div>
 </section>
 </div>
+<section style="margin-bottom:20px">
+<div class="row"><h2>Publication dans Atlas</h2><a href="/atlas" target="_blank" rel="noreferrer">Explorer les mondes ↗</a></div>
+<p class="muted" id="atlasHint"></p>
+<form id="atlasForm" hidden>
+<label>Adresse du serveur à publier<input id="atlasUrl" type="url" required maxlength="255" placeholder="https://mon-village.example"></label>
+<label>Lien de publication fourni par l’hébergeur Atlas<input id="atlasLink" type="password" required autocomplete="off" placeholder="Adresse de l’annuaire avec sa clé"></label>
+<button class="primary">Publier dans cet annuaire</button>
+</form>
+<div id="atlasTargets"></div>
+</section>
 <section style="margin-bottom:20px">
 <h2>Comptes et liste blanche</h2>
 <p class="muted">Les visiteurs observent. Les joueurs construisent et contrôlent le temps. Les modérateurs peuvent bannir les rôles inférieurs. Les administrateurs gèrent aussi leurs rôles et leur accès privé. Seul l’hébergeur contrôle Nexus.</p>
@@ -243,6 +253,34 @@ function list(ids){
     $('archives').append(row)
   }
 }
+function showAtlas(data){
+  const {config,atlas}=data
+  const allowed=config.mode==='public'
+  $('atlasForm').hidden=!allowed
+  $('atlasHint').textContent=allowed?
+    'Choisis uniquement des annuaires de confiance. Ils recevront le nom, l’adresse, l’identifiant du nœud, la version, le protocole et les compteurs de population et de joueurs toutes les 30 secondes.':
+    'Ce monde reste hors annuaire. Active le mode public pour pouvoir le publier.'
+  if(atlas.url||!$('atlasUrl').value)$('atlasUrl').value=atlas.url||location.origin
+  $('atlasUrl').readOnly=!!atlas.url
+  const list=$('atlasTargets')
+  list.replaceChildren()
+  for(const target of atlas.targets){
+    const row=element('div')
+    row.className='ticket'
+    row.append(element('div',target.origin+' · '+target.state))
+    const button=element('button','Retirer l’annonce')
+    button.onclick=()=>request('atlasRemove',{target:target.origin},'Retrait demandé')
+    row.append(button)
+    list.append(row)
+  }
+  for(const url of atlas.removing)list.append(element('p','Retrait en cours · '+url))
+}
+$('atlasForm').onsubmit=async e=>{
+  e.preventDefault()
+  const link=$('atlasLink').value
+  $('atlasLink').value=''
+  await request('atlasAdd',{link,url:$('atlasUrl').value},'Publication demandée')
+}
 function show(data){
   const first=!S
   const {config,players,day,world,rate,release}=data
@@ -252,6 +290,7 @@ function show(data){
   }
   latestConfig=config
   showAccess(data.access,data.connected)
+  showAtlas(data)
   S=world
   if(revision!==data.revision){
     revision=data.revision
