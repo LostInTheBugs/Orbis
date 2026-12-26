@@ -57,5 +57,5 @@ test('La météo suit la graine et le temps de simulation',()=>{
   assert.equal(sky(0).night,0)
   assert.equal(sky(33).night,1)
   assert.equal(sky(50).hours,8)
-  assert.deepEqual(new Set([0,50,100,150,200].map(t=>sky(t).weather)),new Set(['Soleil','Pluie','Brume','Neige']))
+  assert.deepEqual(new Set(Array.from({length:24},(_,i)=>50*i).map(t=>sky(t).weather)),new Set(['Soleil','Pluie','Brume','Neige']))
 })

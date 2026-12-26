@@ -285,6 +285,21 @@ function civic({x,y,type}){
    r(x-15,y-17,31,6,dark);r(x-14,y-16,29,4,light);r(x-14,y-16,29,2,'#47c8ce')
    return
  }
+ if(i===14||i===15){
+   block(0,10,11,'#e3b571')
+   roof(x,y-11,13,8,i===15)
+   r(x-4,y-8,8,9,dark)
+   if(i===14){
+     for(const d of [-13,-9,7,11])r(x+d,y-5,2,7,wood)
+     r(x-14,y-3,28,2,'#ac693d')
+     fauna({x,y:y+3,dir:1,domestic:true,species:'Mouflon'},0)
+   }else{
+     for(const d of [-10,-6,6,10]){
+       r(x+d,y-5,1,6,wood);oval(x+d,y-6,3,3,green);oval(x+d-1,y-7,2,2,'#96cb39')
+     }
+   }
+   return
+ }
  const h=[12,0,11,10,9,12,8,11,15,17,14,16,19][i]
  block(0,11,h,[6,7,9,3].includes(i)?stone:'#f2ce89')
  for(const d of [-7,5]){
@@ -312,4 +327,35 @@ function civic({x,y,type}){
    r(x,y-h-5,1,3,blue);r(x,y-h-3,2,1,blue)
    if(i>=11)for(let d=-9;d<=9;d+=6)r(x+d,y-h+2,2,h-3,light)
  }
+}
+
+function fauna(a,time){
+ const deer=a.species==='Cerf',young=a.born!=null&&Math.floor(time/50)+1-a.born<4
+ c.save()
+ c.translate(round(a.x),round(a.y))
+ c.scale(a.dir*(young?.75:1),young?.75:1)
+ const fur=deer?'#cd7838':a.domestic?'#fff5ce':'#a96743'
+ const stride=a.to?round(2*sin(time*9+a.id)):0
+ oval(0,0,7,2,shade)
+ for(const x of [-4,3]){
+   line(x,-4,x+stride,0,dark)
+   line(x+1,-4,x+1-stride,0,'#774634')
+ }
+ oval(0,-6,6,3,dark);oval(0,-6,5,2,fur)
+ r(-6,-8,2,2,'#fffada')
+ if(deer){
+   r(3,-11,3,7,fur);r(0,-7,1,1,'#fffada');r(-3,-8,1,1,'#fffada')
+   if(!young){
+     line(5,-11,3,-16,dark);line(4,-13,1,-14,dark)
+     line(6,-12,7,-16,dark);r(8,-15,1,2,dark)
+   }
+ }else{
+   for(let i=-3;i<=3;i+=3)oval(i,-8,2,2,fur)
+   if(a.domestic)r(3,-7,2,4,'#db4431')
+ }
+ const h=deer?-12:-10
+ r(4,h,5,5,dark);r(4,h+1,4,3,deer?fur:'#68402c')
+ if(!deer){oval(4,h+1,2,2,'#e2af6d');r(4,h+1,1,1,dark)}
+ r(7,h+1,1,1,'#190f12');r(8,h+3,2,1,dark)
+ c.restore()
 }

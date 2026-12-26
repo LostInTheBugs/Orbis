@@ -131,12 +131,10 @@ const Worlds=(()=>{
   const timeLabel=sky=>String(Math.floor(sky.hours)).padStart(2,'0')+' h · '+sky.weather
   function hud(){
     const sky=Terra.sky(S)
-    $('climate').textContent=timeLabel(sky)
+    $('climate').textContent='Natura · '+(S.natura.event?.name||Natura.seasons[Natura.season(S)])+(innerWidth>620?' · '+timeLabel(sky):'')
+    Almanac.update()
     if(selected===5)$('hint').textContent='Terre · Rivage gratuit · Eau profonde 1 pierre · Stock '+(S.stone||0)
   }
-  function forecast(){
-    closePanel()
-    panel('Le temps à Belle-Rive','<b>'+timeLabel(Terra.sky(S))+'</b><p>Demain · '+Terra.sky({time:S.time+50,terra:S.terra}).weather+'</p><p>La pluie accélère la repousse du blé. La neige ralentit les déplacements. La nuit, les habitants rentrent se reposer.</p><p>Réserve de pierre · '+(S.stone||0)+'. Utilise Retirer sur un rocher pour en extraire 3.</p>')
-  }
+  function forecast(){Almanac.open()}
   return {open,active,hud,forecast}
 })()

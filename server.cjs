@@ -23,7 +23,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const adminKey=web?.adminKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|maris|aetas|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|maris|aetas|natura|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -191,9 +191,9 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     for (const action of actions) {
       if(!writable){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
       if(action?.command){
-        const error=action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
+        const error=action.command==='families'?island.policy(action.enabled):action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
         if(error){errors.push(error);continue}
-        applied.add(action.command==='research'?'Recherche':'Navigation')
+        applied.add(action.command==='families'?'Hameaux':action.command==='research'?'Recherche':'Navigation')
       }else if (action?.rate!==undefined) {
         errors.push('Seul l’administrateur peut régler le temps dans Nexus.')
         continue
@@ -211,7 +211,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       access.log(user.name,[...applied].join(', '))
     }
     const {objects,roads,fill,...dynamic} = island.state
-    // Les maisons, routes et arbres ne changent que sur ordre d’un joueur.
+    // Les constructions autonomes et les plantations incrémentent aussi la révision.
     // Les dates de repousse sont incluses dans chaque mise à jour.
     const revision=target.id+'/'+target.revision
     const state = version === revision ? {...dynamic,ready:objects.map(o=>o.ready)} : island.state
@@ -294,12 +294,14 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     for(const t of sea.all){
       const empty=personal?clients.get(t.owner)?.isle!==t.id:!active.has(t.id)
       if(!t.rate||(empty&&!config.persistent))continue
+      const before=t.game.state.uid
       if(web&&empty){
         t.idle=(t.idle||0)+1
         if(t.idle<4)continue
         t.idle=0
         t.game.tick(.2/36)
       }else for(let i=0;i<t.rate;i++)t.game.tick(.05)
+      if(t.game.state.uid!==before)t.revision++
       if(personal&&t===sea.capital){
         const s=t.game.state
         if(s.maris.lastDecision!==t.game.day()){

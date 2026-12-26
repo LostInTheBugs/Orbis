@@ -115,6 +115,26 @@ button:disabled{opacity:.55;cursor:default}
 @media(max-width:920px){#ageBadge{left:2%;top:217px;font-size:12px;padding:5px 9px 8px}}
 @media(max-height:540px){#ageBadge{top:185px;zoom:.78}}
 @media(max-width:560px){#ages{padding:12px}#eras{grid-template-columns:repeat(3,1fr)}#blueprints{grid-template-columns:1fr}#blueprints button{display:grid;text-align:left;grid-template-columns:56px 1fr}#blueprints canvas{grid-row:span 3;width:52px;height:52px}#branches button{padding:6px}}
+
+#nature{width:min(630px,95vw);max-height:92dvh;border:3px solid #392e22;border-radius:16px;background:#fff2cf;color:#433026;box-shadow:0 6px #75422c;padding:0;overflow:auto}
+#nature::backdrop{background:#102e3590;backdrop-filter:blur(3px)}
+#nature canvas{width:100%;display:block}
+#natureMain{padding:14px 19px 18px}
+#nature h2,#nature h3{margin:0 0 6px;font:700 25px Georgia;color:#204b39}
+#nature h3{font-size:19px;margin-top:12px}
+#nature p{font-size:14px;font-weight:400;line-height:1.45;margin:5px 0}
+#nature button{padding:8px 11px;background:#ffcd75;border:2px solid #9a5c2e;font-size:13px}
+#nature button:hover:enabled{background:#ffbb4b}
+#natureExit{float:right}
+#seasonTrack,#herds,#nursery{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+#seasonTrack span,#herds button,#nursery button{flex:1}
+#seasonTrack span{text-align:center;background:#e6d6ad;border-radius:6px;padding:7px 0;font-size:13px}
+#seasonTrack .current,#herds button{background:#27604d;border-color:#164335;color:#fff4cd}
+#herds button:hover:enabled{background:#387d62}
+#natureAlert:not(:empty){border-left:4px solid #c5712a;background:#ffe2a5;padding:6px 10px}
+#natureLog{border-top:1px solid #d5b073;margin-top:12px;padding-top:6px}
+#natureLog p{font-size:13px}
+@media(max-width:500px){#natureMain{padding:12px}#seasonTrack span{font-size:11px}#nature button{padding:6px;font-size:12px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
@@ -125,6 +145,18 @@ button:disabled{opacity:.55;cursor:default}
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <button hidden id="arch" class="box">⚑ Archipel</button>
 <button id="ageBadge" class="box"></button>
+<dialog id="nature" aria-labelledby="natureTitle">
+<canvas id="habitat" width="310" height="62" aria-hidden="true"></canvas>
+<section id="natureMain">
+<button id="natureExit">Fermer</button><h2 id="natureTitle">Natura</h2>
+<p id="weatherNow"></p><div id="seasonTrack"></div><p id="seasonNote"></p><p id="natureAlert"></p>
+<h3>Les troupeaux</h3><div id="herds"></div>
+<p id="woodlands"></p><div id="nursery"></div>
+<h3>Hameau forestier</h3>
+<p id="pioneers"></p><button id="autonomy"></button>
+<div id="natureLog"></div>
+</section>
+</dialog>
 <dialog id="ages" aria-labelledby="ageTitle">
 <button id="ageExit">Fermer</button><h2 id="ageTitle">Aetas · Les âges</h2>
 <div id="ageStock"></div><div id="eras"></div><div id="ageGoal"></div>
@@ -163,4 +195,4 @@ button:disabled{opacity:.55;cursor:default}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="game.js"></script></body></html>

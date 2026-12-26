@@ -24,7 +24,10 @@ const Terra = (() => {
     const base=hash(world.terra?.seed||'Belle-Rive')
     const forecast=['Soleil','Pluie','Brume','Soleil','Neige']
     const index=day%5===0?0:1+(day-1+(base%4))%4
-    const weather=forecast[index]
+    const season=floor(day/6)%4
+    const event=world.natura?.event?.name
+    const weather=event==='Tempête'||event==='Inondation'?'Pluie':event==='Sécheresse'||event==='Incendie'?'Soleil':
+      season===3&&index===1?'Neige':season!==3&&index===4?'Soleil':forecast[index]
     const night=max(0,min(1,(Math.abs(hours-12)-5)/2.5))
     const dusk=max(0,1-Math.abs(Math.abs(hours-12)-6)/1.8)
     return {hours,night,dusk,weather}

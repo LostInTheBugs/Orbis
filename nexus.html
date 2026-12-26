@@ -167,7 +167,7 @@ footer{padding:0 0 30px}
 <footer class="muted">Ce lien est réservé à l’hébergeur. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script>
 <script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
@@ -340,7 +340,7 @@ function show(data){
   $('dashboard').hidden=$('actions').hidden=false
   $('title').textContent=config.name
   $('join').href=data.invite
-  $('day').textContent=day+' · '+Aetas.ages[S.aetas.age].name
+  $('day').textContent=day+' · '+Aetas.ages[S.aetas.age].name+' · '+Natura.seasons[Natura.season(S)]
   for(const k of ['people','food','wood'])$(k).textContent=k==='people'?S.people.length:S[k]
   $('status').textContent=players+'/'+config.capacity+' en ligne · '+(!rate?'Pause':data.idleSlow?'Un jour en 30 min':players||config.persistent?'Vitesse ×'+rate:'En veille')
   $('warning').textContent=data.savingError?'Échec de la sauvegarde sur disque.':data.archiveError?'Échec de l’archivage automatique.':''

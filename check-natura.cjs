@@ -1,0 +1,38 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+;(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true})
+ try{
+  const p=await b.newPage({viewport:{width:1180,height:840}})
+  p.setDefaultTimeout(6000)
+  const errors=[]
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  await p.goto(pathToFileURL(process.cwd()+'/index.html').href)
+  await p.evaluate(()=>{
+    speed(0);initial(createIsland().state);paint()
+    island.act(1,{x:225,y:185})
+    for(let i=0;i<2001;i++)tick(.2)
+    hud()
+  })
+  await p.click('#climate')
+  await p.click('#autonomy')
+  await p.click('#nursery button:first-child')
+  await p.evaluate(()=>{
+    for(let y=95;y<280&&selected;y+=5)for(let x=165;x<470&&selected;x+=5)clickMap({x,y})
+    for(let i=0;i<1250;i++)tick(.2)
+    hud();save()
+  })
+  await p.reload()
+  await p.evaluate(()=>speed(0))
+  await p.click('#climate')
+  assert.deepEqual(await p.evaluate(()=>[S.natura.families,S.natura.animals.filter(a=>a.domestic).length]),[false,3])
+  if(process.env.ORBIS_PREVIEW)await p.screenshot({path:'Natura.png'})
+  await p.setViewportSize({width:360,height:720})
+  assert.ok(await p.evaluate(()=>$('nature').scrollWidth<=$('nature').clientWidth))
+  await p.click('#herds button:first-child')
+  assert.equal(await p.evaluate(()=>z),2.7)
+  assert.deepEqual(errors,[])
+  console.log('Natura · élevage, autonomie, reprise, mobile et repérage OK')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

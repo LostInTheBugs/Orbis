@@ -4,6 +4,17 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Natura 0.12.0
+
+Clique sur **Natura** en haut à droite pour consulter la saison et les événements de l’île. Chaque saison dure six jours de jeu. Le printemps et l’automne favorisent les récoltes, l’été favorise la pêche. En hiver, les habitants consomment une ration supplémentaire par groupe de quatre. Un puits réduit les effets des incendies et protège les champs de la sécheresse. Un aqueduc écourte les crues.
+
+- Clique sur un troupeau pour repérer un cerf, un mouflon sauvage ou un animal domestiqué. Les petits naissent au printemps dans la nature.
+- Au stade Village, construis une **bergerie** pour 16 bois et 2 pierres. Le berger domestique deux mouflons et récolte du lait. Dès le Bourg, la **pépinière** coûte 14 bois et 2 pierres. Le forestier aide les arbres à repousser. Après cinq coupes ou dix extractions, les ressources se renouvellent plus lentement.
+- Dès le jour 12, tous les six jours, une famille peut construire une maison en lisière de forêt pour 12 bois si elle trouve une parcelle. Il faut 15 habitants, 60 bois en réserve et 70 % de bonheur. Le hameau peut atteindre trois maisons. Les installations sont activées par défaut et peuvent être suspendues dans Natura.
+- Sur une île visitée, les commandes d’aménagement et d’installation sont désactivées. Le contrôle du temps multijoueur reste réservé à Nexus.
+
+![Le carnet Natura en automne](Natura.png)
+
 ## Aetas 0.11.0
 
 Ouvre **Aetas** pour consulter les six âges. Les deux conditions sont cumulatives. Une baisse de population ne retire jamais un âge acquis. La capacité de chaque maison augmente automatiquement, dans la limite de 360 habitants par île.

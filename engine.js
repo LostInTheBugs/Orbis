@@ -1,3 +1,4 @@
+const Ecology=typeof module==='undefined'?Natura:require('./natura.js')
 const Civil=typeof module==='undefined'?Aetas:require('./aetas.js')
 const Marine=typeof module==='undefined'?Maris:require('./maris.js')
 const Geography=typeof module==='undefined'?Terra:require('./terra.js')
@@ -136,7 +137,8 @@ function settlements(){
      if(pair){
        const mate=S.people.find(v=>v.uid===pair.partner)
        pair.home=mate.home=home.id
-       const name=['Les Pins','Port-Saule','Val Fleuri','Les Dunes'][Object.keys(S.hamlets).length]||'Hameau '+home.id
+       const founding=S.natura.settled.includes(home.id)&&S.natura.settled.find(id=>S.hamlets[id])
+       const name=founding?S.hamlets[founding].name:['Les Pins','Port-Saule','Val Fleuri','Les Dunes'][Object.keys(S.hamlets).length]||'Hameau '+home.id
        S.hamlets[home.id]={name,sent:0}
        record(pair.name+' et '+mate.name+' fondent '+name+'.')
      }
@@ -206,6 +208,8 @@ function work(p){
  let o
  if(p.age>=16){
    if(S.food<S.people.length*2)o=field
+   if(!o&&p.job==='Berger')o=nearest('Bergerie')
+   if(!o&&p.job==='Forestier')o=nearest('Pépinière')
    if(!o&&p.job==='Pêcheur'){
      const spot=fishingSpot(p)
      if(spot){p.path=route(p,spot);p.target=-1;p.task='Va pêcher';return}
@@ -217,23 +221,28 @@ function work(p){
  const dest=o||choose(S.roads.filter(reachable))||choose(houses())
  p.path=route(p,dest)
  p.target=p.path.length?o?.id:null
- p.task=({'Champ':'Va récolter du blé','Forêt':'Va ramasser du bois','Rocher':'Va extraire du granit','Moulin':'Va fabriquer des outils'})[o?.type]||(p.age<16?'Joue dehors':'Se promène')
+ p.task=({'Bergerie':'Va traire le troupeau','Pépinière':'Va reboiser la forêt','Champ':'Va récolter du blé','Forêt':'Va ramasser du bois','Rocher':'Va extraire du granit','Moulin':'Va fabriquer des outils'})[o?.type]||(p.age<16?'Joue dehors':'Se promène')
 }
 function produce(p,o,sky){
  const kind=o?.type||'Pêche'
- const trade={Champ:'Agriculteur','Forêt':'Bûcheron',Rocher:'Mineur',Moulin:'Artisan','Pêche':'Pêcheur'}[kind]
+ const trade={Bergerie:'Berger',Pépinière:'Forestier',Champ:'Agriculteur','Forêt':'Bûcheron',Rocher:'Mineur',Moulin:'Artisan','Pêche':'Pêcheur'}[kind]
  const expert=p.job===trade
  if(expert)p.skill++
  const bonus=expert&&p.skill%3===0?1:0
- if(kind==='Moulin'){
+ if(kind==='Bergerie'||kind==='Pépinière')nature.tend(o)
+ else if(kind==='Moulin'){
    if(S.wood>=16&&S.stone>=1&&S.tools<8){S.wood-=2;S.stone--;const count=Civil.has(S,"Forge")?4:2;S.tools+=count;S.crafted+=count;o.ready=S.time+24}
- }else if(kind==='Pêche'){const catchSize=3+bonus+2*Civil.knows(S,"Filets");S.food+=catchSize;S.fish+=catchSize}
- else if(kind==='Champ'){S.food+=(soil(o.x,o.y).yield||3)+bonus+Civil.has(S,"Grenier")+Civil.knows(S,"Semis");o.ready=S.time+(sky.weather==='Pluie'?10:16)}
+ }else if(kind==='Pêche'){const catchSize=3+Ecology.fish(S)+bonus+2*Civil.knows(S,"Filets");S.food+=catchSize;S.fish+=catchSize}
+ else if(kind==='Champ'){S.food+=(soil(o.x,o.y).yield||3)+Ecology.crop(S)+bonus+Civil.has(S,"Grenier")+Civil.knows(S,"Semis");o.ready=S.time+(sky.weather==='Pluie'?10:16)}
  else{
    const tool=S.tools>(Object.keys(S.hamlets).length?1:0)?1:0
    S.tools-=tool
-   if(kind==='Rocher'){S.stone=(S.stone||0)+1+tool+bonus;o.ready=S.time+36}
-   else{S.wood+=2+tool+bonus;o.ready=S.time+42;if(o.t==3)S.food+=2}
+   const uses=S.natura.uses
+   uses[o.id]=(uses[o.id]||0)+1
+   const exhausted=uses[o.id]>=(kind==='Rocher'?10:5)
+   if(exhausted)delete uses[o.id]
+   if(kind==='Rocher'){S.stone=(S.stone||0)+1+tool+bonus;o.ready=S.time+(exhausted?186:36)}
+   else{S.wood+=2+tool+bonus;o.ready=S.time+(exhausted?192:42);if(o.t==3)S.food+=2}
  }
  p.target=null;p.task='Rentre à la maison'
  const h=S.objects.find(a=>a.id===p.home)||houses()[0]
@@ -242,11 +251,13 @@ function produce(p,o,sky){
 
 function tick(dt){
  let old=day();S.time+=dt
+ if(day()!=old)nature.daily()
  const sky=Geography.sky(S)
+ nature.move(dt)
  if(day()!=old){
  for(const p of S.people){
    p.age++
-   if(p.age===16){p.job=p.mentor?.job||jobs[(p.uid-1)%jobs.length];p.skill=p.mentor?.skill||0;record(p.name+' commence à travailler · '+p.job)}
+   if(p.age===16){if((p.mentor?.job==='Berger'&&!ofType('Bergerie').length)||(p.mentor?.job==='Forestier'&&!ofType('Pépinière').length))delete p.mentor;p.job=p.mentor?.job||jobs[(p.uid-1)%jobs.length];p.skill=p.mentor?.skill||0;record(p.name+' commence à travailler · '+p.job)}
  }
  Civil.daily(S)
  lifeDay()
@@ -341,6 +352,9 @@ function tick(dt){
  }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
  if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length)return ('Ces habitants ont besoin de leur maison.')
+ nature.remove(o.type)
+ delete S.natura.uses[o.id]
+ S.natura.settled=S.natura.settled.filter(id=>id!==o.id)
  S.objects=S.objects.filter(a=>a!==o)
  if(o.type=='Maison'){S.wood+=6;delete S.hamlets[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
  if(o.type=='Champ')S.wood+=3
@@ -375,13 +389,31 @@ function tick(dt){
    }
    const needHome=S.people.length>=capacity()-1&&S.people.length<250
    const tool=needHome?1:ofType('Champ').length<4?2:0
-   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12].find(i=>!Civil.reason(S,Civil.plans[i]))
+   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15].find(i=>!Civil.reason(S,Civil.plans[i]))
    const choice=tool||(next!==undefined?10+next:0)
    if(!choice||S.wood<(choice===1?12:6))return false
-   for(let y=72;y<=292;y+=6)for(let x=112;x<=540;x+=6){
+   for(const step of [6,2])for(let y=72;y<=292;y+=step)for(let x=112;x<=540;x+=step){
      if(!act(choice,{x,y}))return true
    }
-   return false
+   // Sur une petite île, le village autonome peut dégager une parcelle boisée.
+   const forest=ofType('Forêt'),others=S.objects.filter(o=>o.type!=='Forêt')
+   if(forest.length<6)return false
+   let site,cut=[]
+   search:for(let y=52;y<310;y+=3)for(let x=64;x<580;x+=3){
+     const p={x,y}
+     if(elevation(x,y)<14||!reachable(p)||soil(x,y).type===6)continue
+     const civic=choice>=10
+     if(others.some(o=>Math.abs(o.x-x)<(civic?28:35)&&Math.abs(o.y-y)<(civic?21:24)))continue
+     const trees=forest.filter(o=>Math.abs(o.x-x)<(civic?17:27)&&Math.abs(o.y-y)<(civic?21:24))
+     if(trees.length>4||site&&trees.length>=cut.length)continue
+     site=p;cut=trees
+     if(!cut.length)break search
+   }
+   if(!site)return false
+   S.objects=S.objects.filter(o=>!cut.includes(o))
+   for(const tree of cut)delete S.natura.uses[tree.id]
+   act(choice,site)
+   return true
  }
  if(saved){
  S=saved
@@ -400,6 +432,8 @@ function tick(dt){
  Marine.init(S,Geography.hash(S.terra?.seed||"Belle-Rive"))
  Civil.init(S,soil)
  for(const p of S.people)identity(p)
- return {state:S,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
+ S.natura.uses??={}
+ return {state:S,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

@@ -17,7 +17,9 @@ const Aetas=(()=>{
   ['Ambassade',4,18,4,'+1 unité de la spécialité locale par jour'],
   ['Académie',4,22,6,'Double le savoir-faire transmis aux enfants'],
   ['Université',5,28,8,'+6 savoirs par jour'],
-  ['Aqueduc',5,24,10,'+30 vivres par jour par champ']
+  ['Aqueduc',5,24,10,'+30 vivres par jour par champ'],
+  ['Bergerie',1,16,2,'Un berger élève des mouflons et récolte leur lait'],
+  ['Pépinière',2,14,2,'Un forestier replante et accélère la repousse du bois']
  ].map(([type,age,wood,stone,use])=>({type,age,wood,stone,use}))
  const techs=[
   ['Semis',1,4,'+1 vivre par récolte'],

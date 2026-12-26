@@ -46,15 +46,16 @@ function draw(){
  for(let j=0;j<=20;j+=10){r(x+j,y-7,3,8,wood);r(x+j,y-7,3,2,'#ffd484')}
  }
  const visiblePeople=coop?S.people.map(online.position):S.people
- let items=[...S.objects,...visiblePeople].sort((a,b)=>a.y-b.y)
+ let items=[...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
  for(let o of items){
  let {x,y,type,t}=o
  if(o.task==='Dort à la maison')continue
+ if(o.species){fauna(o,time);continue}
  if(type=='Maison'){house(x,y,t);for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-time)/16)
  else if(type=='Moulin')mill(x,y,time)
- else if(type=='Forêt'){if(o.ready-time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,t)}
- else if(type=='Rocher')rock(x,y)
+ else if(type=='Forêt'){if(o.ready-time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
+ else if(type=='Rocher'){rock(x,y);if(o.ready-time>36)line(x-4,y-7,x+2,y-2,dark,2)}
  else if(type&&Aetas.plans.some(p=>p.type===type))civic(o)
  else if(type)coastal(o,time,S)
  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
@@ -62,6 +63,17 @@ function draw(){
  for(let i=0;i<5;i++){
  let x=(time*9+i*13)%820-80,y=88+sin(time*.3+i)*8+i*3,b=round(sin(time*4+i)*2)
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
+ }
+ const incident=S.natura.event
+ if(incident?.name==='Incendie'){
+   for(let j=0;j<7;j++){
+     const h=4+round(4*(1+sin(time*6+j)))
+     r(incident.x-6+j*2,incident.y-h,2,h,'#ed4e29')
+     r(incident.x-6+j*2,incident.y-h*.55,2,h*.55,'#ffcb32')
+   }
+ }else if(incident?.name==='Inondation'){
+   oval(incident.x,incident.y-4,19,7,'#3aabc6bc')
+   for(let i=0;i<4;i++)r(incident.x-15+i*8,incident.y-5+sin(time*3+i)*3,5,1,'#b5f9ec')
  }
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
@@ -79,6 +91,10 @@ function atmosphere(state,X,Y){
    r(-X,-Y,w,h,color)
    c.globalAlpha=1
  }
+ if(Natura.season(state)===3)tint('#ccedff',.17)
+ if(Natura.season(state)===2)tint('#ffaf3e',.08)
+ if(state.natura.event?.name==='Sécheresse')tint('#ffad29',.19)
+ if(state.natura.event?.name==='Tempête')tint('#182457',.25)
  if(dusk)tint('#ff8040',dusk*.25)
  if(night){
    tint('#182456',night*.59)

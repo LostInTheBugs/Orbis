@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.11.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.12.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -115,6 +115,26 @@ button:disabled{opacity:.55;cursor:default}
 @media(max-width:920px){#ageBadge{left:2%;top:217px;font-size:12px;padding:5px 9px 8px}}
 @media(max-height:540px){#ageBadge{top:185px;zoom:.78}}
 @media(max-width:560px){#ages{padding:12px}#eras{grid-template-columns:repeat(3,1fr)}#blueprints{grid-template-columns:1fr}#blueprints button{display:grid;text-align:left;grid-template-columns:56px 1fr}#blueprints canvas{grid-row:span 3;width:52px;height:52px}#branches button{padding:6px}}
+
+#nature{width:min(630px,95vw);max-height:92dvh;border:3px solid #392e22;border-radius:16px;background:#fff2cf;color:#433026;box-shadow:0 6px #75422c;padding:0;overflow:auto}
+#nature::backdrop{background:#102e3590;backdrop-filter:blur(3px)}
+#nature canvas{width:100%;display:block}
+#natureMain{padding:14px 19px 18px}
+#nature h2,#nature h3{margin:0 0 6px;font:700 25px Georgia;color:#204b39}
+#nature h3{font-size:19px;margin-top:12px}
+#nature p{font-size:14px;font-weight:400;line-height:1.45;margin:5px 0}
+#nature button{padding:8px 11px;background:#ffcd75;border:2px solid #9a5c2e;font-size:13px}
+#nature button:hover:enabled{background:#ffbb4b}
+#natureExit{float:right}
+#seasonTrack,#herds,#nursery{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}
+#seasonTrack span,#herds button,#nursery button{flex:1}
+#seasonTrack span{text-align:center;background:#e6d6ad;border-radius:6px;padding:7px 0;font-size:13px}
+#seasonTrack .current,#herds button{background:#27604d;border-color:#164335;color:#fff4cd}
+#herds button:hover:enabled{background:#387d62}
+#natureAlert:not(:empty){border-left:4px solid #c5712a;background:#ffe2a5;padding:6px 10px}
+#natureLog{border-top:1px solid #d5b073;margin-top:12px;padding-top:6px}
+#natureLog p{font-size:13px}
+@media(max-width:500px){#natureMain{padding:12px}#seasonTrack span{font-size:11px}#nature button{padding:6px;font-size:12px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
@@ -125,6 +145,18 @@ button:disabled{opacity:.55;cursor:default}
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <button hidden id="arch" class="box">⚑ Archipel</button>
 <button id="ageBadge" class="box"></button>
+<dialog id="nature" aria-labelledby="natureTitle">
+<canvas id="habitat" width="310" height="62" aria-hidden="true"></canvas>
+<section id="natureMain">
+<button id="natureExit">Fermer</button><h2 id="natureTitle">Natura</h2>
+<p id="weatherNow"></p><div id="seasonTrack"></div><p id="seasonNote"></p><p id="natureAlert"></p>
+<h3>Les troupeaux</h3><div id="herds"></div>
+<p id="woodlands"></p><div id="nursery"></div>
+<h3>Hameau forestier</h3>
+<p id="pioneers"></p><button id="autonomy"></button>
+<div id="natureLog"></div>
+</section>
+</dialog>
 <dialog id="ages" aria-labelledby="ageTitle">
 <button id="ageExit">Fermer</button><h2 id="ageTitle">Aetas · Les âges</h2>
 <div id="ageStock"></div><div id="eras"></div><div id="ageGoal"></div>
@@ -190,7 +222,10 @@ const Terra = (() => {
     const base=hash(world.terra?.seed||'Belle-Rive')
     const forecast=['Soleil','Pluie','Brume','Soleil','Neige']
     const index=day%5===0?0:1+(day-1+(base%4))%4
-    const weather=forecast[index]
+    const season=floor(day/6)%4
+    const event=world.natura?.event?.name
+    const weather=event==='Tempête'||event==='Inondation'?'Pluie':event==='Sécheresse'||event==='Incendie'?'Soleil':
+      season===3&&index===1?'Neige':season!==3&&index===4?'Soleil':forecast[index]
     const night=max(0,min(1,(Math.abs(hours-12)-5)/2.5))
     const dusk=max(0,1-Math.abs(Math.abs(hours-12)-6)/1.8)
     return {hours,night,dusk,weather}
@@ -389,7 +424,9 @@ const Aetas=(()=>{
   ['Ambassade',4,18,4,'+1 unité de la spécialité locale par jour'],
   ['Académie',4,22,6,'Double le savoir-faire transmis aux enfants'],
   ['Université',5,28,8,'+6 savoirs par jour'],
-  ['Aqueduc',5,24,10,'+30 vivres par jour par champ']
+  ['Aqueduc',5,24,10,'+30 vivres par jour par champ'],
+  ['Bergerie',1,16,2,'Un berger élève des mouflons et récolte leur lait'],
+  ['Pépinière',2,14,2,'Un forestier replante et accélère la repousse du bois']
  ].map(([type,age,wood,stone,use])=>({type,age,wood,stone,use}))
  const techs=[
   ['Semis',1,4,'+1 vivre par récolte'],
@@ -461,6 +498,218 @@ const Aetas=(()=>{
 if(typeof module!=='undefined')module.exports=Aetas
 
 </script><script>
+const Natura=(()=>{
+ const seasons=['Printemps','Été','Automne','Hiver']
+ const notes=['Les récoltes donnent un vivre de plus. Les troupeaux accueillent leurs petits.',
+  'La pêche rapporte un poisson de plus. Le soleil peut assécher les champs.',
+  'Les récoltes donnent un vivre de plus. Les arbres se ressèment.',
+  'Un vivre de moins par récolte et par prise. Une ration supplémentaire pour quatre habitants.']
+ const events=['Sécheresse','Incendie','Inondation','Tempête']
+ const season=s=>Math.floor(s.time/300)%4
+ const crop=s=>[1,0,1,-1][season(s)]-(s.natura.event?.name==='Sécheresse'?1:0)
+ const fish=s=>[0,1,0,-1][season(s)]-(s.natura.event?.name==='Tempête'?1:0)
+ function connect(s,{seed,day,soil,reachable,walk,add,record,act,distance}){
+  const fresh=!s.natura
+  const n=s.natura??={seed,animals:[],serial:0,event:null,history:[],families:true,settled:[],planted:0}
+  function random(limit){
+   n.seed=(Math.imul(n.seed,1664525)+1013904223)>>>0
+   return Math.floor(n.seed/4294967296*limit)
+  }
+  const pick=list=>list[random(list.length)]
+  const all=type=>s.objects.filter(o=>o.type===type)
+  const find=type=>s.objects.find(o=>o.type===type)
+  const valid=p=>walk(p.x,p.y)&&reachable(p)&&soil(p.x,p.y).fertility>0
+  function report(msg){
+   record(msg)
+   n.history.unshift('J'+day()+' · '+msg)
+   n.history.length=Math.min(5,n.history.length)
+  }
+  function birth(species,site,domestic=false,born=day()){
+   const {x,y}=site
+   n.animals.push({species,x,y,domestic,id:++n.serial,born,rest:random(5),dir:1})
+  }
+  if(fresh){
+   const trees=all('Forêt').filter(valid)
+   for(let i=0;i<8;i++){
+    const site=pick(trees)||{x:320,y:180}
+    birth(i<4?'Cerf':'Mouflon',site,false,day()-8)
+   }
+  }
+  function move(dt){
+   const pen=find('Bergerie')
+   for(const a of n.animals){
+    if(a.rest>0){a.rest-=dt;continue}
+    if(!a.to){
+     const center=a.domestic&&pen?pen:{x:[280,405,340,235][season(s)],y:[146,160,222,193][season(s)]}
+     const near=a.domestic&&pen
+     let best=Infinity
+     for(let i=0;i<8;i++){
+      const p=near?{x:center.x+random(29)-14,y:center.y+random(13)-3}:
+        {x:Math.round(a.x)+random(91)-45,y:Math.round(a.y)+random(61)-30}
+      if(!valid(p))continue
+      const length=distance(a,p)
+      let clear=true
+      for(let j=1;j<length;j++){
+       if(!walk(a.x+(p.x-a.x)*j/length,a.y+(p.y-a.y)*j/length)){clear=false;break}
+      }
+      const score=distance(p,center)+random(95)
+      if(clear&&score<best){best=score;a.to=p}
+     }
+     if(!a.to){a.rest=3;continue}
+     a.dir=a.to.x>=a.x?1:-1
+    }
+    const step=dt*(a.domestic?4:a.species==='Cerf'?8:6),d=distance(a,a.to)
+    if(d<=step){
+     a.x=a.to.x;a.y=a.to.y;delete a.to;a.rest=2+random(7)
+    }else{
+     a.x+=(a.to.x-a.x)*step/d;a.y+=(a.to.y-a.y)*step/d
+    }
+   }
+  }
+  function plant(){
+   const trees=all('Forêt')
+   if(trees.length>=110)return
+   for(let i=0;i<24;i++){
+    const origin=pick(trees)||{x:320,y:180}
+    const p={x:origin.x+random(61)-30,y:origin.y+random(41)-20}
+    if(!valid(p)||soil(p.x,p.y).fertility<35||distance(p,{x:320,y:180})<105||
+      s.roads.some(r=>distance(r,p)<13)||s.objects.some(o=>distance(o,p)<(o.type==='Forêt'?15:30)))continue
+    add('Forêt',p.x,p.y,random(4)).ready=s.time+142
+    n.planted++
+    return
+   }
+  }
+  function livestock(){
+   const pen=find('Bergerie')
+   if(!pen)return
+   const flock=n.animals.filter(a=>a.domestic)
+   if(flock.length<2){
+    const wild=n.animals.filter(a=>a.species==='Mouflon'&&!a.domestic)
+    if(wild.length>=4){
+     for(const a of wild.slice(0,2))Object.assign(a,{x:pen.x,y:pen.y+3,domestic:true,to:null})
+     report('Deux mouflons rejoignent la bergerie.')
+    }
+   }else if(day()%4===0&&flock.length<8&&s.food>=s.people.length+3){
+    s.food-=3
+    birth('Mouflon',pen,true)
+    report('Naissance à la bergerie.')
+   }
+  }
+  function jobs(){
+   for(const [type,job] of [['Bergerie','Berger'],['Pépinière','Forestier']]){
+    const employee=s.people.find(p=>p.job===job)
+    if(!find(type)||employee)continue
+    const worker=s.people.find(p=>p.age>=16&&p.job==='Bûcheron')||s.people.find(p=>p.age>=16&&p.job==='Agriculteur')
+    if(worker){
+     worker.former={job:worker.job,skill:worker.skill}
+     worker.job=job;worker.skill=0
+     report(worker.name+' devient '+job+'.')
+    }
+   }
+  }
+  function remove(type){
+   if(type==='Bergerie')for(const a of n.animals)a.domestic=false
+   const job=type==='Bergerie'?'Berger':type==='Pépinière'?'Forestier':null
+   if(job)for(const p of s.people)if(p.job===job){
+    Object.assign(p,p.former||{job:'Agriculteur',skill:0});delete p.former
+   }
+  }
+  function incident(name){
+   let target,detail
+   if(name==='Incendie'){
+    target=pick(all('Forêt').filter(o=>o.ready<=s.time))
+    if(!target)return
+    const days=find('Puits')?1:4
+    target.ready=s.time+days*50+42
+    detail='Une parcelle de bois repousse en '+days+' j.'
+   }else if(name==='Inondation'){
+    target=all('Champ').sort((a,b)=>a.y-b.y).pop()
+    if(!target)return
+    target.ready=Math.max(target.ready,s.time+(find('Aqueduc')?12:50))
+    detail=find('Aqueduc')?'L’aqueduc évacue la crue en 12 s.':'Un champ est submergé pour la journée.'
+   }else if(name==='Tempête'){
+    detail='Un poisson de moins par prise aujourd’hui.'
+   }else{
+    if(find('Puits')||s.aetas.known.includes('Irrigation')){report('Les cultures résistent à la sécheresse.');return}
+    detail='Un vivre de moins par récolte aujourd’hui.'
+   }
+   if(target)for(const p of s.people)if(p.target===target.id)p.target=null
+   n.event={name,detail,x:target?.x??320,y:target?.y??180}
+   report(name+' · '+detail)
+  }
+  function settle(){
+   if(!n.families||day()<12||day()%6||s.people.length<15||s.wood<60||s.mood<70)return
+   const outposts=all('Maison').filter(o=>n.settled.includes(o.id))
+   if(outposts.length>=3||!s.people.some(p=>p.partner&&!s.hamlets[p.home]))return
+   const origin=outposts[0]
+   const trees=all('Forêt').filter(t=>reachable(t)&&distance(t,{x:320,y:180})>95)
+   if(origin){
+    for(let y=origin.y-96;y<=origin.y+96;y+=3)for(let x=origin.x-96;x<=origin.x+96;x+=3){
+     const p={x,y}
+     if(!valid(p)||distance(p,origin)>100||distance(p,{x:320,y:180})<125||
+       !trees.some(t=>distance(t,p)<55)||s.roads.some(r=>distance(r,p)<10))continue
+     if(!act(1,p)){
+      n.settled.push(s.uid)
+      report('Une autre famille rejoint le hameau forestier.')
+      return
+     }
+    }
+    return
+   }
+   for(const tree of trees){
+    for(const dx of [-32,32,0,-42,42,-12,12])for(const dy of [-26,26,0,-32,32]){
+     const p={x:tree.x+dx,y:tree.y+dy}
+     if(distance(p,{x:320,y:180})<125||s.roads.some(r=>distance(r,p)<10))continue
+     if(act(1,p))continue
+     n.settled.push(s.uid)
+     report('Une famille construit en lisière de forêt.')
+     return
+    }
+   }
+  }
+  function daily(){
+   n.event=null
+   const k=season(s)
+   if((day()-1)%6===0){
+    report(seasons[k]+' · Les troupeaux changent de pâturage.')
+    for(const species of ['Cerf','Mouflon']){
+     const group=n.animals.filter(a=>a.species===species&&!a.domestic)
+     if(group.length>=2&&group.length<9&&k===0)birth(species,pick(group))
+     if(group.length>4&&(group.length>9||day()-group[0].born>48))n.animals.splice(n.animals.indexOf(group[0]),1)
+    }
+   }
+   if(k===3)s.food=Math.max(0,s.food-Math.floor(s.people.length/4))
+   if((k===0||k===2)&&day()%3===0)plant()
+   if(day()>6&&day()%6===3){
+    const name=k===1?(random(2)?'Sécheresse':'Incendie'):k===3?'Tempête':k===2?'Inondation':(random(2)?'Incendie':'Inondation')
+    incident(name)
+   }
+   livestock();jobs();settle()
+  }
+  function tend(o){
+   if(o.type==='Bergerie'){
+    s.food+=2*n.animals.filter(a=>a.domestic).length
+    o.ready=s.time+35
+   }else{
+    plant()
+    const tree=all('Forêt').find(t=>t.ready>s.time+42)
+    if(tree)tree.ready=Math.max(s.time+42,tree.ready-50)
+    o.ready=s.time+45
+   }
+  }
+  function policy(enabled){
+   if(typeof enabled!=='boolean')return 'Décision inconnue.'
+   n.families=enabled
+   report(enabled?'Les familles peuvent fonder un hameau.':'Les nouvelles installations autonomes sont suspendues.')
+  }
+  return {move,daily,tend,remove,policy}
+ }
+ return {seasons,notes,events,season,crop,fish,connect}
+})()
+if(typeof module!=='undefined')module.exports=Natura
+
+</script><script>
+const Ecology=typeof module==='undefined'?Natura:require('./natura.js')
 const Civil=typeof module==='undefined'?Aetas:require('./aetas.js')
 const Marine=typeof module==='undefined'?Maris:require('./maris.js')
 const Geography=typeof module==='undefined'?Terra:require('./terra.js')
@@ -599,7 +848,8 @@ function settlements(){
      if(pair){
        const mate=S.people.find(v=>v.uid===pair.partner)
        pair.home=mate.home=home.id
-       const name=['Les Pins','Port-Saule','Val Fleuri','Les Dunes'][Object.keys(S.hamlets).length]||'Hameau '+home.id
+       const founding=S.natura.settled.includes(home.id)&&S.natura.settled.find(id=>S.hamlets[id])
+       const name=founding?S.hamlets[founding].name:['Les Pins','Port-Saule','Val Fleuri','Les Dunes'][Object.keys(S.hamlets).length]||'Hameau '+home.id
        S.hamlets[home.id]={name,sent:0}
        record(pair.name+' et '+mate.name+' fondent '+name+'.')
      }
@@ -669,6 +919,8 @@ function work(p){
  let o
  if(p.age>=16){
    if(S.food<S.people.length*2)o=field
+   if(!o&&p.job==='Berger')o=nearest('Bergerie')
+   if(!o&&p.job==='Forestier')o=nearest('Pépinière')
    if(!o&&p.job==='Pêcheur'){
      const spot=fishingSpot(p)
      if(spot){p.path=route(p,spot);p.target=-1;p.task='Va pêcher';return}
@@ -680,23 +932,28 @@ function work(p){
  const dest=o||choose(S.roads.filter(reachable))||choose(houses())
  p.path=route(p,dest)
  p.target=p.path.length?o?.id:null
- p.task=({'Champ':'Va récolter du blé','Forêt':'Va ramasser du bois','Rocher':'Va extraire du granit','Moulin':'Va fabriquer des outils'})[o?.type]||(p.age<16?'Joue dehors':'Se promène')
+ p.task=({'Bergerie':'Va traire le troupeau','Pépinière':'Va reboiser la forêt','Champ':'Va récolter du blé','Forêt':'Va ramasser du bois','Rocher':'Va extraire du granit','Moulin':'Va fabriquer des outils'})[o?.type]||(p.age<16?'Joue dehors':'Se promène')
 }
 function produce(p,o,sky){
  const kind=o?.type||'Pêche'
- const trade={Champ:'Agriculteur','Forêt':'Bûcheron',Rocher:'Mineur',Moulin:'Artisan','Pêche':'Pêcheur'}[kind]
+ const trade={Bergerie:'Berger',Pépinière:'Forestier',Champ:'Agriculteur','Forêt':'Bûcheron',Rocher:'Mineur',Moulin:'Artisan','Pêche':'Pêcheur'}[kind]
  const expert=p.job===trade
  if(expert)p.skill++
  const bonus=expert&&p.skill%3===0?1:0
- if(kind==='Moulin'){
+ if(kind==='Bergerie'||kind==='Pépinière')nature.tend(o)
+ else if(kind==='Moulin'){
    if(S.wood>=16&&S.stone>=1&&S.tools<8){S.wood-=2;S.stone--;const count=Civil.has(S,"Forge")?4:2;S.tools+=count;S.crafted+=count;o.ready=S.time+24}
- }else if(kind==='Pêche'){const catchSize=3+bonus+2*Civil.knows(S,"Filets");S.food+=catchSize;S.fish+=catchSize}
- else if(kind==='Champ'){S.food+=(soil(o.x,o.y).yield||3)+bonus+Civil.has(S,"Grenier")+Civil.knows(S,"Semis");o.ready=S.time+(sky.weather==='Pluie'?10:16)}
+ }else if(kind==='Pêche'){const catchSize=3+Ecology.fish(S)+bonus+2*Civil.knows(S,"Filets");S.food+=catchSize;S.fish+=catchSize}
+ else if(kind==='Champ'){S.food+=(soil(o.x,o.y).yield||3)+Ecology.crop(S)+bonus+Civil.has(S,"Grenier")+Civil.knows(S,"Semis");o.ready=S.time+(sky.weather==='Pluie'?10:16)}
  else{
    const tool=S.tools>(Object.keys(S.hamlets).length?1:0)?1:0
    S.tools-=tool
-   if(kind==='Rocher'){S.stone=(S.stone||0)+1+tool+bonus;o.ready=S.time+36}
-   else{S.wood+=2+tool+bonus;o.ready=S.time+42;if(o.t==3)S.food+=2}
+   const uses=S.natura.uses
+   uses[o.id]=(uses[o.id]||0)+1
+   const exhausted=uses[o.id]>=(kind==='Rocher'?10:5)
+   if(exhausted)delete uses[o.id]
+   if(kind==='Rocher'){S.stone=(S.stone||0)+1+tool+bonus;o.ready=S.time+(exhausted?186:36)}
+   else{S.wood+=2+tool+bonus;o.ready=S.time+(exhausted?192:42);if(o.t==3)S.food+=2}
  }
  p.target=null;p.task='Rentre à la maison'
  const h=S.objects.find(a=>a.id===p.home)||houses()[0]
@@ -705,11 +962,13 @@ function produce(p,o,sky){
 
 function tick(dt){
  let old=day();S.time+=dt
+ if(day()!=old)nature.daily()
  const sky=Geography.sky(S)
+ nature.move(dt)
  if(day()!=old){
  for(const p of S.people){
    p.age++
-   if(p.age===16){p.job=p.mentor?.job||jobs[(p.uid-1)%jobs.length];p.skill=p.mentor?.skill||0;record(p.name+' commence à travailler · '+p.job)}
+   if(p.age===16){if((p.mentor?.job==='Berger'&&!ofType('Bergerie').length)||(p.mentor?.job==='Forestier'&&!ofType('Pépinière').length))delete p.mentor;p.job=p.mentor?.job||jobs[(p.uid-1)%jobs.length];p.skill=p.mentor?.skill||0;record(p.name+' commence à travailler · '+p.job)}
  }
  Civil.daily(S)
  lifeDay()
@@ -804,6 +1063,9 @@ function tick(dt){
  }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
  if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length)return ('Ces habitants ont besoin de leur maison.')
+ nature.remove(o.type)
+ delete S.natura.uses[o.id]
+ S.natura.settled=S.natura.settled.filter(id=>id!==o.id)
  S.objects=S.objects.filter(a=>a!==o)
  if(o.type=='Maison'){S.wood+=6;delete S.hamlets[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
  if(o.type=='Champ')S.wood+=3
@@ -838,13 +1100,31 @@ function tick(dt){
    }
    const needHome=S.people.length>=capacity()-1&&S.people.length<250
    const tool=needHome?1:ofType('Champ').length<4?2:0
-   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12].find(i=>!Civil.reason(S,Civil.plans[i]))
+   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15].find(i=>!Civil.reason(S,Civil.plans[i]))
    const choice=tool||(next!==undefined?10+next:0)
    if(!choice||S.wood<(choice===1?12:6))return false
-   for(let y=72;y<=292;y+=6)for(let x=112;x<=540;x+=6){
+   for(const step of [6,2])for(let y=72;y<=292;y+=step)for(let x=112;x<=540;x+=step){
      if(!act(choice,{x,y}))return true
    }
-   return false
+   // Sur une petite île, le village autonome peut dégager une parcelle boisée.
+   const forest=ofType('Forêt'),others=S.objects.filter(o=>o.type!=='Forêt')
+   if(forest.length<6)return false
+   let site,cut=[]
+   search:for(let y=52;y<310;y+=3)for(let x=64;x<580;x+=3){
+     const p={x,y}
+     if(elevation(x,y)<14||!reachable(p)||soil(x,y).type===6)continue
+     const civic=choice>=10
+     if(others.some(o=>Math.abs(o.x-x)<(civic?28:35)&&Math.abs(o.y-y)<(civic?21:24)))continue
+     const trees=forest.filter(o=>Math.abs(o.x-x)<(civic?17:27)&&Math.abs(o.y-y)<(civic?21:24))
+     if(trees.length>4||site&&trees.length>=cut.length)continue
+     site=p;cut=trees
+     if(!cut.length)break search
+   }
+   if(!site)return false
+   S.objects=S.objects.filter(o=>!cut.includes(o))
+   for(const tree of cut)delete S.natura.uses[tree.id]
+   act(choice,site)
+   return true
  }
  if(saved){
  S=saved
@@ -863,7 +1143,9 @@ function tick(dt){
  Marine.init(S,Geography.hash(S.terra?.seed||"Belle-Rive"))
  Civil.init(S,soil)
  for(const p of S.people)identity(p)
- return {state:S,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
+ S.natura.uses??={}
+ return {state:S,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -1155,6 +1437,21 @@ function civic({x,y,type}){
    r(x-15,y-17,31,6,dark);r(x-14,y-16,29,4,light);r(x-14,y-16,29,2,'#47c8ce')
    return
  }
+ if(i===14||i===15){
+   block(0,10,11,'#e3b571')
+   roof(x,y-11,13,8,i===15)
+   r(x-4,y-8,8,9,dark)
+   if(i===14){
+     for(const d of [-13,-9,7,11])r(x+d,y-5,2,7,wood)
+     r(x-14,y-3,28,2,'#ac693d')
+     fauna({x,y:y+3,dir:1,domestic:true,species:'Mouflon'},0)
+   }else{
+     for(const d of [-10,-6,6,10]){
+       r(x+d,y-5,1,6,wood);oval(x+d,y-6,3,3,green);oval(x+d-1,y-7,2,2,'#96cb39')
+     }
+   }
+   return
+ }
  const h=[12,0,11,10,9,12,8,11,15,17,14,16,19][i]
  block(0,11,h,[6,7,9,3].includes(i)?stone:'#f2ce89')
  for(const d of [-7,5]){
@@ -1182,6 +1479,37 @@ function civic({x,y,type}){
    r(x,y-h-5,1,3,blue);r(x,y-h-3,2,1,blue)
    if(i>=11)for(let d=-9;d<=9;d+=6)r(x+d,y-h+2,2,h-3,light)
  }
+}
+
+function fauna(a,time){
+ const deer=a.species==='Cerf',young=a.born!=null&&Math.floor(time/50)+1-a.born<4
+ c.save()
+ c.translate(round(a.x),round(a.y))
+ c.scale(a.dir*(young?.75:1),young?.75:1)
+ const fur=deer?'#cd7838':a.domestic?'#fff5ce':'#a96743'
+ const stride=a.to?round(2*sin(time*9+a.id)):0
+ oval(0,0,7,2,shade)
+ for(const x of [-4,3]){
+   line(x,-4,x+stride,0,dark)
+   line(x+1,-4,x+1-stride,0,'#774634')
+ }
+ oval(0,-6,6,3,dark);oval(0,-6,5,2,fur)
+ r(-6,-8,2,2,'#fffada')
+ if(deer){
+   r(3,-11,3,7,fur);r(0,-7,1,1,'#fffada');r(-3,-8,1,1,'#fffada')
+   if(!young){
+     line(5,-11,3,-16,dark);line(4,-13,1,-14,dark)
+     line(6,-12,7,-16,dark);r(8,-15,1,2,dark)
+   }
+ }else{
+   for(let i=-3;i<=3;i+=3)oval(i,-8,2,2,fur)
+   if(a.domestic)r(3,-7,2,4,'#db4431')
+ }
+ const h=deer?-12:-10
+ r(4,h,5,5,dark);r(4,h+1,4,3,deer?fur:'#68402c')
+ if(!deer){oval(4,h+1,2,2,'#e2af6d');r(4,h+1,1,1,dark)}
+ r(7,h+1,1,1,'#190f12');r(8,h+3,2,1,dark)
+ c.restore()
 }
 
 </script><script>
@@ -1233,15 +1561,16 @@ function draw(){
  for(let j=0;j<=20;j+=10){r(x+j,y-7,3,8,wood);r(x+j,y-7,3,2,'#ffd484')}
  }
  const visiblePeople=coop?S.people.map(online.position):S.people
- let items=[...S.objects,...visiblePeople].sort((a,b)=>a.y-b.y)
+ let items=[...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
  for(let o of items){
  let {x,y,type,t}=o
  if(o.task==='Dort à la maison')continue
+ if(o.species){fauna(o,time);continue}
  if(type=='Maison'){house(x,y,t);for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-time)/16)
  else if(type=='Moulin')mill(x,y,time)
- else if(type=='Forêt'){if(o.ready-time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,t)}
- else if(type=='Rocher')rock(x,y)
+ else if(type=='Forêt'){if(o.ready-time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
+ else if(type=='Rocher'){rock(x,y);if(o.ready-time>36)line(x-4,y-7,x+2,y-2,dark,2)}
  else if(type&&Aetas.plans.some(p=>p.type===type))civic(o)
  else if(type)coastal(o,time,S)
  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
@@ -1249,6 +1578,17 @@ function draw(){
  for(let i=0;i<5;i++){
  let x=(time*9+i*13)%820-80,y=88+sin(time*.3+i)*8+i*3,b=round(sin(time*4+i)*2)
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
+ }
+ const incident=S.natura.event
+ if(incident?.name==='Incendie'){
+   for(let j=0;j<7;j++){
+     const h=4+round(4*(1+sin(time*6+j)))
+     r(incident.x-6+j*2,incident.y-h,2,h,'#ed4e29')
+     r(incident.x-6+j*2,incident.y-h*.55,2,h*.55,'#ffcb32')
+   }
+ }else if(incident?.name==='Inondation'){
+   oval(incident.x,incident.y-4,19,7,'#3aabc6bc')
+   for(let i=0;i<4;i++)r(incident.x-15+i*8,incident.y-5+sin(time*3+i)*3,5,1,'#b5f9ec')
  }
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
@@ -1266,6 +1606,10 @@ function atmosphere(state,X,Y){
    r(-X,-Y,w,h,color)
    c.globalAlpha=1
  }
+ if(Natura.season(state)===3)tint('#ccedff',.17)
+ if(Natura.season(state)===2)tint('#ffaf3e',.08)
+ if(state.natura.event?.name==='Sécheresse')tint('#ffad29',.19)
+ if(state.natura.event?.name==='Tempête')tint('#182457',.25)
  if(dusk)tint('#ff8040',dusk*.25)
  if(night){
    tint('#182456',night*.59)
@@ -1440,13 +1784,11 @@ const Worlds=(()=>{
   const timeLabel=sky=>String(Math.floor(sky.hours)).padStart(2,'0')+' h · '+sky.weather
   function hud(){
     const sky=Terra.sky(S)
-    $('climate').textContent=timeLabel(sky)
+    $('climate').textContent='Natura · '+(S.natura.event?.name||Natura.seasons[Natura.season(S)])+(innerWidth>620?' · '+timeLabel(sky):'')
+    Almanac.update()
     if(selected===5)$('hint').textContent='Terre · Rivage gratuit · Eau profonde 1 pierre · Stock '+(S.stone||0)
   }
-  function forecast(){
-    closePanel()
-    panel('Le temps à Belle-Rive','<b>'+timeLabel(Terra.sky(S))+'</b><p>Demain · '+Terra.sky({time:S.time+50,terra:S.terra}).weather+'</p><p>La pluie accélère la repousse du blé. La neige ralentit les déplacements. La nuit, les habitants rentrent se reposer.</p><p>Réserve de pierre · '+(S.stone||0)+'. Utilise Retirer sur un rocher pour en extraire 3.</p>')
-  }
+  function forecast(){Almanac.open()}
   return {open,active,hud,forecast}
 })()
 
@@ -2103,6 +2445,100 @@ const Ages=(()=>{
 })()
 
 </script><script>
+const Almanac=(()=>{
+ const dialog=$('nature')
+ let last,seen=0
+ const label=a=>a.domestic?'Mouflon domestiqué':a.species
+ function inspectAnimal(a){
+  const age=day()-a.born
+  panel(label(a),'<b>'+age+' jour'+(age===1?'':'s')+'</b><p>'+(a.domestic?'Vit à la bergerie.':a.to?'En route vers un pâturage.':'Broute dans la prairie.')+'</p><button id="herdInfo">Ouvrir Natura</button>')
+  $('herdInfo').onclick=open
+ }
+ function panorama(k){
+  const previous=c
+  c=$('habitat').getContext('2d')
+  r(0,0,310,62,['#98dfed','#75ceed','#ffcd88','#bbd8ed'][k])
+  oval(231,18,11,11,'#fff6b8')
+  for(const x of [25,131,271]){
+   oval(x,12,17,3,'#fff8df');oval(x+3,10,8,4,'#fff8df')
+  }
+  for(let x=0;x<310;x++){
+   r(x,26+7*sin(x/25),1,45,'#578677')
+   r(x,33+4*cos(x/23),1,37,['#6ea744','#a1b040','#b57335','#9bbdc3'][k])
+   r(x,45+5*sin(x/34),1,25,['#acd850','#cbda57','#edaa46','#eff8ef'][k])
+  }
+  for(const x of [4,20,37,93,105,183,196,275,296,310])tree(x,44+round(sin(x)*3),k===2?2:x%2)
+  civic({type:'Bergerie',x:158,y:45})
+  fauna({species:'Cerf',dir:1,x:58,y:53},0)
+  fauna({species:'Cerf',dir:-1,x:78,y:57,born:1},0)
+  fauna({species:'Mouflon',dir:-1,x:223,y:48},0)
+  fauna({species:'Mouflon',dir:1,x:246,y:53},0)
+  c=previous
+ }
+ function open(){
+  select(0);last=null;dialog.showModal();dialog.scrollTop=0;update()
+ }
+ const groups=[['Cerfs',a=>a.species==='Cerf'],['Mouflons',a=>!a.domestic&&a.species==='Mouflon'],['Élevage',a=>a.domestic]]
+ for(const [,match] of groups){
+  const b=document.createElement('button')
+  b.onclick=()=>{
+   const herd=S.natura.animals.filter(match)
+   if(!herd.length)return
+   const a=herd[seen++%herd.length]
+   dialog.close();camX=a.x;camY=a.y;z=2.7;resize();toast(label(a)+' · '+(day()-a.born)+' j')
+  }
+  $('herds').append(b)
+ }
+ const plans=Aetas.plans.filter(t=>['Bergerie','Pépinière'].includes(t.type))
+ for(const t of plans){
+  const b=document.createElement('button')
+  b.onclick=()=>{dialog.close();select(10+Aetas.plans.indexOf(t))}
+  $('nursery').append(b)
+ }
+ $('autonomy').onclick=()=>{
+  const enabled=!S.natura.families
+  if(coop)online.enqueue({command:'families',enabled})
+  else island.policy(enabled)
+  update()
+ }
+ $('natureExit').onclick=()=>dialog.close()
+ function update(){
+  if(!dialog.open)return
+  const n=S.natura,k=Natura.season(S),sky=Terra.sky(S)
+  const locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
+  const key=JSON.stringify([day(),Math.floor(sky.hours),S.uid,S.objects.length,S.wood,S.stone,n.families,locked,n.history])
+  if(key===last)return
+  last=key
+  panorama(k)
+  $('natureTitle').textContent='Natura · '+Natura.seasons[k]
+  $('weatherNow').textContent='Jour '+day()+' · '+Math.floor(sky.hours)+' h · '+sky.weather+' · '+((day()-1)%6+1)+'/6 de la saison · Tendance demain, '+Terra.sky({time:S.time+50,terra:S.terra}).weather.toLowerCase()
+  $('seasonTrack').innerHTML=Natura.seasons.map((name,i)=>'<span class="'+(k===i?'current':'')+'">'+name+'</span>').join('')
+  $('seasonNote').textContent=Natura.notes[k]+' La pluie accélère la repousse du blé.'
+  $('natureAlert').textContent=n.event?n.event.name+' · '+n.event.detail:''
+  groups.forEach(([name,match],i)=>{
+    const b=$('herds').children[i],count=n.animals.filter(match).length
+    b.disabled=!count;b.textContent=name+' · '+count+(count?' ↗':'')
+    b.title='Repérer un animal sur la carte'
+  })
+  const trees=S.objects.filter(o=>o.type==='Forêt')
+  $('woodlands').textContent=trees.length+' arbres, dont '+trees.filter(o=>o.ready-S.time>42).length+' en repousse. La bergerie domestique deux mouflons et fournit du lait. La pépinière accélère le reboisement.'
+  plans.forEach((t,i)=>{
+    const b=$('nursery').children[i],reason=Aetas.reason(S,t)
+    b.textContent=t.type+' · '+(reason||t.wood+' bois · '+t.stone+' pierres')
+    b.disabled=!!locked||!!reason
+  })
+  $('pioneers').textContent=n.settled.length+'/3 maisons fondées. Dès le jour 12, un couple peut bâtir en forêt pour 12 bois si le village compte au moins 15 habitants, 60 bois et 70 % de bonheur.'
+  $('autonomy').textContent=locked?'Observation uniquement':n.families?'Suspendre les installations':'Autoriser les installations'
+  $('autonomy').disabled=!!locked
+  $('natureLog').replaceChildren()
+  for(const line of n.history){
+   const p=document.createElement('p');p.textContent=line;$('natureLog').append(p)
+  }
+ }
+ return {open,update,inspectAnimal,get active(){return dialog.open}}
+})()
+
+</script><script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360), key='bellerive1'
 const tips=['Clique sur un habitant ou un bâtiment pour découvrir son histoire.','Maison · 12 bois · 4 places. Choisis une clairière.','Champ · 6 bois · Produit des vivres.','Plante un arbre sur l’herbe. Il grandira en deux jours.','Clique ou fais glisser sur l’herbe. Les habitants y marchent plus vite.','Clique sur le rivage pour agrandir l’île.','Retire un arbre, un chemin ou un bâtiment. Un bâtiment rend la moitié du bois.']
 let following=false,rate=1,selected=0,focus=null,camX=320,camY=180,z=1,scale,mouse,down,moved,timer,refresh,water=0
@@ -2239,6 +2675,8 @@ function economy(){
 
 function inspect(p){
  closePanel()
+ const animal=S.natura.animals.find(a=>distance(p,{x:a.x,y:a.y-6})<7)
+ if(animal)return Almanac.inspectAnimal(animal)
  let v=S.people.find(o=>{if(o.task==="Dort à la maison")return false;const pos=coop?online.position(o):o;return distance(p,{x:pos.x,y:pos.y-7})<10})
  if(v)return profile(v.uid)
  let o=hit(p)
@@ -2250,7 +2688,7 @@ function inspect(p){
  }
  if(Aetas.plans.some(plan=>plan.type===o.type))return Ages.open(Aetas.plans.find(plan=>plan.type===o.type).age)
  if(Maris.plans.some(plan=>plan.type===o.type))return Harbour.open()
- focus=o;panel(o.type,{'Maison':(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
+ focus=o;panel(o.type,{'Maison':(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Natura.crop(S)+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:(o.ready-S.time>42?'Jeune pousse ou parcelle au repos. ':'')+'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:(o.ready-S.time>36?'Gisement au repos. ':'')+'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
 function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
@@ -2309,7 +2747,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)
