@@ -4,6 +4,21 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Feuille de route · Séparer l’administration de l’application et des mondes
+
+Cette évolution est prévue après Anima. La version 0.13.0 conserve le fonctionnement actuel de Nexus.
+
+| Espace prévu | Périmètre | Exemples de commandes |
+|---|---|---|
+| Administration de l’application | Instance du serveur | État du service, mises à jour, capacité, réseau, annuaire des serveurs |
+| Administration du monde | Monde désigné, qui peut comprendre plusieurs îles | Règles de simulation, temps, événements, modération du monde |
+
+Les deux rôles sont indépendants et cumulables. Administrer un serveur ne confère aucun mandat sur les mondes qu’il héberge. Administrer un monde ne donne accès ni aux réglages de l’application ni aux autres mondes. Le propriétaire d’une île reste un joueur.
+
+Pour la mise en œuvre, prévoir deux pages et des autorisations contrôlées côté serveur pour chaque opération, y compris les routes existantes. Identifier séparément le serveur, le monde et l’île. L’attribution des mandats relève de la gouvernance du monde. Une clé technique du serveur ne doit pas permettre de s’attribuer un mandat. Distinguer les sauvegardes techniques des restaurations qui modifient la partie. Avant la migration, définir explicitement les responsables de chaque monde.
+
+Tester les refus par appel direct, la révocation d’un mandat, le cumul des deux rôles et l’isolation de deux mondes sur la même instance. Dans un réseau fédéré, les autres nœuds doivent pouvoir refuser une décision de simulation non autorisée, même si elle provient de l’hébergeur.
+
 ## Anima 0.13.0
 
 Clique sur un habitant, puis sur **Anima · Carnet de vie**. Les flèches permettent de passer d’une personne à l’autre. **Suivre** centre la caméra sur l’habitant. On peut aussi passer par le compteur de population pour retrouver quelqu’un.
