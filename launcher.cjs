@@ -27,6 +27,7 @@ async function start(){
   })
   server.on('listening',()=>{
     console.log('\nOuvre ce lien dans les deux navigateurs\n\n'+server.invite+'\n')
+    console.log('Orbis Nexus · lien administrateur à garder privé\n'+server.nexus+'\n')
     console.log('Garde la fenêtre ouverte. Ctrl+C pour sauvegarder et arrêter.')
   })
   process.once('SIGINT',()=>server.close())

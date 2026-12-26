@@ -73,7 +73,16 @@ const online = (()=>{
         return
       }
       if(!response.ok)throw Error()
-      apply(await response.json())
+      const data=await response.json()
+      if(data.full){
+        connected=false
+        queue.length=0
+        badge.textContent='Village complet'
+        setTimeout(sync,3000)
+        return
+      }
+      document.title='Orbis · '+data.name
+      apply(data)
     }catch{
       // Une requête perdue a pu être appliquée. Ne jamais la rejouer à l’aveugle.
       if(actions.length||queue.length)toast('Connexion perdue. Vérifie tes dernières actions.')

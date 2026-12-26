@@ -29,15 +29,28 @@ Deux personnes peuvent gérer le même village. Chacune dispose de sa caméra et
 
 Dans le dossier du jeu, exécuter `node launcher.cjs` pour choisir l’interface ou `node server.cjs` pour écouter sur 127.0.0.1:8787. Les variables ORBIS_HOST et ORBIS_PORT permettent de préciser l’adresse et le port de server.cjs.
 
-Le serveur tourne sans dépendance externe. Il conserve un monde dans `.orbis/village.json`, indépendamment des sauvegardes solo. Il enregistre après chaque commande et toutes les cinq secondes. Quand aucun navigateur ne donne signe de vie pendant cinq secondes, la simulation se met en pause.
+Le serveur tourne sans dépendance externe. Il conserve un monde dans `.orbis/village.json`, indépendamment des sauvegardes solo. Il enregistre après chaque commande et toutes les cinq secondes. Par défaut, quand aucun navigateur ne donne signe de vie pendant cinq secondes, la simulation se met en pause.
 
 **Limites de cette version.** Réserver ce serveur HTTP à un réseau privé de confiance. Quiconque possède le lien peut modifier le village, y compris retirer des bâtiments. Éviter la redirection de port sur Internet. Le jeu public reste en solo. Les comptes individuels, la fédération et les échanges entre serveurs restent à développer.
 
+## Orbis Nexus 0.3.0
+
+![Tableau de bord local](Nexus.png)
+
+Au lancement, le terminal affiche deux liens. Transmettre uniquement le lien de coopération. Ouvrir le lien **Orbis Nexus** sur le PC hôte et le garder privé. Les deux liens sont renouvelés à chaque démarrage.
+
+- La carte se rafraîchit toutes les trois secondes. Le bouton Jouer ouvre une session dans un autre onglet.
+- Définir le nom du serveur, sa capacité de 1 à 16 joueurs et le fonctionnement en l’absence de joueurs. Les réglages sont conservés dans `.orbis/nexus.json`. Activer **Continuer sans joueurs** permet aux habitants de vieillir même lorsque tout le monde est déconnecté. Une partie mise en pause reste arrêtée.
+- Les archives de `.orbis/archives/` complètent la sauvegarde courante. L’intervalle par défaut est de 30 minutes. Les 24 dernières archives automatiques sont conservées. Les archives manuelles et les copies précédant une restauration ne sont pas purgées automatiquement.
+- Pour restaurer, fermer les onglets de jeu, attendre cinq secondes puis choisir une archive. Le serveur préserve une copie de la partie remplacée. Les réglages du serveur restent inchangés. Pour se protéger contre la perte du disque, copier aussi le dossier `.orbis` sur un autre support après arrêt du serveur.
+- **Vérifier la version** compare `version.json` à celui de la branche main. Git doit être installé et connecté au dépôt privé. La vérification récupère la branche dans une référence Git locale distincte, sans changer les fichiers de travail. Elle compare les numéros de version publiés, pas les commits individuels.
+- Pour mettre à jour une copie Git propre de main, créer une archive, arrêter le serveur, conserver une copie du dossier de données et lire les notes de migration. Exécuter `git pull --ff-only origin main` puis relancer le serveur. Il n’y a pas d’installation automatique.
+
 ## Développement
 
-Le moteur commun se trouve dans `engine.js`. Le rendu et les commandes utilisent `art.js` et `game.js`. Le client coopératif `online.js` envoie ses actions au serveur qui applique les règles et renvoie le nouvel état.
+Le moteur commun se trouve dans `engine.js`. Le rendu et les commandes utilisent `art.js` avec `render.js` et `game.js`. Le client coopératif `online.js` envoie ses actions au serveur qui applique les règles et renvoie le nouvel état.
 
 - Ouvrir `index.html` pour tester les sources en solo.
 - Exécuter `node build.cjs` pour régénérer `Belle-Rive.html` après toute modification du client ou du moteur, avant de relancer le serveur.
-- Exécuter `node --test simulation.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
-- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs` puis `node check-coop.cjs` pour tester les deux modes en navigateur.
+- Exécuter `node --test simulation.test.cjs nexus.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
+- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs` et `node check-nexus.cjs` pour tester les deux modes et l’administration en navigateur.

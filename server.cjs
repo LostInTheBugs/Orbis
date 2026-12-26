@@ -4,12 +4,18 @@ const path = require('node:path')
 const {randomBytes} = require('node:crypto')
 const {createIsland} = require('./engine.js')
 
+const {storage,settings,release,checkUpdates}=require('./nexus.cjs')
+
 // Un processus héberge un seul village sur un réseau de confiance.
 function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '127.0.0.1'} = {}) {
-  fs.mkdirSync(folder, {recursive:true})
-  const file = path.join(folder, 'village.json')
-  const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null
-  const island = createIsland(saved?.world)
+  const store=storage(folder)
+  const {saved}=store
+  let config=store.config
+  let island=createIsland(saved?.world)
+  const adminKey=randomBytes(32).toString('hex')
+  const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
+    .replace(/<script src="(engine|art|render).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+  let lastArchive=Date.now(), archiveError=false, checking=false
   const key = randomBytes(24).toString('hex')
   const clients = new Map()
   const html = fs.readFileSync(path.join(__dirname, 'Belle-Rive.html'))
@@ -18,11 +24,52 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   let dirty = false
   let savingError = false
 
+  function snapshot(world=island.state,speed=rate){
+    return {format:release.saveFormat,world,rate:speed}
+  }
+
+  async function manage(body){
+    switch(body?.action){
+      case 'status': break
+      case 'config': {
+        const next=settings(body.config)
+        if(next.capacity<clients.size)return {error:'Des joueurs sont encore connectés au-delà de cette limite.'}
+        store.configure(next)
+        if(next.interval!==config.interval)lastArchive=Date.now()
+        config=next
+        break
+      }
+      case 'backup':
+        store.archive(snapshot(),'manuel')
+        break
+      case 'restore': {
+        if(clients.size)return {error:'Déconnecte les joueurs et attends cinq secondes avant de restaurer.'}
+        const data=store.read(body.id)
+        const restored=createIsland(data.world)
+        store.archive(snapshot(),'avant')
+        store.save(snapshot(restored.state,data.rate))
+        island=restored
+        rate=data.rate
+        dirty=savingError=false
+        revision++
+        break
+      }
+      case 'check':
+        if(checking)return {error:'Vérification en cours.'}
+        checking=true
+        try{return {update:await checkUpdates()}}
+        catch{return {error:'Vérification impossible. Il faut une copie Git et un accès au dépôt privé Orbis.'}}
+        finally{checking=false}
+      default:return {error:'Commande inconnue.'}
+    }
+    return {release,config,players:clients.size,world:island.state,day:island.day(),rate,revision,
+      invite:server.invite,archives:store.list(),savingError,archiveError}
+  }
+
   function save() {
     if (!dirty) return
     try {
-      fs.writeFileSync(file+'.tmp', JSON.stringify({world:island.state,rate}))
-      fs.renameSync(file+'.tmp', file)
+      store.save(snapshot())
       dirty = savingError = false
     } catch (error) {
       savingError = true
@@ -33,7 +80,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   function update(request) {
     const {client,actions,version} = request
     if (!/^[a-f0-9]{24}$/.test(client) || !Array.isArray(actions) || actions.length>24) return null
-    if (clients.size>=16 && !clients.has(client)) return null
+    if (clients.size>=config.capacity && !clients.has(client)) return {full:true}
     let peer=clients.get(client)
     if(!peer){
       const used=new Set([...clients.values()].map(p=>p.slot))
@@ -62,7 +109,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     // Les maisons, routes et arbres ne changent que sur ordre d’un joueur.
     // Les dates de repousse sont incluses dans chaque mise à jour.
     const state = version === revision ? {...dynamic,ready:objects.map(o=>o.ready)} : island.state
-    return {state,rate,peers,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}
+    return {name:config.name,state,rate,peers,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}
   }
 
   const server = http.createServer(async (req,res)=>{
@@ -70,13 +117,24 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     res.setHeader('Referrer-Policy','no-referrer')
     res.setHeader('X-Content-Type-Options','nosniff')
     const reject = code=>res.writeHead(code).end()
+    const admin=req.url==='/nexus'
+    if(admin){
+      const {remoteAddress,localAddress}=req.socket
+      if(remoteAddress!==localAddress && remoteAddress!=='127.0.0.1' && remoteAddress!=='::1')return reject(403)
+      res.setHeader('X-Frame-Options','DENY')
+      if(req.method==='GET'){
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(adminPage)
+        return
+      }
+    }
     if (req.method==='GET' && ['/','/coop'].includes(req.url)) {
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html)
       return
     }
-    if (req.method!=='POST' || req.url!=='/sync') return reject(404)
-    if (req.headers.authorization!=='Bearer '+key) return reject(403)
+    if (req.method!=='POST' || (!admin && req.url!=='/sync')) return reject(404)
+    if (req.headers.authorization!=='Bearer '+(admin?adminKey:key)) return reject(403)
     if (req.headers['content-type']!=='application/json') return reject(415)
+    req.setEncoding('utf8')
     let body=''
     try {
       for await (const chunk of req) {
@@ -84,24 +142,39 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         if(body.length>4096) return reject(413)
       }
       const payload=JSON.parse(body)
-      const result=payload && update(payload)
+      let result
+      if(admin){
+        try{result=await manage(payload)}
+        catch{result={error:'Opération refusée. Vérifie les paramètres, le fichier et l’espace disque.'}}
+      }else result=payload && update(payload)
       if(!result) return reject(400)
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(result))
     } catch { if(!res.headersSent) reject(400) }
   })
   const clock=setInterval(()=>{
     for(const [client,peer] of clients) if(Date.now()-peer.last>5000) clients.delete(client)
-    if(!clients.size || !rate) return
+    if((!clients.size && !config.persistent) || !rate) return
     for(let i=0;i<rate;i++) island.tick(.05)
     dirty=true
   },50)
-  const autosave=setInterval(save,5000)
+  const autosave=setInterval(()=>{
+    save()
+    if(config.interval && Date.now()-lastArchive>=config.interval*60000){
+      try{
+        store.archive(snapshot(),'auto')
+        lastArchive=Date.now()
+        archiveError=false
+      }catch{archiveError=true}
+    }
+  },5000)
   server.on('close',()=>{clearInterval(clock);clearInterval(autosave);save()})
   server.listen(port,address,()=>{
     const url='http://'+address+':'+server.address().port
+    server.nexus=url+'/nexus#'+adminKey
     server.invite=url+'/coop#'+key
     if(require.main===module) {
       console.log('Orbis · Belle-Rive\nLien de coopération à partager uniquement sur votre réseau de confiance\n'+server.invite)
+      console.log('Administration locale · lien personnel à garder privé\n'+server.nexus)
       console.log('Solo · '+url+'\nArrêter et sauvegarder avec Ctrl+C')
     }
   })
