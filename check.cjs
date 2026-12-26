@@ -10,7 +10,7 @@ const assert=require('node:assert')
  await p.waitForTimeout(500)
  if(process.env.ORBIS_SCREENSHOT)await p.screenshot({path:'Apercu.png'})
  await p.evaluate(()=>{speed(0);inspect(S.people[0])})
- await p.getByText('Suivre',{exact:true}).click()
+ await p.locator('#panel').getByText('Suivre',{exact:true}).click()
  assert(await p.evaluate(()=>following))
  await p.keyboard.press('Escape')
  console.log(await p.evaluate(()=>{
