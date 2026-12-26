@@ -4,6 +4,16 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Anima 0.13.0
+
+Clique sur un habitant, puis sur **Anima · Carnet de vie**. Les flèches permettent de passer d’une personne à l’autre. **Suivre** centre la caméra sur l’habitant. On peut aussi passer par le compteur de population pour retrouver quelqu’un.
+
+Chaque habitant possède trois traits, un métier préféré et un rêve. Un enfant hérite d’au moins un trait d’un de ses parents. Les habitants peuvent rendre visite à un ami, aider un proche malade, se reconvertir ou rejoindre un hameau disposant de places libres. Une pénurie peut susciter une récolte ou une coupe de bois collective. Le réglage des installations dans Natura permet de suspendre les déménagements spontanés vers les hameaux.
+
+Le carnet conserve jusqu’à douze souvenirs par habitant vivant. Sur une partie antérieure à Anima, il commence à la mise à jour. Les liens de famille et les métiers existants sont conservés. Les pensées sont des phrases choisies d’après l’état de l’habitant. Les décisions sont simulées dans le navigateur en solo et sur le serveur en multijoueur, sans appel à un service externe.
+
+![Le carnet de Marin dans Anima](Anima.png)
+
 ## Natura 0.12.0
 
 Clique sur **Natura** en haut à droite pour consulter la saison et les événements de l’île. Chaque saison dure six jours de jeu. Le printemps et l’automne favorisent les récoltes, l’été favorise la pêche. En hiver, les habitants consomment une ration supplémentaire par groupe de quatre. Un puits réduit les effets des incendies et protège les champs de la sécheresse. Un aqueduc écourte les crues.

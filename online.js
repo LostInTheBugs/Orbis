@@ -72,14 +72,14 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,pointer:mouse,isle:destination,chart:Ocean.load,marine:Harbour.active})
+        body:JSON.stringify({actions,version,mindDay:day(),pointer:mouse,isle:destination,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
         queue.length=0
         badge.textContent='Déconnecté'
         Ocean.reset()
-        $("harbour").close()
+        $("harbour").close();$("anima").close()
         accounts.expired()
         return
       }
@@ -99,6 +99,7 @@ const online = (()=>{
         connected=false
         lastLog=null
         queue.length=0
+        $("anima").close()
         here=destination=next
         closePanel()
       }

@@ -1,3 +1,4 @@
+const Psyche=typeof module==='undefined'?Anima:require('./anima.js')
 const Ecology=typeof module==='undefined'?Natura:require('./natura.js')
 const Civil=typeof module==='undefined'?Aetas:require('./aetas.js')
 const Marine=typeof module==='undefined'?Maris:require('./maris.js')
@@ -132,15 +133,16 @@ function settlements(){
    if(distance(home,{x:320,y:180})<125)continue
    const residents=S.people.filter(p=>p.home===home.id)
    if(!S.hamlets[home.id]&&residents.length<=2){
-     const pair=S.people.find(p=>p.partner&&p.home!==home.id&&!S.hamlets[p.home]&&
-       S.people.some(v=>v.uid===p.partner&&v.home!==home.id&&!S.hamlets[v.home]))
+     const pair=S.people.filter(p=>p.partner&&p.home!==home.id&&!S.hamlets[p.home]&&
+       S.people.some(v=>v.uid===p.partner&&v.home!==home.id&&!S.hamlets[v.home])).sort((a,b)=>soul.pioneer(b)-soul.pioneer(a))[0]
      if(pair){
        const mate=S.people.find(v=>v.uid===pair.partner)
        pair.home=mate.home=home.id
        const founding=S.natura.settled.includes(home.id)&&S.natura.settled.find(id=>S.hamlets[id])
        const name=founding?S.hamlets[founding].name:['Les Pins','Port-Saule','Val Fleuri','Les Dunes'][Object.keys(S.hamlets).length]||'Hameau '+home.id
        S.hamlets[home.id]={name,sent:0}
-       record(pair.name+' et '+mate.name+' fondent '+name+'.')
+       for(const v of [pair,mate])soul.remember(v,founding?'move':'settle',name)
+       record(pair.name+' et '+mate.name+(founding?' rejoignent ':' fondent ')+name+'.')
      }
    }
    const hamlet=S.hamlets[home.id]
@@ -168,8 +170,7 @@ function lifeDay(){
    const others=S.people.filter(v=>v!==p&&distance(v,p)<75)
    if(others.length){
      const friend=choose(others)
-     const score=friend.uid===p.partner?6:(friend.uid+p.uid)%7===0?-8:8
-     p.bonds[friend.uid]=friend.bonds[p.uid]=Math.max(-100,Math.min(100,(p.bonds[friend.uid]||0)+score))
+     soul.meet(p,friend)
    }
    const company=Object.values(p.bonds).reduce((a,b)=>a+Math.sign(b),0)
    p.joy=clamp(round(.5*p.joy+.3*p.health+.2*p.energy+(fed?6+5*castle:-32)+Math.min(5,company)+(p.partner?3:0)))
@@ -179,9 +180,10 @@ function lifeDay(){
    const kin=kinOf(p)
    const mate=adults.filter(v=>!v.partner&&v!==p&&(p.bonds[v.uid]||0)>=0&&
      ![...kinOf(v)].some(id=>kin.has(id)))
-     .sort((a,b)=>(p.bonds[b.uid]||0)-(p.bonds[a.uid]||0)||distance(a,p)-distance(b,p))[0]
+     .sort((a,b)=>(p.bonds[b.uid]||0)-(p.bonds[a.uid]||0)||soul.affinity(p,b)-soul.affinity(p,a)||distance(a,p)-distance(b,p))[0]
    if(!mate)continue
    p.partner=mate.uid;mate.partner=p.uid
+   soul.remember(p,'love',mate.name);soul.remember(mate,'love',p.name)
    record(p.name+' et '+mate.name+' forment un couple.')
  }
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
@@ -200,17 +202,35 @@ function fishingSpot(p){
  return best
 }
 function work(p){
- if(p.energy<22){p.task='Reprend des forces';p.wait=5;return}
+ if(p.energy<soul.threshold(p)){p.task='Reprend des forces';p.wait=5;return}
+ const mind=soul.mind(p)
+ if(mind.plan==='visit'&&p.lastVisit!==day()){
+   p.lastVisit=day()
+   const friend=S.people.find(v=>v.uid===mind.visit)
+   if(friend){
+     p.path=route(p,friend)
+     p.task='Va voir '+friend.name
+     if(p.path.length)return
+   }
+ }
  const busy=new Set(S.people.map(v=>v.target))
  const ready=p.age<16?[]:S.objects.filter(o=>reachable(o)&&o.ready<=S.time&&!busy.has(o.id))
  const nearest=type=>ready.filter(o=>o.type===type).sort((a,b)=>distance(a,p)-distance(b,p))[0]
  const field=nearest('Champ'),tree=nearest('Forêt')
  let o
  if(p.age>=16){
-   if(S.food<S.people.length*2)o=field
+   const plan=soul.mind(p).plan
+   if(plan==='harvest'||S.food<S.people.length*2)o=field
+   if(!o&&plan==='timber')o=tree
+   if(!o&&plan==='shelter'){
+     const home=S.objects.find(h=>h.id===p.home)
+     if(home&&distance(p,home)>15){
+       p.path=route(p,home);p.task='Se met à l’abri';return
+     }
+   }
    if(!o&&p.job==='Berger')o=nearest('Bergerie')
    if(!o&&p.job==='Forestier')o=nearest('Pépinière')
-   if(!o&&p.job==='Pêcheur'){
+   if(!o&&p.job==='Pêcheur'&&plan!=='shelter'){
      const spot=fishingSpot(p)
      if(spot){p.path=route(p,spot);p.target=-1;p.task='Va pêcher';return}
    }
@@ -228,7 +248,8 @@ function produce(p,o,sky){
  const trade={Bergerie:'Berger',Pépinière:'Forestier',Champ:'Agriculteur','Forêt':'Bûcheron',Rocher:'Mineur',Moulin:'Artisan','Pêche':'Pêcheur'}[kind]
  const expert=p.job===trade
  if(expert)p.skill++
- const bonus=expert&&p.skill%3===0?1:0
+ const effort=soul.mind(p).plan
+ const bonus=(expert&&p.skill%3===0?1:0)+Number(effort==='harvest'&&kind==='Champ'||effort==='timber'&&kind==='Forêt')
  if(kind==='Bergerie'||kind==='Pépinière')nature.tend(o)
  else if(kind==='Moulin'){
    if(S.wood>=16&&S.stone>=1&&S.tools<8){S.wood-=2;S.stone--;const count=Civil.has(S,"Forge")?4:2;S.tools+=count;S.crafted+=count;o.ready=S.time+24}
@@ -251,13 +272,19 @@ function produce(p,o,sky){
 
 function tick(dt){
  let old=day();S.time+=dt
- if(day()!=old)nature.daily()
+ if(day()!=old){
+  const before=S.people.map(p=>p.job)
+  nature.daily()
+  S.people.forEach((p,i)=>{
+   if(before[i]!==p.job)soul.remember(p,'change',before[i]+' → '+p.job)
+  })
+ }
  const sky=Geography.sky(S)
  nature.move(dt)
  if(day()!=old){
  for(const p of S.people){
    p.age++
-   if(p.age===16){if((p.mentor?.job==='Berger'&&!ofType('Bergerie').length)||(p.mentor?.job==='Forestier'&&!ofType('Pépinière').length))delete p.mentor;p.job=p.mentor?.job||jobs[(p.uid-1)%jobs.length];p.skill=p.mentor?.skill||0;record(p.name+' commence à travailler · '+p.job)}
+   if(p.age===16){if((p.mentor?.job==='Berger'&&!ofType('Bergerie').length)||(p.mentor?.job==='Forestier'&&!ofType('Pépinière').length))delete p.mentor;p.job=p.mentor?.job||soul.mind(p).wish;p.skill=p.mentor?.skill||0;soul.mind(p).since=day();soul.remember(p,'job',p.job);record(p.name+' commence à travailler · '+p.job)}
  }
  Civil.daily(S)
  lifeDay()
@@ -265,15 +292,19 @@ function tick(dt){
  if(S.people.length<=4)break
  S.family[elder.uid].died=day()
  for(const p of S.people){
+   if(p.partner===elder.uid||S.family[p.uid].parents.includes(elder.uid)||S.family[elder.uid].parents.includes(p.uid))soul.remember(p,'loss',elder.name)
    if(p.partner===elder.uid)delete p.partner
    delete p.bonds[elder.uid]
  }
+ delete S.anima[elder.uid]
  S.people.splice(elder.id,1)
 
  S.people.forEach((v,i)=>{v.id=i})
  record( elder.name+' nous a quittés à '+elder.age+' ans.')
  }
  settlements()
+ soul.daily(houses(),age().beds)
+ S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
  // Un village isolé peut finir par ne compter qu’une seule lignée.
  if(!couples.length&&S.people.length<capacity()&&availableHouse()&&S.people.filter(p=>p.age>=16).length>0){
@@ -281,7 +312,7 @@ function tick(dt){
    person(h.x,h.y+4)
    const newcomer=S.people.at(-1)
    newcomer.home=h.id
-   identity(newcomer)
+   identity(newcomer);soul.init(newcomer,'arrival')
    record(newcomer.name+' arrive du continent et rejoint le village.')
  }
  for(let n=0;n<age().growth&&couples.length&&S.mood>=70&&S.food>=12&&S.people.length<capacity();n++){
@@ -290,7 +321,11 @@ function tick(dt){
  person(h.x,h.y+4,true)
  S.people.at(-1).home=h.id
  identity(S.people.at(-1),[parent.uid,parent.partner])
- const teacher=[parent,S.people.find(p=>p.uid===parent.partner)].sort((a,b)=>b.skill-a.skill)[0]
+ const mate=S.people.find(p=>p.uid===parent.partner)
+ const baby=S.people.at(-1)
+ soul.init(baby,'born')
+ for(const v of [parent,mate]){soul.remember(v,'child',baby.name);soul.mind(v).parent=true}
+ const teacher=[parent,mate].sort((a,b)=>b.skill-a.skill)[0]
  if(teacher.skill>=4&&S.personId%3!==0)S.people.at(-1).mentor={job:teacher.job,skill:Math.min(10,Math.floor(teacher.skill/4))*(Civil.has(S,'Académie')?2:1)}
  S.food-=4;record('Bienvenue à '+S.people.at(-1).name+' ! Une naissance au village.')
  }
@@ -431,7 +466,11 @@ function tick(dt){
  S.fish??=0
  Marine.init(S,Geography.hash(S.terra?.seed||"Belle-Rive"))
  Civil.init(S,soil)
- for(const p of S.people)identity(p)
+ const soul=Psyche.connect(S,day,record,Geography.hash)
+ for(const p of S.people){identity(p);soul.init(p)}
+ for(const child of Object.values(S.family)){
+   for(const id of child.parents)if(S.anima[id])S.anima[id].parent=true
+ }
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
  return {state:S,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}

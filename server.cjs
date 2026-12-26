@@ -23,7 +23,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const adminKey=web?.adminKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|maris|aetas|natura|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|maris|aetas|natura|anima|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -210,11 +210,11 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       save()
       access.log(user.name,[...applied].join(', '))
     }
-    const {objects,roads,fill,...dynamic} = island.state
+    const {objects,roads,fill,anima,...dynamic} = island.state
     // Les constructions autonomes et les plantations incrémentent aussi la révision.
     // Les dates de repousse sont incluses dans chaque mise à jour.
     const revision=target.id+'/'+target.revision
-    const state = version === revision ? {...dynamic,ready:objects.map(o=>o.ready)} : island.state
+    const state = version === revision ? {...dynamic,...(request.mindDay===island.day()?{}:{anima}),ready:objects.map(o=>o.ready)} : island.state
     return {user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
       territory:personal?{id:target.id,home:home.id,writable,name:summary(target).name}:undefined,
       maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,

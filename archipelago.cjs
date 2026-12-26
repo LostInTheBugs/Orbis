@@ -54,7 +54,7 @@ function archipelago(saved,users,enabled){
       wild=territory({id:'reef',slot:65,rate:0},{seed,layout:'small'})
       const s=wild.game.state
       s.objects=s.objects.filter(o=>['Forêt','Rocher'].includes(o.type))
-      Object.assign(s,{people:[],roads:[],logs:['Une île déserte, refuge des oiseaux de mer.'],family:{},wood:0,stone:0,food:0,wild:true})
+      Object.assign(s,{people:[],anima:{},roads:[],logs:['Une île déserte, refuge des oiseaux de mer.'],family:{},wood:0,stone:0,food:0,wild:true})
     }
     return wild
   }

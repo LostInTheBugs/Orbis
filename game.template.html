@@ -135,6 +135,30 @@ button:disabled{opacity:.55;cursor:default}
 #natureLog{border-top:1px solid #d5b073;margin-top:12px;padding-top:6px}
 #natureLog p{font-size:13px}
 @media(max-width:500px){#natureMain{padding:12px}#seasonTrack span{font-size:11px}#nature button{padding:6px;font-size:12px}}
+
+#panel #biography{width:100%;font-size:14px;background:#28604d;color:#fff4d0;justify-content:space-between}
+#panel #biography:hover{background:#39765c}
+#anima{padding:0;width:min(640px,95vw);max-height:92dvh;background:#fff2cf;color:#432e25;border:3px solid #412822;border-radius:15px;box-shadow:0 6px #75422c}
+#anima::backdrop{background:#102e3599;backdrop-filter:blur(3px)}
+#animaTop{display:flex;align-items:center;gap:15px;background:#224f43;color:#ffefc0;padding:16px 21px;border-bottom:4px solid #da9b52}
+#animaTop canvas{width:82px;flex-shrink:0;border:2px solid #ffe9ae;border-radius:10px}
+#anima h2,#anima h3{margin:4px 0;font:700 26px Georgia}
+#anima small{font-size:12px;letter-spacing:1px}
+#anima h3{font-size:19px;color:#245443}
+#animaTop button{margin-left:auto;align-self:start}
+#anima button{background:#ffcf79;padding:7px 12px;color:#452f21;font-size:14px;border:2px solid #ae7338}
+#anima button:hover{background:#ffbe50}
+#animaInfo{padding:12px 21px 16px}
+#traits,#lifeNav{display:flex;gap:6px;flex-wrap:wrap}
+#traits span{font-size:14px;background:#d9e8b3;border:1px solid #95ab68;border-radius:6px;padding:5px 9px;color:#37532b}
+#reflection{margin:12px 0;font:italic 19px/1.3 Georgia;color:#74412b}
+#aspire,#relations{font-weight:400;font-size:14px;margin:6px 0;line-height:1.45}
+#memoirs{border-block:1px solid #cdab71;padding:9px 0;margin:13px 0;max-height:30dvh;overflow:auto}
+#memoirs div{display:grid;grid-template-columns:65px 1fr;padding:5px 0;font-size:14px;font-weight:400}
+#memoirs b{color:#955329}
+#lifeNav{justify-content:space-between}
+#lifeNav #trace{background:#29614e;color:#fff1c7;border-color:#153c34}
+@media(max-width:500px){#animaTop{padding:12px;gap:9px}#animaTop canvas{width:56px}#anima h2{font-size:20px}#animaTop small{font-size:10px}#animaInfo{padding:12px}#anima button{font-size:12px;padding:7px}#traits span{font-size:12px;padding:4px 6px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
@@ -145,6 +169,12 @@ button:disabled{opacity:.55;cursor:default}
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <button hidden id="arch" class="box">⚑ Archipel</button>
 <button id="ageBadge" class="box"></button>
+<dialog id="anima" aria-labelledby="lifeName">
+<div id="animaTop"><canvas id="portrait" width="32" height="32"></canvas><div><small>ANIMA · CARNET DE VIE</small><h2 id="lifeName"></h2><div id="lifeRole"></div></div><button id="leaveLife">Fermer</button></div>
+<div id="animaInfo"><div id="traits"></div><p id="reflection"></p><div id="aspire"></div><div id="relations"></div>
+<h3>Souvenirs</h3><div id="memoirs"></div>
+<div id="lifeNav"><button id="prevLife">← Précédent</button><button id="trace">Suivre</button><button id="nextLife">Suivant →</button></div>
+</div></dialog>
 <dialog id="nature" aria-labelledby="natureTitle">
 <canvas id="habitat" width="310" height="62" aria-hidden="true"></canvas>
 <section id="natureMain">
@@ -195,4 +225,4 @@ button:disabled{opacity:.55;cursor:default}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="game.js"></script></body></html>

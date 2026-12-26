@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.12.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.13.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -135,6 +135,30 @@ button:disabled{opacity:.55;cursor:default}
 #natureLog{border-top:1px solid #d5b073;margin-top:12px;padding-top:6px}
 #natureLog p{font-size:13px}
 @media(max-width:500px){#natureMain{padding:12px}#seasonTrack span{font-size:11px}#nature button{padding:6px;font-size:12px}}
+
+#panel #biography{width:100%;font-size:14px;background:#28604d;color:#fff4d0;justify-content:space-between}
+#panel #biography:hover{background:#39765c}
+#anima{padding:0;width:min(640px,95vw);max-height:92dvh;background:#fff2cf;color:#432e25;border:3px solid #412822;border-radius:15px;box-shadow:0 6px #75422c}
+#anima::backdrop{background:#102e3599;backdrop-filter:blur(3px)}
+#animaTop{display:flex;align-items:center;gap:15px;background:#224f43;color:#ffefc0;padding:16px 21px;border-bottom:4px solid #da9b52}
+#animaTop canvas{width:82px;flex-shrink:0;border:2px solid #ffe9ae;border-radius:10px}
+#anima h2,#anima h3{margin:4px 0;font:700 26px Georgia}
+#anima small{font-size:12px;letter-spacing:1px}
+#anima h3{font-size:19px;color:#245443}
+#animaTop button{margin-left:auto;align-self:start}
+#anima button{background:#ffcf79;padding:7px 12px;color:#452f21;font-size:14px;border:2px solid #ae7338}
+#anima button:hover{background:#ffbe50}
+#animaInfo{padding:12px 21px 16px}
+#traits,#lifeNav{display:flex;gap:6px;flex-wrap:wrap}
+#traits span{font-size:14px;background:#d9e8b3;border:1px solid #95ab68;border-radius:6px;padding:5px 9px;color:#37532b}
+#reflection{margin:12px 0;font:italic 19px/1.3 Georgia;color:#74412b}
+#aspire,#relations{font-weight:400;font-size:14px;margin:6px 0;line-height:1.45}
+#memoirs{border-block:1px solid #cdab71;padding:9px 0;margin:13px 0;max-height:30dvh;overflow:auto}
+#memoirs div{display:grid;grid-template-columns:65px 1fr;padding:5px 0;font-size:14px;font-weight:400}
+#memoirs b{color:#955329}
+#lifeNav{justify-content:space-between}
+#lifeNav #trace{background:#29614e;color:#fff1c7;border-color:#153c34}
+@media(max-width:500px){#animaTop{padding:12px;gap:9px}#animaTop canvas{width:56px}#anima h2{font-size:20px}#animaTop small{font-size:10px}#animaInfo{padding:12px}#anima button{font-size:12px;padding:7px}#traits span{font-size:12px;padding:4px 6px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
@@ -145,6 +169,12 @@ button:disabled{opacity:.55;cursor:default}
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <button hidden id="arch" class="box">⚑ Archipel</button>
 <button id="ageBadge" class="box"></button>
+<dialog id="anima" aria-labelledby="lifeName">
+<div id="animaTop"><canvas id="portrait" width="32" height="32"></canvas><div><small>ANIMA · CARNET DE VIE</small><h2 id="lifeName"></h2><div id="lifeRole"></div></div><button id="leaveLife">Fermer</button></div>
+<div id="animaInfo"><div id="traits"></div><p id="reflection"></p><div id="aspire"></div><div id="relations"></div>
+<h3>Souvenirs</h3><div id="memoirs"></div>
+<div id="lifeNav"><button id="prevLife">← Précédent</button><button id="trace">Suivre</button><button id="nextLife">Suivant →</button></div>
+</div></dialog>
 <dialog id="nature" aria-labelledby="natureTitle">
 <canvas id="habitat" width="310" height="62" aria-hidden="true"></canvas>
 <section id="natureMain">
@@ -709,6 +739,163 @@ const Natura=(()=>{
 if(typeof module!=='undefined')module.exports=Natura
 
 </script><script>
+const Anima=(()=>{
+ const traits=['Courage','Prudence','Ambition','Nonchalance','Générosité','Solitude','Curiosité','Sociabilité']
+ const jobs=['Agriculteur','Bûcheron','Pêcheur','Artisan','Mineur']
+ const dreams=['Maîtriser mon métier','Fonder une famille','Vivre près des bois','Me faire trois amis']
+ const has=(m,t)=>m.traits.includes(t)
+ const texts={
+  start:'Début de mon carnet',born:'Ma naissance',arrival:'Arrivée du continent',
+  love:'En couple avec',friend:'Nouvelle amitié avec',rival:'Dispute avec',loss:'Décès de',
+  child:'Naissance de',job:'Début dans le métier de',change:'Reconversion professionnelle',
+  move:'Installation à',settle:'Fondation du hameau',help:'Aide apportée à',care:'Coup de main de',
+  danger:'Épreuve traversée',goal:'Rêve réalisé',harvest:'Récolte collective',timber:'Coupe de bois collective'
+ }
+ function connect(s,day,record,hash){
+  const minds=s.anima??={}
+  const mind=p=>minds[p.uid]
+  function remember(p,event,value=''){
+   const m=mind(p)
+   const first=m.history[0]
+   if(['harvest','timber','help','care'].includes(event)&&m.history.some(h=>h[1]===event&&day()-h[0]<4))return
+   if(first&&first[0]===day()&&first[1]===event&&first[2]===value)return
+   m.history.unshift([day(),event,value])
+   m.history.length=Math.min(12,m.history.length)
+  }
+  function init(p,event='start'){
+   if(mind(p))return
+   let seed=hash((s.terra?.seed||'Belle-Rive')+'·'+p.uid)
+   function pick(list){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    return list[Math.floor(seed/4294967296*list.length)]
+   }
+   const parents=event==='born'?s.family[p.uid].parents.map(id=>minds[id]).filter(Boolean):[]
+   const own=[]
+   if(parents.length)own.push(pick(pick(parents).traits))
+   while(own.length<3){
+    own.push(pick(traits.filter((t,i)=>!own.includes(t)&&!own.includes(traits[i^1]))))
+   }
+   const dream=own.includes('Solitude')?2:own.includes('Sociabilité')?3:own.includes('Ambition')?0:pick([0,1,2,3])
+   const wish=pick(own.includes('Curiosité')?['Mineur','Pêcheur','Artisan']:jobs)
+   minds[p.uid]={traits:own,dream,wish,history:[],plan:'routine',since:day()}
+   remember(p,event)
+  }
+  function affinity(a,b){
+   const x=mind(a),y=mind(b)
+   let points=0
+   for(const t of x.traits){
+    if(has(y,t))points+=2
+    else if(has(y,traits[traits.indexOf(t)^1]))points--
+   }
+   return points
+  }
+  function meet(a,b){
+   const prev=a.bonds[b.uid]||0
+   const score=b.uid===a.partner?6:(b.uid+a.uid)%7===0||affinity(a,b)<-1?-8:8
+   const next=Math.max(-100,Math.min(100,prev+score))
+   a.bonds[b.uid]=b.bonds[a.uid]=next
+   if(a.partner===b.uid)return
+   const event=prev<8&&next>=8?'friend':prev>=0&&next<0?'rival':null
+   if(event)for(const [p,v] of [[a,b],[b,a]]){
+    const history=mind(p).history
+    if(!history.some(h=>h[1]===event&&(h[2]===v.name||day()-h[0]<4)))remember(p,event,v.name)
+   }
+  }
+  function pioneer(p){
+   const m=mind(p)
+   return 4*(m.dream===2)+2*has(m,'Courage')+has(m,'Curiosité')-2*has(m,'Prudence')
+  }
+  function daily(houses,beds){
+   const byId=new Map(s.people.map(p=>[p.uid,p]))
+   const counts=new Map(),residents=new Map()
+   const places=houses.filter(h=>s.hamlets[h.id])
+   const crisis=s.natura.event?.name
+   const adults=s.people.filter(p=>p.age>=16)
+   for(const p of s.people){
+    counts.set(p.job,(counts.get(p.job)||0)+1)
+    residents.set(p.home,(residents.get(p.home)||0)+1)
+   }
+   const need=s.food<s.people.length*2?'harvest':s.wood<18?'timber':null
+   const volunteers=[]
+   let moved=false,changed=false
+   for(const p of s.people){
+    const m=mind(p)
+    const fearful=has(m,'Prudence')&&!has(m,'Courage')
+    if(crisis)remember(p,'danger',crisis)
+    const recent=m.history.some(h=>h[1]==='danger'&&day()-h[0]<3)
+    const friends=Object.entries(p.bonds).filter(([id,n])=>n>=8&&+id!==p.partner).length
+    const joy=(p.job===m.wish?3:0)+(has(m,'Sociabilité')?(friends?2:-4):0)-(fearful&&recent?6:0)
+    p.joy=Math.max(0,Math.min(100,p.joy+joy))
+    m.plan='routine'
+    if(p.age<16){m.plan='play';continue}
+    if(has(m,'Sociabilité')&&friends&&p.energy>=50&&!need&&day()%3===p.uid%3){
+     const friend=Object.entries(p.bonds).find(([id,n])=>n>=8&&+id!==p.partner&&byId.has(+id))
+     if(friend){m.plan='visit';m.visit=+friend[0]}
+    }
+    if(p.health<50||p.energy<20||fearful&&recent){m.plan=recent&&fearful?'shelter':'rest';continue}
+    if(need&&(has(m,'Générosité')||has(m,'Courage')||has(m,'Sociabilité')))volunteers.push(p)
+    if(has(m,'Générosité')&&p.energy>=50){
+     const other=[p.partner,...Object.keys(p.bonds).map(Number)].map(id=>byId.get(id))
+      .find(v=>v&&v.health<80&&(p.bonds[v.uid]||0)>=0)
+     if(other){
+      p.energy-=10;other.health=Math.min(100,other.health+6)
+      remember(p,'help',other.name);remember(other,'care',p.name)
+      m.plan='help'
+     }
+    }
+    const curious=has(m,'Curiosité')||has(m,'Ambition')
+    if(!changed&&!need&&p.age>=18&&day()-m.since>=5&&p.job!==m.wish&&jobs.includes(p.job)&&
+       counts.get(p.job)>1&&(curious||p.joy<65)&&!p.target){
+     const before=p.job
+     p.job=m.wish;p.skill=0;m.since=day();changed=true
+     remember(p,'change',before+' → '+p.job)
+     record(p.name+' change de métier · '+p.job)
+     m.plan='career'
+    }
+    if(!moved&&s.natura.families&&places.length&&!s.hamlets[p.home]&&p.age>=18&&day()%3===0&&
+       (m.dream===2||has(m,'Curiosité')&&p.joy<65)){
+     const mate=byId.get(p.partner)
+     const home=places.find(h=>(residents.get(h.id)||0)+(mate?2:1)<=beds)
+     if(home&&(!mate||!s.hamlets[mate.home]&&mate.health>=50)){
+      for(const v of mate?[p,mate]:[p]){
+       v.home=home.id
+       remember(v,'move',s.hamlets[home.id].name)
+      }
+      record(p.name+' rejoint '+s.hamlets[home.id].name+'.')
+      moved=true
+     }
+    }
+    if(!m.achieved&&[p.skill>=12,!!p.partner&&m.parent,!!s.hamlets[p.home],friends>=3][m.dream]){
+     m.achieved=day();p.joy=Math.min(100,p.joy+10)
+     remember(p,'goal',dreams[m.dream])
+    }
+   }
+   if(need&&volunteers.length>=2){
+    const group=volunteers.slice(0,Math.min(6,Math.ceil(adults.length/3)))
+    if(group.length>=2){
+     for(const p of group){mind(p).plan=need;remember(p,need)}
+     record(group.length+' habitants s’organisent pour '+(need==='harvest'?'récolter le blé.':'ramasser du bois.'))
+    }
+   }
+  }
+  function threshold(p){
+   const m=mind(p)
+   return m.plan==='shelter'?48:m.plan==='rest'?40:has(m,'Nonchalance')?33:has(m,'Ambition')?17:22
+  }
+  return {mind,init,remember,meet,affinity,pioneer,daily,threshold}
+ }
+ function thought(p,m){
+  if(p.hunger>=95)return 'Il est temps de manger.'
+  if(p.energy<20)return 'J’ai besoin de reprendre des forces.'
+  const line={visit:'Je veux passer un moment avec un ami.',shelter:'Après cette épreuve, je préfère rester près de chez moi.',rest:'Ma santé passe avant le travail.',harvest:'On manque de vivres. Je rejoins les moissons.',timber:'Il nous faut du bois. Je vais aider à la coupe.',play:'Plus tard, je choisirai mon métier.',help:'Un proche avait besoin de moi.',career:'Aujourd’hui, j’apprends un nouveau métier.'}
+  return line[m.plan]||(p.job===m.wish?'J’aime mon métier.':has(m,'Solitude')?'Je cherche un coin tranquille.':has(m,'Curiosité')?'Que se passe-t-il de l’autre côté du village ?':'Je pense à mon avenir.')
+ }
+ return {connect,texts,dreams,thought}
+})()
+if(typeof module!=='undefined')module.exports=Anima
+
+</script><script>
+const Psyche=typeof module==='undefined'?Anima:require('./anima.js')
 const Ecology=typeof module==='undefined'?Natura:require('./natura.js')
 const Civil=typeof module==='undefined'?Aetas:require('./aetas.js')
 const Marine=typeof module==='undefined'?Maris:require('./maris.js')
@@ -843,15 +1030,16 @@ function settlements(){
    if(distance(home,{x:320,y:180})<125)continue
    const residents=S.people.filter(p=>p.home===home.id)
    if(!S.hamlets[home.id]&&residents.length<=2){
-     const pair=S.people.find(p=>p.partner&&p.home!==home.id&&!S.hamlets[p.home]&&
-       S.people.some(v=>v.uid===p.partner&&v.home!==home.id&&!S.hamlets[v.home]))
+     const pair=S.people.filter(p=>p.partner&&p.home!==home.id&&!S.hamlets[p.home]&&
+       S.people.some(v=>v.uid===p.partner&&v.home!==home.id&&!S.hamlets[v.home])).sort((a,b)=>soul.pioneer(b)-soul.pioneer(a))[0]
      if(pair){
        const mate=S.people.find(v=>v.uid===pair.partner)
        pair.home=mate.home=home.id
        const founding=S.natura.settled.includes(home.id)&&S.natura.settled.find(id=>S.hamlets[id])
        const name=founding?S.hamlets[founding].name:['Les Pins','Port-Saule','Val Fleuri','Les Dunes'][Object.keys(S.hamlets).length]||'Hameau '+home.id
        S.hamlets[home.id]={name,sent:0}
-       record(pair.name+' et '+mate.name+' fondent '+name+'.')
+       for(const v of [pair,mate])soul.remember(v,founding?'move':'settle',name)
+       record(pair.name+' et '+mate.name+(founding?' rejoignent ':' fondent ')+name+'.')
      }
    }
    const hamlet=S.hamlets[home.id]
@@ -879,8 +1067,7 @@ function lifeDay(){
    const others=S.people.filter(v=>v!==p&&distance(v,p)<75)
    if(others.length){
      const friend=choose(others)
-     const score=friend.uid===p.partner?6:(friend.uid+p.uid)%7===0?-8:8
-     p.bonds[friend.uid]=friend.bonds[p.uid]=Math.max(-100,Math.min(100,(p.bonds[friend.uid]||0)+score))
+     soul.meet(p,friend)
    }
    const company=Object.values(p.bonds).reduce((a,b)=>a+Math.sign(b),0)
    p.joy=clamp(round(.5*p.joy+.3*p.health+.2*p.energy+(fed?6+5*castle:-32)+Math.min(5,company)+(p.partner?3:0)))
@@ -890,9 +1077,10 @@ function lifeDay(){
    const kin=kinOf(p)
    const mate=adults.filter(v=>!v.partner&&v!==p&&(p.bonds[v.uid]||0)>=0&&
      ![...kinOf(v)].some(id=>kin.has(id)))
-     .sort((a,b)=>(p.bonds[b.uid]||0)-(p.bonds[a.uid]||0)||distance(a,p)-distance(b,p))[0]
+     .sort((a,b)=>(p.bonds[b.uid]||0)-(p.bonds[a.uid]||0)||soul.affinity(p,b)-soul.affinity(p,a)||distance(a,p)-distance(b,p))[0]
    if(!mate)continue
    p.partner=mate.uid;mate.partner=p.uid
+   soul.remember(p,'love',mate.name);soul.remember(mate,'love',p.name)
    record(p.name+' et '+mate.name+' forment un couple.')
  }
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
@@ -911,17 +1099,35 @@ function fishingSpot(p){
  return best
 }
 function work(p){
- if(p.energy<22){p.task='Reprend des forces';p.wait=5;return}
+ if(p.energy<soul.threshold(p)){p.task='Reprend des forces';p.wait=5;return}
+ const mind=soul.mind(p)
+ if(mind.plan==='visit'&&p.lastVisit!==day()){
+   p.lastVisit=day()
+   const friend=S.people.find(v=>v.uid===mind.visit)
+   if(friend){
+     p.path=route(p,friend)
+     p.task='Va voir '+friend.name
+     if(p.path.length)return
+   }
+ }
  const busy=new Set(S.people.map(v=>v.target))
  const ready=p.age<16?[]:S.objects.filter(o=>reachable(o)&&o.ready<=S.time&&!busy.has(o.id))
  const nearest=type=>ready.filter(o=>o.type===type).sort((a,b)=>distance(a,p)-distance(b,p))[0]
  const field=nearest('Champ'),tree=nearest('Forêt')
  let o
  if(p.age>=16){
-   if(S.food<S.people.length*2)o=field
+   const plan=soul.mind(p).plan
+   if(plan==='harvest'||S.food<S.people.length*2)o=field
+   if(!o&&plan==='timber')o=tree
+   if(!o&&plan==='shelter'){
+     const home=S.objects.find(h=>h.id===p.home)
+     if(home&&distance(p,home)>15){
+       p.path=route(p,home);p.task='Se met à l’abri';return
+     }
+   }
    if(!o&&p.job==='Berger')o=nearest('Bergerie')
    if(!o&&p.job==='Forestier')o=nearest('Pépinière')
-   if(!o&&p.job==='Pêcheur'){
+   if(!o&&p.job==='Pêcheur'&&plan!=='shelter'){
      const spot=fishingSpot(p)
      if(spot){p.path=route(p,spot);p.target=-1;p.task='Va pêcher';return}
    }
@@ -939,7 +1145,8 @@ function produce(p,o,sky){
  const trade={Bergerie:'Berger',Pépinière:'Forestier',Champ:'Agriculteur','Forêt':'Bûcheron',Rocher:'Mineur',Moulin:'Artisan','Pêche':'Pêcheur'}[kind]
  const expert=p.job===trade
  if(expert)p.skill++
- const bonus=expert&&p.skill%3===0?1:0
+ const effort=soul.mind(p).plan
+ const bonus=(expert&&p.skill%3===0?1:0)+Number(effort==='harvest'&&kind==='Champ'||effort==='timber'&&kind==='Forêt')
  if(kind==='Bergerie'||kind==='Pépinière')nature.tend(o)
  else if(kind==='Moulin'){
    if(S.wood>=16&&S.stone>=1&&S.tools<8){S.wood-=2;S.stone--;const count=Civil.has(S,"Forge")?4:2;S.tools+=count;S.crafted+=count;o.ready=S.time+24}
@@ -962,13 +1169,19 @@ function produce(p,o,sky){
 
 function tick(dt){
  let old=day();S.time+=dt
- if(day()!=old)nature.daily()
+ if(day()!=old){
+  const before=S.people.map(p=>p.job)
+  nature.daily()
+  S.people.forEach((p,i)=>{
+   if(before[i]!==p.job)soul.remember(p,'change',before[i]+' → '+p.job)
+  })
+ }
  const sky=Geography.sky(S)
  nature.move(dt)
  if(day()!=old){
  for(const p of S.people){
    p.age++
-   if(p.age===16){if((p.mentor?.job==='Berger'&&!ofType('Bergerie').length)||(p.mentor?.job==='Forestier'&&!ofType('Pépinière').length))delete p.mentor;p.job=p.mentor?.job||jobs[(p.uid-1)%jobs.length];p.skill=p.mentor?.skill||0;record(p.name+' commence à travailler · '+p.job)}
+   if(p.age===16){if((p.mentor?.job==='Berger'&&!ofType('Bergerie').length)||(p.mentor?.job==='Forestier'&&!ofType('Pépinière').length))delete p.mentor;p.job=p.mentor?.job||soul.mind(p).wish;p.skill=p.mentor?.skill||0;soul.mind(p).since=day();soul.remember(p,'job',p.job);record(p.name+' commence à travailler · '+p.job)}
  }
  Civil.daily(S)
  lifeDay()
@@ -976,15 +1189,19 @@ function tick(dt){
  if(S.people.length<=4)break
  S.family[elder.uid].died=day()
  for(const p of S.people){
+   if(p.partner===elder.uid||S.family[p.uid].parents.includes(elder.uid)||S.family[elder.uid].parents.includes(p.uid))soul.remember(p,'loss',elder.name)
    if(p.partner===elder.uid)delete p.partner
    delete p.bonds[elder.uid]
  }
+ delete S.anima[elder.uid]
  S.people.splice(elder.id,1)
 
  S.people.forEach((v,i)=>{v.id=i})
  record( elder.name+' nous a quittés à '+elder.age+' ans.')
  }
  settlements()
+ soul.daily(houses(),age().beds)
+ S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
  // Un village isolé peut finir par ne compter qu’une seule lignée.
  if(!couples.length&&S.people.length<capacity()&&availableHouse()&&S.people.filter(p=>p.age>=16).length>0){
@@ -992,7 +1209,7 @@ function tick(dt){
    person(h.x,h.y+4)
    const newcomer=S.people.at(-1)
    newcomer.home=h.id
-   identity(newcomer)
+   identity(newcomer);soul.init(newcomer,'arrival')
    record(newcomer.name+' arrive du continent et rejoint le village.')
  }
  for(let n=0;n<age().growth&&couples.length&&S.mood>=70&&S.food>=12&&S.people.length<capacity();n++){
@@ -1001,7 +1218,11 @@ function tick(dt){
  person(h.x,h.y+4,true)
  S.people.at(-1).home=h.id
  identity(S.people.at(-1),[parent.uid,parent.partner])
- const teacher=[parent,S.people.find(p=>p.uid===parent.partner)].sort((a,b)=>b.skill-a.skill)[0]
+ const mate=S.people.find(p=>p.uid===parent.partner)
+ const baby=S.people.at(-1)
+ soul.init(baby,'born')
+ for(const v of [parent,mate]){soul.remember(v,'child',baby.name);soul.mind(v).parent=true}
+ const teacher=[parent,mate].sort((a,b)=>b.skill-a.skill)[0]
  if(teacher.skill>=4&&S.personId%3!==0)S.people.at(-1).mentor={job:teacher.job,skill:Math.min(10,Math.floor(teacher.skill/4))*(Civil.has(S,'Académie')?2:1)}
  S.food-=4;record('Bienvenue à '+S.people.at(-1).name+' ! Une naissance au village.')
  }
@@ -1142,7 +1363,11 @@ function tick(dt){
  S.fish??=0
  Marine.init(S,Geography.hash(S.terra?.seed||"Belle-Rive"))
  Civil.init(S,soil)
- for(const p of S.people)identity(p)
+ const soul=Psyche.connect(S,day,record,Geography.hash)
+ for(const p of S.people){identity(p);soul.init(p)}
+ for(const child of Object.values(S.family)){
+   for(const id of child.parents)if(S.anima[id])S.anima[id].parent=true
+ }
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
  return {state:S,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
@@ -2160,14 +2385,14 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,pointer:mouse,isle:destination,chart:Ocean.load,marine:Harbour.active})
+        body:JSON.stringify({actions,version,mindDay:day(),pointer:mouse,isle:destination,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
         queue.length=0
         badge.textContent='Déconnecté'
         Ocean.reset()
-        $("harbour").close()
+        $("harbour").close();$("anima").close()
         accounts.expired()
         return
       }
@@ -2187,6 +2412,7 @@ const online = (()=>{
         connected=false
         lastLog=null
         queue.length=0
+        $("anima").close()
         here=destination=next
         closePanel()
       }
@@ -2539,6 +2765,69 @@ const Almanac=(()=>{
 })()
 
 </script><script>
+const Diary=(()=>{
+ const dialog=$('anima')
+ let id,key
+ function portrait(p){
+  const prev=c
+  c=$('portrait').getContext('2d')
+  r(0,0,32,32,'#7cd6df')
+  oval(25,6,4,4,'#ffe992');oval(5,8,7,1,'#fffae0')
+  oval(26,23,20,10,'#629746')
+  oval(7,29,30,11,'#99c957')
+  r(0,28,32,4,'#e6b062');r(4,24,2,1,'#fffada');r(28,25,2,1,'#ff6953')
+  human(16,28,p.id,0,p.age<16)
+  c=prev
+ }
+ function update(){
+  if(!dialog.open)return
+  const p=S.people.find(v=>v.uid===id),m=S.anima[id]
+  if(!p||!m){dialog.close();return}
+  $('reflection').textContent='« '+Anima.thought(p,m)+' »'
+  const stamp=JSON.stringify([p.uid,p.id,day(),p.job,p.home,p.skill,m])
+  if(key===stamp)return
+  key=stamp
+  portrait(p)
+  $('lifeName').textContent=p.name+' · '+p.age+(p.age===1?' an':' ans')
+  $('lifeRole').textContent=p.job+(p.age>=16?' · Niveau '+(1+Math.floor(p.skill/3)):'')+' · '+p.joy+' % de bonheur'
+  $('traits').replaceChildren()
+  for(const name of m.traits){
+   const el=document.createElement('span')
+   el.textContent=name
+   $('traits').append(el)
+  }
+  $('aspire').textContent='Rêve · '+Anima.dreams[m.dream]+(m.achieved?' ✓ au jour '+m.achieved:'')+'   ·   Métier préféré · '+m.wish
+  const children=Object.values(S.family).filter(v=>v.parents.includes(id)).length
+  $('relations').textContent=[S.hamlets[p.home]?.name||$('islandName').textContent,p.partner?'En couple avec '+S.family[p.partner].name:'',children?children+(children===1?' enfant':' enfants'):''].filter(Boolean).join(' · ')
+  $('memoirs').replaceChildren()
+  for(const [d,event,value] of m.history){
+   const row=document.createElement('div'),date=document.createElement('b')
+   date.textContent='Jour '+d
+   const verb=Anima.texts[event]
+   const elide=verb.endsWith(' de')&&/^[aeiouyéèêëàâîïôùû]/i.test(value)
+   const gap=['change','danger','goal'].includes(event)?' · ':' '
+   row.append(date,elide?verb.slice(0,-1)+'’'+value:verb+(value?gap+value:''))
+   $('memoirs').append(row)
+  }
+ }
+ function open(uid){
+  id=uid;key=null
+  if(!dialog.open)dialog.showModal()
+  update();$('memoirs').scrollTop=0;dialog.scrollTop=0
+ }
+ function step(delta){
+  const i=S.people.findIndex(p=>p.uid===id)
+  const next=S.people[(i+delta+S.people.length)%S.people.length]
+  if(next){profile(next.uid);open(next.uid)}
+ }
+ $('leaveLife').onclick=()=>dialog.close()
+ $('prevLife').onclick=()=>step(-1)
+ $('nextLife').onclick=()=>step(1)
+ $('trace').onclick=()=>{dialog.close();profile(id);locate()}
+ return {open,update,get active(){return dialog.open}}
+})()
+
+</script><script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360), key='bellerive1'
 const tips=['Clique sur un habitant ou un bâtiment pour découvrir son histoire.','Maison · 12 bois · 4 places. Choisis une clairière.','Champ · 6 bois · Produit des vivres.','Plante un arbre sur l’herbe. Il grandira en deux jours.','Clique ou fais glisser sur l’herbe. Les habitants y marchent plus vite.','Clique sur le rivage pour agrandir l’île.','Retire un arbre, un chemin ou un bâtiment. Un bâtiment rend la moitié du bois.']
 let following=false,rate=1,selected=0,focus=null,camX=320,camY=180,z=1,scale,mouse,down,moved,timer,refresh,water=0
@@ -2609,7 +2898,8 @@ function profile(uid){
  if(!p)return
  closePanel();focus=p
  $('panel').classList.add('profile')
- panel('','<div id="trade"></div><p id="job"></p><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
+ panel('','<div id="trade"></div><p id="job"></p><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
+ $('biography').onclick=()=>Diary.open(uid)
  const fields=[['Faim','hunger','#c17432'],['Énergie','energy','#438b84'],['Santé','health','#669439'],['Bonheur','joy','#c48a16']]
  for(const [label,key,color] of fields){
    const row=document.createElement('div')
@@ -2714,7 +3004,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update()}
+function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();Diary.update()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}
 world.onpointermove=e=>{mouse=point(e);if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];if(hypot(dx,dy)>5)moved=true;if(moved&&selected===4){if(elevation(mouse.x,mouse.y)>=14)clickMap(mouse);return}if(moved){if(following)closePanel();camX=Math.max(0,Math.min(640,down[2]-dx/scale));camY=Math.max(0,Math.min(360,down[3]-dy/scale))}}
@@ -2747,7 +3037,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)
