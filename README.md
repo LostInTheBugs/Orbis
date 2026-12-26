@@ -4,9 +4,26 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
-## Lancement
+## Installation et mise à jour du site
 
-Ouvrir `Belle-Rive.html` dans un navigateur récent. Le fichier contient le jeu complet et fonctionne hors connexion. Pour un hébergement statique, copier ce fichier sous le nom index.html dans le répertoire public de son choix. Les sauvegardes restent liées au navigateur et à l’adresse de la page. Il s’agit d’un jeu solo.
+Pour jouer hors ligne, ouvrir **index.html**. Pour un hébergement web statique, copier ce seul fichier à la racine publique du site. Il embarque le jeu solo et ne nécessite ni PHP, ni Node.js, ni accès au dépôt. Ne pas publier le dossier de travail, les archives ou les données du serveur.
+
+**Belle-Rive.html** reste une copie identique pour les parties locales existantes. Continuer à ouvrir ce fichier à son emplacement d’origine pour conserver les sauvegardes locales. Sur le web, garder le même domaine et le même protocole.
+
+1. Prendre le fichier index.html à la racine de la version choisie. Après modification des sources, exécuter `node publication.cjs` pour reconstruire les deux fichiers et afficher le SHA-256.
+2. Sauvegarder la page actuelle hors du répertoire public. Transférer le nouveau fichier sans conversion de fins de ligne et remplacer index.html par renommage sur le même système de fichiers.
+3. Vérifier la page et ouvrir la fiche d’un habitant. Pour orbis.cloudfr.net, exécuter `node publication.cjs --check` pour comparer le SHA-256 du site au fichier local. Restaurer la sauvegarde en cas d’erreur de publication.
+
+Le serveur coopératif s’installe séparément avec Nexus.
+
+## Orbis Vitae 0.7.0
+
+![Les besoins et les proches de Lison](Vitae.png)
+
+- Cliquer sur le compteur des habitants pour choisir une personne, suivre ses déplacements et explorer sa famille. La fiche montre la faim, l’énergie, la santé, le bonheur, les amis et les rivaux. Les liens de parenté sont enregistrés pour les naissances à partir de cette version.
+- Les agriculteurs, bûcherons, mineurs, pêcheurs et artisans travaillent selon leurs spécialités et les besoins du village. Le compteur des vivres ouvre le grenier. Au moulin, deux bois et une pierre donnent deux outils pour améliorer les récoltes de bois et de granit.
+- Construire une maison accessible à au moins 125 unités du centre pour permettre à un couple de fonder un hameau. Quand il dispose d’un adulte et que le village a un outil, le hameau échange trois vivres contre cet outil une fois par jour. Les hameaux font partie du même monde et partagent les réserves.
+
 
 ## Orbis Terra 0.6.0
 
@@ -119,7 +136,7 @@ Les comptes sont propres à ce serveur. Une nouvelle connexion au même compte r
 
 Le moteur commun se trouve dans `engine.js`. Le rendu et les commandes utilisent `art.js` avec `render.js` et `game.js`. Le client coopératif `online.js` envoie ses actions au serveur qui applique les règles et renvoie le nouvel état.
 
-- Ouvrir `index.html` pour tester les sources en solo.
-- Exécuter `node build.cjs` pour régénérer `Belle-Rive.html` après toute modification du client ou du moteur, avant de relancer le serveur.
-- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs terra.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
-- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs`, `node check-nexus.cjs` et `node check-atlas.cjs`, puis `node check-terra.cjs` pour tester le jeu et les interfaces dans Edge.
+- Ouvrir `game.template.html` pour tester les sources en solo.
+- Exécuter `node build.cjs` pour régénérer `index.html` et `Belle-Rive.html` après toute modification du client ou du moteur, avant de relancer le serveur.
+- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs terra.test.cjs vitae.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
+- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs`, `node check-nexus.cjs` et `node check-atlas.cjs`, `node check-terra.cjs` et `node check-vitae.cjs` pour tester le jeu et les interfaces dans Edge.

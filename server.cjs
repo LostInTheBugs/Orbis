@@ -21,7 +21,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   let lastArchive=Date.now(), archiveError=false, checking=false
   const access = require('./access.cjs').access(folder,()=>config.mode,id=>clients.delete(id))
   const clients = new Map()
-  const html = fs.readFileSync(path.join(__dirname, 'Belle-Rive.html'))
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'))
   const atlasPage=require('./atlas.cjs').page('node')
   function metadata(){
     return {name:config.name,nodeId:access.nodeId,mode:config.mode,protocol:release.protocol,
@@ -189,7 +189,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     }
     if(req.method==='GET'&&req.url==='/atlas')
       return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(atlasPage)
-    if (req.method==='GET' && ['/','/coop'].includes(req.url)) {
+    if (req.method==='GET' && ['/','/index.html','/coop'].includes(req.url)) {
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html)
       return
     }

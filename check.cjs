@@ -6,7 +6,7 @@ const assert=require('node:assert')
  const p=await b.newPage({viewport:{width:1280,height:760}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- await p.goto(require('url').pathToFileURL(process.cwd()+'/Belle-Rive.html').href)
+ await p.goto(require('url').pathToFileURL(process.cwd()+'/index.html').href)
  await p.waitForTimeout(500)
  if(process.env.ORBIS_SCREENSHOT)await p.screenshot({path:'Apercu.png'})
  await p.evaluate(()=>{speed(0);inspect(S.people[0])})

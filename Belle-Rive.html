@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.7.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -23,6 +23,22 @@
 #authError{color:#99311c;margin:8px 0}
 .member{padding:10px 0;border-top:1px solid #d5aa64}
 button:disabled{opacity:.55;cursor:default}
+#panel.profile{width:274px;top:147px;max-height:calc(100dvh - 255px);padding:14px 16px 18px}
+#panel.profile h2{margin-bottom:2px}
+#trade{color:#7b4928;font-size:14px}
+#needs{border-block:1px solid #dcb680;padding:7px 0;margin:8px 0}
+#needs div{display:grid;grid-template-columns:66px 1fr 44px;align-items:center;font-size:14px;gap:5px}
+#needs small{text-align:right;font-size:12px}
+#needs meter{width:100%;height:18px}
+#needs meter::-webkit-meter-bar{background:#ebd5a5;border:none}
+#needs meter::-webkit-meter-optimum-value{background:var(--ink)}
+#kin{font-size:13px}
+#panel #kin button{display:inline;padding:1px 5px;margin:2px;background:#ffe1a0}
+#panel #kin button:hover{background:#ffc55b}
+.lifeActions{display:flex;gap:7px}
+#roster button{width:100%;justify-content:start}
+@media(max-width:700px){#panel.profile{top:168px;left:8px;max-height:calc(100dvh - 338px)}}
+@media(max-height:540px){#panel.profile{top:55px;max-height:65dvh}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i>Belle-Rive <span>▾</span></button>
@@ -256,38 +272,171 @@ function route(a,b){
  break}
  path.push({x:b.x,y:b.y});return path
 }
+const jobs=['Agriculteur','Bûcheron','Agriculteur','Mineur','Pêcheur','Artisan','Agriculteur','Bûcheron']
+const clamp=n=>Math.max(0,Math.min(100,n))
+function identity(p,parents=[]){
+ p.job??=p.age<16?'Enfant':jobs[(p.uid-1)%jobs.length]
+ p.energy??=95
+ p.hunger??=0
+ p.health??=100
+ p.joy??=S.mood
+ p.skill??=0
+ p.bonds??={}
+ S.family[p.uid]??={name:p.name,parents}
+}
+function relatives(p){
+ const set=new Set([p.uid])
+ for(const id of set)for(const parent of S.family[id]?.parents||[])set.add(parent)
+ return set
+}
+function availableHouse(){
+ return houses().find(h=>S.people.filter(p=>p.home===h.id).length<4)
+}
+function settlements(){
+ for(const home of houses()){
+   if(distance(home,{x:320,y:180})<125)continue
+   const residents=S.people.filter(p=>p.home===home.id)
+   if(!S.hamlets[home.id]&&residents.length<=2){
+     const pair=S.people.find(p=>p.partner&&p.home!==home.id&&!S.hamlets[p.home]&&
+       S.people.some(v=>v.uid===p.partner&&v.home!==home.id&&!S.hamlets[v.home]))
+     if(pair){
+       const mate=S.people.find(v=>v.uid===pair.partner)
+       pair.home=mate.home=home.id
+       const name=['Les Pins','Port-Saule','Val Fleuri','Les Dunes'][Object.keys(S.hamlets).length]||'Hameau '+home.id
+       S.hamlets[home.id]={name,sent:0}
+       record(pair.name+' et '+mate.name+' fondent '+name+'.')
+     }
+   }
+   const hamlet=S.hamlets[home.id]
+   if(hamlet&&residents.some(p=>p.age>=16)&&S.tools>0){
+     S.tools--;S.food+=3;hamlet.sent+=3
+   }
+ }
+}
+
+function lifeDay(){
+ const adults=S.people.filter(p=>p.age>=18)
+ // Alterner la priorité des repas quand les réserves sont basses.
+ for(let i=0;i<S.people.length;i++){
+   const p=S.people[(i+day())%S.people.length]
+   const fed=S.food>=1
+   if(fed)S.food--
+   p.hunger=fed?0:100
+   p.health=clamp(p.health+(fed?5:-16)-(p.energy<15?6:0))
+   const others=S.people.filter(v=>v!==p&&distance(v,p)<75)
+   if(others.length){
+     const friend=choose(others)
+     const score=friend.uid===p.partner?6:(friend.uid+p.uid)%7===0?-8:8
+     p.bonds[friend.uid]=friend.bonds[p.uid]=Math.max(-100,Math.min(100,(p.bonds[friend.uid]||0)+score))
+   }
+   const company=Object.values(p.bonds).reduce((a,b)=>a+Math.sign(b),0)
+   p.joy=clamp(round(.5*p.joy+.3*p.health+.2*p.energy+(fed?6:-32)+Math.min(5,company)+(p.partner?3:0)))
+ }
+ for(const p of adults){
+   if(p.partner)continue
+   const kin=relatives(p)
+   const mate=adults.filter(v=>!v.partner&&v!==p&&(p.bonds[v.uid]||0)>=0&&
+     ![...relatives(v)].some(id=>kin.has(id)))
+     .sort((a,b)=>(p.bonds[b.uid]||0)-(p.bonds[a.uid]||0)||distance(a,p)-distance(b,p))[0]
+   if(!mate)continue
+   p.partner=mate.uid;mate.partner=p.uid
+   record(p.name+' et '+mate.name+' forment un couple.')
+ }
+ S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
+ if(S.food===0)record('Les réserves sont vides. Plante un champ !')
+}
+function fishingSpot(p){
+ let best,near=Infinity
+ for(let y=8;y<356;y+=8)for(let x=8;x<636;x+=8){
+   const h=elevation(x,y)
+   if(h<2||h>8||!reachable({x,y})||!walk(x,y))continue
+   const d=distance(p,{x,y})
+   if(d<near&&[[-10,0],[10,0],[0,-10],[0,10]].some(([a,b])=>elevation(x+a,y+b)<0)){
+     near=d;best={x,y}
+   }
+ }
+ return best
+}
 function work(p){
- let ready=S.objects.filter(o=>reachable(o)&&o.ready<=S.time&&!S.people.some(v=>v.target===o.id)),f=ready.filter(o=>o.type=='Champ'),trees=ready.filter(o=>o.type=='Forêt')
- let o=p.age<16?null:(p.id%2===0||S.food<18?choose(f):null)||choose(trees)||choose(f)
- if(random()<.24)o=null
- let dest=o||choose(S.roads.filter(reachable))||choose(houses())
+ if(p.energy<22){p.task='Reprend des forces';p.wait=5;return}
+ const ready=S.objects.filter(o=>reachable(o)&&o.ready<=S.time&&!S.people.some(v=>v.target===o.id))
+ const nearest=type=>ready.filter(o=>o.type===type).sort((a,b)=>distance(a,p)-distance(b,p))[0]
+ const field=nearest('Champ'),tree=nearest('Forêt')
+ let o
+ if(p.age>=16){
+   if(S.food<S.people.length*2)o=field
+   if(!o&&p.job==='Pêcheur'){
+     const spot=fishingSpot(p)
+     if(spot){p.path=route(p,spot);p.target=-1;p.task='Va pêcher';return}
+   }
+   if(!o&&p.job==='Mineur')o=nearest('Rocher')
+   if(!o&&p.job==='Artisan'&&S.wood>=16&&S.stone>=1&&S.tools<8)o=nearest('Moulin')
+   o??=p.job==='Agriculteur'?field||tree:tree||field
+ }
+ const dest=o||choose(S.roads.filter(reachable))||choose(houses())
  p.path=route(p,dest)
  p.target=p.path.length?o?.id:null
- p.task=o?.type=='Champ'?'Va récolter du blé':o?'Va ramasser du bois':p.age<16?'Joue dehors':'Se promène'
+ p.task=({'Champ':'Va récolter du blé','Forêt':'Va ramasser du bois','Rocher':'Va extraire du granit','Moulin':'Va fabriquer des outils'})[o?.type]||(p.age<16?'Joue dehors':'Se promène')
 }
+function produce(p,o,sky){
+ const kind=o?.type||'Pêche'
+ const trade={Champ:'Agriculteur','Forêt':'Bûcheron',Rocher:'Mineur',Moulin:'Artisan','Pêche':'Pêcheur'}[kind]
+ const expert=p.job===trade
+ if(expert)p.skill++
+ const bonus=expert&&p.skill%3===0?1:0
+ if(kind==='Moulin'){
+   if(S.wood>=16&&S.stone>=1&&S.tools<8){S.wood-=2;S.stone--;S.tools+=2;S.crafted+=2;o.ready=S.time+24}
+ }else if(kind==='Pêche'){S.food+=3+bonus;S.fish+=3+bonus}
+ else if(kind==='Champ'){S.food+=(soil(o.x,o.y).yield||3)+bonus;o.ready=S.time+(sky.weather==='Pluie'?10:16)}
+ else{
+   const tool=S.tools>(Object.keys(S.hamlets).length?1:0)?1:0
+   S.tools-=tool
+   if(kind==='Rocher'){S.stone=(S.stone||0)+1+tool+bonus;o.ready=S.time+36}
+   else{S.wood+=2+tool+bonus;o.ready=S.time+42;if(o.t==3)S.food+=2}
+ }
+ p.target=null;p.task='Rentre à la maison'
+ const h=S.objects.find(a=>a.id===p.home)||houses()[0]
+ p.path=route(p,{x:h.x,y:h.y+2})
+}
+
 function tick(dt){
  let old=day();S.time+=dt
  const sky=Geography.sky(S)
  if(day()!=old){
- S.food-=S.people.length
- S.mood=Math.max(0,Math.min(100,S.mood+(S.food<0?-18:S.food<10?-3:3)))
- if(S.food<0){S.food=0;record('Les réserves sont vides. Plante un champ !')}
- for(let p of S.people){p.age+=1;if(p.age===16)record(p.name+' commence à travailler.')}
+ for(const p of S.people){
+   p.age++
+   if(p.age===16){p.job=jobs[(p.uid-1)%jobs.length];record(p.name+' commence à travailler · '+p.job)}
+ }
+ lifeDay()
  let elder=S.people.find(p=>p.age>=80)
  if(elder&&S.people.length>4){
+ S.family[elder.uid].died=day()
+ for(const p of S.people){
+   if(p.partner===elder.uid)delete p.partner
+   delete p.bonds[elder.uid]
+ }
  S.people.splice(elder.id,1)
 
- S.people.forEach((v,i)=>{v.id=i;v.home=houses()[Math.floor(i/4)].id})
+ S.people.forEach((v,i)=>{v.id=i})
  record( elder.name+' nous a quittés à '+elder.age+' ans.')
  }
- if(S.mood>=70&&S.food>=12&&S.people.length<houses().length*4){
- let h=houses()[Math.floor(S.people.length/4)]
- person(h.x,h.y+4,true);S.food-=4;record('Bienvenue à '+S.people.at(-1).name+' ! Une naissance au village.')
+ settlements()
+ const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
+ if(couples.length&&S.mood>=70&&S.food>=12&&S.people.length<houses().length*4){
+ let h=availableHouse()
+ const parent=choose(couples)
+ person(h.x,h.y+4,true)
+ S.people.at(-1).home=h.id
+ identity(S.people.at(-1),[parent.uid,parent.partner])
+ S.food-=4;record('Bienvenue à '+S.people.at(-1).name+' ! Une naissance au village.')
  }
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
  for(let p of S.people){
+ const resting=p.task==='Dort à la maison'||p.task==='Reprend des forces'
+ p.energy=clamp(p.energy+dt*(resting?6:p.path.length?-1.35:-.25))
+ p.hunger=clamp(p.hunger+dt*1.65)
  p.wait-=dt;if(p.wait>0)continue
  if(sky.night>.7&&!p.target&&!p.path.length){
    const home=S.objects.find(o=>o.id===p.home)||houses()[0]
@@ -301,13 +450,12 @@ function tick(dt){
    continue
  }
  if(p.path.length){
- let b=p.path[0],d=distance(p,b),step=dt*(sky.weather==='Neige'?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(S.roads.some(a=>distance(a,p)<6)?18:11)
+ let b=p.path[0],d=distance(p,b),step=dt*(p.health<50||p.hunger>=95?.72:1)*(sky.weather==='Neige'?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(S.roads.some(a=>distance(a,p)<6)?18:11)
  if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=2;p.task=p.target?'Travaille sur place':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
- if(o){if(o.type=='Champ'){S.food+=soil(o.x,o.y).yield||3;o.ready=S.time+(sky.weather==='Pluie'?10:16)}else{S.wood+=2;o.ready=S.time+42;if(o.t==3)S.food+=2}
- p.target=null;p.task='Rentre à la maison';let h=S.objects.find(a=>a.id===p.home)||houses()[0];p.path=route(p,{x:h.x,y:h.y+2})}
- else work(p)
+ if(o||p.target===-1)produce(p,o,sky)
+ else{p.target=null;work(p)}
  }
  }}
 
@@ -333,7 +481,7 @@ function tick(dt){
  if(o.type=='Moulin')return ('Le moulin est protégé.')
  if(o.type=='Maison'&&houses().length*4-4<S.people.length)return ('Ces habitants ont besoin de leur maison.')
  S.objects=S.objects.filter(a=>a!==o)
- if(o.type=='Maison'){S.wood+=6;S.people.forEach((v,i)=>v.home=houses()[Math.floor(i/4)].id)}
+ if(o.type=='Maison'){S.wood+=6;delete S.hamlets[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
  if(o.type=='Champ')S.wood+=3
  return}
  if(h<14)return ('Choisis une zone herbeuse.')
@@ -358,6 +506,12 @@ function tick(dt){
  S.fill.forEach(raise)
  connections()
  }else initial()
+ S.hamlets??={}
+ S.family??={}
+ S.tools??=0
+ S.crafted??=0
+ S.fish??=0
+ for(const p of S.people)identity(p)
  return {state:S,tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
@@ -1168,10 +1322,89 @@ function restoreSolo(){
 }
 function goal(){return S.level<3?'Objectif · '+[12,20,30][S.level]+' habitants (+15 bois)':'Village prospère · Continue librement !'}
 function logbook(){closePanel();panel('Journal du village','<b>'+goal()+'</b><hr>'+S.logs.map(m=>'<p>'+m+'</p>').join(''))}
+function villagers(){
+ closePanel()
+ panel('Les habitants','<small>'+S.people.length+' habitants · '+houses().length*4+' places</small><p>'+goal()+'</p><div id="roster"></div>')
+ for(const p of S.people){
+   const b=document.createElement('button')
+   b.textContent=p.name+' · '+p.job
+   b.onclick=()=>profile(p.uid)
+   $('roster').append(b)
+ }
+}
+function profile(uid){
+ const p=S.people.find(v=>v.uid===uid)
+ if(!p)return
+ closePanel();focus=p
+ $('panel').classList.add('profile')
+ panel('','<div id="trade"></div><p id="job"></p><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
+ const fields=[['Faim','hunger','#c17432'],['Énergie','energy','#438b84'],['Santé','health','#669439'],['Bonheur','joy','#c48a16']]
+ for(const [label,key,color] of fields){
+   const row=document.createElement('div')
+   row.innerHTML='<span>'+label+'</span><meter min="0" max="100" aria-label="'+label+'" id="life-'+key+'" style="--ink:'+color+'"></meter><small></small>'
+   $('needs').append(row)
+ }
+ let previous
+ refresh=()=>{
+   const v=focus
+   $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
+   $('trade').textContent=v.job+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
+   $('job').textContent=v.task
+   for(const [,key] of fields){
+     const m=$('life-'+key)
+     m.value=Math.round(v[key]);m.nextSibling.textContent=m.value+' %'
+   }
+   const children=Object.keys(S.family).filter(id=>S.family[id].parents.includes(uid)).map(Number)
+   const social=Object.entries(v.bonds)
+   const groups=[['Couple',v.partner?[v.partner]:[]],['Parents',S.family[uid].parents],['Enfants',children],
+     ['Amis',social.filter(([id,n])=>n>=8&&+id!==v.partner).map(([id])=>+id)],
+     ['Rivaux',social.filter(([,n])=>n<0).map(([id])=>+id)]]
+   const key=JSON.stringify([groups,S.people.length,S.family,S.hamlets,v.home])
+   if(previous===key)return
+   previous=key
+   $('kin').replaceChildren()
+   const home=document.createElement('small')
+   home.textContent='Foyer · '+(S.hamlets[v.home]?.name||'Belle-Rive')
+   $('kin').append(home)
+   for(const [title,ids] of groups){
+     if(!ids.length)continue
+     const line=document.createElement('div')
+     line.textContent=title+' · '
+     for(const id of ids){
+       const entry=S.family[id]
+       if(!entry)continue
+       const b=document.createElement('button')
+       b.textContent=entry.name+(entry.died?' †':'')
+       b.disabled=!!entry.died
+       b.onclick=()=>profile(id)
+       line.append(b)
+     }
+     $('kin').append(line)
+   }
+ }
+ refresh()
+}
+function economy(){
+ closePanel()
+ panel('Le grenier','<div id="stores"></div><p>Chaque habitant mange une ration par jour. Au moulin, l’artisan échange deux bois et une pierre contre deux outils. Mineurs et bûcherons s’en servent pour rapporter une unité de plus.</p>')
+ refresh=()=>{
+   $('stores').textContent=S.food+' vivres · '+S.wood+' bois · '+(S.stone||0)+' pierres · '+S.tools+' outils'
+   const stats=document.createElement('p')
+   stats.textContent='Depuis la fondation · '+S.fish+' poissons pêchés et '+S.crafted+' outils fabriqués.'
+   $('stores').append(stats)
+   for(const h of Object.values(S.hamlets)){
+     const line=document.createElement('p')
+     line.textContent=h.name+' · '+h.sent+' vivres livrés au village'
+     $('stores').append(line)
+   }
+ }
+ refresh()
+}
+
 function inspect(p){
  closePanel()
  let v=S.people.find(o=>{if(o.task==="Dort à la maison")return false;const pos=coop?online.position(o):o;return distance(p,{x:pos.x,y:pos.y-7})<10})
- if(v){focus=v;$("panel").classList.add("profile");panel(v.name+' · '+v.age+' ans','<p id="job">'+v.task+'</p><b>'+(v.age<16?'Enfant':'Adulte')+'</b><button onclick="locate('+v.id+')">Suivre</button>');refresh=()=>{v=focus;$("job").textContent=v.task;$("panel").querySelector("h2").textContent=v.name+" · "+v.age+" ans";$("panel").querySelector("b").textContent=v.age<16?"Enfant":"Adulte"};return}
+ if(v)return profile(v.uid)
  let o=hit(p)
  if(!o){
    const site=island.soil(p.x,p.y)
@@ -1179,9 +1412,9 @@ function inspect(p){
    toast(site.name+(site.fertility?' · Fertilité '+site.fertility+' % · '+site.yield+' vivres par récolte':'')+access)
    return
  }
- focus=o;panel(o.type,{'Maison':'Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'Le moulin de Belle-Rive transforme le blé récolté en farine.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
+ focus=o;panel(o.type,{'Maison':(S.hamlets[o.id]?.name||'Belle-Rive')+' · Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique deux outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
-function locate(id){following=!following;if(following){z=2;resize()}$("panel").lastChild.textContent=following?"Arrêter le suivi":"Suivre"}
+function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
 function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=tips[i];$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(!selected)return inspect(p)
@@ -1195,7 +1428,7 @@ function displayRate(n){rate=n;document.querySelectorAll('.time button').forEach
 document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.dataset.icon=='flag'?38:30)))
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
-let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{closePanel();panel(k,[S.people.length+' habitants pour '+houses().length*4+' places. '+goal()+'<p>'+S.people.map(p=>p.name).join(', ')+'</p>','Chaque habitant consomme une ration par jour. Aménage des champs pour nourrir les familles.','Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
+let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
 function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}

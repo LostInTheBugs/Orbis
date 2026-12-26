@@ -53,10 +53,89 @@ function restoreSolo(){
 }
 function goal(){return S.level<3?'Objectif · '+[12,20,30][S.level]+' habitants (+15 bois)':'Village prospère · Continue librement !'}
 function logbook(){closePanel();panel('Journal du village','<b>'+goal()+'</b><hr>'+S.logs.map(m=>'<p>'+m+'</p>').join(''))}
+function villagers(){
+ closePanel()
+ panel('Les habitants','<small>'+S.people.length+' habitants · '+houses().length*4+' places</small><p>'+goal()+'</p><div id="roster"></div>')
+ for(const p of S.people){
+   const b=document.createElement('button')
+   b.textContent=p.name+' · '+p.job
+   b.onclick=()=>profile(p.uid)
+   $('roster').append(b)
+ }
+}
+function profile(uid){
+ const p=S.people.find(v=>v.uid===uid)
+ if(!p)return
+ closePanel();focus=p
+ $('panel').classList.add('profile')
+ panel('','<div id="trade"></div><p id="job"></p><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
+ const fields=[['Faim','hunger','#c17432'],['Énergie','energy','#438b84'],['Santé','health','#669439'],['Bonheur','joy','#c48a16']]
+ for(const [label,key,color] of fields){
+   const row=document.createElement('div')
+   row.innerHTML='<span>'+label+'</span><meter min="0" max="100" aria-label="'+label+'" id="life-'+key+'" style="--ink:'+color+'"></meter><small></small>'
+   $('needs').append(row)
+ }
+ let previous
+ refresh=()=>{
+   const v=focus
+   $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
+   $('trade').textContent=v.job+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
+   $('job').textContent=v.task
+   for(const [,key] of fields){
+     const m=$('life-'+key)
+     m.value=Math.round(v[key]);m.nextSibling.textContent=m.value+' %'
+   }
+   const children=Object.keys(S.family).filter(id=>S.family[id].parents.includes(uid)).map(Number)
+   const social=Object.entries(v.bonds)
+   const groups=[['Couple',v.partner?[v.partner]:[]],['Parents',S.family[uid].parents],['Enfants',children],
+     ['Amis',social.filter(([id,n])=>n>=8&&+id!==v.partner).map(([id])=>+id)],
+     ['Rivaux',social.filter(([,n])=>n<0).map(([id])=>+id)]]
+   const key=JSON.stringify([groups,S.people.length,S.family,S.hamlets,v.home])
+   if(previous===key)return
+   previous=key
+   $('kin').replaceChildren()
+   const home=document.createElement('small')
+   home.textContent='Foyer · '+(S.hamlets[v.home]?.name||'Belle-Rive')
+   $('kin').append(home)
+   for(const [title,ids] of groups){
+     if(!ids.length)continue
+     const line=document.createElement('div')
+     line.textContent=title+' · '
+     for(const id of ids){
+       const entry=S.family[id]
+       if(!entry)continue
+       const b=document.createElement('button')
+       b.textContent=entry.name+(entry.died?' †':'')
+       b.disabled=!!entry.died
+       b.onclick=()=>profile(id)
+       line.append(b)
+     }
+     $('kin').append(line)
+   }
+ }
+ refresh()
+}
+function economy(){
+ closePanel()
+ panel('Le grenier','<div id="stores"></div><p>Chaque habitant mange une ration par jour. Au moulin, l’artisan échange deux bois et une pierre contre deux outils. Mineurs et bûcherons s’en servent pour rapporter une unité de plus.</p>')
+ refresh=()=>{
+   $('stores').textContent=S.food+' vivres · '+S.wood+' bois · '+(S.stone||0)+' pierres · '+S.tools+' outils'
+   const stats=document.createElement('p')
+   stats.textContent='Depuis la fondation · '+S.fish+' poissons pêchés et '+S.crafted+' outils fabriqués.'
+   $('stores').append(stats)
+   for(const h of Object.values(S.hamlets)){
+     const line=document.createElement('p')
+     line.textContent=h.name+' · '+h.sent+' vivres livrés au village'
+     $('stores').append(line)
+   }
+ }
+ refresh()
+}
+
 function inspect(p){
  closePanel()
  let v=S.people.find(o=>{if(o.task==="Dort à la maison")return false;const pos=coop?online.position(o):o;return distance(p,{x:pos.x,y:pos.y-7})<10})
- if(v){focus=v;$("panel").classList.add("profile");panel(v.name+' · '+v.age+' ans','<p id="job">'+v.task+'</p><b>'+(v.age<16?'Enfant':'Adulte')+'</b><button onclick="locate('+v.id+')">Suivre</button>');refresh=()=>{v=focus;$("job").textContent=v.task;$("panel").querySelector("h2").textContent=v.name+" · "+v.age+" ans";$("panel").querySelector("b").textContent=v.age<16?"Enfant":"Adulte"};return}
+ if(v)return profile(v.uid)
  let o=hit(p)
  if(!o){
    const site=island.soil(p.x,p.y)
@@ -64,9 +143,9 @@ function inspect(p){
    toast(site.name+(site.fertility?' · Fertilité '+site.fertility+' % · '+site.yield+' vivres par récolte':'')+access)
    return
  }
- focus=o;panel(o.type,{'Maison':'Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'Le moulin de Belle-Rive transforme le blé récolté en farine.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
+ focus=o;panel(o.type,{'Maison':(S.hamlets[o.id]?.name||'Belle-Rive')+' · Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique deux outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
-function locate(id){following=!following;if(following){z=2;resize()}$("panel").lastChild.textContent=following?"Arrêter le suivi":"Suivre"}
+function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
 function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=tips[i];$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(!selected)return inspect(p)
@@ -80,7 +159,7 @@ function displayRate(n){rate=n;document.querySelectorAll('.time button').forEach
 document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.dataset.icon=='flag'?38:30)))
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
-let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{closePanel();panel(k,[S.people.length+' habitants pour '+houses().length*4+' places. '+goal()+'<p>'+S.people.map(p=>p.name).join(', ')+'</p>','Chaque habitant consomme une ration par jour. Aménage des champs pour nourrir les familles.','Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
+let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
 function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}
