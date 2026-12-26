@@ -251,6 +251,15 @@ function tick(dt){
  }
  settlements()
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
+ // Un village isolé peut finir par ne compter qu’une seule lignée.
+ if(!couples.length&&availableHouse()&&S.people.filter(p=>p.age>=16).length>0){
+   const h=availableHouse()
+   person(h.x,h.y+4)
+   const newcomer=S.people.at(-1)
+   newcomer.home=h.id
+   identity(newcomer)
+   record(newcomer.name+' arrive du continent et rejoint le village.')
+ }
  if(couples.length&&S.mood>=70&&S.food>=12&&S.people.length<houses().length*4){
  let h=availableHouse()
  const parent=choose(couples)

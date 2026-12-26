@@ -94,7 +94,7 @@ const storage='orbis-atlas-v1'
 let prefs={manual:[],stars:[],directories:[]}
 try{const stored=JSON.parse(localStorage.getItem(storage));if(stored)prefs=stored}catch{}
 let tab='all',roundId=0,worlds=new Map(),reports=new Map()
-const fixed=kind==='directory'?[location.origin]:[]
+const fixed=kind!=='node'?[location.origin]:[]
 const dirs=()=>[...new Set([...fixed,...prefs.directories])]
 function canonical(text,server){
   const u=new URL(text)
@@ -153,7 +153,7 @@ async function refresh(){
     const old=next.get(d.url)
     if(!old||(!old.online&&d.online))next.set(d.url,{...d,mode:'public',advertised:true,ms:undefined,mismatch:false,failed:false})
   }
-  const known=[...new Set([...prefs.manual,...prefs.stars,...(kind==='node'?[location.origin]:[])])]
+  const known=[...new Set([...prefs.manual,...prefs.stars,...(kind!=='directory'?[location.origin]:[])])]
   for(const url of known)next.set(url,{url})
   worlds=next
   render()

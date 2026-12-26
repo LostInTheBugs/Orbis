@@ -30,7 +30,7 @@ function validEntry(d){
 }
 
 // Atlas reçoit des annonces. Aucune connexion sortante vers les mondes annoncés.
-function directory({key,now=Date.now,port=8790,address='127.0.0.1',tls}={}){
+function directoryHandler({key,now=Date.now,localEntry}={}){
   if(!keyPattern.test(key))throw Error('Clé Atlas incorrecte.')
   const entries=new Map()
   const html=page('directory')
@@ -47,7 +47,9 @@ function directory({key,now=Date.now,port=8790,address='127.0.0.1',tls}={}){
     if(req.url!=='/v1/servers')return stop(404)
     purge()
     if(req.method==='GET'){
+      const own=localEntry?.()
       const servers=[...entries.values()].map(({owner,...d})=>({...d,online:now()-d.lastSeen<90000}))
+      if(own?.mode==='public')servers.unshift({...own,lastSeen:now(),online:true})
       return res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'})
         .end(JSON.stringify({schema:1,servers}))
     }
@@ -74,11 +76,18 @@ function directory({key,now=Date.now,port=8790,address='127.0.0.1',tls}={}){
       if(d.action!=='publish'||d.mode!=='public'||!validEntry(d))return stop(400)
       const {nodeId,name,version,protocol,players,capacity,population}=d
       const url=origin(d.url)
+      const own=localEntry?.()
+      if(own&&(own.nodeId===nodeId||own.url===url))return stop(409)
       if([...entries.values()].some(e=>e.url===url&&e.nodeId!==nodeId))return stop(409)
       entries.set(nodeId,{owner,nodeId,name,url,version,protocol,players,capacity,population,lastSeen:now()})
       return stop(204)
     }catch{return stop(400)}
   }
+  return handle
+}
+
+function directory({key,now=Date.now,port=8790,address='127.0.0.1',tls}={}){
+  const handle=directoryHandler({key,now})
   const server=tls?https.createServer(tls,handle):http.createServer(handle)
   server.listen(port,address,()=>{server.url=(tls?'https://':'http://')+address+':'+server.address().port})
   return server
@@ -100,4 +109,4 @@ function startDirectory(address){
   })
 }
 if(require.main===module)startDirectory()
-module.exports={directory,origin,randomKey,keyPattern,page,startDirectory}
+module.exports={directoryHandler,directory,origin,randomKey,keyPattern,page,startDirectory}

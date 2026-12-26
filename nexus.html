@@ -69,8 +69,13 @@ footer{padding:0 0 30px}
 <body>
 <header><nav><strong id="brand">Orbis Nexus</strong><span id="status">Connexion…</span></nav></header>
 <main>
-<div class="intro row"><div><small>Administration locale</small><h1 id="title">Mon serveur</h1></div>
+<div class="intro row"><div><small>Administration du monde</small><h1 id="title">Mon serveur</h1></div>
 <div class="actions" id="actions" hidden><button onclick="Worlds.open()">Créer un monde</button><a href="/atlas" target="_blank" rel="noreferrer">Atlas ↗</a><button onclick="switchView(true);$('inviteRole').focus()">Inviter</button><a id="join" target="_blank" rel="noreferrer" class="primary">Jouer ↗</a></div></div>
+<form id="unlock" method="post" hidden>
+<section><h2>Accès de l’hébergeur</h2>
+<p>Utilise la clé Nexus du serveur. Elle reste en mémoire jusqu’à la fermeture ou au rechargement de cet onglet.</p>
+<label>Clé d’administration<input id="secret" type="password" required autocomplete="off" maxlength="64" pattern="[a-f0-9]{64}"></label>
+<button class="primary">Ouvrir Nexus</button> <a href="/">Accueil</a></section></form>
 <div role="alert" id="warning"></div>
 <div id="dashboard" hidden>
 <div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
@@ -166,7 +171,20 @@ footer{padding:0 0 30px}
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
 let S,water=0,revision=-1,archiveList='',timer,serial=0,shown=0
-const token=location.hash.slice(1)
+const publicSite='__ONLINE__'==='yes'
+let token=publicSite?'':location.hash.slice(1)
+if(publicSite){
+  $('unlock').hidden=false
+  $('check').hidden=true
+  $('release').textContent='Installation Linux · les versions sont déployées par l’hébergeur depuis le dépôt ou une archive. Le service ne conserve aucun identifiant GitHub.'
+  $('status').textContent='Accès protégé'
+  $('unlock').onsubmit=async e=>{
+    e.preventDefault()
+    token=$('secret').value
+    $('secret').value=''
+    if(!await request('status'))token=''
+  }
+}
 $('brand').prepend(icon('flag',38))
 document.querySelectorAll('.stats div').forEach((el,i)=>el.prepend(icon(['sun','Habitants','Vivres','Bois'][i],32)))
 function notice(msg){
@@ -303,7 +321,7 @@ function show(data){
   $('join').href=data.invite
   $('day').textContent=day
   for(const k of ['people','food','wood'])$(k).textContent=k==='people'?S.people.length:S[k]
-  $('status').textContent=players+'/'+config.capacity+' en ligne · '+(!rate?'Pause':players||config.persistent?'Vitesse ×'+rate:'En veille')
+  $('status').textContent=players+'/'+config.capacity+' en ligne · '+(!rate?'Pause':data.idleSlow?'Un jour en 30 min':players||config.persistent?'Vitesse ×'+rate:'En veille')
   $('warning').textContent=data.savingError?'Échec de la sauvegarde sur disque.':data.archiveError?'Échec de l’archivage automatique.':''
   $('version').textContent='Orbis Nexus '+release.version
   $('format').textContent='Protocole '+release.protocol+' · Sauvegarde '+release.saveFormat
@@ -317,6 +335,13 @@ async function request(action,extra={},success){
   const id=++serial
   try{
     const res=await fetch('/nexus',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})})
+    if(publicSite&&res.status===403){
+      token=''
+      $('unlock').hidden=false
+      $('actions').hidden=$('dashboard').hidden=true
+      $('warning').textContent='Clé refusée. Vérifie la clé Nexus de ce serveur.'
+      return
+    }
     if(res.status===403)throw Error('Ouvre le lien administrateur affiché dans la fenêtre du serveur.')
     if(!res.ok)throw Error()
     const data=await res.json()
@@ -337,7 +362,7 @@ async function request(action,extra={},success){
       $('release').textContent=(u.newer?'Version disponible · '+u.version:'Aucune version plus récente sur main.')+(!u.compatible?' Protocole ou sauvegarde différents. Consulte les notes de migration.':'')
       return
     }
-    if(id>shown){show(data);shown=id}
+    if(id>shown){show(data);shown=id;$('unlock').hidden=true}
     if(success)notice(success)
     return true
   }catch(e){
@@ -357,7 +382,7 @@ $('check').onclick=async()=>{
   $('check').disabled=false
 }
 window.onhashchange=()=>location.reload()
-request('status')
-setInterval(()=>request('status'),3000)
+if(!publicSite)request('status')
+setInterval(()=>{if(token)request('status')},3000)
 </script>
 </body></html>

@@ -8,7 +8,11 @@ async function main(){
   if(process.argv.includes('--check')){
     const response=await fetch('https://orbis.cloudfr.net/?build='+version,{redirect:'error',headers:{'Cache-Control':'no-cache'}})
     if(!response.ok)throw Error('HTTP '+response.status)
-    const online=digest(Buffer.from(await response.arrayBuffer()))
+    let online=digest(Buffer.from(await response.arrayBuffer()))
+    if(online!==digest(fs.readFileSync(target))){
+      const solo=await fetch('https://orbis.cloudfr.net/solo?build='+version,{redirect:'error',headers:{'Cache-Control':'no-cache'}})
+      if(solo.ok)online=digest(Buffer.from(await solo.arrayBuffer()))
+    }
     console.log('SHA-256 en ligne',online)
     if(online!==digest(fs.readFileSync(target)))throw Error('Le site diffère du fichier préparé.')
     console.log('Le site correspond au fichier préparé.')

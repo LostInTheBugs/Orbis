@@ -1,0 +1,30 @@
+[Unit]
+Description=Orbis Online
+After=network.target
+
+[Service]
+Type=simple
+User=orbis
+Group=orbis
+WorkingDirectory=/opt/orbis/current
+EnvironmentFile=/etc/orbis/server.env
+ExecStart=/usr/bin/node server.cjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+UMask=0077
+StateDirectory=orbis
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+[Install]
+WantedBy=multi-user.target

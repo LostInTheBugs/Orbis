@@ -4,7 +4,17 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
-## Installation et mise à jour du site
+## Installation du serveur
+
+**Orbis Online 0.8.0** ajoute un accueil avec les compteurs du monde, le jeu partagé, un annuaire Atlas intégré et une administration protégée par clé. Consulter le [guide Linux et Nginx](deploy/README.md) pour installer le service ou appliquer une mise à jour depuis GitHub.
+
+![Accueil du serveur Internet](Online.png)
+
+En mode Internet, ouvrir /solo pour retrouver la partie locale du même domaine, /coop pour le village partagé, /atlas pour les mondes et /nexus pour administrer le serveur. L’image de l’accueil est une illustration. Les compteurs sont actualisés toutes les 15 secondes.
+
+Quand personne ne joue, un monde Internet persistant avance d’un jour en 30 minutes. Une pause explicite reste prioritaire. À la connexion du premier joueur, la vitesse choisie reprend. Quand les familles du village ne peuvent plus former de couple, un nouvel adulte peut s’installer dans un logement libre.
+
+## Installation et mise à jour du site solo
 
 Pour jouer hors ligne, ouvrir **index.html**. Pour un hébergement web statique, copier ce seul fichier à la racine publique du site. Il embarque le jeu solo et ne nécessite ni PHP, ni Node.js, ni accès au dépôt. Ne pas publier le dossier de travail, les archives ou les données du serveur.
 
@@ -64,7 +74,7 @@ Dans le dossier du jeu, exécuter `node launcher.cjs` pour choisir l’interface
 
 Le serveur tourne sans dépendance externe. Il conserve un monde dans `.orbis/village.json`, indépendamment des sauvegardes solo. Il enregistre après chaque commande et toutes les cinq secondes. Par défaut, quand aucun navigateur ne donne signe de vie pendant cinq secondes, la simulation se met en pause.
 
-**Réseau et confidentialité.** Par défaut le serveur local utilise HTTP en clair. Réserver ce mode aux essais sur un ordinateur ou sur un réseau de confiance, avec des mots de passe dédiés. Pour utiliser HTTPS, renseigner les chemins des fichiers PEM dans `ORBIS_TLS_CERT` (chaîne de certificats) et `ORBIS_TLS_KEY` (clé privée conservée hors dépôt), avant le lancement. Le certificat doit couvrir l’adresse choisie et être reconnu par les appareils. Aucun port Internet n’est ouvert automatiquement. Ne pas exposer cette version directement sur Internet ni placer un proxy local devant Nexus, car le contrôle de proximité repose sur l’adresse du pair TCP.
+**Réseau et confidentialité.** Par défaut le serveur local utilise HTTP en clair. Réserver ce mode aux essais sur un ordinateur ou sur un réseau de confiance, avec des mots de passe dédiés. Pour utiliser HTTPS, renseigner les chemins des fichiers PEM dans `ORBIS_TLS_CERT` (chaîne de certificats) et `ORBIS_TLS_KEY` (clé privée conservée hors dépôt), avant le lancement. Le certificat doit couvrir l’adresse choisie et être reconnu par les appareils. Aucun port Internet n’est ouvert automatiquement. Ne pas exposer ce mode local directement sur Internet ni placer un proxy local devant Nexus, car le contrôle de proximité repose sur l’adresse du pair TCP.
 
 ## Orbis Atlas 0.6.0
 
@@ -138,5 +148,5 @@ Le moteur commun se trouve dans `engine.js`. Le rendu et les commandes utilisent
 
 - Ouvrir `game.template.html` pour tester les sources en solo.
 - Exécuter `node build.cjs` pour régénérer `index.html` et `Belle-Rive.html` après toute modification du client ou du moteur, avant de relancer le serveur.
-- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs terra.test.cjs vitae.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
-- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs`, `node check-nexus.cjs` et `node check-atlas.cjs`, `node check-terra.cjs` et `node check-vitae.cjs` pour tester le jeu et les interfaces dans Edge.
+- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs terra.test.cjs vitae.test.cjs internet.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
+- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs`, `node check-nexus.cjs`, `node check-atlas.cjs`, `node check-terra.cjs`, `node check-vitae.cjs` et `node check-online.cjs` pour tester le jeu et les interfaces dans Edge.

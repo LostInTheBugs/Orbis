@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbis · Les mondes vivants</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#ffefc9;color:#432c28;font:16px/1.5 "Trebuchet MS",Arial,sans-serif}
+body,main{min-height:100svh}
+main{display:flex;flex-direction:column;max-width:1450px;margin:auto;padding:0 6vw}
+header,footer,nav,.stats,.status{display:flex;align-items:center;justify-content:space-between;gap:18px}
+header{padding:24px 0;border-bottom:2px solid #dcb779}
+.logo{display:flex;align-items:center;gap:12px;font:900 34px Georgia}
+svg{width:38px;image-rendering:pixelated}
+a{color:inherit;text-underline-offset:4px;font-weight:bold}
+nav a,.play{text-decoration:none}
+nav a:hover,footer a:hover{color:#8f4919;text-decoration:underline}
+section{flex:1;display:grid;grid-template-columns: minmax(320px, .82fr) 1.3fr;gap:5%;align-items:center;padding:44px 0}
+h1,h2,p{margin:0}
+h1{font:bold clamp(52px,6.1vw,98px)/.98 Georgia;letter-spacing:-.05em;margin:19px 0 24px}
+p{font-size:clamp(17px,1.35vw,22px);max-width:36ch;color:#6b4936}
+.status{justify-content:flex-start;gap:10px;font-weight:bold;color:#315d4a}
+.status:before{content:'';width:10px;height:10px;border-radius:50%;background:#c88e54;box-shadow:0 0 0 4px #efd9a8}
+.status.live:before{background:#348455;box-shadow:0 0 0 4px #dce1a7}
+.play{background:#ffbf4c;border:3px solid #482f29;border-radius:12px;box-shadow:inset 0 4px #ffe197,inset 0 -5px #ed8a32,0 4px #743e26;display:flex;align-items:center;justify-content:space-between;width:fit-content;gap:28px;padding:13px 20px 16px;margin:32px 0 21px;font-size:18px}
+.play:hover{background:#ffcf71;transform:translateY(-2px)}
+.play[hidden]{display:none}
+figure{margin:0;overflow:hidden;border:4px solid #482f29;border-radius:22px;box-shadow:0 7px #885332;background:#fff9de;transform:rotate(1.3deg)}
+.land{background:#35b5ba url(/village.png) center center/auto 140% no-repeat;image-rendering:pixelated;aspect-ratio:1.55;border-bottom:3px solid #482f29}
+figcaption{padding:18px 24px 22px}
+h2{font:bold 30px Georgia;overflow-wrap:anywhere}
+.stats{justify-content:flex-start;flex-wrap:wrap;gap:5px 22px;font-size:15px;color:#66452f;margin-top:8px}
+footer{padding:20px 0;border-top:2px solid #dcb779;font-size:14px;color:#744e37;flex-wrap:wrap}
+@media(max-width:850px){section{grid-template-columns:1fr;gap:30px;padding:32px 0}figure{transform:none}p{max-width:48ch}nav{gap:12px;font-size:14px}header{padding:16px 0}.logo{font-size:26px;gap:7px}svg{width:30px}.play{margin:22px 0 15px}figcaption{padding:14px}footer{gap:10px}}
+dialog{width:min(94vw,480px);padding:24px;border:3px solid #482f29;border-radius:16px;background:#fff2cf;color:inherit}
+dialog::backdrop{background:#21313799}dialog p{font-size:16px;margin:14px 0}
+dialog button{float:right;cursor:pointer;background:#ffcf71;color:inherit;border:1px solid;border-radius:6px;padding:7px}
+</style></head>
+<body><main>
+<header><div class="logo"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#482f29" d="M2 0h3v2h5v1h6v8h-6v-1H4v6H2z"/><path fill="#eb653e" d="M4 3h5v1h6v6h-4V9H4z"/><path fill="#ffb356" d="M4 3h5v2H4z"/></svg>Orbis</div>
+<nav><a href="/solo">Jouer en solo</a><a href="/atlas">Atlas ↗</a></nav></header>
+<section><div>
+<div class="status" id="status" role="status">Connexion au monde…</div>
+<h1>Un village<br>qui vit.</h1>
+<p id="intro">Fais connaissance avec les habitants, suis leurs familles et découvre comment le village évolue au fil des jours.</p>
+<a class="play" id="play" href="/coop" hidden>Rejoindre le monde <span>→</span></a>
+<a href="/atlas">Explorer les autres mondes</a>
+</div>
+<figure><div class="land" role="img" aria-label="Illustration du village de Belle-Rive"></div>
+<figcaption><h2 id="name">Belle-Rive</h2><div class="stats" id="stats" aria-live="polite"></div></figcaption></figure>
+</section>
+<footer><span id="version">Orbis Online</span><a href="#heberger" id="guide">Héberger un monde</a><a href="/nexus">Administration</a></footer>
+</main>
+<dialog id="hosting"><form method="dialog"><button>Fermer ×</button></form>
+<h2>Héberger un monde</h2>
+<p>Avec une copie du projet Orbis et Node.js 22 ou plus récent, lance <b>Jouer-ensemble.cmd</b> sous Windows ou <b>node launcher.cjs</b> dans le dossier du jeu.</p>
+<p>Nexus te permet de choisir une carte, de créer des invitations et de garder le monde privé.</p>
+<p>Pour ouvrir un serveur Internet, suis le guide de déploiement Linux du projet. Demande à l’hébergeur de cet Atlas un lien de publication pour rejoindre l’annuaire.</p>
+<a href="https://github.com/LostInTheBugs/Orbis" target="_blank" rel="noreferrer">Dépôt Orbis · accès requis ↗</a></dialog>
+<script>
+const el=id=>document.getElementById(id)
+el('guide').onclick=e=>{e.preventDefault();el('hosting').showModal()}
+async function update(){
+ try{
+  const res=await fetch('/info',{cache:'no-store',signal:AbortSignal.timeout(6000)})
+  if(!res.ok)throw Error()
+  const data=await res.json()
+  el('status').classList.toggle('live',data.available)
+  el('status').textContent=!data.available?'Monde hors ligne':data.mode==='public'?'Monde public':'Sur invitation'
+  el('play').hidden=!data.available
+  el('name').textContent=data.name
+  el('version').textContent='Orbis Online'+(data.version?' · '+data.version:'')
+  el('stats').replaceChildren()
+  if(data.available){
+   for(const label of ['Jour '+data.day,data.population+' habitants',data.players+' / '+data.capacity+' en ligne']){
+    const item=document.createElement('b');item.textContent=label;el('stats').append(item)
+   }
+   el('intro').textContent=data.mode==='public'?'Crée ton compte pour observer la vie des familles. Avec une invitation de joueur, tu pourras aussi bâtir et cultiver.':'Connecte-toi avec ton compte ou utilise une invitation de l’hébergeur pour découvrir ce village.'
+  }else el('intro').textContent='Tu peux toujours retrouver ton village en solo.'
+ }catch{
+  el('status').classList.remove('live');el('status').textContent='Serveur indisponible'
+  el('play').hidden=true;el('stats').replaceChildren();el('intro').textContent='Tu peux toujours retrouver ton village en solo.'
+ }
+}
+update();setInterval(update,15000)
+</script></body></html>
