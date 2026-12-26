@@ -4,9 +4,11 @@ set -Eeuo pipefail
 umask 022
 cd "$(dirname "$0")/.."
 [[ $EUID = 0 ]] || { echo "Exécuter avec sudo." >&2; exit 1; }
-for tool in systemctl curl install flock /usr/bin/node; do command -v "$tool" >/dev/null; done
-/usr/bin/node -e 'if(parseInt(process.versions.node)<22)throw Error("Node 22+ requis dans /usr/bin")'
-version=$(/usr/bin/node -p "require('./version.json').version")
+node_bin=/usr/bin/node
+if [[ -x /opt/orbis/runtime/bin/node ]]; then node_bin=/opt/orbis/runtime/bin/node; fi
+for tool in systemctl curl install flock "$node_bin"; do command -v "$tool" >/dev/null; done
+"$node_bin" -e 'if(parseInt(process.versions.node)<22)throw Error("Node 22+ requis")'
+version=$("$node_bin" -p "require('./version.json').version")
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 root=/opt/orbis
 state=/var/lib/orbis
@@ -29,6 +31,7 @@ release="$root/releases/$version-$stamp"
 mkdir "$release"
 install -m 644 access.cjs atlas.cjs atlas.html Apercu.png art.js engine.js home.html index.html internet.cjs members.js nexus.cjs nexus.html publisher.cjs render.js server.cjs terra.js version.json worlds.js "$release/"
 install -m 644 deploy/orbis.service deploy/orbis.nginx.conf "$release/"
+sed -i "s|^ExecStart=/usr/bin/node |ExecStart=$node_bin |" "$release/orbis.service"
 previous=$(readlink -f "$root/current" || true)
 if [[ -L $root/current ]]; then
     [[ $previous == "$root"/releases/* && -f $previous/orbis.service ]]

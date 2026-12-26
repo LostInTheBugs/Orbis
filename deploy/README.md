@@ -4,7 +4,7 @@ Le service tourne sous un compte dédié et écoute sur 127.0.0.1 uniquement. Ng
 
 ## Première installation
 
-Sur un serveur Linux avec systemd, Nginx déjà configuré en HTTPS, curl, tar, flock et Node.js 22 ou plus récent dans /usr/bin/node, décompresser l’archive de confiance dans un dossier privé ou utiliser une copie vérifiée du dépôt. Vérifier que le compte de service orbis et le port 8787 sont libres. Depuis la racine du projet, lancer la commande suivante en adaptant le domaine.
+Sur un serveur Linux avec systemd, Nginx déjà configuré en HTTPS, curl, tar, flock et Node.js 22 ou plus récent dans /usr/bin/node ou /opt/orbis/runtime/bin/node (prioritaire), décompresser l’archive de confiance dans un dossier privé ou utiliser une copie vérifiée du dépôt. Vérifier que le compte de service orbis et le port 8787 sont libres. Depuis la racine du projet, lancer la commande suivante en adaptant le domaine.
 
     sudo bash deploy/install.sh https://orbis.cloudfr.net
 
