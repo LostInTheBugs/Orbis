@@ -24,7 +24,7 @@ function write(file, value) {
 
 function validate(data) {
   const w=data?.world
-  if (![1,release.saveFormat].includes(data?.format??1) || ![0,1,2,4].includes(data?.rate) ||
+  if (![1,2,release.saveFormat].includes(data?.format??1) || ![0,1,2,4].includes(data?.rate) ||
       !w || !['time','food','wood','mood','uid'].every(k=>Number.isFinite(w[k])) ||
       !['people','objects','roads','fill','logs'].every(k=>Array.isArray(w[k])) ||
       !w.people.every(p=>Array.isArray(p?.path)&&Number.isFinite(p.x)&&Number.isFinite(p.y)) ||
@@ -32,6 +32,16 @@ function validate(data) {
   if(w.terra!=null){
     if(w.terra.generator!==1)throw Error('Générateur incompatible.')
     require('./terra.js').recipe(w.terra)
+  }
+  if(data.islands!==undefined){
+    if(!Array.isArray(data.islands)||data.islands.length>1000)throw Error('Archipel invalide.')
+    const owners=new Set(),ids=new Set(['port'])
+    for(const [i,t] of data.islands.entries()){
+      if(!t||typeof t.id!=='string'||typeof t.owner!=='string'||ids.has(t.id)||owners.has(t.owner)||t.slot!==i+1)
+        throw Error('Territoire invalide.')
+      ids.add(t.id);owners.add(t.owner)
+      validate({world:t.world,rate:t.rate})
+    }
   }
   return data
 }

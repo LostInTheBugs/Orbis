@@ -16,7 +16,7 @@ function tick(dt){
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',3200)}
 function save(show=false){if(coop)return;try{localStorage.setItem(key,JSON.stringify(S));if(show)toast('Partie sauvegardée')}catch{toast('Sauvegarde locale indisponible')}}
 function center(){following=false;camX=320;camY=180;z=1;resize()}
-function zoom(f){z=Math.max(.65,Math.min(4.5,z*f));resize()}
+function zoom(f){if(coop&&Ocean.enabled&&z*f<.64&&!Worlds.active()){Ocean.open();return}z=Math.max(.65,Math.min(4.5,z*f));resize()}
 function resize(){
  world.width=innerWidth;world.height=innerHeight
  const wide=['archipelago','continent'].includes(S.terra?.layout)
@@ -27,7 +27,7 @@ function resize(){
 }
 function closePanel(){following=false; $("panel").classList.remove("profile");focus=null;refresh=null;$('panel').style.display='none'}
 function panel(title,body){let el=$('panel');el.style.display='block';el.innerHTML='<button class="close" aria-label="Fermer" onclick="closePanel()">×</button><h2>'+title+'</h2>'+body}
-function menu(){closePanel();panel('Orbis · Belle-Rive','<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
+function menu(){closePanel();panel('Orbis · '+$('islandName').textContent,'<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
 function restart(){if(!coop)Worlds.open()}
 function createWorld(spec){
  const next=createIsland(null,toast,spec)
@@ -95,7 +95,7 @@ function profile(uid){
    previous=key
    $('kin').replaceChildren()
    const home=document.createElement('small')
-   home.textContent='Foyer · '+(S.hamlets[v.home]?.name||'Belle-Rive')
+   home.textContent='Foyer · '+(S.hamlets[v.home]?.name||$('islandName').textContent)
    $('kin').append(home)
    for(const [title,ids] of groups){
      if(!ids.length)continue
@@ -143,7 +143,7 @@ function inspect(p){
    toast(site.name+(site.fertility?' · Fertilité '+site.fertility+' % · '+site.yield+' vivres par récolte':'')+access)
    return
  }
- focus=o;panel(o.type,{'Maison':(S.hamlets[o.id]?.name||'Belle-Rive')+' · Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique deux outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
+ focus=o;panel(o.type,{'Maison':(S.hamlets[o.id]?.name||$('islandName').textContent)+' · Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique deux outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
 function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=tips[i];$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
@@ -169,7 +169,7 @@ world.onpointerleave=()=>mouse=null
 world.onpointercancel=()=>down=null
 world.oncontextmenu=e=>{e.preventDefault();select(0)}
 function zoomAt(e,f){
- const p=point(e);zoom(f);const q=point(e)
+ const p=point(e);zoom(f);if(Ocean.active)return;const q=point(e)
  camX=Math.max(0,Math.min(640,camX+p.x-q.x))
  camY=Math.max(0,Math.min(360,camY+p.y-q.y))
  mouse=point(e)
@@ -193,7 +193,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if($('login').open||Worlds.active())return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('login').open||Worlds.active()||Ocean.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)

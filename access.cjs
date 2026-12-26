@@ -8,7 +8,7 @@ const fingerprint = text => createHash('sha256').update(text).digest('hex')
 const denied = {error:'Accès refusé. Vérifie ton compte ou demande une invitation.'}
 
 // Aucun mot de passe, lien d’invitation ou jeton brut dans les fichiers de données.
-function access(folder, mode, disconnect, now=Date.now) {
+function access(folder, mode, disconnect, now=Date.now,personal=false) {
   const file=path.join(folder,'accounts.json')
   let data=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):
     {nodeId:randomUUID(),users:[],tickets:[],log:[]}
@@ -26,6 +26,11 @@ function access(folder, mode, disconnect, now=Date.now) {
   }
   function publicUser({id,name,role,allowed,banned}){
     return {id,name,role,allowed,banned}
+  }
+  // Les anciennes inscriptions libres deviennent propriétaires de leur île seulement.
+  if(personal&&!data.archipelago){
+    const users=data.users.map(u=>u.role==='visitor'&&!u.allowed&&!u.banned?{...u,role:'player'}:u)
+    log('Nexus','Ouverture de l’archipel',{...data,users,archipelago:true})
   }
   function active(){
     return data.tickets.filter(t=>t.expires>now())
@@ -106,10 +111,11 @@ function access(folder, mode, disconnect, now=Date.now) {
     // Revalider après le calcul asynchrone, notamment si deux inscriptions sont concurrentes.
     user=find()
     if(action==='register'){
+      if(personal&&data.users.length>=64)return {error:'Les 64 emplacements de l’archipel sont occupés.'}
       if(user||data.users.length>=1000)return {error:'Inscription impossible. Essaie un autre pseudo ou connecte-toi.'}
       const ticket=typeof invite==='string'&&active().find(t=>t.hash===fingerprint(invite))
       if(!ticket&&(mode()!=='public'||invite))return {error:'Invitation requise, expirée ou déjà utilisée.'}
-      user={id:randomUUID(),name,salt,hash:hash.toString('hex'),role:ticket?.role||'visitor',allowed:!!ticket,banned:false}
+      user={id:randomUUID(),name,salt,hash:hash.toString('hex'),role:ticket?.role||(personal?'player':'visitor'),allowed:!!ticket,banned:false}
       if(!eligible(user,local))return denied
       log(name,'Création du compte'+(ticket?' · '+ticket.id.slice(0,8):''),{
         ...data,users:[...data.users,user],tickets:active().filter(t=>t!==ticket)})

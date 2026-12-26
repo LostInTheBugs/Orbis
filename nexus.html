@@ -80,6 +80,7 @@ footer{padding:0 0 30px}
 <div id="dashboard" hidden>
 <div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
 <div id="overviewView">
+<section id="fleet" hidden><div class="row"><label>Territoire observé<select id="islandPicker"></select></label><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
 <div class="grid">
 <section class="island"><canvas id="world" width="640" height="360" aria-label="Vue en direct du village"></canvas>
 <div class="stats">
@@ -105,7 +106,7 @@ footer{padding:0 0 30px}
 <div class="grid">
 <section>
 <div class="row"><h2>Sauvegardes</h2><button id="backup">Créer une archive</button></div>
-<p class="muted">Le serveur enregistre la partie toutes les cinq secondes. Il conserve les 24 dernières archives automatiques et toutes les copies manuelles.</p>
+<p class="muted">Une archive couvre toutes les îles. Le serveur enregistre la partie toutes les cinq secondes. Il conserve les 24 dernières archives automatiques et toutes les copies manuelles.</p>
 <div id="archives"></div>
 </section>
 <section>
@@ -158,7 +159,7 @@ footer{padding:0 0 30px}
 </section>
 <section style="margin-bottom:20px">
 <h2>Comptes et liste blanche</h2>
-<p class="muted">Les visiteurs observent. Les joueurs construisent et contrôlent le temps. Les modérateurs peuvent bannir les rôles inférieurs. Les administrateurs gèrent aussi leurs rôles et leur accès privé. Seul l’hébergeur contrôle Nexus.</p>
+<p class="muted">Les visiteurs observent. Dans l’archipel, chaque joueur construit et contrôle le temps sur sa propre île. Les modérateurs peuvent bannir les rôles inférieurs. Les administrateurs gèrent aussi leurs rôles et leur accès privé. Seul l’hébergeur contrôle Nexus.</p>
 <div id="userList"></div>
 </section>
 <section style="margin-bottom:20px"><h2>Journal d’activité</h2><div id="events"></div></section>
@@ -203,7 +204,7 @@ function describeMode(){
   $('modeHelp').textContent={
     standalone:'Seuls les comptes autorisés depuis la machine hôte peuvent rejoindre le village.',
     private:'Seuls les comptes de la liste blanche peuvent se connecter. Une invitation donne accès à un nouveau joueur.',
-    public:'Toute personne qui accède au serveur peut créer un compte visiteur. Les comptes existants non bannis conservent leur rôle, même hors liste blanche.'
+    public:'Toute personne peut s’inscrire. En archipel, chaque joueur construit sur son île. Les comptes existants non bannis conservent leur rôle, même hors liste blanche.'
   }[$('mode').value]
 }
 $('mode').onchange=describeMode
@@ -299,7 +300,25 @@ $('atlasForm').onsubmit=async e=>{
   $('atlasLink').value=''
   await request('atlasAdd',{link,url:$('atlasUrl').value},'Publication demandée')
 }
+let picked='port',fleetKey=''
+$('islandPicker').onchange=()=>{
+  picked=$('islandPicker').value
+  request('status')
+}
 function show(data){
+  if(data.islands){
+    $('fleet').hidden=false
+    const key=JSON.stringify(data.islands.map(t=>[t.id,t.name]))
+    if(fleetKey!==key){
+      fleetKey=key
+      $('islandPicker').replaceChildren(...data.islands.map(t=>new Option(t.name,t.id)))
+    }
+    $('islandPicker').value=picked=data.isle
+    const here=data.islands.find(t=>t.id===picked)
+    $('islandInfo').textContent=data.islands.length+' îles · '+here.name+' · '+here.players+' sur place · '+here.population+' habitants'
+    $('pauseIsland').textContent=data.rate?'Mettre en pause':'Reprendre'
+    $('pauseIsland').onclick=()=>request('setRate',{rate:data.rate?0:1})
+  }
   const first=!S
   const {config,players,day,world,rate,release}=data
   if(first||latestConfig.mode!==config.mode){
@@ -334,7 +353,7 @@ function show(data){
 async function request(action,extra={},success){
   const id=++serial
   try{
-    const res=await fetch('/nexus',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,...extra})})
+    const res=await fetch('/nexus',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,isle:picked,...extra})})
     if(publicSite&&res.status===403){
       token=''
       $('unlock').hidden=false

@@ -3,6 +3,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const {randomBytes} = require('node:crypto')
 const {createIsland} = require('./engine.js')
+const {archipelago}=require('./archipelago.cjs')
 
 const {storage,settings,release,checkUpdates}=require('./nexus.cjs')
 
@@ -19,31 +20,35 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     store.configure(store.config)
   }
   let config=store.config
-  let island=createIsland(saved?.world,undefined,saved?undefined:{layout:'island',seed:require('./terra.js').randomSeed()})
   const adminKey=web?.adminKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
     .replace(/<script src="(terra|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
-  const access = require('./access.cjs').access(folder,()=>config.mode,id=>clients.delete(id))
-  const clients = new Map()
+  const personal=!!web||!!saved?.islands
+  const clients=new Map()
+  const access=require('./access.cjs').access(folder,()=>config.mode,id=>clients.delete(id),Date.now,personal)
+  const users=()=>access.report().users
+  let sea=archipelago(saved,users(),personal)
+  function summary(t,preview=false){return sea.describe(t,users(),clients,preview)}
+  function manifest(preview=false){
+    const accounts=users()
+    return sea.all.map(t=>sea.describe(t,accounts,clients,preview))
+  }
   const html = fs.readFileSync(path.join(__dirname, 'index.html'))
   const atlasPage=require('./atlas.cjs').page(web?'online':'node')
   function metadata(){
     return {name:config.name,nodeId:access.nodeId,mode:config.mode,protocol:release.protocol,
-      version:release.version,players:clients.size,capacity:config.capacity,day:island.day(),population:island.state.people.length}
+      version:release.version,players:clients.size,capacity:config.capacity,day:sea.capital.game.day(),islands:personal?sea.all.length:undefined,population:sea.all.reduce((n,t)=>n+t.game.state.people.length,0)}
   }
   const atlas=require('./publisher.cjs').publisher(folder,metadata)
-  let rate = saved?.rate ?? 1
-  let revision = 0
-  let dirty = !saved
-  let savingError = false
-
-  function snapshot(world=island.state,speed=rate){
-    return {format:release.saveFormat,world,rate:speed}
-  }
-
+  let dirty=!saved||sea.all.length-1!==(saved?.islands?.length||0)
+  let savingError=false
+  const snapshot=(map=sea)=>({format:release.saveFormat,...map.snapshot()})
   async function manage(body){
+    let target=sea.find(body?.isle||'port')
+    if(!target&&body?.action!=='status')return {error:'Île introuvable.'}
+    target??=sea.capital
     switch(body?.action){
       case 'status': break
       case 'atlasAdd':
@@ -84,15 +89,27 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         store.archive(snapshot(),'manuel')
         access.log('Nexus','Archive manuelle créée')
         break
+      case 'setRate':
+        if(![0,1,2,4].includes(body.rate))return {error:'Vitesse inconnue.'}
+        target.rate=body.rate
+        dirty=true
+        save()
+        access.log('Nexus','Vitesse de '+summary(target).name+' ×'+body.rate)
+        break
       case 'generate': {
-        if(clients.size)return {error:'Déconnecte les joueurs et attends cinq secondes avant de changer de monde.'}
+        if([...clients.values()].some(p=>p.isle===target.id))return {error:'Déconnecte les joueurs de cette île avant de la remplacer.'}
         if(!body.terra||body.confirm!==true)return {error:'Création non confirmée.'}
         const next=createIsland(null,undefined,body.terra)
         store.archive(snapshot(),'avant')
-        store.save(snapshot(next.state,1))
-        island=next
-        rate=1
-        revision++
+        const data=snapshot()
+        const row=target.owner?data.islands.find(t=>t.id===target.id):data
+        row.world=next.state
+        row.rate=1
+        store.save(data)
+        target.game=next
+        target.rate=1
+        target.preview=null
+        target.revision++
         dirty=savingError=false
         access.log('Nexus','Nouveau monde généré')
         break
@@ -100,13 +117,22 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       case 'restore': {
         if(clients.size)return {error:'Déconnecte les joueurs et attends cinq secondes avant de restaurer.'}
         const data=store.read(body.id)
-        const restored=createIsland(data.world)
+        // Une archive classique restaure seulement le port. Les nouvelles îles sont conservées.
+        const current=snapshot()
+        if(current.islands){
+          const archived=new Map((data.islands||[]).map(t=>[t.owner,t]))
+          data.islands=current.islands.map(t=>{
+            const old=archived.get(t.owner)
+            return old?{...t,world:old.world,rate:old.rate}:t
+          })
+        }
+        const restored=archipelago(data,users(),personal)
         store.archive(snapshot(),'avant')
-        store.save(snapshot(restored.state,data.rate))
-        island=restored
-        rate=data.rate
+        store.save(snapshot(restored))
+        sea=restored
+        target=sea.find(target.id)||sea.capital
+        for(const t of sea.all)t.revision=Date.now()
         dirty=savingError=false
-        revision++
         access.log('Nexus','Restauration du village')
         break
       }
@@ -118,7 +144,8 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         finally{checking=false}
       default:return {error:'Commande inconnue.'}
     }
-    return {release,idleSlow:!!web&&!clients.size&&config.persistent,config,atlas:atlas.report(),access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate,revision,
+    const island=target.game
+    return {release,isle:target.id,islands:personal?manifest():undefined,idleSlow:!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,atlas:atlas.report(),access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
       invite:server.invite,archives:store.list(),savingError,archiveError}
   }
 
@@ -138,6 +165,11 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const {actions,version} = request
     if ( !Array.isArray(actions) || actions.length>24) return null
     if (clients.size>=config.capacity && !clients.has(client)) return {full:true}
+    const home=personal?sea.byOwner(client):sea.capital
+    const target=personal&&request.isle?sea.find(request.isle):home
+    if(!target||!home)return null
+    const island=target.game
+    const writable=target===home&&user.role!=='visitor'
     let peer=clients.get(client)
     if(!peer){
       const used=new Set([...clients.values()].map(p=>p.slot))
@@ -146,21 +178,23 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       peer={slot}
       clients.set(client,peer)
     }
+    peer.isle=target.id
     peer.last=Date.now()
     const {x,y}=request.pointer||{}
     peer.pointer=Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&x<640&&y>=0&&y<360?{x,y}:null
-    const peers=[...clients.values()].filter(p=>p!==peer&&p.pointer).map(p=>({slot:p.slot,...p.pointer}))
+    const peers=[...clients.values()].filter(p=>p!==peer&&p.isle===target.id&&p.pointer).map(p=>({slot:p.slot,...p.pointer}))
     const errors = []
     const applied=new Set()
     for (const action of actions) {
-      if(user.role==='visitor'){errors.push('Les visiteurs peuvent seulement observer.');break}
+      if(!writable){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
       if ([0,1,2,4].includes(action?.rate)) {
-        rate = action.rate
-        applied.add(rate?'Vitesse ×'+rate:'Pause')
+        target.rate = action.rate
+        applied.add(target.rate?'Vitesse ×'+target.rate:'Pause')
       } else {
         const error = island.act(action?.tool,action)
         if (error) {errors.push(error);continue}
-        revision++
+        target.revision++
+        if(action.tool===5)target.preview=null
         applied.add(['','Maison','Champ','Forêt','Route','Terre','Retrait'][action.tool])
       }
       dirty = true
@@ -172,8 +206,11 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const {objects,roads,fill,...dynamic} = island.state
     // Les maisons, routes et arbres ne changent que sur ordre d’un joueur.
     // Les dates de repousse sont incluses dans chaque mise à jour.
+    const revision=target.id+'/'+target.revision
     const state = version === revision ? {...dynamic,ready:objects.map(o=>o.ready)} : island.state
-    return {user:access.publicUser(user),name:config.name,state,rate,peers,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}
+    return {user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
+      territory:personal?{id:target.id,home:home.id,writable,name:summary(target).name}:undefined,
+      chart:personal&&request.chart===true?manifest(true):undefined,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}
   }
 
   async function handle(req,res){
@@ -231,6 +268,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         if(!payload)return reject(400)
         const ip=web&&require('node:net').isIP(req.headers['x-real-ip'])?req.headers['x-real-ip']:remoteAddress
         result=await access.auth(payload,ip,local)
+        if(result.user&&sea.provision(result.user)){dirty=true;save()}
       }else{
         const user=access.resolve(token,local)
         if(!user)return reject(403)
@@ -244,11 +282,18 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const server=tls?require('node:https').createServer(tls,handle):http.createServer(handle)
   const clock=setInterval(()=>{
     for(const [client,peer] of clients) if(Date.now()-peer.last>5000) clients.delete(client)
-    if((!clients.size && !config.persistent) || !rate) return
-    // Dans un monde en ligne vide, un jour dure 30 minutes réelles.
-    if(web&&!clients.size)island.tick(.05/36)
-    else for(let i=0;i<rate;i++)island.tick(.05)
-    dirty=true
+    const active=new Set([...clients.values()].map(p=>p.isle))
+    for(const t of sea.all){
+      const empty=personal?clients.get(t.owner)?.isle!==t.id:!active.has(t.id)
+      if(!t.rate||(empty&&!config.persistent))continue
+      if(web&&empty){
+        t.idle=(t.idle||0)+1
+        if(t.idle<4)continue
+        t.idle=0
+        t.game.tick(.2/36)
+      }else for(let i=0;i<t.rate;i++)t.game.tick(.05)
+      dirty=true
+    }
   },50)
   const autosave=setInterval(()=>{
     access.prune()

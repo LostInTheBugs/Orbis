@@ -19,15 +19,22 @@ const online = (()=>{
       r(x+5,y+8,1,3,color(slot))
     }
   }
-  let version=-1, connected=false, badge, lastLog
+  let destination,here,version=-1, connected=false, badge, lastLog
   const help=()=>accounts.user?accounts.help():'<p>Connexion en cours…</p>'
+  function travel(id){
+    destination=id
+    queue.length=0
+    closePanel()
+  }
   function resume(){
+    destination=here=undefined
+    Ocean.reset()
     version=-1
     queue.length=0
     sync()
   }
   function enqueue(action){
-    if(accounts.user?.role==='visitor')return toast('Observation uniquement')
+    if(Ocean.readonly||destination!==here||accounts.user?.role==='visitor')return toast('Observation uniquement')
     if(!connected)return toast('En attente du serveur…')
     if(queue.length>=24)return toast('Patiente un instant…')
     queue.push(action)
@@ -65,12 +72,13 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,pointer:mouse})
+        body:JSON.stringify({actions,version,pointer:mouse,isle:destination,chart:Ocean.load})
       })
       if(response.status===403){
         connected=false
         queue.length=0
         badge.textContent='Déconnecté'
+        Ocean.reset()
         accounts.expired()
         return
       }
@@ -85,9 +93,18 @@ const online = (()=>{
         return
       }
       badge.onclick=menu
-      accounts.setUser(data.user)
+      const next=data.territory?.id
+      if(next!==here){
+        connected=false
+        lastLog=null
+        queue.length=0
+        here=destination=next
+        closePanel()
+      }
+      accounts.setUser(data.user,data.territory)
       document.title='Orbis · '+data.name
       apply(data)
+      Ocean.update(data)
     }catch{
       // Une requête perdue a pu être appliquée. Ne jamais la rejouer à l’aveugle.
       if(actions.length||queue.length)toast('Connexion perdue. Vérifie tes dernières actions.')
@@ -109,5 +126,5 @@ const online = (()=>{
     window.addEventListener('hashchange',()=>location.reload())
     sync()
   }
-  return {connect,enqueue,help,resume,drawCursors,position}
+  return {travel,connect,enqueue,help,resume,drawCursors,position}
 })()

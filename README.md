@@ -4,6 +4,19 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Archipelago 0.9.0
+
+Sur le serveur Internet, chaque compte dispose d’une île avec son propre terrain, ses habitants, ses ressources et son horloge. Les inscriptions publiques donnent le rôle de joueur sur son territoire. Une invitation en lecture seule ou un déclassement en visiteur désactive la construction et le contrôle du temps. Le mode réseau local classique conserve le village coopératif partagé.
+
+![Carte de trois îles sur le serveur de test](Archipelago.png)
+
+- Dans **Archipel**, clique sur une île ou choisis une destination puis **Naviguer**. Dézoomer au-delà du niveau minimum ouvre également la carte. Les boutons + et − changent son échelle. **Mon île** te ramène chez toi.
+- Les îles sont visitables en lecture seule par les membres du serveur. Le bateau représente la traversée entre deux destinations. Les lieux restent fixes sur la carte commune. Les traversées ne transportent aucune ressource.
+- À la première migration, le village existant devient le port de Belle-Rive. Les anciens comptes visiteurs issus des inscriptions libres, hors liste blanche et non bannis, deviennent joueurs sur leur île. Les comptes invités conservent leur rôle. Limite de 64 comptes par archipel pour cette version, avec 16 connexions simultanées par défaut.
+- Dans Nexus, choisir le territoire pour le surveiller, le mettre en pause ou le régénérer. La régénération demande que personne ne soit sur cette île. Une restauration concerne tout l’archipel et demande que tout le monde soit déconnecté. Une archive antérieure à la création d’une île laisse cette dernière intacte.
+- Le serveur utilise le protocole 4 et le format de sauvegarde 3. Les anciens formats 1 et 2 restent lisibles. Recharger les pages et se reconnecter après la migration.
+
+
 ## Installation du serveur
 
 **Orbis Online 0.8.0** ajoute un accueil avec les compteurs du monde, le jeu partagé, un annuaire Atlas intégré et une administration protégée par clé. Consulter le [guide Linux et Nginx](deploy/README.md) pour installer le service ou appliquer une mise à jour depuis GitHub.
@@ -12,7 +25,7 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 En mode Internet, ouvrir /solo pour retrouver la partie locale du même domaine, /coop pour le village partagé, /atlas pour les mondes et /nexus pour administrer le serveur. L’image de l’accueil est une illustration. Les compteurs sont actualisés toutes les 15 secondes.
 
-Quand personne ne joue, un monde Internet persistant avance d’un jour en 30 minutes. Une pause explicite reste prioritaire. À la connexion du premier joueur, la vitesse choisie reprend. Quand les familles du village ne peuvent plus former de couple, un nouvel adulte peut s’installer dans un logement libre.
+Quand son propriétaire est absent, chaque territoire Internet persistant avance d’un jour en 30 minutes. Une pause explicite reste prioritaire. Au retour du propriétaire, la vitesse choisie reprend. Quand les familles du village ne peuvent plus former de couple, un nouvel adulte peut s’installer dans un logement libre.
 
 ## Installation et mise à jour du site solo
 
@@ -111,7 +124,7 @@ Le serveur démarre en **privé** lors de la première utilisation ou de la migr
 | --- | --- |
 | Autonome | Comptes de la liste blanche sur la machine hôte uniquement |
 | Privé | Comptes de la liste blanche sur le réseau choisi |
-| Public | Inscription ouverte aux visiteurs sur le réseau choisi. Les comptes existants non bannis gardent leur rôle, même hors liste blanche. |
+| Public | Inscription ouverte aux visiteurs sur le réseau local et aux propriétaires dans l’archipel Internet. Les comptes existants non bannis gardent leur rôle, même hors liste blanche. |
 
 Le mode public seul ne référence pas le serveur dans un annuaire. Les modes règlent l’admission au village et ne changent pas l’interface réseau choisie au lancement.
 
@@ -148,5 +161,5 @@ Le moteur commun se trouve dans `engine.js`. Le rendu et les commandes utilisent
 
 - Ouvrir `game.template.html` pour tester les sources en solo.
 - Exécuter `node build.cjs` pour régénérer `index.html` et `Belle-Rive.html` après toute modification du client ou du moteur, avant de relancer le serveur.
-- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs terra.test.cjs vitae.test.cjs internet.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
+- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs terra.test.cjs vitae.test.cjs internet.test.cjs archipelago.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
 - Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs`, `node check-nexus.cjs`, `node check-atlas.cjs`, `node check-terra.cjs`, `node check-vitae.cjs` et `node check-online.cjs` pour tester le jeu et les interfaces dans Edge.

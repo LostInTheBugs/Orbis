@@ -96,7 +96,7 @@ const Worlds=(()=>{
   $('generate').onclick=async()=>{
     if(!previewSpec||viewer())return
     preview()
-    const question=admin?'Archiver et remplacer le monde du serveur ? Les comptes seront conservés.':
+    const question=admin?'Archiver la partie et remplacer '+($('islandPicker')?.selectedOptions[0]?.textContent||'le monde')+' ? Les comptes seront conservés.':
       'Remplacer la partie actuelle ? Elle deviendra ta seule sauvegarde précédente.'
     if(!confirm(question))return
     try{

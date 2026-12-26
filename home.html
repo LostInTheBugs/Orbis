@@ -40,7 +40,7 @@ dialog button{float:right;cursor:pointer;background:#ffcf71;color:inherit;border
 <nav><a href="/solo">Jouer en solo</a><a href="/atlas">Atlas ↗</a></nav></header>
 <section><div>
 <div class="status" id="status" role="status">Connexion au monde…</div>
-<h1>Un village<br>qui vit.</h1>
+<h1>Une île<br>à toi.</h1>
 <p id="intro">Fais connaissance avec les habitants, suis leurs familles et découvre comment le village évolue au fil des jours.</p>
 <a class="play" id="play" href="/coop" hidden>Rejoindre le monde <span>→</span></a>
 <a href="/atlas">Explorer les autres mondes</a>
@@ -67,14 +67,14 @@ async function update(){
   el('status').classList.toggle('live',data.available)
   el('status').textContent=!data.available?'Monde hors ligne':data.mode==='public'?'Monde public':'Sur invitation'
   el('play').hidden=!data.available
-  el('name').textContent=data.name
+  el('name').textContent=data.available?'Archipel de '+data.name:data.name
   el('version').textContent='Orbis Online'+(data.version?' · '+data.version:'')
   el('stats').replaceChildren()
   if(data.available){
-   for(const label of ['Jour '+data.day,data.population+' habitants',data.players+' / '+data.capacity+' en ligne']){
+   for(const label of [data.islands+' îles',data.population+' habitants',data.players+' / '+data.capacity+' en ligne']){
     const item=document.createElement('b');item.textContent=label;el('stats').append(item)
    }
-   el('intro').textContent=data.mode==='public'?'Crée ton compte pour observer la vie des familles. Avec une invitation de joueur, tu pourras aussi bâtir et cultiver.':'Connecte-toi avec ton compte ou utilise une invitation de l’hébergeur pour découvrir ce village.'
+   el('intro').textContent=data.mode==='public'?'Bâtis ton village, suis tes familles au fil des générations et prends la mer pour visiter les îles des autres joueurs.':'Connecte-toi avec ton compte ou utilise une invitation de l’hébergeur pour découvrir ce village.'
   }else el('intro').textContent='Tu peux toujours retrouver ton village en solo.'
  }catch{
   el('status').classList.remove('live');el('status').textContent='Serveur indisponible'

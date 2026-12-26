@@ -26,7 +26,7 @@ const accounts=(()=>{
     const available=!!invite||info.mode==='public'
     $('accessHint').textContent=!info.available?'Ce serveur est en mode autonome.':invite?
       'Invitation individuelle · Choisis ton pseudo et un mot de passe réservé à ce village.':
-      available?'Les nouveaux comptes publics commencent comme visiteurs.':'Nouveau joueur ? Demande un lien d’invitation à l’hébergeur.'
+      available?(info.islands?'Crée ton compte pour recevoir ton île dans l’archipel.':'Les nouveaux comptes publics commencent comme visiteurs.'):'Nouveau joueur ? Demande un lien d’invitation à l’hébergeur.'
     if(location.protocol==='http:'&&location.hostname!=='127.0.0.1'&&location.hostname!=='localhost'){
       $('accessHint').textContent+=' HTTP en clair. Utilise uniquement un réseau de confiance et un mot de passe dédié.'
     }
@@ -67,7 +67,7 @@ const accounts=(()=>{
     try{
       const response=await fetch('/info')
       info=await response.json()
-      if(info.protocol!==3)throw Error()
+      if(info.protocol!==4)throw Error()
       storageKey='orbis-session-'+info.nodeId
       invite=location.hash.slice(1)
       try{session=sessionStorage.getItem(storageKey)}catch{}
@@ -77,21 +77,22 @@ const accounts=(()=>{
       $('authError').textContent='Serveur indisponible ou incompatible. Recharge la page.'
     }
   }
-  function setUser(next){
-    const changed=activeRole!==next.role
-    activeRole=next.role
+  function setUser(next,territory){
+    const mode=next.role+String(territory?.writable)
+    const changed=activeRole!==mode
+    activeRole=mode
     user=next
     if(!changed)return
     closePanel()
-    const readonly=user.role==='visitor'
+    const readonly=user.role==='visitor'||territory?.writable===false
     if(readonly)select(0)
     document.querySelectorAll('#bar button:not(:first-child), .time button').forEach(el=>el.disabled=readonly)
-    if(readonly)toast('Mode visiteur · Observation uniquement')
+    if(readonly&&!territory)toast('Mode visiteur · Observation uniquement')
   }
   function help(){
     return '<p><b>'+user.name+' · '+roleLabel(user.role)+'</b></p>'+
       (privileged()?'<button onclick="accounts.members()">Gérer les joueurs</button>':'')+
-      '<button onclick="location.href=\'/atlas\'">Explorer Orbis Atlas</button><button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/\'">Retour en solo</button>'
+      '<button onclick="location.href=\'/atlas\'">Explorer Orbis Atlas</button><button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/solo\'">Retour en solo</button>'
   }
   async function members(change){
     try{

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.8.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.9.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -39,14 +39,44 @@ button:disabled{opacity:.55;cursor:default}
 #roster button{width:100%;justify-content:start}
 @media(max-width:700px){#panel.profile{top:168px;left:8px;max-height:calc(100dvh - 338px)}}
 @media(max-height:540px){#panel.profile{top:55px;max-height:65dvh}}
+#arch{position:fixed;right:2%;top:142px;font-size:14px;padding:8px 12px 11px;background:#ffdb80}
+#arch[hidden]{display:none}
+#islandName{max-width:16vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ocean{width:min(960px,96vw);padding:0 15px 10px;border:3px solid #482f29;border-radius:16px;background:#fff0c8;color:inherit;box-shadow:0 5px #75422c}
+#ocean::backdrop{background:#102e36bb;backdrop-filter:blur(4px)}
+.seaRow{display:flex;align-items:center;gap:8px;margin:12px 0}
+.seaRow h2{flex:1;font:bold 25px Georgia;margin:0}
+.seaRow button,#ports{background:#ffdf92;border:2px solid #864726;border-radius:8px;color:inherit;font:inherit;padding:6px 12px}
+#ports{flex:1;min-width:0;background:#fffbef}
+#explore,#dock{background:#ffbe50}
+#seaView{height:min(57dvh,520px);overflow:auto;border:2px solid #584038;border-radius:10px;background:#289eac;overscroll-behavior:contain}
+#waters{position:relative;background:radial-gradient(ellipse at 38% 36%,#49c7c4,transparent 58%),repeating-linear-gradient(0deg,#ffffff17 0 1px,transparent 1px 58px),repeating-linear-gradient(90deg,#ffffff17 0 1px,transparent 1px 58px)}
+#waters:before{content:'';position:absolute;inset:0;background-image:radial-gradient(ellipse 9px 1.3px at 12px 17px,#aff7e7 65%,transparent),radial-gradient(ellipse 5px 1px at 42px 45px,#c3fff7 65%,transparent);background-size:121px 83px,87px 65px;opacity:.65}
+#waters .islet{display:flex;flex-direction:column;position:absolute;gap:0;width:216px;background:transparent}
+.islet canvas{width:214px;height:120px;filter:drop-shadow(0 3px #18778588)}
+.islet b,.islet small{display:block;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff2cf;padding:2px 9px;border-radius:5px}
+.islet b{margin-top:-8px;z-index:1;box-shadow:0 2px #654838}
+.islet small{color:white;background:#185969;margin-top:3px}
+.islet[aria-current=true] b,#waters .islet:hover b{background:#ffbd49}
+#sailboat{position:absolute;pointer-events:none;z-index:3;margin:-18px 0 0 -18px}
+#voyage{text-align:center;font-size:13px}
+@media(max-width:920px){#arch{top:172px;font-size:12px}#islandName{max-width:21vw}#ocean{padding:0 7px 8px}.seaRow{gap:4px}.seaRow button,#ports{font-size:13px;padding:7px}.seaRow h2{font-size:20px}}
+@media(max-height:540px){#arch{top:137px;zoom:.78}#seaView{height:48dvh}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
-<header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i>Belle-Rive <span>▾</span></button>
+<header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
 <div class="box resources" id="stats"></div>
 <div class="box time"><i data-icon="sun"></i><b id="day"></b><button title="Pause (espace)" onclick="speed(0)">Ⅱ</button><button onclick="speed(1)">1×</button><button onclick="speed(2)">2×</button><button onclick="speed(4)">4×</button></div></header>
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
 <button id="terra" class="box" title="Monde et graine" onclick="Worlds.open()">Terra</button><button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
+<button hidden id="arch" class="box">⚑ Archipel</button>
+<dialog id="ocean" aria-labelledby="oceanTitle">
+<div class="seaRow"><h2 id="oceanTitle">L’archipel</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
+<div id="seaView"><div id="waters"><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
+<div class="seaRow"><button id="seaMinus" aria-label="Réduire">−</button><button id="seaPlus" aria-label="Agrandir">+</button><select aria-label="Destination" id="ports"></select><button id="explore">Naviguer</button></div>
+<div id="voyage" role="status"></div>
+</dialog>
 <dialog id="login" aria-labelledby="villageName">
 <small>ORBIS · COOPÉRATION</small>
 <h1 id="villageName">Le village</h1>
@@ -952,7 +982,7 @@ const Worlds=(()=>{
   $('generate').onclick=async()=>{
     if(!previewSpec||viewer())return
     preview()
-    const question=admin?'Archiver et remplacer le monde du serveur ? Les comptes seront conservés.':
+    const question=admin?'Archiver la partie et remplacer '+($('islandPicker')?.selectedOptions[0]?.textContent||'le monde')+' ? Les comptes seront conservés.':
       'Remplacer la partie actuelle ? Elle deviendra ta seule sauvegarde précédente.'
     if(!confirm(question))return
     try{
@@ -1070,7 +1100,7 @@ const accounts=(()=>{
     const available=!!invite||info.mode==='public'
     $('accessHint').textContent=!info.available?'Ce serveur est en mode autonome.':invite?
       'Invitation individuelle · Choisis ton pseudo et un mot de passe réservé à ce village.':
-      available?'Les nouveaux comptes publics commencent comme visiteurs.':'Nouveau joueur ? Demande un lien d’invitation à l’hébergeur.'
+      available?(info.islands?'Crée ton compte pour recevoir ton île dans l’archipel.':'Les nouveaux comptes publics commencent comme visiteurs.'):'Nouveau joueur ? Demande un lien d’invitation à l’hébergeur.'
     if(location.protocol==='http:'&&location.hostname!=='127.0.0.1'&&location.hostname!=='localhost'){
       $('accessHint').textContent+=' HTTP en clair. Utilise uniquement un réseau de confiance et un mot de passe dédié.'
     }
@@ -1111,7 +1141,7 @@ const accounts=(()=>{
     try{
       const response=await fetch('/info')
       info=await response.json()
-      if(info.protocol!==3)throw Error()
+      if(info.protocol!==4)throw Error()
       storageKey='orbis-session-'+info.nodeId
       invite=location.hash.slice(1)
       try{session=sessionStorage.getItem(storageKey)}catch{}
@@ -1121,21 +1151,22 @@ const accounts=(()=>{
       $('authError').textContent='Serveur indisponible ou incompatible. Recharge la page.'
     }
   }
-  function setUser(next){
-    const changed=activeRole!==next.role
-    activeRole=next.role
+  function setUser(next,territory){
+    const mode=next.role+String(territory?.writable)
+    const changed=activeRole!==mode
+    activeRole=mode
     user=next
     if(!changed)return
     closePanel()
-    const readonly=user.role==='visitor'
+    const readonly=user.role==='visitor'||territory?.writable===false
     if(readonly)select(0)
     document.querySelectorAll('#bar button:not(:first-child), .time button').forEach(el=>el.disabled=readonly)
-    if(readonly)toast('Mode visiteur · Observation uniquement')
+    if(readonly&&!territory)toast('Mode visiteur · Observation uniquement')
   }
   function help(){
     return '<p><b>'+user.name+' · '+roleLabel(user.role)+'</b></p>'+
       (privileged()?'<button onclick="accounts.members()">Gérer les joueurs</button>':'')+
-      '<button onclick="location.href=\'/atlas\'">Explorer Orbis Atlas</button><button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/\'">Retour en solo</button>'
+      '<button onclick="location.href=\'/atlas\'">Explorer Orbis Atlas</button><button onclick="accounts.logout()">Se déconnecter</button><button onclick="location.href=\'/solo\'">Retour en solo</button>'
   }
   async function members(change){
     try{
@@ -1161,6 +1192,133 @@ const accounts=(()=>{
 })()
 
 </script><script>
+const Ocean=(()=>{
+ const map=$('ocean'),area=$('waters'),view=$('seaView'),boat=$('sailboat')
+ let current,entries=[],scale=1,pending=false,load=false,trip
+ const palette=['','#65d5ca','#ffdf94','#9bc849','#4e973e','#e7ad61','#f7fcff','#788f44','#6e7995']
+ function draw(row){
+   const tile=document.createElement('button')
+   tile.className='islet'
+   tile.dataset.isle=row.id
+   const canvas=make(107,60),ctx=canvas.getContext('2d')
+   for(let i=0;i<row.pixels.length;i++){
+     const v=+row.pixels[i]
+     if(!v)continue
+     const x=i%107,y=Math.floor(i/107)
+     ctx.fillStyle=palette[v]
+     ctx.fillRect(x,y,1,1)
+     if((v===4||v===3)&&i%31===0){
+       ctx.fillStyle='#267047';ctx.fillRect(x,y-2,2,3)
+       ctx.fillStyle='#5eab3e';ctx.fillRect(x,y-3,1,2)
+     }
+   }
+   for(const [x,y] of [[48,29],[55,25],[57,33]]){
+     ctx.fillStyle='#644437';ctx.fillRect(x,y,5,4)
+     ctx.fillStyle='#fff0c8';ctx.fillRect(x+1,y,3,3)
+     ctx.fillStyle='#bd4729';ctx.fillRect(x-1,y-1,7,2);ctx.fillRect(x,y-2,5,1)
+   }
+   const title=document.createElement('b'),info=document.createElement('small')
+   title.textContent=row.id===current.home?'⚑ '+row.name:row.name
+   info.textContent=row.population+' hab. · '+(row.rate?'Jour '+row.day:'Pause')+(row.players?' · '+row.players+' en ligne':'')
+   tile.setAttribute('aria-current',String(row.id===current.id))
+   tile.title=row.id===current.id?'Tu es ici':row.id===current.home?'Rentrer chez toi':'Visiter en observateur'
+   tile.append(canvas,title,info)
+   tile.onclick=()=>sail(row)
+   area.append(tile)
+   row.tile=tile
+ }
+ function layout(){
+   const w=Math.max(view.clientWidth,(Math.max(...entries.map(t=>t.x))-Math.min(...entries.map(t=>t.x))+1.1)*260*scale)
+   const h=Math.max(view.clientHeight,(Math.max(...entries.map(t=>t.y))-Math.min(...entries.map(t=>t.y))+1.1)*185*scale)
+   area.style.width=w+'px';area.style.height=h+'px'
+   const mid=k=>(Math.min(...entries.map(t=>t[k]))+Math.max(...entries.map(t=>t[k])))/2
+   const x0=mid('x'),y0=mid('y')
+   for(const row of entries){
+     row.px=w/2+(row.x-x0)*260*scale
+     row.py=h/2+(row.y-y0)*185*scale
+     Object.assign(row.tile.style,{left:row.px+'px',top:row.py+'px',transform:'translate(-50%,-50%) scale('+scale+')'})
+   }
+   const here=entries.find(t=>t.id===current.id)
+   boat.style.left=here.px+92*scale+'px'
+   boat.style.top=here.py-36*scale+'px'
+   view.scrollLeft=here.px-view.clientWidth/2
+   view.scrollTop=here.py-view.clientHeight/2
+ }
+ function sail(row){
+   if(trip||pending||!row)return
+   if(row.id===current.id)return map.close()
+   const x=row.px+92*scale,y=row.py-36*scale
+   const dx=x-parseFloat(boat.style.left),dy=y-parseFloat(boat.style.top)
+   const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1900,550+Math.hypot(dx,dy))
+   $('voyage').textContent='Cap sur '+row.name+'…'
+   view.scrollTo({left:row.px-view.clientWidth/2,top:row.py-view.clientHeight/2,behavior:'smooth'})
+   trip=boat.animate([{transform:'translate(0,0)'},{transform:'translate('+dx/2+'px,'+(dy/2-32)+'px)'},{transform:'translate('+dx+'px,'+dy+'px)'}],{duration,easing:'ease-in-out',fill:'forwards'})
+   trip.onfinish=()=>{
+     if(!map.open)return
+     pending=true
+     online.travel(row.id)
+   }
+ }
+ function open(){
+   if(!current||map.open||pending)return
+   closePanel()
+   load=true
+   area.querySelectorAll('.islet').forEach(t=>t.remove())
+   entries=[]
+   boat.hidden=true
+   $('ports').replaceChildren()
+   $('voyage').textContent='Lecture de la carte…'
+   map.showModal()
+ }
+ function update(data){
+   const t=data.territory
+   if(!t)return
+   const changed=current?.id!==t.id
+   current=t
+   if(changed){
+     pending=false
+     map.close()
+     select(0);center()
+     $('arch').hidden=false
+     $('arch').textContent=t.home===t.id?'⚑ Archipel':'⚓ En visite · Archipel'
+     $('islandName').textContent=t.name
+     if(!t.writable)toast('Observation uniquement · '+t.name)
+   }
+   if(!map.open||!data.chart||changed)return
+   load=false
+   entries=data.chart
+   for(const row of entries){
+     draw(row)
+     const option=new Option(row.name,row.id)
+     option.selected=row.id===t.id
+     $('ports').add(option)
+   }
+   boat.hidden=false
+   $('voyage').textContent=entries.length+' îles · Choisis une destination'
+   layout()
+ }
+ function zoom(factor){
+   if(!entries.length||trip)return
+   scale=Math.min(1.7,Math.max(.58,scale*factor))
+   layout()
+ }
+ function reset(){
+   pending=false;load=false;current=null;map.close()
+   $('arch').hidden=true
+ }
+ $('arch').onclick=open
+ $('dock').onclick=()=>sail(entries.find(t=>t.id===current.home))
+ $('explore').onclick=()=>sail(entries.find(t=>t.id===$('ports').value))
+ $('dismissSea').onclick=()=>{if(!pending)map.close()}
+ map.oncancel=e=>{if(pending)e.preventDefault()}
+ map.onclose=()=>{trip?.cancel();trip=null;load=false}
+ $('seaPlus').onclick=()=>zoom(1.2)
+ $('seaMinus').onclick=()=>zoom(1/1.2)
+ view.onwheel=e=>{if(e.ctrlKey||e.deltaMode===1){e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)}}
+ return {open,update,reset,get active(){return map.open},get enabled(){return !!current},get load(){return load},get readonly(){return current&&!current.writable}}
+})()
+
+</script><script>
 const online = (()=>{
   const queue=[]
   let cursors=[]
@@ -1182,15 +1340,22 @@ const online = (()=>{
       r(x+5,y+8,1,3,color(slot))
     }
   }
-  let version=-1, connected=false, badge, lastLog
+  let destination,here,version=-1, connected=false, badge, lastLog
   const help=()=>accounts.user?accounts.help():'<p>Connexion en cours…</p>'
+  function travel(id){
+    destination=id
+    queue.length=0
+    closePanel()
+  }
   function resume(){
+    destination=here=undefined
+    Ocean.reset()
     version=-1
     queue.length=0
     sync()
   }
   function enqueue(action){
-    if(accounts.user?.role==='visitor')return toast('Observation uniquement')
+    if(Ocean.readonly||destination!==here||accounts.user?.role==='visitor')return toast('Observation uniquement')
     if(!connected)return toast('En attente du serveur…')
     if(queue.length>=24)return toast('Patiente un instant…')
     queue.push(action)
@@ -1228,12 +1393,13 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,pointer:mouse})
+        body:JSON.stringify({actions,version,pointer:mouse,isle:destination,chart:Ocean.load})
       })
       if(response.status===403){
         connected=false
         queue.length=0
         badge.textContent='Déconnecté'
+        Ocean.reset()
         accounts.expired()
         return
       }
@@ -1248,9 +1414,18 @@ const online = (()=>{
         return
       }
       badge.onclick=menu
-      accounts.setUser(data.user)
+      const next=data.territory?.id
+      if(next!==here){
+        connected=false
+        lastLog=null
+        queue.length=0
+        here=destination=next
+        closePanel()
+      }
+      accounts.setUser(data.user,data.territory)
       document.title='Orbis · '+data.name
       apply(data)
+      Ocean.update(data)
     }catch{
       // Une requête perdue a pu être appliquée. Ne jamais la rejouer à l’aveugle.
       if(actions.length||queue.length)toast('Connexion perdue. Vérifie tes dernières actions.')
@@ -1272,7 +1447,7 @@ const online = (()=>{
     window.addEventListener('hashchange',()=>location.reload())
     sync()
   }
-  return {connect,enqueue,help,resume,drawCursors,position}
+  return {travel,connect,enqueue,help,resume,drawCursors,position}
 })()
 
 </script><script>
@@ -1294,7 +1469,7 @@ function tick(dt){
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',3200)}
 function save(show=false){if(coop)return;try{localStorage.setItem(key,JSON.stringify(S));if(show)toast('Partie sauvegardée')}catch{toast('Sauvegarde locale indisponible')}}
 function center(){following=false;camX=320;camY=180;z=1;resize()}
-function zoom(f){z=Math.max(.65,Math.min(4.5,z*f));resize()}
+function zoom(f){if(coop&&Ocean.enabled&&z*f<.64&&!Worlds.active()){Ocean.open();return}z=Math.max(.65,Math.min(4.5,z*f));resize()}
 function resize(){
  world.width=innerWidth;world.height=innerHeight
  const wide=['archipelago','continent'].includes(S.terra?.layout)
@@ -1305,7 +1480,7 @@ function resize(){
 }
 function closePanel(){following=false; $("panel").classList.remove("profile");focus=null;refresh=null;$('panel').style.display='none'}
 function panel(title,body){let el=$('panel');el.style.display='block';el.innerHTML='<button class="close" aria-label="Fermer" onclick="closePanel()">×</button><h2>'+title+'</h2>'+body}
-function menu(){closePanel();panel('Orbis · Belle-Rive','<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
+function menu(){closePanel();panel('Orbis · '+$('islandName').textContent,'<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
 function restart(){if(!coop)Worlds.open()}
 function createWorld(spec){
  const next=createIsland(null,toast,spec)
@@ -1373,7 +1548,7 @@ function profile(uid){
    previous=key
    $('kin').replaceChildren()
    const home=document.createElement('small')
-   home.textContent='Foyer · '+(S.hamlets[v.home]?.name||'Belle-Rive')
+   home.textContent='Foyer · '+(S.hamlets[v.home]?.name||$('islandName').textContent)
    $('kin').append(home)
    for(const [title,ids] of groups){
      if(!ids.length)continue
@@ -1421,7 +1596,7 @@ function inspect(p){
    toast(site.name+(site.fertility?' · Fertilité '+site.fertility+' % · '+site.yield+' vivres par récolte':'')+access)
    return
  }
- focus=o;panel(o.type,{'Maison':(S.hamlets[o.id]?.name||'Belle-Rive')+' · Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique deux outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
+ focus=o;panel(o.type,{'Maison':(S.hamlets[o.id]?.name||$('islandName').textContent)+' · Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique deux outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
 function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=tips[i];$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
@@ -1447,7 +1622,7 @@ world.onpointerleave=()=>mouse=null
 world.onpointercancel=()=>down=null
 world.oncontextmenu=e=>{e.preventDefault();select(0)}
 function zoomAt(e,f){
- const p=point(e);zoom(f);const q=point(e)
+ const p=point(e);zoom(f);if(Ocean.active)return;const q=point(e)
  camX=Math.max(0,Math.min(640,camX+p.x-q.x))
  camY=Math.max(0,Math.min(360,camY+p.y-q.y))
  mouse=point(e)
@@ -1471,7 +1646,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if($('login').open||Worlds.active())return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('login').open||Worlds.active()||Ocean.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)

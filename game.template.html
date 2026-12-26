@@ -39,14 +39,44 @@ button:disabled{opacity:.55;cursor:default}
 #roster button{width:100%;justify-content:start}
 @media(max-width:700px){#panel.profile{top:168px;left:8px;max-height:calc(100dvh - 338px)}}
 @media(max-height:540px){#panel.profile{top:55px;max-height:65dvh}}
+#arch{position:fixed;right:2%;top:142px;font-size:14px;padding:8px 12px 11px;background:#ffdb80}
+#arch[hidden]{display:none}
+#islandName{max-width:16vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ocean{width:min(960px,96vw);padding:0 15px 10px;border:3px solid #482f29;border-radius:16px;background:#fff0c8;color:inherit;box-shadow:0 5px #75422c}
+#ocean::backdrop{background:#102e36bb;backdrop-filter:blur(4px)}
+.seaRow{display:flex;align-items:center;gap:8px;margin:12px 0}
+.seaRow h2{flex:1;font:bold 25px Georgia;margin:0}
+.seaRow button,#ports{background:#ffdf92;border:2px solid #864726;border-radius:8px;color:inherit;font:inherit;padding:6px 12px}
+#ports{flex:1;min-width:0;background:#fffbef}
+#explore,#dock{background:#ffbe50}
+#seaView{height:min(57dvh,520px);overflow:auto;border:2px solid #584038;border-radius:10px;background:#289eac;overscroll-behavior:contain}
+#waters{position:relative;background:radial-gradient(ellipse at 38% 36%,#49c7c4,transparent 58%),repeating-linear-gradient(0deg,#ffffff17 0 1px,transparent 1px 58px),repeating-linear-gradient(90deg,#ffffff17 0 1px,transparent 1px 58px)}
+#waters:before{content:'';position:absolute;inset:0;background-image:radial-gradient(ellipse 9px 1.3px at 12px 17px,#aff7e7 65%,transparent),radial-gradient(ellipse 5px 1px at 42px 45px,#c3fff7 65%,transparent);background-size:121px 83px,87px 65px;opacity:.65}
+#waters .islet{display:flex;flex-direction:column;position:absolute;gap:0;width:216px;background:transparent}
+.islet canvas{width:214px;height:120px;filter:drop-shadow(0 3px #18778588)}
+.islet b,.islet small{display:block;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#fff2cf;padding:2px 9px;border-radius:5px}
+.islet b{margin-top:-8px;z-index:1;box-shadow:0 2px #654838}
+.islet small{color:white;background:#185969;margin-top:3px}
+.islet[aria-current=true] b,#waters .islet:hover b{background:#ffbd49}
+#sailboat{position:absolute;pointer-events:none;z-index:3;margin:-18px 0 0 -18px}
+#voyage{text-align:center;font-size:13px}
+@media(max-width:920px){#arch{top:172px;font-size:12px}#islandName{max-width:21vw}#ocean{padding:0 7px 8px}.seaRow{gap:4px}.seaRow button,#ports{font-size:13px;padding:7px}.seaRow h2{font-size:20px}}
+@media(max-height:540px){#arch{top:137px;zoom:.78}#seaView{height:48dvh}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
-<header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i>Belle-Rive <span>▾</span></button>
+<header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
 <div class="box resources" id="stats"></div>
 <div class="box time"><i data-icon="sun"></i><b id="day"></b><button title="Pause (espace)" onclick="speed(0)">Ⅱ</button><button onclick="speed(1)">1×</button><button onclick="speed(2)">2×</button><button onclick="speed(4)">4×</button></div></header>
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
 <button id="terra" class="box" title="Monde et graine" onclick="Worlds.open()">Terra</button><button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
+<button hidden id="arch" class="box">⚑ Archipel</button>
+<dialog id="ocean" aria-labelledby="oceanTitle">
+<div class="seaRow"><h2 id="oceanTitle">L’archipel</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
+<div id="seaView"><div id="waters"><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
+<div class="seaRow"><button id="seaMinus" aria-label="Réduire">−</button><button id="seaPlus" aria-label="Agrandir">+</button><select aria-label="Destination" id="ports"></select><button id="explore">Naviguer</button></div>
+<div id="voyage" role="status"></div>
+</dialog>
 <dialog id="login" aria-labelledby="villageName">
 <small>ORBIS · COOPÉRATION</small>
 <h1 id="villageName">Le village</h1>
@@ -57,4 +87,4 @@ button:disabled{opacity:.55;cursor:default}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="online.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="game.js"></script></body></html>

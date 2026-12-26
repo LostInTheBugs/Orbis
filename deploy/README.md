@@ -1,6 +1,6 @@
 # Orbis Online sur Linux
 
-Le service tourne sous un compte dédié et écoute sur 127.0.0.1 uniquement. Nginx publie le jeu en HTTPS. Les données et les secrets restent hors de la racine du site. Pour un serveur neuf, les inscriptions sont ouvertes en mode visiteur, avec 16 places et une archive toutes les 30 minutes. Les invités reçoivent le rôle choisi dans Nexus. Les réglages d’un monde existant sont conservés.
+Le service tourne sous un compte dédié et écoute sur 127.0.0.1 uniquement. Nginx publie le jeu en HTTPS. Les données et les secrets restent hors de la racine du site. Pour un serveur neuf, les inscriptions publiques attribuent une île personnelle et le droit de construire sur celle-ci, avec 16 places et une archive toutes les 30 minutes. Les invités reçoivent le rôle choisi dans Nexus. Les réglages d’un monde existant sont conservés. Le village partagé devient le port commun. Les anciennes inscriptions libres non bannies avec rôle visiteur hors liste blanche deviennent joueurs sur leur île. Les invitations en lecture seule gardent leur rôle.
 
 ## Première installation
 

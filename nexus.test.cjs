@@ -13,10 +13,10 @@ function temp(t){
 }
 
 test('Comparaison numérique et compatibilité des versions',()=>{
-  const latest={version:'0.10.0',protocol:3,saveFormat:2}
+  const latest={version:'0.10.0',protocol:4,saveFormat:3}
   assert.deepEqual(compare(latest),{version:'0.10.0',newer:true,compatible:true})
   assert.equal(compare({...latest,version:'0.2.9'}).newer,false)
-  assert.equal(compare({...latest,protocol:4}).compatible,false)
+  assert.equal(compare({...latest,protocol:5}).compatible,false)
   assert.throws(()=>compare({version:'latest'}))
 })
 
