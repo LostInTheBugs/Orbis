@@ -23,7 +23,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const adminKey=web?.adminKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|maris|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|maris|aetas|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -191,9 +191,9 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     for (const action of actions) {
       if(!writable){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
       if(action?.command){
-        const error=action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
+        const error=action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
         if(error){errors.push(error);continue}
-        applied.add('Navigation')
+        applied.add(action.command==='research'?'Recherche':'Navigation')
       }else if ([0,1,2,4].includes(action?.rate)) {
         target.rate = action.rate
         applied.add(target.rate?'Vitesse ×'+target.rate:'Pause')
@@ -202,7 +202,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         if (error) {errors.push(error);continue}
         target.revision++
         if(action.tool===5)target.preview=null
-        applied.add(['','Maison','Champ','Forêt','Route','Terre','Retrait','Port','Chantier naval','Phare'][action.tool])
+        applied.add(['','Maison','Champ','Forêt','Route','Terre','Retrait','Port','Chantier naval','Phare'][action.tool]||island.state.objects.at(-1).type)
       }
       dirty = true
     }
@@ -306,12 +306,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
           s.maris.lastDecision=t.game.day()
           if(s.people.length>=10){
             s[s.maris.native]++
-            const tool=s.food<s.people.length*2?2:s.people.length===t.game.houses().length*4&&s.people.length<20?1:0
-            if(tool&&s.wood>=30){
-              search:for(let y=100;y<=260;y+=10)for(let x=185;x<=455;x+=10){
-                if(!t.game.act(tool,{x,y})){t.revision++;break search}
-              }
-            }
+            if(t.game.govern())t.revision++
           }
         }
       }

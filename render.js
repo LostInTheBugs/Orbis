@@ -55,6 +55,7 @@ function draw(){
  else if(type=='Moulin')mill(x,y,time)
  else if(type=='Forêt'){if(o.ready-time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,t)}
  else if(type=='Rocher')rock(x,y)
+ else if(type&&Aetas.plans.some(p=>p.type===type))civic(o)
  else if(type)coastal(o,time,S)
  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
  }
@@ -63,7 +64,7 @@ function draw(){
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
  }
  atmosphere(S,X,Y)
- if(typeof Harbour!=='undefined'&&selected>=7)Harbour.guides()
+ if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
  if(mouse&&!down&&selected){let {x,y}=mouse;oval(x,y,selected===5?18:10,6,'#fff9ce88');r(x-4,y,9,1,dark);r(x,y-4,1,9,dark)}
  if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
  if(coop)online.drawCursors()

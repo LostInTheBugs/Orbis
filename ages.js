@@ -1,0 +1,84 @@
+const Ages=(()=>{
+ const dialog=$('ages')
+ let page,last
+ function goal(){
+   const next=Aetas.ages[S.aetas.age+1]
+   if(!next)return 'Empire · Tous les âges sont acquis.'
+   const missing=[]
+   if(next.pop>S.people.length)missing.push((next.pop-S.people.length)+(next.pop-S.people.length===1?' habitant de plus':' habitants de plus'))
+   if(next.day>day())missing.push('attendre le jour '+next.day)
+   if(next.pop>island.capacity()){
+     const count=Math.ceil((next.pop-island.capacity())/island.age().beds)
+     missing.push('construire '+count+(count===1?' maison':' maisons'))
+   }
+   return next.name+' · '+missing.join(' · ')
+ }
+ function open(index=S.aetas.age){
+   select(0)
+   page=index
+   last=null
+   dialog.showModal()
+   dialog.scrollTop=0
+   update()
+ }
+ function update(){
+   const a=S.aetas
+   const label='Aetas · '+island.age().name
+   if($('ageBadge').textContent!==label)$('ageBadge').textContent=label
+   $('ageBadge').classList.toggle('on',selected>=10)
+   if(!dialog.open)return
+   const locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
+   const key=JSON.stringify([page,a,locked,S.people.length,day(),S.wood,S.stone,S.uid,S.objects.length])
+   if(key===last)return
+   last=key
+   $('ageStock').textContent='Jour '+day()+' · '+S.people.length+'/'+island.capacity()+' habitants · '+S.wood+' bois · '+S.stone+' pierres'+(locked?' · Observation':'')
+   $('ageGoal').textContent=goal()
+   for(const [i,b] of [...$('eras').children].entries()){
+     b.className=i<=a.age?'owned':''
+     b.setAttribute('aria-pressed',i===page)
+   }
+   const era=Aetas.ages[page]
+   $('agePlans').textContent=era.name+' · '+era.beds+' places par maison'+(page===5?' · 360 habitants maximum':'')
+   $('blueprints').replaceChildren()
+   if(page===0)$('blueprints').textContent='Maisons et champs sont disponibles dans la barre du bas.'
+   for(const [i,t] of Aetas.plans.entries()){
+     if(t.age!==page)continue
+     const b=document.createElement('button'),canvas=make(44,44),prev=c
+     c=canvas.getContext('2d');civic({type:t.type,x:22,y:37});c=prev
+     const reason=Aetas.reason(S,t)
+     b.innerHTML='<b>'+t.type+'</b><small>'+t.use+'</small><strong>'+(reason||'Placer')+' · '+t.wood+' bois · '+t.stone+' pierres</strong>'
+     b.prepend(canvas)
+     b.disabled=!!locked||!!reason
+     if(Aetas.has(S,t.type))b.className='owned'
+     b.onclick=()=>{dialog.close();select(10+i)}
+     $('blueprints').append(b)
+   }
+   $('researchTitle').textContent='Recherches · '+a.points+' savoirs'
+   $('affinity').textContent='Affinité de l’île · '+Aetas.techs[a.affinity].name+' coûte 2 savoirs de moins. Chaque branche se lit de gauche à droite.'
+   for(const [i,t] of Aetas.techs.entries()){
+     const b=$('branches').children[i],reason=Aetas.reason(S,t)
+     b.disabled=!!locked||!!reason
+     b.className=Aetas.knows(S,t.name)?'owned':''
+     b.querySelector('strong').textContent=(reason||'Apprendre')+(b.className?'':' · '+Aetas.cost(S,t)+' savoirs')
+   }
+ }
+ for(const [i,t] of Aetas.ages.entries()){
+   const b=document.createElement('button')
+   b.innerHTML=t.name+'<small>'+t.pop+' hab. · J'+t.day+'</small>'
+   b.onclick=()=>{page=i;update()}
+   $('eras').append(b)
+ }
+ for(const t of Aetas.techs){
+   const b=document.createElement('button')
+   b.innerHTML='<b>'+(t.requires?'→ ':'')+t.name+'</b><small>'+t.use+'</small><strong></strong>'
+   b.onclick=()=>{
+     if(coop)online.enqueue({command:'research',tech:t.name})
+     else island.research(t.name)
+     update()
+   }
+   $('branches').append(b)
+ }
+ $('ageBadge').onclick=()=>open()
+ $('ageExit').onclick=()=>dialog.close()
+ return {update,open,goal,get active(){return dialog.open}}
+})()

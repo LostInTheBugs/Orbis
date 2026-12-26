@@ -87,6 +87,34 @@ button:disabled{opacity:.55;cursor:default}
 @media(max-width:920px){#maris{top:128px;left:calc(2% + 90px);font-size:12px;padding:5px 9px 8px}}
 @media(max-height:540px){#maris{top:90px;zoom:.78}}
 @media(max-width:530px){#harbour{padding:4px 11px 12px}#plans article{grid-template-columns:46px 1fr;gap:6px}#plans article button{grid-column:2;justify-self:start}#plans canvas{width:44px}}
+
+#ageBadge{position:fixed;left:calc(2% + 194px);top:88px;padding:7px 12px 10px;font-size:13px;background:#d7edaf}
+#ages{width:min(750px,96vw);max-height:92dvh;overflow:auto;background:#fff0c8;color:inherit;padding:15px 20px 20px;border:3px solid #482f29;border-radius:16px;box-shadow:0 6px #75422c}
+#ages::backdrop{background:#12333c94;backdrop-filter:blur(3px)}
+#ages h2{margin:0;font:700 26px Georgia}
+#ages h3{margin:14px 0 7px;font:700 19px Georgia}
+#ages button{padding:7px 9px;border:2px solid #ad7842;background:#ffdb8b}
+#ages button:hover:enabled{background:#ffc04f}
+#ages button:disabled{opacity:1;background:#ede1be;color:#795a42;border-color:#cdb48a}
+#ages small{font-size:13px;font-weight:400;line-height:1.35}
+#ageExit{float:right}
+#branches{margin-top:7px}
+#eras,#blueprints,#branches{display:grid;gap:6px;grid-template-columns:repeat(6,1fr)}
+#eras{margin:14px 0 9px}
+#eras button,#blueprints button,#branches button{flex-direction:column;font-size:14px;gap:4px}
+#eras button{background:#eadab8;padding:8px 2px}
+#ages .owned{background:#d8e6ac;border-color:#829454;color:#384922}
+#eras [aria-pressed=true]{background:#523629;color:#fff4cd;border-color:#523629}
+#blueprints{grid-template-columns:repeat(3,1fr)}
+#blueprints canvas{width:60px;height:60px}
+#blueprints strong,#branches strong{font-size:12px}
+#branches{grid-template-columns:1fr 1fr}
+#branches button{text-align:left;align-items:start;padding:6px 12px;gap:2px}
+#ageStock,#ageGoal{font-size:14px;margin:6px 0;color:#754625}
+#ageGoal{padding:10px 12px;border-radius:7px;background:#f2d89e}
+@media(max-width:920px){#ageBadge{left:2%;top:217px;font-size:12px;padding:5px 9px 8px}}
+@media(max-height:540px){#ageBadge{top:185px;zoom:.78}}
+@media(max-width:560px){#ages{padding:12px}#eras{grid-template-columns:repeat(3,1fr)}#blueprints{grid-template-columns:1fr}#blueprints button{display:grid;text-align:left;grid-template-columns:56px 1fr}#blueprints canvas{grid-row:span 3;width:52px;height:52px}#branches button{padding:6px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
@@ -96,6 +124,13 @@ button:disabled{opacity:.55;cursor:default}
 <button id="terra" class="box" title="Monde et graine" onclick="Worlds.open()">Terra</button><button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <button hidden id="arch" class="box">⚑ Archipel</button>
+<button id="ageBadge" class="box"></button>
+<dialog id="ages" aria-labelledby="ageTitle">
+<button id="ageExit">Fermer</button><h2 id="ageTitle">Aetas · Les âges</h2>
+<div id="ageStock"></div><div id="eras"></div><div id="ageGoal"></div>
+<h3 id="agePlans"></h3><div id="blueprints"></div>
+<h3 id="researchTitle"></h3><small id="affinity"></small><div id="branches"></div>
+</dialog>
 <button id="maris" class="box" title="Constructions et navigation">Maris</button>
 <dialog id="harbour" aria-labelledby="marineTitle">
 <div class="seaRow"><h2 id="marineTitle">Vie maritime</h2><button id="marineClose" aria-label="Fermer">×</button></div>
@@ -128,4 +163,4 @@ button:disabled{opacity:.55;cursor:default}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="game.js"></script></body></html>

@@ -4,6 +4,25 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Aetas 0.11.0
+
+Ouvre **Aetas** pour consulter les six âges. Les deux conditions sont cumulatives. Une baisse de population ne retire jamais un âge acquis. La capacité de chaque maison augmente automatiquement, dans la limite de 360 habitants par île.
+
+| Âge | Habitants | Jour minimum | Places par maison | Nouveaux plans |
+|---|---:|---:|---:|---|
+| Fondation | 8 | 1 | 4 | Maison, champ |
+| Village | 15 | 7 | 6 | Grenier, puits, ferme |
+| Bourg | 30 | 14 | 10 | Forge, marché, école |
+| Cité | 60 | 21 | 16 | Murailles, caserne, bibliothèque |
+| Royaume | 120 | 32 | 28 | Château, ambassade, académie |
+| Empire | 250 | 48 | 36 | Université, aqueduc |
+
+Construis une quatrième maison pour dépasser 12 habitants. À partir du Village, choisis tes recherches avec les points de savoir gagnés chaque jour. Une affinité liée aux cultures, à la carte ou à la spécialité de l’île réduit le coût d’une première découverte. La ferme puis l’irrigation permettent de nourrir une grande population. Les bâtiments civiques sont uniques sur chaque île.
+
+Les enfants peuvent reprendre à 16 ans le métier et une partie de l’expérience d’un parent. L’académie double cet héritage. Belle-Rive gère ses constructions et ses recherches de manière autonome dans l’archipel public. Chaque joueur garde la main sur ses propres décisions.
+
+![Panneau des âges et des recherches](Aetas.png)
+
 ## Maris 0.10.0
 
 Dans **Maris**, consulte les plans et les stocks, puis choisis **Placer**. Les zones vertes indiquent les emplacements possibles. La population et le jour du village doivent tous les deux atteindre le seuil. Chaque plan obtenu reste disponible, même après un décès. Si tu reprends une ancienne partie, le jeu vérifie ces critères au chargement. Les habitations et les champs restent disponibles dès le début.

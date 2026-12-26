@@ -261,3 +261,55 @@ function coastal(o,time,state){
    }
  }
 }
+
+// Silhouettes des bâtiments civiques, partagées avec le catalogue et Nexus.
+function civic({x,y,type}){
+ const i=Aetas.plans.findIndex(p=>p.type===type)
+ const stone='#9c9b95',light='#fff0bb',gold='#ffbb38',blue='#266c80'
+ oval(x,y,15,4,shade)
+ function block(dx,w,h,color){
+   r(x+dx-w,y-h,w*2+1,h+1,dark)
+   r(x+dx-w+1,y-h+1,w*2-1,h-1,color)
+   r(x+dx-w+1,y-h+1,2,h-1,light)
+   r(x+dx+w-3,y-h+1,3,h-1,'#51282f50')
+ }
+ if(i===1){
+   block(0,7,6,stone)
+   oval(x,y-6,7,3,dark);oval(x,y-6,5,2,'#5de3e5')
+   for(const d of [-6,5])r(x+d,y-15,2,10,wood)
+   roof(x,y-15,9,5,true)
+   return
+ }
+ if(i===13){
+   for(const d of [-12,0,12])block(d,3,14,stone)
+   r(x-15,y-17,31,6,dark);r(x-14,y-16,29,4,light);r(x-14,y-16,29,2,'#47c8ce')
+   return
+ }
+ const h=[12,0,11,10,9,12,8,11,15,17,14,16,19][i]
+ block(0,11,h,[6,7,9,3].includes(i)?stone:'#f2ce89')
+ for(const d of [-7,5]){
+   r(x+d,y-h+3,3,4,dark);r(x+d,y-h+3,2,2,gold)
+ }
+ r(x-2,y-7,5,8,dark);r(x-1,y-6,3,6,wood)
+ if(i===6||i===9){
+   for(const d of [-11,11]){
+     block(d,4,h+5,stone)
+     r(x+d-1,y-h-2,2,4,dark)
+     if(i===9)roof(x+d,y-h-5,5,7,true)
+   }
+   for(let d=-14;d<15;d+=4)r(x+d,y-h-(Math.abs(d)>6?7:2),3,3,dark)
+ }else roof(x,y-h,13,7,[5,8,10,11,12].includes(i))
+ if(i===4)for(let d=-12;d<13;d+=4)r(x+d,y-h,4,5,d%8?light:'#d94533')
+ if(i===0||i===2)for(let d=0;d<2;d++){
+   r(x-14+6*d,y-4-d*2,6,5,gold);r(x-12+6*d,y-4-d*2,1,5,wood)
+ }
+ if(i===3){block(8,3,22,stone);r(x-2,y-5,4,5,'#ff6726');r(x-1,y-3,2,3,gold)}
+ if([7,9,10].includes(i)){
+   r(x,y-h-13,1,13,dark);r(x+1,y-h-13,7,4,i===10?blue:'#da4237')
+ }
+ if([5,8,11,12].includes(i)){
+   oval(x,y-h-3,4,4,dark);oval(x,y-h-3,3,3,light)
+   r(x,y-h-5,1,3,blue);r(x,y-h-3,2,1,blue)
+   if(i>=11)for(let d=-9;d<=9;d+=6)r(x+d,y-h+2,2,h-3,light)
+ }
+}

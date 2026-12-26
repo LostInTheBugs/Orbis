@@ -107,7 +107,7 @@ const online = (()=>{
       Harbour.receive(data)
       apply(data)
       Ocean.update(data)
-      if(selected>=7&&Maris.find(S,Maris.plans[selected-7].type))select(0)
+      if(selected>=7&&Maris.find(S,(selected>=10?Aetas.plans[selected-10]:Maris.plans[selected-7]).type))select(0)
     }catch{
       // Une requête perdue a pu être appliquée. Ne jamais la rejouer à l’aveugle.
       if(actions.length||queue.length)toast('Connexion perdue. Vérifie tes dernières actions.')

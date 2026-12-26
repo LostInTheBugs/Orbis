@@ -1,0 +1,40 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+;(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true})
+ try{
+  const p=await b.newPage({viewport:{width:1280,height:900}})
+  p.setDefaultTimeout(5000)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.goto(pathToFileURL(process.cwd()+'/index.html').href)
+  await p.evaluate(()=>{
+    speed(0);initial(createIsland().state);paint()
+    island.act(1,{x:225,y:185})
+    for(let i=0;i<2000;i++)tick(.2)
+    hud()
+  })
+  await p.click('#ageBadge')
+  await p.click('#branches button:first-child')
+  await p.click('#blueprints button:first-child')
+  assert.equal(await p.evaluate(()=>{
+    for(let y=95;y<280;y+=5)for(let x=165;x<470;x+=5){
+      clickMap({x,y})
+      if(!selected){save();return Aetas.has(S,'Grenier')}
+    }
+  }),true)
+  await p.reload()
+  await p.evaluate(()=>speed(0))
+  await p.click('#ageBadge')
+  assert.equal(await p.locator('#branches .owned').count(),1)
+  await p.screenshot({path:'Aetas.png'})
+  await p.setViewportSize({width:360,height:720})
+  for(const button of await p.locator('#eras button').all()){
+    await button.click()
+    assert.ok(await p.evaluate(()=>$('ages').scrollWidth<=$('ages').clientWidth))
+  }
+  assert.deepEqual(errors,[])
+  console.log('Aetas · recherche, construction, reprise et six âges sur mobile OK')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

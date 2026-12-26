@@ -38,7 +38,7 @@ const Harbour=(()=>{
  }
  function update(force=false){
    const m=S.maris
-   $('maris').classList.toggle('on',selected>=7)
+   $('maris').classList.toggle('on',selected>=7&&selected<=9)
    $('maris').title='Constructions maritimes · '+m.plans.length+'/3 plans débloqués'
    if(!dialog.open&&!force)return
    const locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
