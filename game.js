@@ -27,7 +27,7 @@ function resize(){
 }
 function closePanel(){following=false; $("panel").classList.remove("profile");focus=null;refresh=null;$('panel').style.display='none'}
 function panel(title,body){let el=$('panel');el.style.display='block';el.innerHTML='<button class="close" aria-label="Fermer" onclick="closePanel()">×</button><h2>'+title+'</h2>'+body}
-function menu(){closePanel();panel('Orbis · '+$('islandName').textContent,'<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
+function menu(){closePanel();panel('Orbis · '+$('islandName').textContent,'<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, '+(coop?'temps géré par le serveur':'Espace pour la pause')+' et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
 function restart(){if(!coop)Worlds.open()}
 function createWorld(spec){
  const next=createIsland(null,toast,spec)
@@ -157,8 +157,16 @@ function clickMap(p){
  else if(selected>=7)select(0)
  else if(selected>=4)paint()
 }
-function speed(n){if(coop)return online.enqueue({rate:n});displayRate(n)}
-function displayRate(n){rate=n;document.querySelectorAll('.time button').forEach((el,i)=>el.classList.toggle('on',[0,1,2,4][i]===n))}
+function speed(n){if(coop)return toast('Temps géré par le serveur');displayRate(n)}
+function displayRate(n){
+ rate=n
+ if(coop){
+   const clock=document.querySelector('.time')
+   clock.querySelectorAll('button').forEach(b=>{b.disabled=true;b.style.display='none'})
+   $('serverRate').textContent=n?'×'+n:'Pause'
+   return
+ }
+ document.querySelectorAll('.time button').forEach((el,i)=>el.classList.toggle('on',[0,1,2,4][i]===n))}
 document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.dataset.icon=='flag'?38:30)))
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])

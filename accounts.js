@@ -86,7 +86,7 @@ const accounts=(()=>{
     closePanel()
     const readonly=user.role==='visitor'||territory?.writable===false
     if(readonly)select(0)
-    document.querySelectorAll('#bar button:not(:first-child), .time button').forEach(el=>el.disabled=readonly)
+    document.querySelectorAll('#bar button:not(:first-child)').forEach(el=>el.disabled=readonly)
     if(readonly&&!territory)toast('Mode visiteur · Observation uniquement')
   }
   function help(){

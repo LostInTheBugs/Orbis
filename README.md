@@ -109,7 +109,7 @@ Le fichier conserve son nom d’origine pour que les joueurs puissent rouvrir le
 
 ## Coopération sur réseau local
 
-Deux personnes peuvent gérer le même village. Chacune dispose de sa caméra et voit le curseur de l’autre. Les matériaux, le temps, la pause et la construction sont partagés.
+Deux personnes peuvent gérer le même village. Chacune dispose de sa caméra et voit le curseur de l’autre. Les matériaux et les constructions sont partagés. En multijoueur, seul l’administrateur règle la vitesse et la pause dans Nexus, y compris sur les îles personnelles.
 
 ### Sous Windows
 
@@ -171,7 +171,7 @@ Chaque invitation donne un rôle de joueur ou de visiteur et ajoute le nouveau c
 | Rôle | Droits |
 | --- | --- |
 | Visiteur | Observer et suivre les habitants |
-| Joueur | Construire, retirer, modifier la vitesse et la pause |
+| Joueur | Construire, retirer, lancer des recherches |
 | Modérateur | Droits du joueur et gestion des bannissements des joueurs et visiteurs |
 | Administrateur | Droits du modérateur et gestion des rôles, de la liste blanche et des bannissements des comptes de rang inférieur |
 

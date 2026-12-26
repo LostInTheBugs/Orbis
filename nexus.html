@@ -80,7 +80,7 @@ footer{padding:0 0 30px}
 <div id="dashboard" hidden>
 <div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
 <div id="overviewView">
-<section id="fleet" hidden><div class="row"><label>Territoire observé<select id="islandPicker"></select></label><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
+<section><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse du serveur<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
 <div class="grid">
 <section class="island"><canvas id="world" width="640" height="360" aria-label="Vue en direct du village"></canvas>
 <div class="stats">
@@ -316,9 +316,11 @@ function show(data){
     $('islandPicker').value=picked=data.isle
     const here=data.islands.find(t=>t.id===picked)
     $('islandInfo').textContent=data.islands.length+' îles · '+here.name+' · '+here.players+' sur place · '+here.population+' habitants'
-    $('pauseIsland').textContent=data.rate?'Mettre en pause':'Reprendre'
-    $('pauseIsland').onclick=()=>request('setRate',{rate:data.rate?0:1})
   }
+  $('adminRate').value=String(data.rate)
+  $('adminRate').onchange=()=>request('setRate',{rate:Number($('adminRate').value)})
+  $('pauseIsland').textContent=data.rate?'Mettre en pause':'Reprendre'
+  $('pauseIsland').onclick=()=>request('setRate',{rate:data.rate?0:1})
   const first=!S
   const {config,players,day,world,rate,release}=data
   if(first||latestConfig.mode!==config.mode){

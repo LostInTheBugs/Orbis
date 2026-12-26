@@ -43,7 +43,14 @@ test('Un seul achat pour deux demandes, validation et reprise sur disque',async 
   }
   const sync=(actions=[],client='Alice',token=tokens[client])=>post('/sync',{actions},token)
   assert.equal((await sync([],'a','wrong')).status,403)
-  const startState=await (await sync([{rate:0}])).json()
+  for(const rate of [0,2,4]){
+    const denied=await (await sync([{rate}])).json()
+    assert.equal(denied.rate,1)
+    assert.match(denied.error,/Nexus/)
+  }
+  await post('/nexus',{action:'setRate',rate:0},server.nexus.split('#')[1])
+  const startState=await (await sync([{rate:1}])).json()
+  assert.equal(startState.rate,0)
   const attempts=await Promise.all(['Alice','Marc'].map(async id=>(await sync([{tool:1,x:225,y:185}],id)).json()))
   assert.equal(attempts.filter(x=>x.error).length,1)
   const bad=await (await sync([{tool:99,x:0,y:0}])).json()

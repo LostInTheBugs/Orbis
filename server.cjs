@@ -194,9 +194,9 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         const error=action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
         if(error){errors.push(error);continue}
         applied.add(action.command==='research'?'Recherche':'Navigation')
-      }else if ([0,1,2,4].includes(action?.rate)) {
-        target.rate = action.rate
-        applied.add(target.rate?'Vitesse ×'+target.rate:'Pause')
+      }else if (action?.rate!==undefined) {
+        errors.push('Seul l’administrateur peut régler le temps dans Nexus.')
+        continue
       } else {
         const error = island.act(action?.tool,action)
         if (error) {errors.push(error);continue}

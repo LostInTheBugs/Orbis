@@ -58,7 +58,8 @@ test('Administration locale, persistance, archivage et restauration',async t=>{
     assert.ok((await admin('config',{config:{...config,capacity:17}})).error)
     assert.deepEqual((await admin('config',{config})).config,config)
     const id=(await admin('backup')).archives[0]
-    const after=await play('a',[{rate:0},{tool:1,x:225,y:185}])
+    await admin('setRate',{rate:0})
+    const after=await play('a',[{tool:1,x:225,y:185}])
     assert.equal(after.state.wood,base.world.wood-12)
     assert.ok((await play('b')).full)
     assert.ok((await admin('restore',{id})).error)
