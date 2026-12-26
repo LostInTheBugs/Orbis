@@ -14,16 +14,30 @@ Cliquez sur un personnage puis sur Suivre. Pour arrêter le suivi, appuyez sur �
 
 Le fichier conserve son nom d’origine pour que les joueurs puissent rouvrir leur partie locale au même emplacement.
 
-## Vers le multijoueur
+## Coopération sur réseau local
 
-Le prototype actuel fonctionne en solo. L’objectif est que chaque joueur puisse héberger un monde, y inviter des amis et choisir les autres mondes avec lesquels échanger. Le jeu local restera indépendant du réseau.
+Deux personnes peuvent gérer le même village. Chacune dispose de sa caméra et voit le curseur de l’autre. Les matériaux, le temps, la pause et la construction sont partagés.
 
-1. **Isoler la simulation.** Séparer les décisions des habitants, le temps et les ressources du rendu graphique. Vérifier que les mêmes actions avec la même graine produisent le même village.
-2. **Jouer à plusieurs sur un serveur.** Le serveur valide les actions et sauvegarde le monde. Premier test à deux joueurs avec une construction simultanée et une reconnexion.
-3. **Relier deux serveurs volontaires.** Commencer par un échange de marchandises entre deux ports. Une coupure suivie d’une nouvelle tentative ne doit ni doubler la livraison ni faire disparaître la cargaison.
+### Sous Windows
 
-La première piste est une fédération sans blockchain, sans monnaie obligatoire et sans frais de transaction imposés par le jeu. Chaque hébergeur prend en charge ses propres ressources. La reprise d’un monde sur un autre serveur reste à étudier.
+1. Sur le PC qui héberge, lancer **Jouer-ensemble.cmd** avec Node.js 22 ou plus récent. Le lanceur peut aussi utiliser la version de Node fournie avec Codex.
+2. Choisir **1** pour tester avec deux navigateurs sur ce PC, ou sélectionner l’adresse du réseau local commun aux joueurs.
+3. Ouvrir le lien affiché et le transmettre à l’autre joueur. Le bouton **Coop** permet de le copier depuis le jeu.
+4. Garder la fenêtre du serveur ouverte. Utiliser **Ctrl+C** pour arrêter le serveur. Au prochain lancement, le village sera restauré avec un nouveau lien.
+
+### En ligne de commande
+
+Dans le dossier du jeu, exécuter `node launcher.cjs` pour choisir l’interface ou `node server.cjs` pour écouter sur 127.0.0.1:8787. Les variables ORBIS_HOST et ORBIS_PORT permettent de préciser l’adresse et le port de server.cjs.
+
+Le serveur tourne sans dépendance externe. Il conserve un monde dans `.orbis/village.json`, indépendamment des sauvegardes solo. Il enregistre après chaque commande et toutes les cinq secondes. Quand aucun navigateur ne donne signe de vie pendant cinq secondes, la simulation se met en pause.
+
+**Limites de cette version.** Réserver ce serveur HTTP à un réseau privé de confiance. Quiconque possède le lien peut modifier le village, y compris retirer des bâtiments. Éviter la redirection de port sur Internet. Le jeu public reste en solo. Les comptes individuels, la fédération et les échanges entre serveurs restent à développer.
 
 ## Développement
 
-Les sources sont index.html, art.js et game.js. Ouvrir index.html pour essayer les modifications. La commande node build.cjs reconstruit le fichier autonome avec Node.js, sans dépendance. Pour les tests de navigateur, installer Playwright et disposer de Microsoft Edge puis lancer node check.cjs. Le test écrit Apercu.png.
+Le moteur commun se trouve dans `engine.js`. Le rendu et les commandes utilisent `art.js` et `game.js`. Le client coopératif `online.js` envoie ses actions au serveur qui applique les règles et renvoie le nouvel état.
+
+- Ouvrir `index.html` pour tester les sources en solo.
+- Exécuter `node build.cjs` pour régénérer `Belle-Rive.html` après toute modification du client ou du moteur, avant de relancer le serveur.
+- Exécuter `node --test simulation.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
+- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs` puis `node check-coop.cjs` pour tester les deux modes en navigateur.

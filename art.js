@@ -10,12 +10,7 @@ const land=make(640,360), heights=new Int8Array(640*360)
 const elevation=(x,y)=>x>=0&&x<640&&y>=0&&y<360?heights[Math.floor(y)*640+Math.floor(x)]:-100
 function terrain(){
  c=land.getContext('2d')
- for(let y=0;y<360;y+=2)for(let x=0;x<640;x+=2){
- let u=x-320,v=y-179,a=Math.atan2(v*1.8,u)
- let d=132-hypot(u*.54,v)+7*sin(5*a)+5*cos(8*a)+3*sin(13*a)+2*cos(x*.17+y*.13)+sin(y*.43-x*.2)
- d=Math.min(d,hypot((x-452)*.68,y-168)-21+3*sin(x*.21+y*.13))
- for(let i of [0,1,640,641])heights[y*640+x+i]=Math.floor(d)
- }
+ baseTerrain(heights)
  for(let y=0;y<360;y++)for(let x=0;x<640;x++){
  let h=elevation(x,y),above=elevation(x,y-6)
  let k=h < -15?null:h< -10?'#42c9c4':h< -5?'#5adad0':h< -2?'#8ce9d5':h<0?'#d7ffe6':h<2?'#f4cb83':h<10?'#ffe39a':h<12?'#d3ad60':h<14?'#82af45':h<18?'#bbdb59':h<27?'#a6d44e':'#9dcc4d'

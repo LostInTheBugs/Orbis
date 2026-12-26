@@ -1,0 +1,101 @@
+const online = (()=>{
+  const queue=[]
+  let cursors=[]
+  let origins=new Map(), renderStart=0
+  function position(v){
+    const from=origins.get(v.uid)
+    if(!from)return v
+    const t=Math.min(1,(performance.now()-renderStart)/180)
+    return {...v,x:from.x+(v.x-from.x)*t,y:from.y+(v.y-from.y)*t}
+  }
+  const color=id=>['#e74b38','#3288e8','#ab50c9','#f69624','#1aa780'][(id-1)%5]
+  function drawCursors(){
+    for(const {x,y,slot} of cursors){
+      for(let j=0;j<10;j++){
+        r(x,y+j,1+j,1,dark)
+        if(j>2&&j<9)r(x+1,y+j,j-2,1,color(slot))
+      }
+      r(x+4,y+9,3,3,dark)
+      r(x+5,y+8,1,3,color(slot))
+    }
+  }
+  let version=-1, connected=false, badge, client, token, lastLog
+  const help=()=>'<small>Village coopératif · Les constructions, les ressources et la vitesse sont communes. Le serveur sauvegarde la partie et la met en pause quand tout le monde est parti.</small><button onclick="online.invite()">Inviter à jouer</button><button onclick="location.href=\'/\'">Retour en solo</button>'
+  function invite(){
+    if(navigator.clipboard) navigator.clipboard.writeText(location.href).then(()=>toast('Lien copié')).catch(copy)
+    else copy()
+    function copy(){prompt('Copie ce lien pour inviter un proche sur ton réseau.',location.href)}
+  }
+  function enqueue(action){
+    if(!connected)return toast('En attente du serveur…')
+    if(queue.length>=24)return toast('Patiente un instant…')
+    queue.push(action)
+  }
+  function apply({state,players,peers,slot,rate,version:next,error,savingError}){
+    origins=connected?new Map(S.people.map(v=>[v.uid,position(v)])):new Map()
+    renderStart=performance.now()
+    if(state.objects){
+      initial(state)
+      paint()
+    }else{
+      const {ready,...changes}=state
+      Object.assign(S,changes)
+      S.objects.forEach((o,i)=>o.ready=ready[i])
+    }
+    if(focus){
+      const target=focus.type?S.objects.find(o=>o.id===focus.id):S.people.find(p=>p.uid===focus.uid)
+      if(target)focus=target
+      else closePanel()
+    }
+    if(error)toast(error)
+    else if(lastLog && lastLog!==S.logs[0])toast(S.logs[0])
+    lastLog=S.logs[0]
+    version=next
+    connected=true
+    cursors=peers
+    badge.style.borderLeft='9px solid '+color(slot)
+    badge.textContent=savingError?'Échec de sauvegarde':'Coop · '+players+(players>1?' joueurs':' joueur')
+    displayRate(rate)
+    hud()
+  }
+  async function sync(){
+    const actions=queue.splice(0)
+    try{
+      const response=await fetch('/sync',{
+        method:'POST',signal:AbortSignal.timeout(4500),
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+        body:JSON.stringify({client,actions,version,pointer:mouse})
+      })
+      if(response.status===403){
+        connected=false
+        badge.textContent='Invitation expirée'
+        panel('Lien invalide','Demande le lien actuel à la personne qui héberge le village.<button onclick="location.href=\'/\'">Jouer en solo</button>')
+        return
+      }
+      if(!response.ok)throw Error()
+      apply(await response.json())
+    }catch{
+      // Une requête perdue a pu être appliquée. Ne jamais la rejouer à l’aveugle.
+      if(actions.length||queue.length)toast('Connexion perdue. Vérifie tes dernières actions.')
+      connected=false
+      queue.length=0
+      version=-1
+      cursors=[]
+      badge.textContent='Reconnexion…'
+    }
+    setTimeout(sync,connected?180:1200)
+  }
+  function connect(){
+    token=location.hash.slice(1)
+    client=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')
+    badge=document.createElement('button')
+    badge.id='coop'
+    badge.className='box'
+    badge.textContent='Connexion…'
+    badge.onclick=menu
+    document.body.append(badge)
+    window.addEventListener('hashchange',()=>location.reload())
+    sync()
+  }
+  return {connect,enqueue,help,invite,drawCursors,position}
+})()

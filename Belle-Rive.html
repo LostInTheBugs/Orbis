@@ -7,6 +7,9 @@
 @media(max-height:540px){header{top:5px;zoom:.77}footer{bottom:10px;zoom:.74}#panel{top:55px;max-height:65dvh}#hint{bottom:75px}#toast{top:50px}#zoom,#journal{margin:0}}
 #panel.profile{left:18px;transform:none;width:230px}
 @media(max-width:700px){#panel.profile{top:122px;padding:8px 12px 12px;width:210px;font-size:13px}#panel.profile h2{font-size:17px;margin:0}#panel.profile p{margin:0}#panel.profile button{display:inline-block;margin:0 6px}}
+#coop{position:fixed;left:2%;top:85px;font-size:13px;padding:6px 12px 9px;background:#d8f6ac}
+@media(max-width:920px){#coop{top:128px}}
+@media(max-height:540px){#coop{top:91px;zoom:.78}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i>Belle-Rive <span>▾</span></button>
@@ -15,6 +18,156 @@
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <script>
+// La simulation ne dépend ni du navigateur, ni de l’horloge, ni du rendu.
+const names='Lison Marin Rose Hugo Alma Félix Iris Noé Louise Léon Jade Arthur Anna Jules Romy Oscar Nina Paul Mila Tom Alice Lucie Émile Léo Zoé Louis Inès Rémi Jeanne Éloi'.split(' ')
+const labels=['Observer','Maison','Champ','Forêt','Route','Terre','Retirer']
+
+function baseTerrain(heights) {
+ const {hypot,sin,cos}=Math
+ for(let y=0;y<360;y+=2)for(let x=0;x<640;x+=2){
+ let u=x-320,v=y-179,a=Math.atan2(v*1.8,u)
+ let d=132-hypot(u*.54,v)+7*sin(5*a)+5*cos(8*a)+3*sin(13*a)+2*cos(x*.17+y*.13)+sin(y*.43-x*.2)
+ d=Math.min(d,hypot((x-452)*.68,y-168)-21+3*sin(x*.21+y*.13))
+ for(let i of [0,1,640,641])heights[y*640+x+i]=Math.floor(d)
+ }
+}
+function createIsland(saved, notify=()=>{}){
+ const {round,hypot}=Math
+ const heights=new Int8Array(640*360)
+ const elevation=(x,y)=>x>=0&&x<640&&y>=0&&y<360?heights[Math.floor(y)*640+Math.floor(x)]:-100
+
+ let S
+ function terrain(){baseTerrain(heights)}
+ function raise(p){
+ for(let y=p.y-18;y<=p.y+18;y++)for(let x=p.x-18;x<=p.x+18;x++){
+ const h=18-round(hypot(x-p.x,y-p.y))
+ if(h>=0)heights[y*640+x]=Math.max(elevation(x,y),2*h)
+ }}
+ function random(){
+ S.seed=(Math.imul(S.seed,1664525)+1013904223)>>>0
+ return S.seed/4294967296
+ }
+ const rnd=n=>Math.floor(random()*n)
+ const distance=(a,b)=>hypot(a.x-b.x,a.y-b.y)
+function add(type,x,y,t=0){let obj={type,x,y,t,id:++S.uid,born:S.time,ready:0};S.objects.push(obj);return obj}
+function person(x,y,kid=false){
+ let id=S.people.length
+ S.people.push({x,y,id,uid:++S.personId,name:(names.find(n=>!S.people.some(v=>v.name===n))||names[id%names.length])+(id>=names.length?' '+(1+Math.floor(id/names.length)):''),age:kid?0:18+rnd(28),task:'Explore le village',wait:id*.24,path:[],home:houses()[Math.floor(id/4)]?.id})
+}
+const ofType=k=>S.objects.filter(o=>o.type===k),houses=()=>ofType('Maison'),day=()=>1+Math.floor(S.time/50)
+function initial(){
+ terrain();S={personId:0,seed:41,time:0,uid:0,food:36,wood:28,mood:88,people:[],objects:[],roads:[],fill:[],logs:['Jour 1 · Huit habitants ont fondé Belle-Rive.'],level:0}
+ for(let [x,y,t] of [[256,160,0],[334,137,1],[371,214,0]])add('Maison',x,y,t)
+ add('Moulin',405,131);add('Champ',405,164);add('Champ',417,196);add('Champ',371,169)
+ for(let [x,y,u,v] of [[181,190,258,179],[255,161,258,179],[258,179,308,186],[308,186,333,150],[333,150,334,137],[333,150,405,135],[308,186,375,185],[375,185,417,203],[375,185,367,227],[367,227,371,214],[367,227,292,246],[292,246,252,226],[252,226,258,179],[417,203,467,232]])road(x,y,u,v)
+ for(let i=0;i<470;i++){
+ let x=109+rnd(423),y=64+rnd(230)
+ if(elevation(x,y)<24||hypot((x-322)*.61,y-180)<79||S.objects.some(o=>distance(o,{x,y})<(o.type=='Forêt'?14:34))||S.roads.some(p=>distance(p,{x,y})<15))continue
+ add(rnd(10)?'Forêt':'Rocher',x,y,[0,0,1,1,2,3][rnd(6)])
+ }
+ for(let [x,y,t] of [[222,154,3],[283,149,0],[309,123,1],[344,217,3],[235,214,1],[282,239,3],[387,238,0],[196,180,0],[464,223,1]])add('Forêt',x,y,t)
+ for(let [x,y] of [[271,182],[311,195],[326,156],[353,186],[401,205],[237,186],[346,231],[286,219]])person(x,y)
+}
+function road(x,y,u,v){let n=Math.ceil(hypot(x-u,y-v)/3)||1;for(let i=0;i<=n;i++)S.roads.push({x:round(x+(u-x)*i/n),y:round(y+(v-y)*i/n)})}
+
+ function record(msg){S.logs.unshift('Jour '+day()+' · '+msg);S.logs.length=Math.min(35,S.logs.length);notify(msg)}
+
+ function choose(arr){return arr[Math.floor(random()*arr.length)]}
+function route(a,b){
+ let path=[],p={x:a.x,y:a.y}
+ for(let i=1;i<=30;i++)if(elevation(p.x+(b.x-p.x)*i/30,p.y+(b.y-p.y)*i/30)<2){
+ let index=o=>round(o.y/4)*160+round(o.x/4),start=index(a),end=index(b),q=[start],prev=new Map([[start,null]])
+ for(let j=0;j<q.length&&!prev.has(end);j++)for(let k of [q[j]-160,q[j]+160,q[j]-1,q[j]+1]){
+ if(!prev.has(k)&&elevation(k%160*4,Math.floor(k/160)*4)>=2){prev.set(k,q[j]);q.push(k)}
+ }
+ if(!prev.has(end))return []
+ for(let k=end;k!=start;k=prev.get(k))path.unshift({x:k%160*4,y:Math.floor(k/160)*4})
+ break}
+ path.push({x:b.x,y:b.y});return path
+}
+function work(p){
+ let ready=S.objects.filter(o=>o.ready<=S.time&&!S.people.some(v=>v.target===o.id)),f=ready.filter(o=>o.type=='Champ'),trees=ready.filter(o=>o.type=='Forêt')
+ let o=p.age<16?null:(p.id%2===0||S.food<18?choose(f):null)||choose(trees)||choose(f)
+ if(random()<.24)o=null
+ let dest=o||choose(S.roads)||choose(houses())
+ p.path=route(p,dest)
+ p.target=p.path.length?o?.id:null
+ p.task=o?.type=='Champ'?'Va récolter du blé':o?'Va ramasser du bois':p.age<16?'Joue dehors':'Se promène'
+}
+function tick(dt){
+ let old=day();S.time+=dt
+ if(day()!=old){
+ S.food-=S.people.length
+ S.mood=Math.max(0,Math.min(100,S.mood+(S.food<0?-18:S.food<10?-3:3)))
+ if(S.food<0){S.food=0;record('Les réserves sont vides. Plante un champ !')}
+ for(let p of S.people){p.age+=1;if(p.age===16)record(p.name+' commence à travailler.')}
+ let elder=S.people.find(p=>p.age>=80)
+ if(elder&&S.people.length>4){
+ S.people.splice(elder.id,1)
+
+ S.people.forEach((v,i)=>{v.id=i;v.home=houses()[Math.floor(i/4)].id})
+ record( elder.name+' nous a quittés à '+elder.age+' ans.')
+ }
+ if(S.mood>=70&&S.food>=12&&S.people.length<houses().length*4){
+ let h=houses()[Math.floor(S.people.length/4)]
+ person(h.x,h.y+4,true);S.food-=4;record('Bienvenue à '+S.people.at(-1).name+' ! Une naissance au village.')
+ }
+ if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
+
+ }
+ for(let p of S.people){
+ p.wait-=dt;if(p.wait>0)continue
+ if(p.path.length){
+ let b=p.path[0],d=distance(p,b),step=dt*(S.roads.some(a=>distance(a,p)<6)?18:11)
+ if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=2;p.task=p.target?'Travaille sur place':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
+ }else{
+ let o=S.objects.find(a=>a.id===p.target)
+ if(o){if(o.type=='Champ'){S.food+=3;o.ready=S.time+16}else{S.wood+=2;o.ready=S.time+42;if(o.t==3)S.food+=2}
+ p.target=null;p.task='Rentre à la maison';let h=S.objects.find(a=>a.id===p.home)||houses()[0];p.path=route(p,{x:h.x,y:h.y+2})}
+ else work(p)
+ }
+ }}
+
+ function hit(p){return S.objects.slice().sort((a,b)=>b.y-a.y).find(o=>Math.abs(p.x-o.x)<(o.type=='Champ'?21:15)&&p.y>=o.y- (o.type=='Moulin'?42:o.type=='Rocher'?10:27)&&p.y<=o.y+3)}
+
+ function act(selected,p){
+ if(!Number.isInteger(selected)||selected<1||selected>6||!Number.isInteger(p?.x)||!Number.isInteger(p?.y))return 'Action invalide.'
+ let {x,y}=p;if(x<0||x>=640||y<0||y>=360)return 'Hors de la carte.';let h=elevation(x,y),k=labels[selected]
+ if(selected===5){
+ if(x<19||x>620||y<19||y>340||h< -10||h>12)return ('Choisis le bord de l’eau.')
+ S.fill.push({x,y});raise(p);return}
+ if(selected===6){
+ let o=hit(p)
+ if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
+ if(o.type=='Moulin')return ('Le moulin est protégé.')
+ if(o.type=='Maison'&&houses().length*4-4<S.people.length)return ('Ces habitants ont besoin de leur maison.')
+ S.objects=S.objects.filter(a=>a!==o)
+ if(o.type=='Maison'){S.wood+=6;S.people.forEach((v,i)=>v.home=houses()[Math.floor(i/4)].id)}
+ if(o.type=='Champ')S.wood+=3
+ return}
+ if(h<14)return ('Choisis une zone herbeuse.')
+ if(selected===4){if(S.roads.every(a=>distance(a,p)>2)){S.roads.push({x,y});}return}
+ if(S.objects.some(a=>Math.abs(a.x-x)<(selected==3?8:18)+(a.type=='Forêt'?9:17)&&Math.abs(a.y-y)<(selected==3?13:24)))return ('Il manque de la place ici.')
+ let cost=[0,12,6,0][selected]
+ if(S.wood<cost)return ('Il manque du bois.')
+ S.wood-=cost;let obj=add(k,x,y,selected==3?choose([0,1,3]):0)
+ if(selected==3)obj.ready=S.time+142
+ else record(k+' · Construction terminée !')
+}
+
+ if(saved){
+ S=saved
+ S.seed??=41
+ S.personId??=0
+ for(const p of S.people)p.uid??=++S.personId
+ terrain()
+ S.fill.forEach(raise)
+ }else initial()
+ return {state:S,tick,act,day,hit,houses}
+}
+if(typeof module!=='undefined')module.exports={createIsland}
+
+</script><script>
 const $=id=>document.getElementById(id), make=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h})
 let c,seed=5
 function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -27,12 +180,7 @@ const land=make(640,360), heights=new Int8Array(640*360)
 const elevation=(x,y)=>x>=0&&x<640&&y>=0&&y<360?heights[Math.floor(y)*640+Math.floor(x)]:-100
 function terrain(){
  c=land.getContext('2d')
- for(let y=0;y<360;y+=2)for(let x=0;x<640;x+=2){
- let u=x-320,v=y-179,a=Math.atan2(v*1.8,u)
- let d=132-hypot(u*.54,v)+7*sin(5*a)+5*cos(8*a)+3*sin(13*a)+2*cos(x*.17+y*.13)+sin(y*.43-x*.2)
- d=Math.min(d,hypot((x-452)*.68,y-168)-21+3*sin(x*.21+y*.13))
- for(let i of [0,1,640,641])heights[y*640+x+i]=Math.floor(d)
- }
+ baseTerrain(heights)
  for(let y=0;y<360;y++)for(let x=0;x<640;x++){
  let h=elevation(x,y),above=elevation(x,y-6)
  let k=h < -15?null:h< -10?'#42c9c4':h< -5?'#5adad0':h< -2?'#8ce9d5':h<0?'#d7ffe6':h<2?'#f4cb83':h<10?'#ffe39a':h<12?'#d3ad60':h<14?'#82af45':h<18?'#bbdb59':h<27?'#a6d44e':'#9dcc4d'
@@ -135,32 +283,124 @@ function icon(name,size=32){
 
 
 </script><script>
+const online = (()=>{
+  const queue=[]
+  let cursors=[]
+  let origins=new Map(), renderStart=0
+  function position(v){
+    const from=origins.get(v.uid)
+    if(!from)return v
+    const t=Math.min(1,(performance.now()-renderStart)/180)
+    return {...v,x:from.x+(v.x-from.x)*t,y:from.y+(v.y-from.y)*t}
+  }
+  const color=id=>['#e74b38','#3288e8','#ab50c9','#f69624','#1aa780'][(id-1)%5]
+  function drawCursors(){
+    for(const {x,y,slot} of cursors){
+      for(let j=0;j<10;j++){
+        r(x,y+j,1+j,1,dark)
+        if(j>2&&j<9)r(x+1,y+j,j-2,1,color(slot))
+      }
+      r(x+4,y+9,3,3,dark)
+      r(x+5,y+8,1,3,color(slot))
+    }
+  }
+  let version=-1, connected=false, badge, client, token, lastLog
+  const help=()=>'<small>Village coopératif · Les constructions, les ressources et la vitesse sont communes. Le serveur sauvegarde la partie et la met en pause quand tout le monde est parti.</small><button onclick="online.invite()">Inviter à jouer</button><button onclick="location.href=\'/\'">Retour en solo</button>'
+  function invite(){
+    if(navigator.clipboard) navigator.clipboard.writeText(location.href).then(()=>toast('Lien copié')).catch(copy)
+    else copy()
+    function copy(){prompt('Copie ce lien pour inviter un proche sur ton réseau.',location.href)}
+  }
+  function enqueue(action){
+    if(!connected)return toast('En attente du serveur…')
+    if(queue.length>=24)return toast('Patiente un instant…')
+    queue.push(action)
+  }
+  function apply({state,players,peers,slot,rate,version:next,error,savingError}){
+    origins=connected?new Map(S.people.map(v=>[v.uid,position(v)])):new Map()
+    renderStart=performance.now()
+    if(state.objects){
+      initial(state)
+      paint()
+    }else{
+      const {ready,...changes}=state
+      Object.assign(S,changes)
+      S.objects.forEach((o,i)=>o.ready=ready[i])
+    }
+    if(focus){
+      const target=focus.type?S.objects.find(o=>o.id===focus.id):S.people.find(p=>p.uid===focus.uid)
+      if(target)focus=target
+      else closePanel()
+    }
+    if(error)toast(error)
+    else if(lastLog && lastLog!==S.logs[0])toast(S.logs[0])
+    lastLog=S.logs[0]
+    version=next
+    connected=true
+    cursors=peers
+    badge.style.borderLeft='9px solid '+color(slot)
+    badge.textContent=savingError?'Échec de sauvegarde':'Coop · '+players+(players>1?' joueurs':' joueur')
+    displayRate(rate)
+    hud()
+  }
+  async function sync(){
+    const actions=queue.splice(0)
+    try{
+      const response=await fetch('/sync',{
+        method:'POST',signal:AbortSignal.timeout(4500),
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+        body:JSON.stringify({client,actions,version,pointer:mouse})
+      })
+      if(response.status===403){
+        connected=false
+        badge.textContent='Invitation expirée'
+        panel('Lien invalide','Demande le lien actuel à la personne qui héberge le village.<button onclick="location.href=\'/\'">Jouer en solo</button>')
+        return
+      }
+      if(!response.ok)throw Error()
+      apply(await response.json())
+    }catch{
+      // Une requête perdue a pu être appliquée. Ne jamais la rejouer à l’aveugle.
+      if(actions.length||queue.length)toast('Connexion perdue. Vérifie tes dernières actions.')
+      connected=false
+      queue.length=0
+      version=-1
+      cursors=[]
+      badge.textContent='Reconnexion…'
+    }
+    setTimeout(sync,connected?180:1200)
+  }
+  function connect(){
+    token=location.hash.slice(1)
+    client=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('')
+    badge=document.createElement('button')
+    badge.id='coop'
+    badge.className='box'
+    badge.textContent='Connexion…'
+    badge.onclick=menu
+    document.body.append(badge)
+    window.addEventListener('hashchange',()=>location.reload())
+    sync()
+  }
+  return {connect,enqueue,help,invite,drawCursors,position}
+})()
+
+</script><script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360), key='bellerive1'
-const names='Lison Marin Rose Hugo Alma Félix Iris Noé Louise Léon Jade Arthur Anna Jules Romy Oscar Nina Paul Mila Tom Alice Lucie Émile Léo Zoé Louis Inès Rémi Jeanne Éloi'.split(' ')
-const labels=['Observer','Maison','Champ','Forêt','Route','Terre','Retirer']
 const tips=['Clique sur un habitant ou un bâtiment pour découvrir son histoire.','Maison · 12 bois · 4 places. Choisis une clairière.','Champ · 6 bois · Produit des vivres.','Plante un arbre sur l’herbe. Il grandira en deux jours.','Clique ou fais glisser sur l’herbe. Les habitants y marchent plus vite.','Clique sur le rivage pour agrandir l’île.','Retire un arbre, un chemin ou un bâtiment. Un bâtiment rend la moitié du bois.']
 let following=false,rate=1,selected=0,focus=null,camX=320,camY=180,z=1,scale,mouse,down,moved,timer,refresh,water=0
+let S,island
 const distance=(a,b)=>hypot(a.x-b.x,a.y-b.y)
-function add(type,x,y,t=0){let obj={type,x,y,t,id:++S.uid,born:S.time,ready:0};S.objects.push(obj);return obj}
-function person(x,y,kid=false){
- let id=S.people.length
- S.people.push({x,y,id,name:(names.find(n=>!S.people.some(v=>v.name===n))||names[id%names.length])+(id>=names.length?' '+(1+Math.floor(id/names.length)):''),age:kid?0:18+rnd(28),task:'Explore le village',wait:id*.24,path:[],home:houses()[Math.floor(id/4)]?.id})
+const coop=location.pathname==='/coop' && location.protocol.startsWith('http')
+function initial(saved){
+ island=createIsland(saved,toast)
+ S=island.state
 }
-const ofType=k=>S.objects.filter(o=>o.type===k),houses=()=>ofType('Maison'),day=()=>1+Math.floor(S.time/50)
-function initial(){
- terrain();seed=41;S={time:0,uid:0,food:36,wood:28,mood:88,people:[],objects:[],roads:[],fill:[],logs:['Jour 1 · Huit habitants ont fondé Belle-Rive.'],level:0}
- for(let [x,y,t] of [[256,160,0],[334,137,1],[371,214,0]])add('Maison',x,y,t)
- add('Moulin',405,131);add('Champ',405,164);add('Champ',417,196);add('Champ',371,169)
- for(let [x,y,u,v] of [[181,190,258,179],[255,161,258,179],[258,179,308,186],[308,186,333,150],[333,150,334,137],[333,150,405,135],[308,186,375,185],[375,185,417,203],[375,185,367,227],[367,227,371,214],[367,227,292,246],[292,246,252,226],[252,226,258,179],[417,203,467,232]])road(x,y,u,v)
- for(let i=0;i<470;i++){
- let x=109+rnd(423),y=64+rnd(230)
- if(elevation(x,y)<24||hypot((x-322)*.61,y-180)<79||S.objects.some(o=>distance(o,{x,y})<(o.type=='Forêt'?14:34))||S.roads.some(p=>distance(p,{x,y})<15))continue
- add(rnd(10)?'Forêt':'Rocher',x,y,[0,0,1,1,2,3][rnd(6)])
- }
- for(let [x,y,t] of [[222,154,3],[283,149,0],[309,123,1],[344,217,3],[235,214,1],[282,239,3],[387,238,0],[196,180,0],[464,223,1]])add('Forêt',x,y,t)
- for(let [x,y] of [[271,182],[311,195],[326,156],[353,186],[401,205],[237,186],[346,231],[286,219]])person(x,y)
+const day=()=>island.day(),houses=()=>island.houses(),hit=p=>island.hit(p)
+function tick(dt){
+ island.tick(dt)
+ if(focus&&!focus.type&&!S.people.includes(focus))closePanel()
 }
-function road(x,y,u,v){let n=Math.ceil(hypot(x-u,y-v)/3)||1;for(let i=0;i<=n;i++)S.roads.push({x:round(x+(u-x)*i/n),y:round(y+(v-y)*i/n)})}
 function paint(){
  terrain();c=land.getContext('2d')
  for(let p of S.fill){
@@ -172,63 +412,7 @@ function paint(){
  for(let {x,y} of S.roads)r(x+rnd(7)-3,y+rnd(6)-3,2,1,rnd(2)?'#ffe6a1':'#e5b467')
 }
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',3200)}
-function record(msg){S.logs.unshift('Jour '+day()+' · '+msg);S.logs.length=Math.min(35,S.logs.length);toast(msg)}
-function save(show=false){try{localStorage.setItem(key,JSON.stringify(S));if(show)toast('Partie sauvegardée')}catch{toast('Sauvegarde locale indisponible')}}
-function choose(arr){return arr[Math.floor(Math.random()*arr.length)]}
-function route(a,b){
- let path=[],p={x:a.x,y:a.y}
- for(let i=1;i<=30;i++)if(elevation(p.x+(b.x-p.x)*i/30,p.y+(b.y-p.y)*i/30)<2){
- let index=o=>round(o.y/4)*160+round(o.x/4),start=index(a),end=index(b),q=[start],prev=new Map([[start,null]])
- for(let j=0;j<q.length&&!prev.has(end);j++)for(let k of [q[j]-160,q[j]+160,q[j]-1,q[j]+1]){
- if(!prev.has(k)&&elevation(k%160*4,Math.floor(k/160)*4)>=2){prev.set(k,q[j]);q.push(k)}
- }
- if(!prev.has(end))return []
- for(let k=end;k!=start;k=prev.get(k))path.unshift({x:k%160*4,y:Math.floor(k/160)*4})
- break}
- path.push({x:b.x,y:b.y});return path
-}
-function work(p){
- let ready=S.objects.filter(o=>o.ready<=S.time&&!S.people.some(v=>v.target===o.id)),f=ready.filter(o=>o.type=='Champ'),trees=ready.filter(o=>o.type=='Forêt')
- let o=p.age<16?null:(p.id%2===0||S.food<18?choose(f):null)||choose(trees)||choose(f)
- if(Math.random()<.24)o=null
- let dest=o||choose(S.roads)||choose(houses())
- p.path=route(p,dest)
- p.target=p.path.length?o?.id:null
- p.task=o?.type=='Champ'?'Va récolter du blé':o?'Va ramasser du bois':p.age<16?'Joue dehors':'Se promène'
-}
-function tick(dt){
- let old=day();S.time+=dt
- if(day()!=old){
- S.food-=S.people.length
- S.mood=Math.max(0,Math.min(100,S.mood+(S.food<0?-18:S.food<10?-3:3)))
- if(S.food<0){S.food=0;record('Les réserves sont vides. Plante un champ !')}
- for(let p of S.people){p.age+=1;if(p.age===16)record(p.name+' commence à travailler.')}
- let elder=S.people.find(p=>p.age>=80)
- if(elder&&S.people.length>4){
- S.people.splice(elder.id,1)
- if(focus===elder)closePanel()
- S.people.forEach((v,i)=>{v.id=i;v.home=houses()[Math.floor(i/4)].id})
- record( elder.name+' nous a quittés à '+elder.age+' ans.')
- }
- if(S.mood>=70&&S.food>=12&&S.people.length<houses().length*4){
- let h=houses()[Math.floor(S.people.length/4)]
- person(h.x,h.y+4,true);S.food-=4;record('Bienvenue à '+S.people.at(-1).name+' ! Une naissance au village.')
- }
- if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
- save()
- }
- for(let p of S.people){
- p.wait-=dt;if(p.wait>0)continue
- if(p.path.length){
- let b=p.path[0],d=distance(p,b),step=dt*(S.roads.some(a=>distance(a,p)<6)?18:11)
- if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=2;p.task=p.target?'Travaille sur place':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
- }else{
- let o=S.objects.find(a=>a.id===p.target)
- if(o){if(o.type=='Champ'){S.food+=3;o.ready=S.time+16}else{S.wood+=2;o.ready=S.time+42;if(o.t==3)S.food+=2}
- p.target=null;p.task='Rentre à la maison';let h=S.objects.find(a=>a.id===p.home)||houses()[0];p.path=route(p,{x:h.x,y:h.y+2})}
- else work(p)
- }
- }}
+function save(show=false){if(coop)return;try{localStorage.setItem(key,JSON.stringify(S));if(show)toast('Partie sauvegardée')}catch{toast('Sauvegarde locale indisponible')}}
 function center(){following=false;camX=320;camY=180;z=1;resize()}
 function zoom(f){z=Math.max(.65,Math.min(3,z*f));resize()}
 function resize(){
@@ -239,7 +423,8 @@ function resize(){
  view.width=Math.ceil(innerWidth/scale);view.height=Math.ceil(innerHeight/scale)
 }
 function draw(){
- if(following&&focus){camX=focus.x;camY=focus.y-6}
+ const marker=coop&&focus&&!focus.type?online.position(focus):focus
+ if(following&&marker){camX=marker.x;camY=marker.y-6}
  let X=round(view.width/2-camX),Y=round(view.height/2-camY),time=S.time
  c=view.getContext('2d');c.setTransform(1,0,0,1,X,Y)
  r(-X,-Y,view.width,view.height,'#32b6be')
@@ -260,7 +445,8 @@ function draw(){
  r(x,y-5,21,2,wood);r(x,y-3,21,1,dark)
  for(let j=0;j<=20;j+=10){r(x+j,y-7,3,8,wood);r(x+j,y-7,3,2,'#ffd484')}
  }
- let items=[...S.objects,...S.people].sort((a,b)=>a.y-b.y)
+ const visiblePeople=coop?S.people.map(online.position):S.people
+ let items=[...S.objects,...visiblePeople].sort((a,b)=>a.y-b.y)
  for(let o of items){
  let {x,y,type,t}=o
  if(type=='Maison'){house(x,y,t);for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
@@ -275,51 +461,35 @@ function draw(){
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
  }
  if(mouse&&!down&&selected){let {x,y}=mouse;oval(x,y,selected===5?18:10,6,'#fff9ce88');r(x-4,y,9,1,dark);r(x,y-4,1,9,dark)}
- if(focus){let {x,y}=focus;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
+ if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
+ if(coop)online.drawCursors()
  screenCtx.imageSmoothingEnabled=false;screenCtx.drawImage(view,0,0,world.width,world.height)
 }
 function closePanel(){following=false; $("panel").classList.remove("profile");focus=null;refresh=null;$('panel').style.display='none'}
 function panel(title,body){let el=$('panel');el.style.display='block';el.innerHTML='<button class="close" aria-label="Fermer" onclick="closePanel()">×</button><h2>'+title+'</h2>'+body}
-function menu(){closePanel();panel('Orbis · Belle-Rive','<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 3 vivres par récolte.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p><small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button>')}
-function restart(){if(confirm('Remplacer la partie actuelle et repartir au jour 1 ?')){initial();paint();center();select(0);speed(1);save()}}
+function menu(){closePanel();panel('Orbis · Belle-Rive','<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 3 vivres par récolte.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button>'))}
+function restart(){if(coop)return;if(confirm('Remplacer la partie actuelle et repartir au jour 1 ?')){initial();paint();center();select(0);speed(1);save()}}
 function goal(){return S.level<3?'Objectif · '+[12,20,30][S.level]+' habitants (+15 bois)':'Village prospère · Continue librement !'}
 function logbook(){closePanel();panel('Journal du village','<b>'+goal()+'</b><hr>'+S.logs.map(m=>'<p>'+m+'</p>').join(''))}
 function inspect(p){
  closePanel()
- let v=S.people.find(o=>distance(p,{x:o.x,y:o.y-7})<10)
- if(v){focus=v;$("panel").classList.add("profile");panel(v.name+' · '+v.age+' ans','<p id="job">'+v.task+'</p><b>'+(v.age<16?'Enfant':'Adulte')+'</b><button onclick="locate('+v.id+')">Suivre</button>');refresh=()=>{$("job").textContent=v.task;$("panel").querySelector("h2").textContent=v.name+" · "+v.age+" ans";$("panel").querySelector("b").textContent=v.age<16?"Enfant":"Adulte"};return}
+ let v=S.people.find(o=>{const pos=coop?online.position(o):o;return distance(p,{x:pos.x,y:pos.y-7})<10})
+ if(v){focus=v;$("panel").classList.add("profile");panel(v.name+' · '+v.age+' ans','<p id="job">'+v.task+'</p><b>'+(v.age<16?'Enfant':'Adulte')+'</b><button onclick="locate('+v.id+')">Suivre</button>');refresh=()=>{v=focus;$("job").textContent=v.task;$("panel").querySelector("h2").textContent=v.name+" · "+v.age+" ans";$("panel").querySelector("b").textContent=v.age<16?"Enfant":"Adulte"};return}
  let o=hit(p)
  if(!o){toast('Clique sur un habitant ou un bâtiment.');return}
  focus=o;panel(o.type,{'Maison':'Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Les villageois récoltent 3 vivres ici. Le blé repousse en 16 secondes.',Moulin:'Le moulin de Belle-Rive transforme le blé récolté en farine.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Un affleurement de granit.'}[o.type])
 }
 function locate(id){following=!following;if(following){z=2;resize()}$("panel").lastChild.textContent=following?"Arrêter le suivi":"Suivre"}
-function hit(p){return S.objects.slice().sort((a,b)=>b.y-a.y).find(o=>Math.abs(p.x-o.x)<(o.type=='Champ'?21:15)&&p.y>=o.y- (o.type=='Moulin'?42:o.type=='Rocher'?10:27)&&p.y<=o.y+3)}
 function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=tips[i];$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(!selected)return inspect(p)
- let {x,y}=p,h=elevation(x,y),k=labels[selected]
- if(selected===5){
- if(x<19||x>620||y<19||y>340||h< -10||h>12)return toast('Choisis le bord de l’eau.')
- S.fill.push(p);paint();return}
- if(selected===6){
- let o=hit(p)
- if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);paint();return}
- if(o.type=='Moulin')return toast('Le moulin est protégé.')
- if(o.type=='Maison'&&houses().length*4-4<S.people.length)return toast('Ces habitants ont besoin de leur maison.')
- S.objects=S.objects.filter(a=>a!==o)
- if(o.type=='Maison'){S.wood+=6;S.people.forEach((v,i)=>v.home=houses()[Math.floor(i/4)].id)}
- if(o.type=='Champ')S.wood+=3
- return}
- if(h<14)return toast('Choisis une zone herbeuse.')
- if(selected===4){if(S.roads.every(a=>distance(a,p)>2)){road(x,y,x,y);paint()}return}
- if(S.objects.some(a=>Math.abs(a.x-x)<(selected==3?8:18)+(a.type=='Forêt'?9:17)&&Math.abs(a.y-y)<(selected==3?13:24)))return toast('Il manque de la place ici.')
- let cost=[0,12,6,0][selected]
- if(S.wood<cost)return toast('Il manque du bois.')
- S.wood-=cost;let obj=add(k,x,y,selected==3?choose([0,1,3]):0)
- if(selected==3)obj.ready=S.time+142
- else record(k+' · Construction terminée !')
+ if(coop)return online.enqueue({tool:selected,x:p.x,y:p.y})
+ const error=island.act(selected,p)
+ if(error)toast(error)
+ else if(selected>=4)paint()
 }
-function speed(n){rate=n;document.querySelectorAll('.time button').forEach((el,i)=>el.classList.toggle('on',[0,1,2,4][i]===n))}
+function speed(n){if(coop)return online.enqueue({rate:n});displayRate(n)}
+function displayRate(n){rate=n;document.querySelectorAll('.time button').forEach((el,i)=>el.classList.toggle('on',[0,1,2,4][i]===n))}
 document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.dataset.icon=='flag'?38:30)))
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
@@ -329,18 +499,20 @@ function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:r
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}
 world.onpointermove=e=>{mouse=point(e);if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];if(hypot(dx,dy)>5)moved=true;if(moved&&selected===4){if(elevation(mouse.x,mouse.y)>=14)clickMap(mouse);return}if(moved){if(following)closePanel();camX=Math.max(0,Math.min(640,down[2]-dx/scale));camY=Math.max(0,Math.min(360,down[3]-dy/scale))}}
 world.onpointerup=e=>{if(down&&!moved){clickMap(point(e));hud()}down=null}
+world.onpointerleave=()=>mouse=null
 world.onpointercancel=()=>down=null
 world.oncontextmenu=e=>{e.preventDefault();select(0)}
 world.onwheel=e=>{let p=point(e);zoom(e.deltaY>0?.9:1.1);let q=point(e);camX+=p.x-q.x;camY+=p.y-q.y}
 window.onkeydown=e=>{if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
-try{S=JSON.parse(localStorage.getItem(key))}catch{}
-if(!S)initial()
-paint();resize();select(0);speed(1);hud()
+if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
+initial(S)
+paint();resize();select(0);displayRate(1);hud()
+if(coop)online.connect()
 window.onpagehide=()=>save()
 setInterval(hud,400);setInterval(()=>save(),10000)
 let last=performance.now()
-function frame(now){let dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;water+=dt;if(rate)tick(dt*rate);draw();requestAnimationFrame(frame)}
+function frame(now){let dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;water+=dt;if(!coop&&rate)tick(dt*rate);draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 
 
