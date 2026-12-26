@@ -102,6 +102,8 @@ test('Migration 0.3 · conserver le village et les réglages, démarrer en priv�
   const {createIsland}=require('./engine.js')
   const island=createIsland()
   island.tick(.05)
+  delete island.state.terra
+  delete island.state.stone
   const oldConfig={name:'Les îles',capacity:8,persistent:false,interval:30}
   fs.writeFileSync(path.join(dir,'nexus.json'),JSON.stringify(oldConfig))
   fs.writeFileSync(path.join(dir,'village.json'),JSON.stringify({world:island.state,format:1,rate:2}))
@@ -113,7 +115,7 @@ test('Migration 0.3 · conserver le village et les réglages, démarrer en priv�
       body:JSON.stringify({action:'status'})})
     const data=await response.json()
     assert.deepEqual(data.config,{...oldConfig,mode:'private'})
-    assert.equal(data.release.protocol,2)
+    assert.equal(data.release.protocol,3)
     assert.equal(data.rate,2)
     assert.deepEqual(data.world,JSON.parse(JSON.stringify(island.state)))
     assert.equal(data.access.users.length,0)

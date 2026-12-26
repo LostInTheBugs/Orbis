@@ -14,10 +14,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const store=storage(folder)
   const {saved}=store
   let config=store.config
-  let island=createIsland(saved?.world)
+  let island=createIsland(saved?.world,undefined,saved?undefined:{layout:'island',seed:require('./terra.js').randomSeed()})
   const adminKey=randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
-    .replace(/<script src="(engine|art|render|members).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const access = require('./access.cjs').access(folder,()=>config.mode,id=>clients.delete(id))
   const clients = new Map()
@@ -30,7 +30,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const atlas=require('./publisher.cjs').publisher(folder,metadata)
   let rate = saved?.rate ?? 1
   let revision = 0
-  let dirty = false
+  let dirty = !saved
   let savingError = false
 
   function snapshot(world=island.state,speed=rate){
@@ -78,6 +78,19 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         store.archive(snapshot(),'manuel')
         access.log('Nexus','Archive manuelle créée')
         break
+      case 'generate': {
+        if(clients.size)return {error:'Déconnecte les joueurs et attends cinq secondes avant de changer de monde.'}
+        if(!body.terra||body.confirm!==true)return {error:'Création non confirmée.'}
+        const next=createIsland(null,undefined,body.terra)
+        store.archive(snapshot(),'avant')
+        store.save(snapshot(next.state,1))
+        island=next
+        rate=1
+        revision++
+        dirty=savingError=false
+        access.log('Nexus','Nouveau monde généré')
+        break
+      }
       case 'restore': {
         if(clients.size)return {error:'Déconnecte les joueurs et attends cinq secondes avant de restaurer.'}
         const data=store.read(body.id)
@@ -235,6 +248,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   },5000)
   server.on('close',()=>{atlas.close();clearInterval(clock);clearInterval(autosave);save()})
   server.listen(port,address,()=>{
+    save()
     const url=(tls?'https://':'http://')+address+':'+server.address().port
     server.nexus=url+'/nexus#'+adminKey
     server.invite=url+'/coop'

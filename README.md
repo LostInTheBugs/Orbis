@@ -8,6 +8,21 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 Ouvrir `Belle-Rive.html` dans un navigateur récent. Le fichier contient le jeu complet et fonctionne hors connexion. Pour un hébergement statique, copier ce fichier sous le nom index.html dans le répertoire public de son choix. Les sauvegardes restent liées au navigateur et à l’adresse de la page. Il s’agit d’un jeu solo.
 
+## Orbis Terra 0.6.0
+
+Dans **Terra**, choisissez une petite île, une grande île, un archipel ou un continent. Essayez **Archipel** avec la graine **Opale-3187**. Vous pouvez prévisualiser le monde avant de confirmer. Une même graine avec le même relief et le même générateur reproduit le terrain et les ressources de départ. Les quatre reliefs utilisent une carte de 640 × 360 unités et le même village central.
+
+![Choix du monde et aperçu de l’archipel](Terra.png)
+
+- **En solo**, le menu Belle-Rive permet de revenir au monde précédent. Une seule partie précédente est conservée par navigateur et par adresse.
+- **Sur un serveur**, l’hébergeur choisit **Créer un monde** dans Nexus après déconnexion des joueurs. Une archive est créée avant le changement. Les comptes et les réglages sont conservés. Les joueurs peuvent consulter la graine dans Terra.
+- **Observer** indique la fertilité du sol. Un champ donne de 2 à 4 vivres par récolte. La pluie raccourcit le délai de repousse. La neige et les collines ralentissent les habitants. Les sommets sont infranchissables. Cliquez sur l’heure pour consulter la météo du lendemain.
+- **Retirer** sur un rocher rapporte trois pierres. **Terre** en consomme une en eau profonde. Reliez les îlots au village pour y construire. Utilisez la molette ou pincez la carte sur écran tactile pour zoomer.
+
+### Migration vers Terra
+
+Avant la mise à jour, sauvegardez le dossier de données du serveur à l’arrêt. Cette version lit les anciennes parties et préserve leur carte classique. Les nouvelles sauvegardes serveur utilisent le format 2. Le protocole réseau passe à 3. Mettez à jour le serveur et rechargez les onglets des joueurs. Pour revenir à une ancienne version, utilisez la copie des données effectuée avant la migration.
+
 ## Jouer
 
 Cliquez sur un personnage puis sur Suivre. Pour arrêter le suivi, appuyez sur Échap. Le menu Belle-Rive explique les règles. Le journal indique le prochain objectif. Pour dépasser 12 habitants, construisez une quatrième maison. Si les vivres diminuent, ajoutez des champs. Les habitants empruntent des trajectoires simples et peuvent traverser les bâtiments.
@@ -34,7 +49,7 @@ Le serveur tourne sans dépendance externe. Il conserve un monde dans `.orbis/vi
 
 **Réseau et confidentialité.** Par défaut le serveur local utilise HTTP en clair. Réserver ce mode aux essais sur un ordinateur ou sur un réseau de confiance, avec des mots de passe dédiés. Pour utiliser HTTPS, renseigner les chemins des fichiers PEM dans `ORBIS_TLS_CERT` (chaîne de certificats) et `ORBIS_TLS_KEY` (clé privée conservée hors dépôt), avant le lancement. Le certificat doit couvrir l’adresse choisie et être reconnu par les appareils. Aucun port Internet n’est ouvert automatiquement. Ne pas exposer cette version directement sur Internet ni placer un proxy local devant Nexus, car le contrôle de proximité repose sur l’adresse du pair TCP.
 
-## Orbis Atlas 0.5.0
+## Orbis Atlas 0.6.0
 
 ![Liste des mondes Atlas pendant un essai local](Atlas.png)
 
@@ -57,13 +72,13 @@ Depuis **Jouer-ensemble.cmd**, ouvrir l’adresse Atlas affichée au démarrage 
 
 Atlas permet de découvrir des mondes indépendants. Les comptes, ressources et habitants restent propres à chaque serveur. Aucun transport entre mondes, aucun annuaire Internet officiel et aucune ouverture de port automatique ne sont activés.
 
-## Orbis Nexus 0.5.0
+## Orbis Nexus 0.6.0
 
 ### Communauté et accès
 
 ![Comptes et invitations dans Nexus](Communaute.png)
 
-Le serveur démarre en **privé** lors de la première utilisation ou de la migration depuis la 0.3. Le protocole passe à 2. Les anciennes invitations partagées cessent de fonctionner. Les sauvegardes du village restent au format 1.
+Le serveur démarre en **privé** lors de la première utilisation ou de la migration depuis la 0.3. Lors de cette migration, les invitations partagées de la 0.3 cessent de fonctionner.
 
 | Mode | Accès |
 | --- | --- |
@@ -106,5 +121,5 @@ Le moteur commun se trouve dans `engine.js`. Le rendu et les commandes utilisent
 
 - Ouvrir `index.html` pour tester les sources en solo.
 - Exécuter `node build.cjs` pour régénérer `Belle-Rive.html` après toute modification du client ou du moteur, avant de relancer le serveur.
-- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
-- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs`, `node check-nexus.cjs` et `node check-atlas.cjs` pour tester le jeu et les interfaces dans Edge.
+- Exécuter `node --test simulation.test.cjs nexus.test.cjs access.test.cjs atlas.test.cjs terra.test.cjs` pour vérifier la simulation, les conflits de construction et les sauvegardes.
+- Avec Playwright et Microsoft Edge installés, exécuter `node check.cjs`, `node check-coop.cjs`, `node check-nexus.cjs` et `node check-atlas.cjs`, puis `node check-terra.cjs` pour tester le jeu et les interfaces dans Edge.

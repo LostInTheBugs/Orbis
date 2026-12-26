@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
-  "protocol": 2,
-  "saveFormat": 1
+  "version": "0.6.0",
+  "protocol": 3,
+  "saveFormat": 2
 }

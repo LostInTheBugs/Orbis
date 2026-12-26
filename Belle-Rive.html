@@ -29,6 +29,7 @@ button:disabled{opacity:.55;cursor:default}
 <div class="box resources" id="stats"></div>
 <div class="box time"><i data-icon="sun"></i><b id="day"></b><button title="Pause (espace)" onclick="speed(0)">Ⅱ</button><button onclick="speed(1)">1×</button><button onclick="speed(2)">2×</button><button onclick="speed(4)">4×</button></div></header>
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
+<button id="terra" class="box" title="Monde et graine" onclick="Worlds.open()">Terra</button><button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <dialog id="login" aria-labelledby="villageName">
 <small>ORBIS · COOPÉRATION</small>
@@ -41,6 +42,118 @@ button:disabled{opacity:.55;cursor:default}
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/">Jouer en solo</a></dialog>
 <script>
+// Toutes les cartes utilisent le même repère. Le relief dépend uniquement
+// de la recette, indépendamment des décisions ultérieures des habitants.
+const Terra = (() => {
+  const layouts = {small:'Petite île', island:'Grande île', archipelago:'Archipel', continent:'Continent'}
+  const labels = ['Mer','Prairie','Bois','Désert','Neiges','Collines','Montagne','Eau douce']
+  const {sin,cos,hypot,min,max,floor,round}=Math
+  function hash(text){
+    let h=2166136261
+    for(const ch of text)h=Math.imul(h^ch.codePointAt(0),16777619)
+    return h>>>0
+  }
+  function randomSeed(){
+    const a=globalThis.crypto.getRandomValues(new Uint32Array(2))
+    return ['Sauge','Opale','Aurore','Jade','Brume','Corail','Érable','Ambre'][a[0]%8]+'-'+(1000+a[1]%9000)
+  }
+  function recipe(input){
+    if(!input || (input.generator!==undefined && input.generator!==1) || !Object.hasOwn(layouts,input.layout)||typeof input.layout!=='string'||
+      typeof input.seed!=='string'||!input.seed.trim()||input.seed.length>40||input.seed.trim().normalize('NFC').length>40)
+      throw Error('Choisis un relief et une graine de 1 à 40 caractères.')
+    return {layout:input.layout,seed:input.seed.trim().normalize('NFC'),generator:1}
+  }
+  function sky(world){
+    const t=world.time, day=floor(t/50), hours=(8+24*t/50)%24
+    const base=hash(world.terra?.seed||'Belle-Rive')
+    const forecast=['Soleil','Pluie','Brume','Soleil','Neige']
+    const index=day%5===0?0:1+(day-1+(base%4))%4
+    const weather=forecast[index]
+    const night=max(0,min(1,(Math.abs(hours-12)-5)/2.5))
+    const dusk=max(0,1-Math.abs(Math.abs(hours-12)-6)/1.8)
+    return {hours,night,dusk,weather}
+  }
+
+  function generate(spec){
+    const {layout,seed}=recipe(spec)
+    const n=hash(seed), w=640*360
+    const height=new Int16Array(w), biome=new Uint8Array(w), fertility=new Uint8Array(w)
+    const big=layout==='continent', small=layout==='small', scattered=layout==='archipelago'
+    const rx=big?318:small?169:scattered?179:246
+    const ry=big?162:small?107:scattered?128:139
+    const a=(n&255)/41,b=((n>>>8)&255)/41,e=((n>>>16)&255)/41
+    const side=n&1?1:-1
+    const lakeY=142+round(22*sin(a)), riverX=small||scattered?113:145
+    const satellites=[]
+    if(scattered){
+      for(const sign of [-1,1]){
+        for(let i=0;i<3;i++){
+          satellites.push([320+sign*(i===1?257:222)+12*cos(i*2+a),75+i*103+13*sin(i+b+sign),46+12*sin(i+e),35+8*cos(i*3+a)])
+        }
+      }
+      satellites.push([303+70*cos(a),27,55,18],[302+76*sin(b),336,62,18])
+    }
+    const ridgeX=320-side*(35+55*cos(e)),ridgeY=big?74:small||scattered?112:91
+    for(let y=0;y<360;y+=2){
+      const river=riverX+12*sin((y-lakeY)*.053)+10*sin(y*.08+b)+
+        (y<lakeY?0:12*sin((y-lakeY)*.035))
+      for(let x=0;x<640;x+=2){
+        const u=x-320,v=y-180,z=side*u
+        const warp=sin(.038*x+a)*cos(.051*y+b)+.58*sin(.087*x+.073*y+e)+.22*cos(.24*x-.19*y+a)
+        const broad=sin(x*.018+b)*cos(.024*y+a)
+        let d=ry*(1-hypot(u/rx,v/ry))+warp*9+broad*19+8*sin(.04*y+e)
+        for(const [sx,sy,ax,ay] of satellites)
+          d=max(d,ay*(1-hypot((x-sx)/ax,(y-sy)/ay))+warp*5)
+        // Prairie centrale protégée pour les fermes, le moulin et les chemins.
+        d=max(d,103-hypot(u*.64,v)+warp*3)
+        d=min(d,x-7,632-x,y-9,350-y)
+        const lake=hypot((z-riverX)*.82,y-lakeY)-18-3*warp
+        const stream=hypot(z-river,min(0,y-lakeY))-6-1.6*sin(.08*y+a)
+        const fresh=min(lake,stream)
+        const margin=110+warp*2-max(0,Math.abs(v)-22)*.42
+        const bank=max(fresh*2.9,(margin-z)*3)
+        const water=d>0&&bank<d
+        d=min(d,bank)
+        const mountains=hypot((x-ridgeX)*.49,y-ridgeY)+5*warp
+        const dry=hypot((z+rx*.64)*.58,(v-45)*.87)+10*warp
+        const woodland=sin(x*.052+b)+cos(y*.072+e)+.75*broad
+        const center=hypot(u*.62,v)<76+warp*4
+        let type=d<0?(water?7:0):1
+        if(d>11&&!center){
+          if(mountains<22)type=6
+          else if(mountains<39||v< -98+warp*8)type=4
+          else if(dry<45||v>98+warp*9&&z<0)type=3
+          else if(woodland>0.63)type=2
+          else if(woodland<-.95)type=5
+        }
+        let soil=round(58+warp*9+broad*17+min(28,max(0,50-fresh)))
+        if(type===2)soil+=8
+        if(type===3||type===4)soil=17
+        if(type===5)soil=38
+        if(type===6||d<14)soil=0
+        for(const i of [x+y*640,x+y*640+1,x+y*640+640,x+y*640+641]){
+          height[i]=floor(d);biome[i]=type;fertility[i]=max(0,min(100,soil))
+        }
+      }
+    }
+    return {height,biome,fertility}
+  }
+  // Les trois dernières cartes restent en mémoire pendant les synchronisations.
+  const cache=new Map()
+  function map(spec){
+    const id=JSON.stringify(recipe(spec))
+    if(!cache.has(id)){
+      if(cache.size>=3)cache.delete(cache.keys().next().value)
+      cache.set(id,generate(spec))
+    }
+    return cache.get(id)
+  }
+  return {layouts,labels,recipe,randomSeed,hash,map,sky}
+})()
+if(typeof module!=='undefined')module.exports=Terra
+
+</script><script>
+const Geography=typeof module==='undefined'?Terra:require('./terra.js')
 // La simulation ne dépend ni du navigateur, ni de l’horloge, ni du rendu.
 const names='Lison Marin Rose Hugo Alma Félix Iris Noé Louise Léon Jade Arthur Anna Jules Romy Oscar Nina Paul Mila Tom Alice Lucie Émile Léo Zoé Louis Inès Rémi Jeanne Éloi'.split(' ')
 const labels=['Observer','Maison','Champ','Forêt','Route','Terre','Retirer']
@@ -54,13 +167,41 @@ function baseTerrain(heights) {
  for(let i of [0,1,640,641])heights[y*640+x+i]=Math.floor(d)
  }
 }
-function createIsland(saved, notify=()=>{}){
+function createIsland(saved, notify=()=>{},options={layout:"island",seed:"Belle-Rive"}){
  const {round,hypot}=Math
- const heights=new Int8Array(640*360)
+ const spec=saved?saved.terra:Geography.recipe(options)
+ const region=spec?Geography.map(spec):null
+ const heights=new Int16Array(640*360)
  const elevation=(x,y)=>x>=0&&x<640&&y>=0&&y<360?heights[Math.floor(y)*640+Math.floor(x)]:-100
 
  let S
- function terrain(){baseTerrain(heights)}
+ function terrain(){
+   if(region)heights.set(region.height)
+   else baseTerrain(heights)
+ }
+ function soil(x,y){
+   const h=elevation(x,y)
+   const i=Math.floor(x)+640*Math.floor(y)
+   const type=region?(region.height[i]<14&&h>=14?1:region.biome[i]):1
+   const fertility=h<14?0:region?(region.height[i]<14?55:region.fertility[i]):60
+   return {type,name:h<0?(type===7?'Eau douce':'Mer'):h<14?'Rivage':Geography.labels[type],
+     fertility,yield:fertility>=72?4:fertility>=45?3:fertility>0?2:0}
+ }
+ const index=o=>round(o.y/4)*160+round(o.x/4)
+ const walk=(x,y)=>elevation(x,y)>=2&&region?.biome[Math.floor(x)+640*Math.floor(y)]!==6
+ const network=new Uint8Array(160*90)
+ function connections(){
+   network.fill(0)
+   const q=[index({x:320,y:180})]
+   network[q[0]]=1
+   for(let j=0;j<q.length;j++){
+     const v=q[j]
+     for(const k of [v-160,v+160,v-1,v+1]){
+       if(!network[k]&&walk(k%160*4,Math.floor(k/160)*4)){network[k]=1;q.push(k)}
+     }
+   }
+ }
+ const reachable=o=>!region||network[index(o)]===1
  function raise(p){
  for(let y=p.y-18;y<=p.y+18;y++)for(let x=p.x-18;x<=p.x+18;x++){
  const h=18-round(hypot(x-p.x,y-p.y))
@@ -79,16 +220,22 @@ function person(x,y,kid=false){
 }
 const ofType=k=>S.objects.filter(o=>o.type===k),houses=()=>ofType('Maison'),day=()=>1+Math.floor(S.time/50)
 function initial(){
- terrain();S={personId:0,seed:41,time:0,uid:0,food:36,wood:28,mood:88,people:[],objects:[],roads:[],fill:[],logs:['Jour 1 · Huit habitants ont fondé Belle-Rive.'],level:0}
+ terrain();connections();S={terra:spec,stone:6,personId:0,seed:Geography.hash(spec.seed),time:0,uid:0,food:36,wood:28,mood:88,people:[],objects:[],roads:[],fill:[],logs:['Jour 1 · Huit habitants ont fondé Belle-Rive.'],level:0}
  for(let [x,y,t] of [[256,160,0],[334,137,1],[371,214,0]])add('Maison',x,y,t)
  add('Moulin',405,131);add('Champ',405,164);add('Champ',417,196);add('Champ',371,169)
- for(let [x,y,u,v] of [[181,190,258,179],[255,161,258,179],[258,179,308,186],[308,186,333,150],[333,150,334,137],[333,150,405,135],[308,186,375,185],[375,185,417,203],[375,185,367,227],[367,227,371,214],[367,227,292,246],[292,246,252,226],[252,226,258,179],[417,203,467,232]])road(x,y,u,v)
- for(let i=0;i<470;i++){
- let x=109+rnd(423),y=64+rnd(230)
- if(elevation(x,y)<24||hypot((x-322)*.61,y-180)<79||S.objects.some(o=>distance(o,{x,y})<(o.type=='Forêt'?14:34))||S.roads.some(p=>distance(p,{x,y})<15))continue
- add(rnd(10)?'Forêt':'Rocher',x,y,[0,0,1,1,2,3][rnd(6)])
+ for(let [x,y,u,v] of [[216,190,258,179],[255,161,258,179],[258,179,308,186],[308,186,333,150],[333,150,334,137],[333,150,405,135],[308,186,375,185],[375,185,417,203],[375,185,367,227],[367,227,371,214],[367,227,292,246],[292,246,252,226],[252,226,258,179],[417,203,417,226]])road(x,y,u,v)
+ for(let i=0;i<920;i++){
+ let x=22+rnd(596),y=39+rnd(291)
+ const type=soil(x,y).type
+ if(type===6||type===3&&rnd(5)!==0||type===1&&rnd(3)===0)continue
+ if((Math.abs(x-225)<40&&Math.abs(y-185)<26)||elevation(x,y)<18||hypot((x-322)*.61,y-180)<79||S.objects.some(o=>distance(o,{x,y})<(o.type=='Forêt'?14:34))||S.roads.some(p=>distance(p,{x,y})<15))continue
+ const stone=type===3||rnd(type===5?2:10)===0
+ add(stone?'Rocher':'Forêt',x,y,type===4?1:[0,0,1,1,2,3][rnd(6)])
  }
- for(let [x,y,t] of [[222,154,3],[283,149,0],[309,123,1],[344,217,3],[235,214,1],[282,239,3],[387,238,0],[196,180,0],[464,223,1]])add('Forêt',x,y,t)
+ for(let [x,y,t] of [[222,154,3],[283,149,0],[309,123,1],[344,217,3],[235,214,1],[282,239,3],[387,238,0],[420,232,1]])if(elevation(x,y)>12)add('Forêt',x,y,t)
+ for(const [x,y] of [[300,210],[349,128],[278,157]]){
+   if(!S.objects.some(o=>o.type==='Rocher'&&reachable(o)&&distance(o,{x,y})<60))add('Rocher',x,y)
+ }
  for(let [x,y] of [[271,182],[311,195],[326,156],[353,186],[401,205],[237,186],[346,231],[286,219]])person(x,y)
 }
 function road(x,y,u,v){let n=Math.ceil(hypot(x-u,y-v)/3)||1;for(let i=0;i<=n;i++)S.roads.push({x:round(x+(u-x)*i/n),y:round(y+(v-y)*i/n)})}
@@ -98,10 +245,11 @@ function road(x,y,u,v){let n=Math.ceil(hypot(x-u,y-v)/3)||1;for(let i=0;i<=n;i++
  function choose(arr){return arr[Math.floor(random()*arr.length)]}
 function route(a,b){
  let path=[],p={x:a.x,y:a.y}
- for(let i=1;i<=30;i++)if(elevation(p.x+(b.x-p.x)*i/30,p.y+(b.y-p.y)*i/30)<2){
- let index=o=>round(o.y/4)*160+round(o.x/4),start=index(a),end=index(b),q=[start],prev=new Map([[start,null]])
+ const steps=Math.ceil(distance(a,b)/2)
+ for(let i=1;i<=steps;i++)if(!walk(p.x+(b.x-p.x)*i/steps,p.y+(b.y-p.y)*i/steps)){
+ let start=index(a),end=index(b),q=[start],prev=new Map([[start,null]])
  for(let j=0;j<q.length&&!prev.has(end);j++)for(let k of [q[j]-160,q[j]+160,q[j]-1,q[j]+1]){
- if(!prev.has(k)&&elevation(k%160*4,Math.floor(k/160)*4)>=2){prev.set(k,q[j]);q.push(k)}
+ if(!prev.has(k)&&walk(k%160*4,Math.floor(k/160)*4)){prev.set(k,q[j]);q.push(k)}
  }
  if(!prev.has(end))return []
  for(let k=end;k!=start;k=prev.get(k))path.unshift({x:k%160*4,y:Math.floor(k/160)*4})
@@ -109,16 +257,17 @@ function route(a,b){
  path.push({x:b.x,y:b.y});return path
 }
 function work(p){
- let ready=S.objects.filter(o=>o.ready<=S.time&&!S.people.some(v=>v.target===o.id)),f=ready.filter(o=>o.type=='Champ'),trees=ready.filter(o=>o.type=='Forêt')
+ let ready=S.objects.filter(o=>reachable(o)&&o.ready<=S.time&&!S.people.some(v=>v.target===o.id)),f=ready.filter(o=>o.type=='Champ'),trees=ready.filter(o=>o.type=='Forêt')
  let o=p.age<16?null:(p.id%2===0||S.food<18?choose(f):null)||choose(trees)||choose(f)
  if(random()<.24)o=null
- let dest=o||choose(S.roads)||choose(houses())
+ let dest=o||choose(S.roads.filter(reachable))||choose(houses())
  p.path=route(p,dest)
  p.target=p.path.length?o?.id:null
  p.task=o?.type=='Champ'?'Va récolter du blé':o?'Va ramasser du bois':p.age<16?'Joue dehors':'Se promène'
 }
 function tick(dt){
  let old=day();S.time+=dt
+ const sky=Geography.sky(S)
  if(day()!=old){
  S.food-=S.people.length
  S.mood=Math.max(0,Math.min(100,S.mood+(S.food<0?-18:S.food<10?-3:3)))
@@ -140,12 +289,23 @@ function tick(dt){
  }
  for(let p of S.people){
  p.wait-=dt;if(p.wait>0)continue
+ if(sky.night>.7&&!p.target&&!p.path.length){
+   const home=S.objects.find(o=>o.id===p.home)||houses()[0]
+   if(distance(home,p)<5){
+     p.task='Dort à la maison'
+     p.wait=.6
+   }else{
+     p.task='Rentre pour la nuit'
+     p.path=route(p,home)
+   }
+   continue
+ }
  if(p.path.length){
- let b=p.path[0],d=distance(p,b),step=dt*(S.roads.some(a=>distance(a,p)<6)?18:11)
+ let b=p.path[0],d=distance(p,b),step=dt*(sky.weather==='Neige'?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(S.roads.some(a=>distance(a,p)<6)?18:11)
  if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=2;p.task=p.target?'Travaille sur place':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
- if(o){if(o.type=='Champ'){S.food+=3;o.ready=S.time+16}else{S.wood+=2;o.ready=S.time+42;if(o.t==3)S.food+=2}
+ if(o){if(o.type=='Champ'){S.food+=soil(o.x,o.y).yield||3;o.ready=S.time+(sky.weather==='Pluie'?10:16)}else{S.wood+=2;o.ready=S.time+42;if(o.t==3)S.food+=2}
  p.target=null;p.task='Rentre à la maison';let h=S.objects.find(a=>a.id===p.home)||houses()[0];p.path=route(p,{x:h.x,y:h.y+2})}
  else work(p)
  }
@@ -157,11 +317,19 @@ function tick(dt){
  if(!Number.isInteger(selected)||selected<1||selected>6||!Number.isInteger(p?.x)||!Number.isInteger(p?.y))return 'Action invalide.'
  let {x,y}=p;if(x<0||x>=640||y<0||y>=360)return 'Hors de la carte.';let h=elevation(x,y),k=labels[selected]
  if(selected===5){
- if(x<19||x>620||y<19||y>340||h< -10||h>12)return ('Choisis le bord de l’eau.')
- S.fill.push({x,y});raise(p);return}
+ if(x<19||x>620||y<19||y>340||h>12)return 'Choisis le bord de l’eau.'
+ if(h< -10){
+   if(!(S.stone>0))return 'Extrais de la pierre avec Retirer.'
+   S.stone--
+ }
+ S.fill.push({x,y});raise(p);connections();return}
  if(selected===6){
  let o=hit(p)
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
+ if(o.type==='Rocher'){
+   S.stone=(S.stone||0)+3
+   record('Granit extrait · +3 pierres')
+ }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
  if(o.type=='Maison'&&houses().length*4-4<S.people.length)return ('Ces habitants ont besoin de leur maison.')
  S.objects=S.objects.filter(a=>a!==o)
@@ -169,6 +337,9 @@ function tick(dt){
  if(o.type=='Champ')S.wood+=3
  return}
  if(h<14)return ('Choisis une zone herbeuse.')
+ const site=soil(x,y)
+ if(site.type===6)return 'Le sommet est trop escarpé.'
+ if(!reachable(p))return 'Relie cette terre au village avec l’outil Terre.'
  if(selected===4){if(S.roads.every(a=>distance(a,p)>2)){S.roads.push({x,y});}return}
  if(S.objects.some(a=>Math.abs(a.x-x)<(selected==3?8:18)+(a.type=='Forêt'?9:17)&&Math.abs(a.y-y)<(selected==3?13:24)))return ('Il manque de la place ici.')
  let cost=[0,12,6,0][selected]
@@ -185,8 +356,9 @@ function tick(dt){
  for(const p of S.people)p.uid??=++S.personId
  terrain()
  S.fill.forEach(raise)
+ connections()
  }else initial()
- return {state:S,tick,act,day,hit,houses}
+ return {state:S,tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -199,10 +371,13 @@ function r(x,y,w,h,k){c.fillStyle=k;c.fillRect(round(x),round(y),round(w),round(
 function oval(x,y,a,b,k){for(let j=-b;j<=b;j++){let i=round(a*Math.sqrt(1-j*j/(b*b+.2)));r(x-i,y+j,i*2+1,1,k)}}
 function line(x,y,u,v,k,w=1){let n=Math.ceil(Math.max(Math.abs(x-u),Math.abs(y-v)))||1;for(let i=0;i<=n;i++)r(x+(u-x)*i/n,y+(v-y)*i/n,w,w,k)}
 const dark='#492e2a',wood='#925336',gold='#ffc643',cream='#fff0b0',green='#24543b',shade='#27574555'
-const land=make(640,360), heights=new Int8Array(640*360)
+const land=make(640,360), heights=new Int16Array(640*360)
 const elevation=(x,y)=>x>=0&&x<640&&y>=0&&y<360?heights[Math.floor(y)*640+Math.floor(x)]:-100
-function terrain(){
+function terrain(spec){
  c=land.getContext('2d')
+ c.clearRect(0,0,640,360)
+ if(spec)return drawTerrain(spec)
+ seed=5
  baseTerrain(heights)
  for(let y=0;y<360;y++)for(let x=0;x<640;x++){
  let h=elevation(x,y),above=elevation(x,y-6)
@@ -304,10 +479,115 @@ function icon(name,size=32){
  c=prev;return el
 }
 
+// Couleurs de base, ombre et lumière de chaque biome.
+function drawTerrain(spec){
+  const region=Terra.map(spec)
+  seed=Terra.hash(spec.seed)
+  heights.set(region.height)
+  const palette=[
+    [],['#9dcc4d','#8cc145','#b9df5b'],['#72bb4b','#58a54a','#90cf51'],
+    ['#edb75c','#dda051','#ffcf71'],['#dbf2ee','#a9d8e3','#fffdf1'],
+    ['#9abb49','#739544','#bbd85e'],['#93979b','#686f80','#b8bdbe'],[]
+  ]
+  const img=c.createImageData(640,360)
+  const pixels=new Uint32Array(img.data.buffer)
+  const colors=new Map()
+  function paintPixel(k){
+    if(!colors.has(k))colors.set(k,0xff000000|parseInt(k.slice(5,7)+k.slice(3,5)+k.slice(1,3),16))
+    return colors.get(k)
+  }
+  for(let y=0;y<360;y++)for(let x=0;x<640;x++){
+    const i=y*640+x,h=heights[i],type=region.biome[i]
+    if(h< -16)continue
+    let color
+    if(h<0){
+      color=type===7?(h< -7?'#299bc0':h< -3?'#51cbd4':'#99ebe0'):
+        h< -11?'#3dc5c4':h< -6?'#58d8d1':h< -2?'#89e9d8':'#e6fff6'
+    }else if(h<12){
+      const river=region.biome[i-4]===7||region.biome[i+4]===7
+      color=river?'#b9da73':h<2?'#f4cb83':h<10?'#ffe39a':'#d3ad60'
+    }else{
+      const tones=palette[type]
+      const a=region.fertility[i]
+      color=h<14?'#82af45':tones[type===1&&a>73?1:0]
+      if(type===5){
+        const ridge=(h+Math.floor(6*sin(x*.084)+4*sin(y*.11)))%16
+        color=tones[ridge<3?1:ridge<6?2:0]
+      }
+    }
+    const above=heights[i-6*640]
+    if(h<13&&above>=13&&type!==7)color=h>=11?'#865335':['#bd7746','#db9051','#a8623f','#e3a15e'][Math.floor(x/4)%4]
+    pixels[i]=paintPixel(color)
+  }
+  c.putImageData(img,0,0)
+  for(let j=0;j<6200;j++){
+    const x=rnd(635),y=rnd(355),i=y*640+x
+    const h=heights[i],type=region.biome[i]
+    if(h<0){
+      if(type===7&&rnd(3)===0)r(x,y,3,1,'#93e7e5')
+      continue
+    }
+    if(h<18){
+      if(h>4&&h<10&&rnd(4)===0)r(x,y,2,1,'#eebf74')
+      continue
+    }
+    const tones=palette[type]
+    if(type!==5)oval(x,y,2+rnd(5),1+rnd(2),tones[rnd(3)])
+    if(type===3){
+      if(rnd(12)===0){
+        line(x-5,y+1,x,y-1,tones[2]);line(x,y-1,x+6,y+1,tones[1])
+      }
+      if(rnd(42)===0){
+        oval(x,y,5,1,shade);r(x-1,y-10,3,10,green);r(x,y-10,1,9,'#73bc57')
+        r(x-4,y-8,2,4,green);r(x-3,y-5,3,2,green);r(x+1,y-3,3,2,green);r(x+3,y-6,2,5,green);r(x-1,y-11,2,2,'#ef5f39')
+      }
+    }else if(type<=2||type===5){
+      if(!rnd(4)){r(x,y,1,2,'#70a841');r(x+2,y,1,1,'#70a841')}
+      if(!rnd(27))flowers(x,y)
+    }
+  }
+  const peaks=[]
+  for(let i=0;i<1800;i++){
+    const x=22+rnd(596),y=43+rnd(265)
+    if(region.biome[640*y+x]!==6||peaks.some(p=>hypot(x-p.x,y-p.y)<22))continue
+    peaks.push({x,y,h:24+rnd(19)})
+  }
+  for(const p of peaks.sort((a,b)=>a.y-b.y))mountain(p.x,p.y,p.h)
+}
+
+function mountain(x,y,h){
+  oval(x,y,Math.round(h*.64),4,shade)
+  for(let j=0;j<h;j++){
+    const width=round(j*.62+1.6*sin(j*.39)+j*.07*sin(j*.92))
+    const ridge=round(j*.14+sin(j*.32)*1.5)
+    for(let i=-width;i<=width;i++){
+      const snowy=j<h*.32+3*sin(i*.8)+2*cos(i*1.6)+.25*Math.abs(i)
+      const shadow=i>ridge||i< -j*.35+sin(j*.6)&&i> -j*.46
+      const light=i<ridge&&i>ridge-4
+      const color=snowy?(shadow?'#b0d7ea':'#fffdf4'):
+        shadow?(i>j*.42?'#454e69':'#5f6e86'):light?'#bac3c8':'#8c98ab'
+      r(x+i,y-h+j,1,1,Math.abs(i)===width?'#445371':color)
+    }
+  }
+}
 
 </script><script>
-function paint(){
- terrain();c=land.getContext('2d')
+let baseKey,basePixels,baseHeight
+function paint(state=S){
+ paintMap(state)
+}
+function paintMap(S){
+ const key=JSON.stringify(S.terra)||'classic'
+ if(key===baseKey){
+   land.getContext('2d').putImageData(basePixels,0,0)
+   heights.set(baseHeight)
+ }else{
+   terrain(S.terra)
+   baseKey=key
+   baseHeight=heights.slice()
+   basePixels=land.getContext('2d').getImageData(0,0,640,360)
+ }
+ seed=Terra.hash(key);c=land.getContext('2d')
  for(let p of S.fill){
  for(let y=p.y-18;y<=p.y+18;y++)for(let x=p.x-18;x<=p.x+18;x++){
  let h=18-round(hypot(x-p.x,y-p.y));if(h<0||elevation(x,y)>h*2)continue
@@ -331,7 +611,7 @@ function draw(){
  if(a>.8)r(x+1,y+1,2,1,'#c7f7ec')
  }
  c.drawImage(land,0,0)
- for(let [x,y] of [[61,109],[78,115],[115,275],[536,265],[561,250],[547,89],[168,63],[474,72],[80,220]]){
+ if(!S.terra)for(let [x,y] of [[61,109],[78,115],[115,275],[536,265],[561,250],[547,89],[168,63],[474,72],[80,220]]){
  if(elevation(x,y)>-5)continue
  oval(x,y,13,5,'#58d4ce');oval(x,y,10,3,'#b3f3de');rock(x,y);r(x-7,y+1,14,2,'#69dfd4')
  }
@@ -343,6 +623,7 @@ function draw(){
  let items=[...S.objects,...visiblePeople].sort((a,b)=>a.y-b.y)
  for(let o of items){
  let {x,y,type,t}=o
+ if(o.task==='Dort à la maison')continue
  if(type=='Maison'){house(x,y,t);for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-time)/16)
  else if(type=='Moulin')mill(x,y,time)
@@ -354,11 +635,202 @@ function draw(){
  let x=(time*9+i*13)%820-80,y=88+sin(time*.3+i)*8+i*3,b=round(sin(time*4+i)*2)
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
  }
+ atmosphere(S,X,Y)
  if(mouse&&!down&&selected){let {x,y}=mouse;oval(x,y,selected===5?18:10,6,'#fff9ce88');r(x-4,y,9,1,dark);r(x,y-4,1,9,dark)}
  if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
  if(coop)online.drawCursors()
  screenCtx.imageSmoothingEnabled=false;screenCtx.drawImage(view,0,0,world.width,world.height)
 }
+
+function atmosphere(state,X,Y){
+ const {night,dusk,weather}=Terra.sky(state)
+ const w=view.width,h=view.height,t=state.time
+ const tint=(color,opacity)=>{
+   c.globalAlpha=opacity
+   r(-X,-Y,w,h,color)
+   c.globalAlpha=1
+ }
+ if(dusk)tint('#ff8040',dusk*.25)
+ if(night){
+   tint('#182456',night*.59)
+   c.globalAlpha=night
+   for(const o of state.objects){
+     if(o.type!=='Maison')continue
+     const {x,y}=o
+     for(const a of [-9,9]){
+       oval(x+a,y-7,8,7,'#ffb64325')
+       oval(x+a,y-7,4,4,'#ffb64355')
+       r(x+a-1,y-9,3,4,'#ffdc67')
+       r(x+a-1,y-8,2,2,'#fff5b0')
+     }
+   }
+   for(let j=0;j<20;j++){
+     const x=195+11*j+8*cos(t+j),y=185+54*sin(j*12)+5*sin(t*.7+j)
+     if(elevation(x,y)>15&&sin(t*3+j)>0){oval(x,y,2,2,'#fff17640');r(x,y,1,1,'#fffd88')}
+   }
+   c.globalAlpha=1
+ }
+ seed=734
+ if(weather==='Pluie'){
+   tint('#304b74',.16)
+   for(let j=0;j<260;j++){
+     const x=(rnd(w)+w-(t*52)%w)%w-X,y=(rnd(h)+t*165)%h-Y
+     line(x,y,x-1,y+4,'#e1faff96')
+     if(j%8===0&&elevation(x,y)<0)r(x-2,y+5,4,1,'#c9fffa94')
+   }
+ }else if(weather==='Neige'){
+   tint('#ccdeef',.14)
+   for(let j=0;j<260;j++){
+     const x=rnd(w)+6*sin(j+t)-X,y=(rnd(h)+t*(15+j%9))%h-Y
+     r(x,y,1+j%2,1+j%2,'#ffffffcd')
+   }
+ }else if(weather==='Brume'){
+   tint('#e5f1fb',.13)
+   for(let j=0;j<30;j++)oval((rnd(w)+t*8)%w-X,rnd(h)-Y,38+rnd(70),5+rnd(9),'#fffaeb1c')
+ }
+}
+
+</script><script>
+const Worlds=(()=>{
+  const admin=!!$('dashboard')
+  const style=document.createElement('style')
+  style.textContent=`
+  #terra,#climate{position:fixed;top:88px;padding:7px 12px 10px;font-size:13px;gap:8px}
+  #terra{left:2%}#climate{right:2%}#coop{top:142px}
+  #worldMaker{width:min(720px,94vw);max-height:92dvh;background:#fff2cf;color:#482f29;border:3px solid #482f29;border-radius:16px;box-shadow:0 5px #75422c,inset 0 4px #fffadf,inset 0 -4px #edba79;padding:20px;font:15px/1.4 "Trebuchet MS",Arial,sans-serif}
+  #worldMaker::backdrop{background:#102e36aa;backdrop-filter:blur(4px)}
+  #worldMaker .line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  #worldMaker h2{margin:0;font:700 26px Georgia}
+  #worldMaker button,#worldMaker input{font:700 14px "Trebuchet MS",sans-serif;border:2px solid #9c6034;color:#482f29;border-radius:8px;padding:9px 13px;background:#ffe5a7;cursor:pointer}
+  #worldMaker button:hover{background:#ffcf6d}
+  #worldMaker button[aria-pressed=true],#worldMaker #generate{background:#ffbe50;border-color:#74391f;box-shadow:inset 0 -3px #eb8e31}
+  #worldMaker input{background:#fffcf1;user-select:text;cursor:text;flex:1;min-width:100px}
+  #worldMaker #layouts{margin:15px 0 10px;gap:6px}
+  #layouts button{flex:1;white-space:nowrap}
+  #worldMaker p{margin:10px 0}
+  #worldMaker canvas{display:block;width:100%;margin:12px auto;border-radius:10px;image-rendering:pixelated;background:#32b6be;max-height:45dvh;object-fit:contain}
+  #worldMaker #wmError{color:#a73524}
+  #worldMaker [hidden]{display:none}
+  #worldMaker #wmClose{padding:5px 10px;font-size:18px}
+  #worldMaker #wmCurrent{font-weight:bold;overflow-wrap:anywhere}
+  @media(max-width:920px){#terra,#climate{top:128px;padding:5px 9px 8px;font-size:12px}#coop{top:172px}#worldMaker{padding:14px}#worldMaker #layouts button{flex:1 1 43%}}
+  @media(max-height:540px){#terra,#climate{top:90px;zoom:.78}#coop{top:137px}#worldMaker canvas{max-height:36dvh}}
+  `
+  document.head.append(style)
+  const dialog=document.createElement('dialog')
+  dialog.id='worldMaker'
+  dialog.setAttribute('aria-labelledby','wmTitle')
+  dialog.innerHTML=`
+    <div class="line"><h2 id="wmTitle">Orbis Terra</h2><button id="wmClose" aria-label="Fermer">×</button></div>
+    <p id="wmCurrent"></p>
+    <div class="line" id="layouts"></div>
+    <div class="line" id="seedControls"><label for="wmSeed">Graine</label><input id="wmSeed" maxlength="40" autocomplete="off"><button id="dice">Au hasard</button></div>
+    <canvas id="preview" width="640" height="360"></canvas>
+    <p id="wmDetails"></p>
+    <div id="wmError" role="alert"></div>
+    <div class="line"><span id="wmStock"></span><button id="generate">Créer ce monde</button></div>`
+  document.body.append(dialog)
+  let layout,previewSpec,scheduled
+  const viewer=()=>!admin&&coop
+  function active(){return dialog.open}
+  function preview(){
+    clearTimeout(scheduled)
+    const canvas=$('preview')
+    const ctx=canvas.getContext('2d')
+    const showExisting=viewer()||!previewSpec
+    const source=showExisting?S:createIsland(null,undefined,previewSpec).state
+    const prev=c
+    const savedSeed=seed
+    const oldHeights=heights.slice()
+    const original=land.getContext('2d').getImageData(0,0,640,360)
+    try{
+      if(!showExisting)paint(source)
+      c=ctx
+      r(0,0,640,360,'#32b6be')
+      c.drawImage(land,0,0)
+      for(const o of source.objects.slice().sort((a,b)=>a.y-b.y)){
+        const {x,y,t,type}=o
+        if(type==='Forêt')tree(x,y,t)
+        if(type==='Rocher')rock(x,y)
+        if(type==='Maison')house(x,y,t)
+        if(type==='Champ')farm(x,y)
+        if(type==='Moulin')mill(x,y,0)
+      }
+      const trees=source.objects.filter(o=>o.type==='Forêt').length
+      const stone=source.objects.filter(o=>o.type==='Rocher').length
+      $('wmDetails').textContent=trees+' arbres · '+stone+' gisements de granit · '+source.people.length+' habitants'
+      $('wmStock').textContent=viewer()?'Le monde est géré par l’hébergeur.':admin?'Une archive sera créée avant le changement.':'Tu pourras revenir au monde précédent.'
+    }finally{
+      land.getContext('2d').putImageData(original,0,0)
+      heights.set(oldHeights)
+      c=prev;seed=savedSeed
+    }
+  }
+  function change(){
+    const value=$('wmSeed').value.trim()
+    $('wmError').textContent=value?'':'Saisis une graine.'
+    $('generate').disabled=!value
+    previewSpec=value?Terra.recipe({layout,seed:value}):null
+    for(const button of $('layouts').children)button.setAttribute('aria-pressed',String(button.dataset.layout===layout))
+    clearTimeout(scheduled)
+    scheduled=setTimeout(preview,120)
+  }
+  for(const [id,title] of Object.entries(Terra.layouts)){
+    const button=document.createElement('button')
+    button.textContent=title
+    button.dataset.layout=id
+    button.onclick=()=>{layout=id;change()}
+    $('layouts').append(button)
+  }
+  $('wmSeed').oninput=change
+  $('dice').onclick=()=>{$('wmSeed').value=Terra.randomSeed();change()}
+  $('wmClose').onclick=()=>dialog.close()
+  dialog.onclose=()=>clearTimeout(scheduled)
+  $('generate').onclick=async()=>{
+    if(!previewSpec||viewer())return
+    preview()
+    const question=admin?'Archiver et remplacer le monde du serveur ? Les comptes seront conservés.':
+      'Remplacer la partie actuelle ? Elle deviendra ta seule sauvegarde précédente.'
+    if(!confirm(question))return
+    try{
+      $('generate').disabled=true
+      if(admin){
+        if(!await request('generate',{terra:previewSpec,confirm:true},'Monde créé')){
+          $('wmError').textContent='La création a échoué. Vérifie que tous les joueurs sont déconnectés et que le stockage est disponible.'
+          return
+        }
+      }else createWorld(previewSpec)
+      dialog.close()
+    }catch(error){$('wmError').textContent=error.message}
+    finally{$('generate').disabled=false}
+  }
+  function open(){
+    if(!admin)closePanel()
+    const spec=S.terra
+    layout=spec?.layout||'island'
+    $('wmCurrent').textContent=spec?'Monde actuel · '+Terra.layouts[layout]+' · '+spec.seed:'Monde actuel · Belle-Rive classique'
+    $('wmSeed').value=spec?.seed||Terra.randomSeed()
+    for(const id of ['layouts','seedControls','generate'])$(id).hidden=viewer()
+    change()
+    preview()
+    dialog.showModal()
+  }
+  if(!admin){
+    $('terra').prepend(icon('Terre',25))
+    $('climate').onclick=forecast
+  }
+  const timeLabel=sky=>String(Math.floor(sky.hours)).padStart(2,'0')+' h · '+sky.weather
+  function hud(){
+    const sky=Terra.sky(S)
+    $('climate').textContent=timeLabel(sky)
+    if(selected===5)$('hint').textContent='Terre · Rivage gratuit · Eau profonde 1 pierre · Stock '+(S.stone||0)
+  }
+  function forecast(){
+    closePanel()
+    panel('Le temps à Belle-Rive','<b>'+timeLabel(Terra.sky(S))+'</b><p>Demain · '+Terra.sky({time:S.time+50,terra:S.terra}).weather+'</p><p>La pluie accélère la repousse du blé. La neige ralentit les déplacements. La nuit, les habitants rentrent se reposer.</p><p>Réserve de pierre · '+(S.stone||0)+'. Utilise Retirer sur un rocher pour en extraire 3.</p>')
+  }
+  return {open,active,hud,forecast}
+})()
 
 </script><script>
 const rolesUI = ['visitor','player','moderator','admin']
@@ -476,7 +948,7 @@ const accounts=(()=>{
     try{
       const response=await fetch('/info')
       info=await response.json()
-      if(info.protocol!==2)throw Error()
+      if(info.protocol!==3)throw Error()
       storageKey='orbis-session-'+info.nodeId
       invite=location.hash.slice(1)
       try{session=sessionStorage.getItem(storageKey)}catch{}
@@ -648,7 +1120,7 @@ let S,island
 const distance=(a,b)=>hypot(a.x-b.x,a.y-b.y)
 const coop=location.pathname==='/coop' && location.protocol.startsWith('http')
 function initial(saved){
- island=createIsland(saved,toast)
+ island=createIsland(saved,toast,saved?undefined:{layout:'island',seed:Terra.randomSeed()})
  S=island.state
 }
 const day=()=>island.day(),houses=()=>island.houses(),hit=p=>island.hit(p)
@@ -659,27 +1131,55 @@ function tick(dt){
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',3200)}
 function save(show=false){if(coop)return;try{localStorage.setItem(key,JSON.stringify(S));if(show)toast('Partie sauvegardée')}catch{toast('Sauvegarde locale indisponible')}}
 function center(){following=false;camX=320;camY=180;z=1;resize()}
-function zoom(f){z=Math.max(.65,Math.min(3,z*f));resize()}
+function zoom(f){z=Math.max(.65,Math.min(4.5,z*f));resize()}
 function resize(){
  world.width=innerWidth;world.height=innerHeight
- scale=Math.min(innerWidth/590,(innerHeight-142)/303)*z
+ const wide=['archipelago','continent'].includes(S.terra?.layout)
+ scale=Math.min(innerWidth/(wide?652:590),S.terra?(innerHeight-172)/(wide?352:330):(innerHeight-142)/303)*z
  if(innerWidth<800)scale=Math.max(scale,Math.min(innerWidth/390,innerHeight/300)*z)
  scale=Math.max(.5,scale)
  view.width=Math.ceil(innerWidth/scale);view.height=Math.ceil(innerHeight/scale)
 }
 function closePanel(){following=false; $("panel").classList.remove("profile");focus=null;refresh=null;$('panel').style.display='none'}
 function panel(title,body){let el=$('panel');el.style.display='block';el.innerHTML='<button class="close" aria-label="Fermer" onclick="closePanel()">×</button><h2>'+title+'</h2>'+body}
-function menu(){closePanel();panel('Orbis · Belle-Rive','<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 3 vivres par récolte.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button>'))}
-function restart(){if(coop)return;if(confirm('Remplacer la partie actuelle et repartir au jour 1 ?')){initial();paint();center();select(0);speed(1);save()}}
+function menu(){closePanel();panel('Orbis · Belle-Rive','<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
+function restart(){if(!coop)Worlds.open()}
+function createWorld(spec){
+ const next=createIsland(null,toast,spec)
+ try{
+   localStorage.setItem(key+'-previous',JSON.stringify(S))
+   localStorage.setItem(key,JSON.stringify(next.state))
+ }catch{throw Error('Sauvegarde impossible. La partie actuelle est conservée.')}
+ island=next;S=next.state
+ paint();center();select(0);speed(1);hud()
+}
+function restoreSolo(){
+ if(coop)return
+ try{
+   const value=localStorage.getItem(key+'-previous')
+   if(!value)return toast('Aucune partie précédente.')
+   if(!confirm('Revenir à la partie précédente ? Les deux sauvegardes seront échangées.'))return
+   const next=createIsland(JSON.parse(value),toast)
+   const old=JSON.stringify(S)
+   localStorage.setItem(key+'-previous',old)
+   try{localStorage.setItem(key,value)}catch(err){localStorage.setItem(key+'-previous',value);throw err}
+   island=next;S=next.state;paint();center();select(0);speed(1);hud()
+ }catch{toast('Restauration impossible.')}
+}
 function goal(){return S.level<3?'Objectif · '+[12,20,30][S.level]+' habitants (+15 bois)':'Village prospère · Continue librement !'}
 function logbook(){closePanel();panel('Journal du village','<b>'+goal()+'</b><hr>'+S.logs.map(m=>'<p>'+m+'</p>').join(''))}
 function inspect(p){
  closePanel()
- let v=S.people.find(o=>{const pos=coop?online.position(o):o;return distance(p,{x:pos.x,y:pos.y-7})<10})
+ let v=S.people.find(o=>{if(o.task==="Dort à la maison")return false;const pos=coop?online.position(o):o;return distance(p,{x:pos.x,y:pos.y-7})<10})
  if(v){focus=v;$("panel").classList.add("profile");panel(v.name+' · '+v.age+' ans','<p id="job">'+v.task+'</p><b>'+(v.age<16?'Enfant':'Adulte')+'</b><button onclick="locate('+v.id+')">Suivre</button>');refresh=()=>{v=focus;$("job").textContent=v.task;$("panel").querySelector("h2").textContent=v.name+" · "+v.age+" ans";$("panel").querySelector("b").textContent=v.age<16?"Enfant":"Adulte"};return}
  let o=hit(p)
- if(!o){toast('Clique sur un habitant ou un bâtiment.');return}
- focus=o;panel(o.type,{'Maison':'Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Les villageois récoltent 3 vivres ici. Le blé repousse en 16 secondes.',Moulin:'Le moulin de Belle-Rive transforme le blé récolté en farine.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Un affleurement de granit.'}[o.type])
+ if(!o){
+   const site=island.soil(p.x,p.y)
+   const access=site.fertility&&!island.reachable(p)?' · À relier au village':''
+   toast(site.name+(site.fertility?' · Fertilité '+site.fertility+' % · '+site.yield+' vivres par récolte':'')+access)
+   return
+ }
+ focus=o;panel(o.type,{'Maison':'Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'Le moulin de Belle-Rive transforme le blé récolté en farine.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(id){following=!following;if(following){z=2;resize()}$("panel").lastChild.textContent=following?"Arrêter le suivi":"Suivre"}
 function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=tips[i];$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
@@ -696,7 +1196,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{closePanel();panel(k,[S.people.length+' habitants pour '+houses().length*4+' places. '+goal()+'<p>'+S.people.map(p=>p.name).join(', ')+'</p>','Chaque habitant consomme une ration par jour. Aménage des champs pour nourrir les familles.','Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh()}
+function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}
 world.onpointermove=e=>{mouse=point(e);if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];if(hypot(dx,dy)>5)moved=true;if(moved&&selected===4){if(elevation(mouse.x,mouse.y)>=14)clickMap(mouse);return}if(moved){if(following)closePanel();camX=Math.max(0,Math.min(640,down[2]-dx/scale));camY=Math.max(0,Math.min(360,down[3]-dy/scale))}}
@@ -704,8 +1204,32 @@ world.onpointerup=e=>{if(down&&!moved){clickMap(point(e));hud()}down=null}
 world.onpointerleave=()=>mouse=null
 world.onpointercancel=()=>down=null
 world.oncontextmenu=e=>{e.preventDefault();select(0)}
-world.onwheel=e=>{let p=point(e);zoom(e.deltaY>0?.9:1.1);let q=point(e);camX+=p.x-q.x;camY+=p.y-q.y}
-window.onkeydown=e=>{if($('login').open)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+function zoomAt(e,f){
+ const p=point(e);zoom(f);const q=point(e)
+ camX=Math.max(0,Math.min(640,camX+p.x-q.x))
+ camY=Math.max(0,Math.min(360,camY+p.y-q.y))
+ mouse=point(e)
+}
+world.onwheel=e=>{e.preventDefault();zoomAt(e,Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.0018))))}
+const touches=new Map()
+function spacing(){
+ const [a,b]=touches.values()
+ return hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+}
+world.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch')touches.set(e.pointerId,e)
+ if(touches.size>=2){down=null;moved=true}
+})
+world.addEventListener('pointermove',e=>{
+ if(!touches.has(e.pointerId))return
+ if(touches.size!==2){touches.set(e.pointerId,e);return}
+ const before=spacing()
+ touches.set(e.pointerId,e)
+ const [a,b]=touches.values()
+ if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
+})
+for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
+window.onkeydown=e=>{if($('login').open||Worlds.active())return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)
@@ -714,7 +1238,7 @@ if(coop)accounts.init()
 window.onpagehide=()=>save()
 setInterval(hud,400);setInterval(()=>save(),10000)
 let last=performance.now()
-function frame(now){let dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;water+=dt;if(!coop&&rate)tick(dt*rate);draw();requestAnimationFrame(frame)}
+function frame(now){let dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;water+=dt;if(!coop&&rate&&!Worlds.active())tick(dt*rate);draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 
 

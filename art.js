@@ -6,10 +6,13 @@ function r(x,y,w,h,k){c.fillStyle=k;c.fillRect(round(x),round(y),round(w),round(
 function oval(x,y,a,b,k){for(let j=-b;j<=b;j++){let i=round(a*Math.sqrt(1-j*j/(b*b+.2)));r(x-i,y+j,i*2+1,1,k)}}
 function line(x,y,u,v,k,w=1){let n=Math.ceil(Math.max(Math.abs(x-u),Math.abs(y-v)))||1;for(let i=0;i<=n;i++)r(x+(u-x)*i/n,y+(v-y)*i/n,w,w,k)}
 const dark='#492e2a',wood='#925336',gold='#ffc643',cream='#fff0b0',green='#24543b',shade='#27574555'
-const land=make(640,360), heights=new Int8Array(640*360)
+const land=make(640,360), heights=new Int16Array(640*360)
 const elevation=(x,y)=>x>=0&&x<640&&y>=0&&y<360?heights[Math.floor(y)*640+Math.floor(x)]:-100
-function terrain(){
+function terrain(spec){
  c=land.getContext('2d')
+ c.clearRect(0,0,640,360)
+ if(spec)return drawTerrain(spec)
+ seed=5
  baseTerrain(heights)
  for(let y=0;y<360;y++)for(let x=0;x<640;x++){
  let h=elevation(x,y),above=elevation(x,y-6)
@@ -111,3 +114,94 @@ function icon(name,size=32){
  c=prev;return el
 }
 
+// Couleurs de base, ombre et lumière de chaque biome.
+function drawTerrain(spec){
+  const region=Terra.map(spec)
+  seed=Terra.hash(spec.seed)
+  heights.set(region.height)
+  const palette=[
+    [],['#9dcc4d','#8cc145','#b9df5b'],['#72bb4b','#58a54a','#90cf51'],
+    ['#edb75c','#dda051','#ffcf71'],['#dbf2ee','#a9d8e3','#fffdf1'],
+    ['#9abb49','#739544','#bbd85e'],['#93979b','#686f80','#b8bdbe'],[]
+  ]
+  const img=c.createImageData(640,360)
+  const pixels=new Uint32Array(img.data.buffer)
+  const colors=new Map()
+  function paintPixel(k){
+    if(!colors.has(k))colors.set(k,0xff000000|parseInt(k.slice(5,7)+k.slice(3,5)+k.slice(1,3),16))
+    return colors.get(k)
+  }
+  for(let y=0;y<360;y++)for(let x=0;x<640;x++){
+    const i=y*640+x,h=heights[i],type=region.biome[i]
+    if(h< -16)continue
+    let color
+    if(h<0){
+      color=type===7?(h< -7?'#299bc0':h< -3?'#51cbd4':'#99ebe0'):
+        h< -11?'#3dc5c4':h< -6?'#58d8d1':h< -2?'#89e9d8':'#e6fff6'
+    }else if(h<12){
+      const river=region.biome[i-4]===7||region.biome[i+4]===7
+      color=river?'#b9da73':h<2?'#f4cb83':h<10?'#ffe39a':'#d3ad60'
+    }else{
+      const tones=palette[type]
+      const a=region.fertility[i]
+      color=h<14?'#82af45':tones[type===1&&a>73?1:0]
+      if(type===5){
+        const ridge=(h+Math.floor(6*sin(x*.084)+4*sin(y*.11)))%16
+        color=tones[ridge<3?1:ridge<6?2:0]
+      }
+    }
+    const above=heights[i-6*640]
+    if(h<13&&above>=13&&type!==7)color=h>=11?'#865335':['#bd7746','#db9051','#a8623f','#e3a15e'][Math.floor(x/4)%4]
+    pixels[i]=paintPixel(color)
+  }
+  c.putImageData(img,0,0)
+  for(let j=0;j<6200;j++){
+    const x=rnd(635),y=rnd(355),i=y*640+x
+    const h=heights[i],type=region.biome[i]
+    if(h<0){
+      if(type===7&&rnd(3)===0)r(x,y,3,1,'#93e7e5')
+      continue
+    }
+    if(h<18){
+      if(h>4&&h<10&&rnd(4)===0)r(x,y,2,1,'#eebf74')
+      continue
+    }
+    const tones=palette[type]
+    if(type!==5)oval(x,y,2+rnd(5),1+rnd(2),tones[rnd(3)])
+    if(type===3){
+      if(rnd(12)===0){
+        line(x-5,y+1,x,y-1,tones[2]);line(x,y-1,x+6,y+1,tones[1])
+      }
+      if(rnd(42)===0){
+        oval(x,y,5,1,shade);r(x-1,y-10,3,10,green);r(x,y-10,1,9,'#73bc57')
+        r(x-4,y-8,2,4,green);r(x-3,y-5,3,2,green);r(x+1,y-3,3,2,green);r(x+3,y-6,2,5,green);r(x-1,y-11,2,2,'#ef5f39')
+      }
+    }else if(type<=2||type===5){
+      if(!rnd(4)){r(x,y,1,2,'#70a841');r(x+2,y,1,1,'#70a841')}
+      if(!rnd(27))flowers(x,y)
+    }
+  }
+  const peaks=[]
+  for(let i=0;i<1800;i++){
+    const x=22+rnd(596),y=43+rnd(265)
+    if(region.biome[640*y+x]!==6||peaks.some(p=>hypot(x-p.x,y-p.y)<22))continue
+    peaks.push({x,y,h:24+rnd(19)})
+  }
+  for(const p of peaks.sort((a,b)=>a.y-b.y))mountain(p.x,p.y,p.h)
+}
+
+function mountain(x,y,h){
+  oval(x,y,Math.round(h*.64),4,shade)
+  for(let j=0;j<h;j++){
+    const width=round(j*.62+1.6*sin(j*.39)+j*.07*sin(j*.92))
+    const ridge=round(j*.14+sin(j*.32)*1.5)
+    for(let i=-width;i<=width;i++){
+      const snowy=j<h*.32+3*sin(i*.8)+2*cos(i*1.6)+.25*Math.abs(i)
+      const shadow=i>ridge||i< -j*.35+sin(j*.6)&&i> -j*.46
+      const light=i<ridge&&i>ridge-4
+      const color=snowy?(shadow?'#b0d7ea':'#fffdf4'):
+        shadow?(i>j*.42?'#454e69':'#5f6e86'):light?'#bac3c8':'#8c98ab'
+      r(x+i,y-h+j,1,1,Math.abs(i)===width?'#445371':color)
+    }
+  }
+}

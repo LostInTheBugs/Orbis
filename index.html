@@ -29,6 +29,7 @@ button:disabled{opacity:.55;cursor:default}
 <div class="box resources" id="stats"></div>
 <div class="box time"><i data-icon="sun"></i><b id="day"></b><button title="Pause (espace)" onclick="speed(0)">Ⅱ</button><button onclick="speed(1)">1×</button><button onclick="speed(2)">2×</button><button onclick="speed(4)">4×</button></div></header>
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
+<button id="terra" class="box" title="Monde et graine" onclick="Worlds.open()">Terra</button><button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <dialog id="login" aria-labelledby="villageName">
 <small>ORBIS · COOPÉRATION</small>
@@ -40,4 +41,4 @@ button:disabled{opacity:.55;cursor:default}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/">Jouer en solo</a></dialog>
-<script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="online.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="online.js"></script><script src="game.js"></script></body></html>

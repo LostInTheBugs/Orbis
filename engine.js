@@ -1,3 +1,4 @@
+const Geography=typeof module==='undefined'?Terra:require('./terra.js')
 // La simulation ne dépend ni du navigateur, ni de l’horloge, ni du rendu.
 const names='Lison Marin Rose Hugo Alma Félix Iris Noé Louise Léon Jade Arthur Anna Jules Romy Oscar Nina Paul Mila Tom Alice Lucie Émile Léo Zoé Louis Inès Rémi Jeanne Éloi'.split(' ')
 const labels=['Observer','Maison','Champ','Forêt','Route','Terre','Retirer']
@@ -11,13 +12,41 @@ function baseTerrain(heights) {
  for(let i of [0,1,640,641])heights[y*640+x+i]=Math.floor(d)
  }
 }
-function createIsland(saved, notify=()=>{}){
+function createIsland(saved, notify=()=>{},options={layout:"island",seed:"Belle-Rive"}){
  const {round,hypot}=Math
- const heights=new Int8Array(640*360)
+ const spec=saved?saved.terra:Geography.recipe(options)
+ const region=spec?Geography.map(spec):null
+ const heights=new Int16Array(640*360)
  const elevation=(x,y)=>x>=0&&x<640&&y>=0&&y<360?heights[Math.floor(y)*640+Math.floor(x)]:-100
 
  let S
- function terrain(){baseTerrain(heights)}
+ function terrain(){
+   if(region)heights.set(region.height)
+   else baseTerrain(heights)
+ }
+ function soil(x,y){
+   const h=elevation(x,y)
+   const i=Math.floor(x)+640*Math.floor(y)
+   const type=region?(region.height[i]<14&&h>=14?1:region.biome[i]):1
+   const fertility=h<14?0:region?(region.height[i]<14?55:region.fertility[i]):60
+   return {type,name:h<0?(type===7?'Eau douce':'Mer'):h<14?'Rivage':Geography.labels[type],
+     fertility,yield:fertility>=72?4:fertility>=45?3:fertility>0?2:0}
+ }
+ const index=o=>round(o.y/4)*160+round(o.x/4)
+ const walk=(x,y)=>elevation(x,y)>=2&&region?.biome[Math.floor(x)+640*Math.floor(y)]!==6
+ const network=new Uint8Array(160*90)
+ function connections(){
+   network.fill(0)
+   const q=[index({x:320,y:180})]
+   network[q[0]]=1
+   for(let j=0;j<q.length;j++){
+     const v=q[j]
+     for(const k of [v-160,v+160,v-1,v+1]){
+       if(!network[k]&&walk(k%160*4,Math.floor(k/160)*4)){network[k]=1;q.push(k)}
+     }
+   }
+ }
+ const reachable=o=>!region||network[index(o)]===1
  function raise(p){
  for(let y=p.y-18;y<=p.y+18;y++)for(let x=p.x-18;x<=p.x+18;x++){
  const h=18-round(hypot(x-p.x,y-p.y))
@@ -36,16 +65,22 @@ function person(x,y,kid=false){
 }
 const ofType=k=>S.objects.filter(o=>o.type===k),houses=()=>ofType('Maison'),day=()=>1+Math.floor(S.time/50)
 function initial(){
- terrain();S={personId:0,seed:41,time:0,uid:0,food:36,wood:28,mood:88,people:[],objects:[],roads:[],fill:[],logs:['Jour 1 · Huit habitants ont fondé Belle-Rive.'],level:0}
+ terrain();connections();S={terra:spec,stone:6,personId:0,seed:Geography.hash(spec.seed),time:0,uid:0,food:36,wood:28,mood:88,people:[],objects:[],roads:[],fill:[],logs:['Jour 1 · Huit habitants ont fondé Belle-Rive.'],level:0}
  for(let [x,y,t] of [[256,160,0],[334,137,1],[371,214,0]])add('Maison',x,y,t)
  add('Moulin',405,131);add('Champ',405,164);add('Champ',417,196);add('Champ',371,169)
- for(let [x,y,u,v] of [[181,190,258,179],[255,161,258,179],[258,179,308,186],[308,186,333,150],[333,150,334,137],[333,150,405,135],[308,186,375,185],[375,185,417,203],[375,185,367,227],[367,227,371,214],[367,227,292,246],[292,246,252,226],[252,226,258,179],[417,203,467,232]])road(x,y,u,v)
- for(let i=0;i<470;i++){
- let x=109+rnd(423),y=64+rnd(230)
- if(elevation(x,y)<24||hypot((x-322)*.61,y-180)<79||S.objects.some(o=>distance(o,{x,y})<(o.type=='Forêt'?14:34))||S.roads.some(p=>distance(p,{x,y})<15))continue
- add(rnd(10)?'Forêt':'Rocher',x,y,[0,0,1,1,2,3][rnd(6)])
+ for(let [x,y,u,v] of [[216,190,258,179],[255,161,258,179],[258,179,308,186],[308,186,333,150],[333,150,334,137],[333,150,405,135],[308,186,375,185],[375,185,417,203],[375,185,367,227],[367,227,371,214],[367,227,292,246],[292,246,252,226],[252,226,258,179],[417,203,417,226]])road(x,y,u,v)
+ for(let i=0;i<920;i++){
+ let x=22+rnd(596),y=39+rnd(291)
+ const type=soil(x,y).type
+ if(type===6||type===3&&rnd(5)!==0||type===1&&rnd(3)===0)continue
+ if((Math.abs(x-225)<40&&Math.abs(y-185)<26)||elevation(x,y)<18||hypot((x-322)*.61,y-180)<79||S.objects.some(o=>distance(o,{x,y})<(o.type=='Forêt'?14:34))||S.roads.some(p=>distance(p,{x,y})<15))continue
+ const stone=type===3||rnd(type===5?2:10)===0
+ add(stone?'Rocher':'Forêt',x,y,type===4?1:[0,0,1,1,2,3][rnd(6)])
  }
- for(let [x,y,t] of [[222,154,3],[283,149,0],[309,123,1],[344,217,3],[235,214,1],[282,239,3],[387,238,0],[196,180,0],[464,223,1]])add('Forêt',x,y,t)
+ for(let [x,y,t] of [[222,154,3],[283,149,0],[309,123,1],[344,217,3],[235,214,1],[282,239,3],[387,238,0],[420,232,1]])if(elevation(x,y)>12)add('Forêt',x,y,t)
+ for(const [x,y] of [[300,210],[349,128],[278,157]]){
+   if(!S.objects.some(o=>o.type==='Rocher'&&reachable(o)&&distance(o,{x,y})<60))add('Rocher',x,y)
+ }
  for(let [x,y] of [[271,182],[311,195],[326,156],[353,186],[401,205],[237,186],[346,231],[286,219]])person(x,y)
 }
 function road(x,y,u,v){let n=Math.ceil(hypot(x-u,y-v)/3)||1;for(let i=0;i<=n;i++)S.roads.push({x:round(x+(u-x)*i/n),y:round(y+(v-y)*i/n)})}
@@ -55,10 +90,11 @@ function road(x,y,u,v){let n=Math.ceil(hypot(x-u,y-v)/3)||1;for(let i=0;i<=n;i++
  function choose(arr){return arr[Math.floor(random()*arr.length)]}
 function route(a,b){
  let path=[],p={x:a.x,y:a.y}
- for(let i=1;i<=30;i++)if(elevation(p.x+(b.x-p.x)*i/30,p.y+(b.y-p.y)*i/30)<2){
- let index=o=>round(o.y/4)*160+round(o.x/4),start=index(a),end=index(b),q=[start],prev=new Map([[start,null]])
+ const steps=Math.ceil(distance(a,b)/2)
+ for(let i=1;i<=steps;i++)if(!walk(p.x+(b.x-p.x)*i/steps,p.y+(b.y-p.y)*i/steps)){
+ let start=index(a),end=index(b),q=[start],prev=new Map([[start,null]])
  for(let j=0;j<q.length&&!prev.has(end);j++)for(let k of [q[j]-160,q[j]+160,q[j]-1,q[j]+1]){
- if(!prev.has(k)&&elevation(k%160*4,Math.floor(k/160)*4)>=2){prev.set(k,q[j]);q.push(k)}
+ if(!prev.has(k)&&walk(k%160*4,Math.floor(k/160)*4)){prev.set(k,q[j]);q.push(k)}
  }
  if(!prev.has(end))return []
  for(let k=end;k!=start;k=prev.get(k))path.unshift({x:k%160*4,y:Math.floor(k/160)*4})
@@ -66,16 +102,17 @@ function route(a,b){
  path.push({x:b.x,y:b.y});return path
 }
 function work(p){
- let ready=S.objects.filter(o=>o.ready<=S.time&&!S.people.some(v=>v.target===o.id)),f=ready.filter(o=>o.type=='Champ'),trees=ready.filter(o=>o.type=='Forêt')
+ let ready=S.objects.filter(o=>reachable(o)&&o.ready<=S.time&&!S.people.some(v=>v.target===o.id)),f=ready.filter(o=>o.type=='Champ'),trees=ready.filter(o=>o.type=='Forêt')
  let o=p.age<16?null:(p.id%2===0||S.food<18?choose(f):null)||choose(trees)||choose(f)
  if(random()<.24)o=null
- let dest=o||choose(S.roads)||choose(houses())
+ let dest=o||choose(S.roads.filter(reachable))||choose(houses())
  p.path=route(p,dest)
  p.target=p.path.length?o?.id:null
  p.task=o?.type=='Champ'?'Va récolter du blé':o?'Va ramasser du bois':p.age<16?'Joue dehors':'Se promène'
 }
 function tick(dt){
  let old=day();S.time+=dt
+ const sky=Geography.sky(S)
  if(day()!=old){
  S.food-=S.people.length
  S.mood=Math.max(0,Math.min(100,S.mood+(S.food<0?-18:S.food<10?-3:3)))
@@ -97,12 +134,23 @@ function tick(dt){
  }
  for(let p of S.people){
  p.wait-=dt;if(p.wait>0)continue
+ if(sky.night>.7&&!p.target&&!p.path.length){
+   const home=S.objects.find(o=>o.id===p.home)||houses()[0]
+   if(distance(home,p)<5){
+     p.task='Dort à la maison'
+     p.wait=.6
+   }else{
+     p.task='Rentre pour la nuit'
+     p.path=route(p,home)
+   }
+   continue
+ }
  if(p.path.length){
- let b=p.path[0],d=distance(p,b),step=dt*(S.roads.some(a=>distance(a,p)<6)?18:11)
+ let b=p.path[0],d=distance(p,b),step=dt*(sky.weather==='Neige'?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(S.roads.some(a=>distance(a,p)<6)?18:11)
  if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=2;p.task=p.target?'Travaille sur place':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
- if(o){if(o.type=='Champ'){S.food+=3;o.ready=S.time+16}else{S.wood+=2;o.ready=S.time+42;if(o.t==3)S.food+=2}
+ if(o){if(o.type=='Champ'){S.food+=soil(o.x,o.y).yield||3;o.ready=S.time+(sky.weather==='Pluie'?10:16)}else{S.wood+=2;o.ready=S.time+42;if(o.t==3)S.food+=2}
  p.target=null;p.task='Rentre à la maison';let h=S.objects.find(a=>a.id===p.home)||houses()[0];p.path=route(p,{x:h.x,y:h.y+2})}
  else work(p)
  }
@@ -114,11 +162,19 @@ function tick(dt){
  if(!Number.isInteger(selected)||selected<1||selected>6||!Number.isInteger(p?.x)||!Number.isInteger(p?.y))return 'Action invalide.'
  let {x,y}=p;if(x<0||x>=640||y<0||y>=360)return 'Hors de la carte.';let h=elevation(x,y),k=labels[selected]
  if(selected===5){
- if(x<19||x>620||y<19||y>340||h< -10||h>12)return ('Choisis le bord de l’eau.')
- S.fill.push({x,y});raise(p);return}
+ if(x<19||x>620||y<19||y>340||h>12)return 'Choisis le bord de l’eau.'
+ if(h< -10){
+   if(!(S.stone>0))return 'Extrais de la pierre avec Retirer.'
+   S.stone--
+ }
+ S.fill.push({x,y});raise(p);connections();return}
  if(selected===6){
  let o=hit(p)
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
+ if(o.type==='Rocher'){
+   S.stone=(S.stone||0)+3
+   record('Granit extrait · +3 pierres')
+ }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
  if(o.type=='Maison'&&houses().length*4-4<S.people.length)return ('Ces habitants ont besoin de leur maison.')
  S.objects=S.objects.filter(a=>a!==o)
@@ -126,6 +182,9 @@ function tick(dt){
  if(o.type=='Champ')S.wood+=3
  return}
  if(h<14)return ('Choisis une zone herbeuse.')
+ const site=soil(x,y)
+ if(site.type===6)return 'Le sommet est trop escarpé.'
+ if(!reachable(p))return 'Relie cette terre au village avec l’outil Terre.'
  if(selected===4){if(S.roads.every(a=>distance(a,p)>2)){S.roads.push({x,y});}return}
  if(S.objects.some(a=>Math.abs(a.x-x)<(selected==3?8:18)+(a.type=='Forêt'?9:17)&&Math.abs(a.y-y)<(selected==3?13:24)))return ('Il manque de la place ici.')
  let cost=[0,12,6,0][selected]
@@ -142,7 +201,8 @@ function tick(dt){
  for(const p of S.people)p.uid??=++S.personId
  terrain()
  S.fill.forEach(raise)
+ connections()
  }else initial()
- return {state:S,tick,act,day,hit,houses}
+ return {state:S,tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

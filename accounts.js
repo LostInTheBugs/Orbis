@@ -67,7 +67,7 @@ const accounts=(()=>{
     try{
       const response=await fetch('/info')
       info=await response.json()
-      if(info.protocol!==2)throw Error()
+      if(info.protocol!==3)throw Error()
       storageKey='orbis-session-'+info.nodeId
       invite=location.hash.slice(1)
       try{session=sessionStorage.getItem(storageKey)}catch{}

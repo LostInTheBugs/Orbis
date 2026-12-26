@@ -1,5 +1,19 @@
-function paint(){
- terrain();c=land.getContext('2d')
+let baseKey,basePixels,baseHeight
+function paint(state=S){
+ paintMap(state)
+}
+function paintMap(S){
+ const key=JSON.stringify(S.terra)||'classic'
+ if(key===baseKey){
+   land.getContext('2d').putImageData(basePixels,0,0)
+   heights.set(baseHeight)
+ }else{
+   terrain(S.terra)
+   baseKey=key
+   baseHeight=heights.slice()
+   basePixels=land.getContext('2d').getImageData(0,0,640,360)
+ }
+ seed=Terra.hash(key);c=land.getContext('2d')
  for(let p of S.fill){
  for(let y=p.y-18;y<=p.y+18;y++)for(let x=p.x-18;x<=p.x+18;x++){
  let h=18-round(hypot(x-p.x,y-p.y));if(h<0||elevation(x,y)>h*2)continue
@@ -23,7 +37,7 @@ function draw(){
  if(a>.8)r(x+1,y+1,2,1,'#c7f7ec')
  }
  c.drawImage(land,0,0)
- for(let [x,y] of [[61,109],[78,115],[115,275],[536,265],[561,250],[547,89],[168,63],[474,72],[80,220]]){
+ if(!S.terra)for(let [x,y] of [[61,109],[78,115],[115,275],[536,265],[561,250],[547,89],[168,63],[474,72],[80,220]]){
  if(elevation(x,y)>-5)continue
  oval(x,y,13,5,'#58d4ce');oval(x,y,10,3,'#b3f3de');rock(x,y);r(x-7,y+1,14,2,'#69dfd4')
  }
@@ -35,6 +49,7 @@ function draw(){
  let items=[...S.objects,...visiblePeople].sort((a,b)=>a.y-b.y)
  for(let o of items){
  let {x,y,type,t}=o
+ if(o.task==='Dort à la maison')continue
  if(type=='Maison'){house(x,y,t);for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-time)/16)
  else if(type=='Moulin')mill(x,y,time)
@@ -46,8 +61,57 @@ function draw(){
  let x=(time*9+i*13)%820-80,y=88+sin(time*.3+i)*8+i*3,b=round(sin(time*4+i)*2)
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
  }
+ atmosphere(S,X,Y)
  if(mouse&&!down&&selected){let {x,y}=mouse;oval(x,y,selected===5?18:10,6,'#fff9ce88');r(x-4,y,9,1,dark);r(x,y-4,1,9,dark)}
  if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
  if(coop)online.drawCursors()
  screenCtx.imageSmoothingEnabled=false;screenCtx.drawImage(view,0,0,world.width,world.height)
+}
+
+function atmosphere(state,X,Y){
+ const {night,dusk,weather}=Terra.sky(state)
+ const w=view.width,h=view.height,t=state.time
+ const tint=(color,opacity)=>{
+   c.globalAlpha=opacity
+   r(-X,-Y,w,h,color)
+   c.globalAlpha=1
+ }
+ if(dusk)tint('#ff8040',dusk*.25)
+ if(night){
+   tint('#182456',night*.59)
+   c.globalAlpha=night
+   for(const o of state.objects){
+     if(o.type!=='Maison')continue
+     const {x,y}=o
+     for(const a of [-9,9]){
+       oval(x+a,y-7,8,7,'#ffb64325')
+       oval(x+a,y-7,4,4,'#ffb64355')
+       r(x+a-1,y-9,3,4,'#ffdc67')
+       r(x+a-1,y-8,2,2,'#fff5b0')
+     }
+   }
+   for(let j=0;j<20;j++){
+     const x=195+11*j+8*cos(t+j),y=185+54*sin(j*12)+5*sin(t*.7+j)
+     if(elevation(x,y)>15&&sin(t*3+j)>0){oval(x,y,2,2,'#fff17640');r(x,y,1,1,'#fffd88')}
+   }
+   c.globalAlpha=1
+ }
+ seed=734
+ if(weather==='Pluie'){
+   tint('#304b74',.16)
+   for(let j=0;j<260;j++){
+     const x=(rnd(w)+w-(t*52)%w)%w-X,y=(rnd(h)+t*165)%h-Y
+     line(x,y,x-1,y+4,'#e1faff96')
+     if(j%8===0&&elevation(x,y)<0)r(x-2,y+5,4,1,'#c9fffa94')
+   }
+ }else if(weather==='Neige'){
+   tint('#ccdeef',.14)
+   for(let j=0;j<260;j++){
+     const x=rnd(w)+6*sin(j+t)-X,y=(rnd(h)+t*(15+j%9))%h-Y
+     r(x,y,1+j%2,1+j%2,'#ffffffcd')
+   }
+ }else if(weather==='Brume'){
+   tint('#e5f1fb',.13)
+   for(let j=0;j<30;j++)oval((rnd(w)+t*8)%w-X,rnd(h)-Y,38+rnd(70),5+rnd(9),'#fffaeb1c')
+ }
 }

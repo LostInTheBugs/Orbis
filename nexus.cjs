@@ -24,11 +24,15 @@ function write(file, value) {
 
 function validate(data) {
   const w=data?.world
-  if ((data?.format??1)!==release.saveFormat || ![0,1,2,4].includes(data?.rate) ||
+  if (![1,release.saveFormat].includes(data?.format??1) || ![0,1,2,4].includes(data?.rate) ||
       !w || !['time','food','wood','mood','uid'].every(k=>Number.isFinite(w[k])) ||
       !['people','objects','roads','fill','logs'].every(k=>Array.isArray(w[k])) ||
       !w.people.every(p=>Array.isArray(p?.path)&&Number.isFinite(p.x)&&Number.isFinite(p.y)) ||
       !w.objects.some(o=>o?.type==='Maison')) throw new Error('Sauvegarde incompatible ou incomplète.')
+  if(w.terra!=null){
+    if(w.terra.generator!==1)throw Error('Générateur incompatible.')
+    require('./terra.js').recipe(w.terra)
+  }
   return data
 }
 

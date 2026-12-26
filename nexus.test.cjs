@@ -13,10 +13,10 @@ function temp(t){
 }
 
 test('Comparaison numérique et compatibilité des versions',()=>{
-  const latest={version:'0.10.0',protocol:2,saveFormat:1}
+  const latest={version:'0.10.0',protocol:3,saveFormat:2}
   assert.deepEqual(compare(latest),{version:'0.10.0',newer:true,compatible:true})
   assert.equal(compare({...latest,version:'0.2.9'}).newer,false)
-  assert.equal(compare({...latest,protocol:3}).compatible,false)
+  assert.equal(compare({...latest,protocol:4}).compatible,false)
   assert.throws(()=>compare({version:'latest'}))
 })
 
@@ -52,6 +52,8 @@ test('Administration locale, persistance, archivage et restauration',async t=>{
     assert.equal((await send('/nexus',{action:'status'},server.invite)).status,403)
     const oldAdmin=server.nexus
     const base=await admin('status')
+    assert.deepEqual(storage(folder).saved.world.terra,base.world.terra)
+    assert.ok((await admin('generate',{terra:base.world.terra})).error)
     const config={...base.config,capacity:1,name:'La Forêt',interval:15}
     assert.ok((await admin('config',{config:{...config,capacity:17}})).error)
     assert.deepEqual((await admin('config',{config})).config,config)
@@ -60,6 +62,7 @@ test('Administration locale, persistance, archivage et restauration',async t=>{
     assert.equal(after.state.wood,base.world.wood-12)
     assert.ok((await play('b')).full)
     assert.ok((await admin('restore',{id})).error)
+    assert.ok((await admin('generate',{terra:base.world.terra,confirm:true})).error)
     await stop()
     await start()
     assert.equal((await send('/nexus',{action:'status'},oldAdmin)).status,403)

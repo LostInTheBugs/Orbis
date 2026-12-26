@@ -5,7 +5,7 @@ let S,island
 const distance=(a,b)=>hypot(a.x-b.x,a.y-b.y)
 const coop=location.pathname==='/coop' && location.protocol.startsWith('http')
 function initial(saved){
- island=createIsland(saved,toast)
+ island=createIsland(saved,toast,saved?undefined:{layout:'island',seed:Terra.randomSeed()})
  S=island.state
 }
 const day=()=>island.day(),houses=()=>island.houses(),hit=p=>island.hit(p)
@@ -16,27 +16,55 @@ function tick(dt){
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',3200)}
 function save(show=false){if(coop)return;try{localStorage.setItem(key,JSON.stringify(S));if(show)toast('Partie sauvegardée')}catch{toast('Sauvegarde locale indisponible')}}
 function center(){following=false;camX=320;camY=180;z=1;resize()}
-function zoom(f){z=Math.max(.65,Math.min(3,z*f));resize()}
+function zoom(f){z=Math.max(.65,Math.min(4.5,z*f));resize()}
 function resize(){
  world.width=innerWidth;world.height=innerHeight
- scale=Math.min(innerWidth/590,(innerHeight-142)/303)*z
+ const wide=['archipelago','continent'].includes(S.terra?.layout)
+ scale=Math.min(innerWidth/(wide?652:590),S.terra?(innerHeight-172)/(wide?352:330):(innerHeight-142)/303)*z
  if(innerWidth<800)scale=Math.max(scale,Math.min(innerWidth/390,innerHeight/300)*z)
  scale=Math.max(.5,scale)
  view.width=Math.ceil(innerWidth/scale);view.height=Math.ceil(innerHeight/scale)
 }
 function closePanel(){following=false; $("panel").classList.remove("profile");focus=null;refresh=null;$('panel').style.display='none'}
 function panel(title,body){let el=$('panel');el.style.display='block';el.innerHTML='<button class="close" aria-label="Fermer" onclick="closePanel()">×</button><h2>'+title+'</h2>'+body}
-function menu(){closePanel();panel('Orbis · Belle-Rive','<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 3 vivres par récolte.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button>'))}
-function restart(){if(coop)return;if(confirm('Remplacer la partie actuelle et repartir au jour 1 ?')){initial();paint();center();select(0);speed(1);save()}}
+function menu(){closePanel();panel('Orbis · Belle-Rive','<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, Espace pour la pause et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
+function restart(){if(!coop)Worlds.open()}
+function createWorld(spec){
+ const next=createIsland(null,toast,spec)
+ try{
+   localStorage.setItem(key+'-previous',JSON.stringify(S))
+   localStorage.setItem(key,JSON.stringify(next.state))
+ }catch{throw Error('Sauvegarde impossible. La partie actuelle est conservée.')}
+ island=next;S=next.state
+ paint();center();select(0);speed(1);hud()
+}
+function restoreSolo(){
+ if(coop)return
+ try{
+   const value=localStorage.getItem(key+'-previous')
+   if(!value)return toast('Aucune partie précédente.')
+   if(!confirm('Revenir à la partie précédente ? Les deux sauvegardes seront échangées.'))return
+   const next=createIsland(JSON.parse(value),toast)
+   const old=JSON.stringify(S)
+   localStorage.setItem(key+'-previous',old)
+   try{localStorage.setItem(key,value)}catch(err){localStorage.setItem(key+'-previous',value);throw err}
+   island=next;S=next.state;paint();center();select(0);speed(1);hud()
+ }catch{toast('Restauration impossible.')}
+}
 function goal(){return S.level<3?'Objectif · '+[12,20,30][S.level]+' habitants (+15 bois)':'Village prospère · Continue librement !'}
 function logbook(){closePanel();panel('Journal du village','<b>'+goal()+'</b><hr>'+S.logs.map(m=>'<p>'+m+'</p>').join(''))}
 function inspect(p){
  closePanel()
- let v=S.people.find(o=>{const pos=coop?online.position(o):o;return distance(p,{x:pos.x,y:pos.y-7})<10})
+ let v=S.people.find(o=>{if(o.task==="Dort à la maison")return false;const pos=coop?online.position(o):o;return distance(p,{x:pos.x,y:pos.y-7})<10})
  if(v){focus=v;$("panel").classList.add("profile");panel(v.name+' · '+v.age+' ans','<p id="job">'+v.task+'</p><b>'+(v.age<16?'Enfant':'Adulte')+'</b><button onclick="locate('+v.id+')">Suivre</button>');refresh=()=>{v=focus;$("job").textContent=v.task;$("panel").querySelector("h2").textContent=v.name+" · "+v.age+" ans";$("panel").querySelector("b").textContent=v.age<16?"Enfant":"Adulte"};return}
  let o=hit(p)
- if(!o){toast('Clique sur un habitant ou un bâtiment.');return}
- focus=o;panel(o.type,{'Maison':'Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Les villageois récoltent 3 vivres ici. Le blé repousse en 16 secondes.',Moulin:'Le moulin de Belle-Rive transforme le blé récolté en farine.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Un affleurement de granit.'}[o.type])
+ if(!o){
+   const site=island.soil(p.x,p.y)
+   const access=site.fertility&&!island.reachable(p)?' · À relier au village':''
+   toast(site.name+(site.fertility?' · Fertilité '+site.fertility+' % · '+site.yield+' vivres par récolte':'')+access)
+   return
+ }
+ focus=o;panel(o.type,{'Maison':'Quatre places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+island.soil(o.x,o.y).yield+' vivres. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'Le moulin de Belle-Rive transforme le blé récolté en farine.',Forêt:'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(id){following=!following;if(following){z=2;resize()}$("panel").lastChild.textContent=following?"Arrêter le suivi":"Suivre"}
 function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=tips[i];$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
@@ -53,7 +81,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{closePanel();panel(k,[S.people.length+' habitants pour '+houses().length*4+' places. '+goal()+'<p>'+S.people.map(p=>p.name).join(', ')+'</p>','Chaque habitant consomme une ration par jour. Aménage des champs pour nourrir les familles.','Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh()}
+function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}
 world.onpointermove=e=>{mouse=point(e);if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];if(hypot(dx,dy)>5)moved=true;if(moved&&selected===4){if(elevation(mouse.x,mouse.y)>=14)clickMap(mouse);return}if(moved){if(following)closePanel();camX=Math.max(0,Math.min(640,down[2]-dx/scale));camY=Math.max(0,Math.min(360,down[3]-dy/scale))}}
@@ -61,8 +89,32 @@ world.onpointerup=e=>{if(down&&!moved){clickMap(point(e));hud()}down=null}
 world.onpointerleave=()=>mouse=null
 world.onpointercancel=()=>down=null
 world.oncontextmenu=e=>{e.preventDefault();select(0)}
-world.onwheel=e=>{let p=point(e);zoom(e.deltaY>0?.9:1.1);let q=point(e);camX+=p.x-q.x;camY+=p.y-q.y}
-window.onkeydown=e=>{if($('login').open)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+function zoomAt(e,f){
+ const p=point(e);zoom(f);const q=point(e)
+ camX=Math.max(0,Math.min(640,camX+p.x-q.x))
+ camY=Math.max(0,Math.min(360,camY+p.y-q.y))
+ mouse=point(e)
+}
+world.onwheel=e=>{e.preventDefault();zoomAt(e,Math.exp(Math.max(-.25,Math.min(.25,-e.deltaY*.0018))))}
+const touches=new Map()
+function spacing(){
+ const [a,b]=touches.values()
+ return hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+}
+world.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='touch')touches.set(e.pointerId,e)
+ if(touches.size>=2){down=null;moved=true}
+})
+world.addEventListener('pointermove',e=>{
+ if(!touches.has(e.pointerId))return
+ if(touches.size!==2){touches.set(e.pointerId,e);return}
+ const before=spacing()
+ touches.set(e.pointerId,e)
+ const [a,b]=touches.values()
+ if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
+})
+for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
+window.onkeydown=e=>{if($('login').open||Worlds.active())return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)
@@ -71,6 +123,6 @@ if(coop)accounts.init()
 window.onpagehide=()=>save()
 setInterval(hud,400);setInterval(()=>save(),10000)
 let last=performance.now()
-function frame(now){let dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;water+=dt;if(!coop&&rate)tick(dt*rate);draw();requestAnimationFrame(frame)}
+function frame(now){let dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;water+=dt;if(!coop&&rate&&!Worlds.active())tick(dt*rate);draw();requestAnimationFrame(frame)}
 requestAnimationFrame(frame)
 

@@ -70,7 +70,7 @@ footer{padding:0 0 30px}
 <header><nav><strong id="brand">Orbis Nexus</strong><span id="status">Connexion…</span></nav></header>
 <main>
 <div class="intro row"><div><small>Administration locale</small><h1 id="title">Mon serveur</h1></div>
-<div class="actions" id="actions" hidden><a href="/atlas" target="_blank" rel="noreferrer">Atlas ↗</a><button onclick="switchView(true);$('inviteRole').focus()">Inviter</button><a id="join" target="_blank" rel="noreferrer" class="primary">Jouer ↗</a></div></div>
+<div class="actions" id="actions" hidden><button onclick="Worlds.open()">Créer un monde</button><a href="/atlas" target="_blank" rel="noreferrer">Atlas ↗</a><button onclick="switchView(true);$('inviteRole').focus()">Inviter</button><a id="join" target="_blank" rel="noreferrer" class="primary">Jouer ↗</a></div></div>
 <div role="alert" id="warning"></div>
 <div id="dashboard" hidden>
 <div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
@@ -161,7 +161,7 @@ footer{padding:0 0 30px}
 <footer class="muted">Ce lien est réservé à l’hébergeur. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
-<script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script>
+<script src="terra.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script>
 <script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
@@ -339,6 +339,7 @@ async function request(action,extra={},success){
     }
     if(id>shown){show(data);shown=id}
     if(success)notice(success)
+    return true
   }catch(e){
     $('status').textContent='Déconnecté'
     $('warning').textContent=e.message.startsWith('Ouvre')?e.message:'Connexion interrompue. Vérifie que le serveur fonctionne.'
