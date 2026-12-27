@@ -27,7 +27,18 @@ function resize(){
 }
 function closePanel(){following=false; $("panel").classList.remove("profile");focus=null;refresh=null;$('panel').style.display='none'}
 function panel(title,body){let el=$('panel');el.style.display='block';el.innerHTML='<button class="close" aria-label="Fermer" onclick="closePanel()">×</button><h2>'+title+'</h2>'+body}
-function menu(){closePanel();panel('Orbis · '+$('islandName').textContent,'<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, '+(coop?'temps géré par le serveur':'Espace pour la pause')+' et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
+let clockMode='classic',yearDays=1
+function menu(){closePanel();panel('Orbis · '+$('islandName').textContent,'<b>'+goal()+'</b><p>Un jour dure '+(clockMode==='classic'?'50 secondes à vitesse normale':clockMode==='hour'?'une heure':'24 heures')+'. Chaque habitant mange une ration par jour et vieillit d’un an tous les '+yearDays+' jours. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, '+(coop?'temps géré par le serveur':'Espace pour la pause')+' et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
+function toggleVillage(open){
+ $('villageTools').hidden=!open
+ $('villageMenu').setAttribute('aria-expanded',String(open))
+ if(open)closePanel()
+}
+$('villageMenu').onclick=()=>toggleVillage($('villageTools').hidden)
+document.addEventListener('click',event=>{
+ if(!event.target.closest('#villageMenu'))toggleVillage(false)
+})
+document.addEventListener('keydown',event=>{if(event.key==='Escape')toggleVillage(false)})
 function restart(){if(!coop)Worlds.open()}
 function createWorld(spec){
  const next=createIsland(null,toast,spec)
@@ -108,8 +119,8 @@ function profile(uid){
        const entry=S.family[id]
        if(!entry)continue
        const b=document.createElement('button')
-       b.textContent=entry.name+(entry.died?' †':'')
-       b.disabled=!!entry.died
+       b.textContent=entry.name+(entry.died?' †':entry.abroad?' ↗':'')
+       b.disabled=!!entry.died||!!entry.abroad
        b.onclick=()=>profile(id)
        line.append(b)
      }
@@ -168,7 +179,7 @@ function displayRate(n){
  if(coop){
    const clock=document.querySelector('.time')
    clock.querySelectorAll('button').forEach(b=>{b.disabled=true;b.style.display='none'})
-   $('serverRate').textContent=n?'×'+n:'Pause'
+   $('serverRate').textContent=n?(clockMode==='classic'?'×'+n:clockMode==='hour'?'1 h/j':'24 h/j'):'Pause'
    return
  }
  document.querySelectorAll('.time button').forEach((el,i)=>el.classList.toggle('on',[0,1,2,4][i]===n))}

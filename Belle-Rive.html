@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.15.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.16.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
-@media(max-width:420px){.brand span{display:none}.brand{gap:2px;font-size:16px}.brand canvas{width:28px}.time canvas{width:23px}}
+@media(max-width:420px){.brand span{font-size:14px}.brand{gap:2px;font-size:16px}.brand canvas{width:28px}.time canvas{width:23px}}
 @media(max-height:540px){header{top:5px;zoom:.77}footer{bottom:10px;zoom:.74}#panel{top:55px;max-height:65dvh}#hint{bottom:75px}#toast{top:50px}#zoom,#journal{margin:0}}
 #panel.profile{left:18px;transform:none;width:230px}
 @media(max-width:700px){#panel.profile{top:122px;padding:8px 12px 12px;width:210px;font-size:13px}#panel.profile h2{font-size:17px;margin:0}#panel.profile p{margin:0}#panel.profile button{display:inline-block;margin:0 6px}}
@@ -190,16 +190,47 @@ button:disabled{opacity:.55;cursor:default}
 #history{border-top:1px solid #cbad6d;margin-top:12px;padding:10px 0}
 #history summary{cursor:pointer}
 @media(max-width:560px){#laws{grid-template-columns:1fr 1fr}#ballots{grid-template-columns:1fr}#councilBody{padding:6px 11px}#councilHead{padding:10px;gap:6px}#councilHead h2{font-size:20px}#councilHead canvas{width:42px}#council small{font-size:12px}}
+
+#villageMenu span{display:inline;font-size:17px}
+#villageTools{position:fixed;top:86px;left:2%;z-index:6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(390px,96vw);max-height:72dvh;overflow:auto;gap:6px;padding:10px 10px 14px}
+#villageTools[hidden]{display:none}
+#villageTools button{position:static;zoom:1;align-items:flex-start;justify-content:center;flex-direction:column;border:1px solid #d5ab70;border-radius:8px;gap:4px;padding:12px;background:#ffe4a4;font-size:15px;min-height:70px;text-align:left}
+#villageTools button:hover,#villageTools button:focus-visible{background:#ffcf74}
+#villageTools button::after{content:attr(data-info);font-size:12px;font-weight:400}
+#villageTools button canvas{display:none}
+#villageTools #civicBadge,#villageTools #terra,#villageTools #menuLife{background:#e2edbc}
+body #coop{top:88px}
+@media(max-width:920px){body #coop{top:128px;font-size:12px}#villageTools{top:70px}}
+@media(max-height:540px){body #coop{top:90px}#villageTools{top:50px;max-height:80dvh}}
+#mundus{border-top:1px solid #d7a65a;padding:8px 0}
+#mundus p{margin:4px 0;font:14px/1.35 "Trebuchet MS",sans-serif}
+#mundus summary{cursor:pointer;padding:7px 0;color:#245443}
+#mundusControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+#mundusControls button{padding:7px 10px;background:#ffca65;border:2px solid #864726}
+#routes{position:absolute;inset:0;pointer-events:none}
+#ocean{max-height:94dvh;overflow:auto}
+#seaView{height:min(49dvh,465px)}
+#waters .islet b{border-left:7px solid var(--flag,#f2b74e)}
+#waters .islet[data-nation] canvas{outline:2px dashed var(--flag);outline-offset:-6px;border-radius:50%}
+@media(max-width:560px){#seaView{height:42dvh}#mundus p{font-size:12px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
-<header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
+<header><button class="box brand" id="villageMenu" aria-expanded="false" aria-controls="villageTools" title="Menu du village"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>☰</span></button>
 <div class="box resources" id="stats"></div>
 <div class="box time"><i data-icon="sun"></i><b id="day"></b><span id="serverRate" title="Temps géré par le serveur"></span><button title="Pause (espace)" onclick="speed(0)">Ⅱ</button><button onclick="speed(1)">1×</button><button onclick="speed(2)">2×</button><button onclick="speed(4)">4×</button></div></header>
+<nav class="box" id="villageTools" hidden aria-label="Menu du village">
+<button id="terra" data-info="Relief et graine" title="Monde et graine" onclick="Worlds.open()">Terra</button>
+<button id="ageBadge" data-info="Bâtiments et recherches"></button>
+<button id="maris" data-info="Port et commerce" title="Constructions et navigation">Maris</button>
+<button id="civicBadge" data-info="Élections et lois">Civitas</button>
+<button id="menuLife" data-info="Familles et carnets" onclick="villagers()">Population</button>
+<button id="menuHelp" data-info="Aide et options" onclick="menu()">Ma partie</button>
+</nav>
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
-<button id="terra" class="box" title="Monde et graine" onclick="Worlds.open()">Terra</button><button class="box" id="climate" onclick="Worlds.forecast()"></button>
+<button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <button hidden id="arch" class="box">⚑ Archipel</button>
-<button id="civicBadge" class="box">Civitas</button>
+
 <dialog id="council" aria-labelledby="civicTitle">
 <div id="councilHead"><canvas id="councilArt" width="44" height="44"></canvas><div><h2 id="civicTitle">Civitas · Assemblée</h2><small id="term"></small></div><button id="civicClose">Fermer</button></div>
 <div id="councilBody">
@@ -208,7 +239,7 @@ button:disabled{opacity:.55;cursor:default}
 <h3 id="currentLaw"></h3><p id="lastVote"></p><p id="civicMessage" role="status"></p><div id="laws"></div>
 <details id="history"><summary>Chronique du village</summary><div id="decisions"></div></details>
 </div></dialog>
-<button id="ageBadge" class="box"></button>
+
 <dialog id="anima" aria-labelledby="lifeName">
 <div id="animaTop"><canvas id="portrait" width="32" height="32"></canvas><div><small>ANIMA · CARNET DE VIE</small><h2 id="lifeName"></h2><div id="lifeRole"></div></div><button id="leaveLife">Fermer</button></div>
 <div id="animaInfo"><div id="traits"></div><p id="reflection"></p><div id="aspire"></div><div id="relations"></div>
@@ -233,7 +264,7 @@ button:disabled{opacity:.55;cursor:default}
 <h3 id="agePlans"></h3><div id="blueprints"></div>
 <h3 id="researchTitle"></h3><small id="affinity"></small><div id="branches"></div>
 </dialog>
-<button id="maris" class="box" title="Constructions et navigation">Maris</button>
+
 <dialog id="harbour" aria-labelledby="marineTitle">
 <div class="seaRow"><h2 id="marineTitle">Vie maritime</h2><button id="marineClose" aria-label="Fermer">×</button></div>
 <div id="marineStats"></div>
@@ -250,9 +281,14 @@ button:disabled{opacity:.55;cursor:default}
 <div id="marineNotice" role="status"></div>
 </dialog>
 <dialog id="ocean" aria-labelledby="oceanTitle">
-<div class="seaRow"><h2 id="oceanTitle">L’archipel</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
-<div id="seaView"><div id="waters"><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
+<div class="seaRow"><h2 id="oceanTitle">Mundus</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
+<div id="seaView"><div id="waters"><canvas id="routes"></canvas><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
 <div class="seaRow"><button id="seaMinus" aria-label="Réduire">−</button><button id="seaPlus" aria-label="Agrandir">+</button><select aria-label="Destination" id="ports"></select><button id="explore">Naviguer</button></div>
+<div id="mundus">
+<p id="nationInfo"></p><p id="nationRelation"></p>
+<div id="mundusControls"><button id="sendGift">Offrir 8 vivres</button><label><input id="autoTrade" type="checkbox"> Commerce automatique</label><label><input id="autoMove" type="checkbox"> Migrations</label></div>
+<p id="mapNotice" role="status"></p><details><summary>Journal diplomatique</summary><div id="relationsLog"></div></details>
+</div>
 <div id="voyage" role="status"></div>
 </dialog>
 <dialog id="login" aria-labelledby="villageName">
@@ -786,7 +822,7 @@ const Anima=(()=>{
  const dreams=['Maîtriser mon métier','Fonder une famille','Vivre près des bois','Me faire trois amis']
  const has=(m,t)=>m.traits.includes(t)
  const texts={
-  elected:'Élection à la tête du village ·',start:'Début de mon carnet',born:'Ma naissance',arrival:'Arrivée du continent',
+  migration:'Arrivée depuis',elected:'Élection à la tête du village ·',start:'Début de mon carnet',born:'Ma naissance',arrival:'Arrivée du continent',
   love:'En couple avec',friend:'Nouvelle amitié avec',rival:'Dispute avec',loss:'Décès de',
   child:'Naissance de',job:'Début dans le métier de',change:'Reconversion professionnelle',
   move:'Installation à',settle:'Fondation du hameau',help:'Aide apportée à',care:'Coup de main de',
@@ -1040,7 +1076,7 @@ const Civitas=(()=>{
    if(l.id==='works'){s.wood+=Math.floor(n/2);s.stone+=Math.floor(n/4)}
    if(l.id==='school')s.aetas.points+=2
    for(const p of s.people){
-    if(l.id==='school'&&p.age===16)p.skill+=2
+    if(l.id==='school'&&p.age===16&&!s.aging)p.skill+=2
     if(l.id==='care')p.health=Math.min(100,p.health+5)
     if(l.id==='rest')p.energy=Math.min(100,p.energy+6)
    }
@@ -1364,7 +1400,7 @@ function produce(p,o,sky){
  p.path=route(p,{x:h.x,y:h.y+2})
 }
 
-function tick(dt){
+function tick(dt,years=1){
  let old=day();S.time+=dt
  if(day()!=old){
   const before=S.people.map(p=>p.job)
@@ -1376,7 +1412,10 @@ function tick(dt){
  const sky=Geography.sky(S)
  nature.move(dt)
  if(day()!=old){
- for(const p of S.people){
+ S.aging=(S.aging||0)+1/years
+ const birthday=S.aging>=1-1e-9
+ if(birthday)S.aging=0
+ if(birthday)for(const p of S.people){
    p.age++
    if(p.age===16){if((p.mentor?.job==='Berger'&&!ofType('Bergerie').length)||(p.mentor?.job==='Forestier'&&!ofType('Pépinière').length))delete p.mentor;p.job=p.mentor?.job||soul.mind(p).wish;p.skill=p.mentor?.skill||0;soul.mind(p).since=day();soul.remember(p,'job',p.job);record(p.name+' commence à travailler · '+p.job)}
  }
@@ -2442,10 +2481,60 @@ const Ocean=(()=>{
  const map=$('ocean'),area=$('waters'),view=$('seaView'),boat=$('sailboat')
  let current,entries=[],scale=1,pending=false,load=false,trip
  const palette=['','#65d5ca','#ffdf94','#9bc849','#4e973e','#e7ad61','#f7fcff','#788f44','#6e7995']
+ let world,refresh=0,waiting=false
+ const routes=$('routes'),ports=$('ports')
+ const lookup=id=>entries.find(r=>r.id===id)
+ function lines(){
+   const ctx=routes.getContext('2d')
+   ctx.clearRect(0,0,routes.width,routes.height)
+   ctx.lineWidth=2;ctx.setLineDash([6,6])
+   function route(a,b,color,p){
+     if(!a||!b)return
+     ctx.strokeStyle=color
+     ctx.beginPath();ctx.moveTo(a.px,a.py);ctx.lineTo(b.px,b.py);ctx.stroke()
+     if(p==null)return
+     ctx.save();ctx.translate(a.px+(b.px-a.px)*p,a.py+(b.py-a.py)*p)
+     ctx.fillStyle='#673f28';ctx.fillRect(-10,1,20,4)
+     ctx.fillStyle='#fff5cb';ctx.beginPath();ctx.moveTo(-8,-1);ctx.lineTo(1,-15);ctx.lineTo(7,-1);ctx.fill()
+     ctx.restore()
+   }
+   for(const b of entries)if(b.allied)route(lookup(current.home),b,'#ffde84')
+   for(const r of world.routes)route(lookup(r.from),lookup(r.to),'#fff7dd',r.progress)
+ }
+ function detail(){
+   const r=lookup(ports.value)
+   if(!r||!world)return
+   const n=r.nation,own=r.id===current.home
+   $('nationInfo').textContent=[n?'⚑ '+n.name:r.name,r.age,r.chief&&'Chef · '+r.chief,n?.specialty,n?.temper,n?.tradition].filter(Boolean).join(' · ')
+   $('nationRelation').textContent=own?'Ton île · Choisis une destination pour consulter ses relations.':
+     (r.allied?'Alliance':'Opinion')+' · '+(r.opinion>0?'+':'')+r.opinion+' / 100 · '+r.population+' habitants'
+   $('sendGift').disabled=own||!current.writable||!r.rate
+   for(const [key,id] of [['trade','autoTrade'],['migration','autoMove']]){
+     $(id).disabled=!current.writable||!world.rules[key]
+     if(!waiting)$(id).checked=world.options[key]
+   }
+   $('relationsLog').replaceChildren(...world.history.map(h=>{
+     const p=document.createElement('p')
+     p.textContent='J'+h.day+' · '+(lookup(h.a)?.name||'…')+' → '+(lookup(h.b)?.name||'…')+' · '+h.text
+     return p
+   }))
+   if(!world.history.length)$('relationsLog').textContent='Aucun événement pour le moment.'
+ }
+ ports.onchange=detail
+ $('sendGift').onclick=()=>{
+   online.enqueue({command:'gift',to:ports.value})
+   load=true
+ }
+ $('autoMove').onchange=$('autoTrade').onchange=()=>{
+   waiting=true
+   online.enqueue({command:'autonomy',trade:$('autoTrade').checked,migration:$('autoMove').checked})
+   load=true
+ }
  function draw(row){
    const tile=document.createElement('button')
    tile.className='islet'
    tile.dataset.isle=row.id
+   if(row.nation){tile.dataset.nation=row.nation.name;tile.style.setProperty('--flag',row.nation.color)}
    const canvas=make(107,60),ctx=canvas.getContext('2d')
    for(let i=0;i<row.pixels.length;i++){
      const v=+row.pixels[i]
@@ -2464,7 +2553,7 @@ const Ocean=(()=>{
      ctx.fillStyle='#bd4729';ctx.fillRect(x-1,y-1,7,2);ctx.fillRect(x,y-2,5,1)
    }
    const title=document.createElement('b'),info=document.createElement('small')
-   title.textContent=row.id===current.home?'⚑ '+row.name:row.name
+   title.textContent=row.id===current.home?'⚑ '+row.name:(row.nation?'⚑ ':'')+row.name
    info.textContent=row.population+' hab. · '+(row.rate?'Jour '+row.day:'Pause')+(row.players?' · '+row.players+' en ligne':'')
    tile.setAttribute('aria-current',String(row.id===current.id))
    tile.title=row.id===current.id?'Tu es ici':row.id===current.home?'Rentrer chez toi':'Visiter en observateur'
@@ -2473,7 +2562,7 @@ const Ocean=(()=>{
    area.append(tile)
    row.tile=tile
  }
- function layout(){
+ function layout(center=true){
    const w=Math.max(view.clientWidth,(Math.max(...entries.map(t=>t.x))-Math.min(...entries.map(t=>t.x))+1.1)*260*scale)
    const h=Math.max(view.clientHeight,(Math.max(...entries.map(t=>t.y))-Math.min(...entries.map(t=>t.y))+1.1)*185*scale)
    area.style.width=w+'px';area.style.height=h+'px'
@@ -2487,6 +2576,9 @@ const Ocean=(()=>{
    const here=entries.find(t=>t.id===current.id)
    boat.style.left=here.px+92*scale+'px'
    boat.style.top=here.py-36*scale+'px'
+   routes.width=Math.ceil(w);routes.height=Math.ceil(h)
+   lines()
+   if(!center)return
    view.scrollLeft=here.px-view.clientWidth/2
    view.scrollTop=here.py-view.clientHeight/2
  }
@@ -2510,7 +2602,8 @@ const Ocean=(()=>{
    closePanel()
    load=true
    area.querySelectorAll('.islet').forEach(t=>t.remove())
-   entries=[]
+   entries=[];world=null;waiting=false;routes.width=1
+   for(const id of ['mapNotice','nationInfo','nationRelation','relationsLog'])$(id).textContent=''
    boat.hidden=true
    $('ports').replaceChildren()
    $('voyage').textContent='Lecture de la carte…'
@@ -2530,18 +2623,30 @@ const Ocean=(()=>{
      $('islandName').textContent=t.name
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }
-   if(!map.open||!data.chart||changed)return
+   if(!map.open||changed||!data.mundus||trip)return
+   world=data.mundus
+   if(data.error)$('mapNotice').textContent=data.error
+   if(!data.chart){
+     if(entries.length)lines()
+     if(Date.now()>refresh)load=true
+     return
+   }
+   const first=!entries.length,selected=ports.value||t.id
+   if(waiting&&!data.error)$('mapNotice').textContent='Préférences enregistrées.'
+   waiting=false;refresh=Date.now()+7000
+   ports.replaceChildren()
+   for(const r of entries)r.tile.remove()
    load=false
    entries=data.chart
    for(const row of entries){
      draw(row)
      const option=new Option(row.name,row.id)
-     option.selected=row.id===t.id
+     option.selected=row.id===selected
      $('ports').add(option)
    }
    boat.hidden=false
    $('voyage').textContent=entries.length+' îles · Choisis une destination'
-   layout()
+   layout(first);detail()
  }
  function zoom(factor){
    if(!entries.length||trip)return
@@ -2640,7 +2745,7 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,mindDay:day(),pointer:mouse,isle:destination,chart:Ocean.load,marine:Harbour.active})
+        body:JSON.stringify({actions,version,mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
@@ -2674,6 +2779,7 @@ const online = (()=>{
       accounts.setUser(data.user,data.territory)
       document.title='Orbis · '+data.name
       Harbour.receive(data)
+      clockMode=data.clock||'classic';yearDays=data.years||1
       apply(data)
       Ocean.update(data)
       if(selected>=7&&Maris.find(S,(selected>=10?Aetas.plans[selected-10]:Maris.plans[selected-7]).type))select(0)
@@ -3190,7 +3296,18 @@ function resize(){
 }
 function closePanel(){following=false; $("panel").classList.remove("profile");focus=null;refresh=null;$('panel').style.display='none'}
 function panel(title,body){let el=$('panel');el.style.display='block';el.innerHTML='<button class="close" aria-label="Fermer" onclick="closePanel()">×</button><h2>'+title+'</h2>'+body}
-function menu(){closePanel();panel('Orbis · '+$('islandName').textContent,'<b>'+goal()+'</b><p>Chaque jour dure 50 secondes. Chaque habitant mange une ration et vieillit d’un an. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, '+(coop?'temps géré par le serveur':'Espace pour la pause')+' et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
+let clockMode='classic',yearDays=1
+function menu(){closePanel();panel('Orbis · '+$('islandName').textContent,'<b>'+goal()+'</b><p>Un jour dure '+(clockMode==='classic'?'50 secondes à vitesse normale':clockMode==='hour'?'une heure':'24 heures')+'. Chaque habitant mange une ration par jour et vieillit d’un an tous les '+yearDays+' jours. À 16 ans, les jeunes travaillent. Dès 80 ans, les anciens peuvent nous quitter.</p><p>Avec 70 % de bonheur, 12 vivres après le repas et une place libre, une naissance coûte 4 vivres. Un champ donne 2 à 4 vivres selon le sol. Observe une parcelle pour vérifier sa fertilité.</p><p>Fais glisser la carte pour explorer. Utilise la molette pour zoomer, '+(coop?'temps géré par le serveur':'Espace pour la pause')+' et Échap pour observer.</p>' + (coop?online.help():'<small>Sauvegarde automatique sur cet appareil.</small><button onclick="save(true);closePanel()">Sauvegarder</button><button onclick="restart()">Nouvelle partie</button><button onclick="restoreSolo()">Revenir au monde précédent</button>'))}
+function toggleVillage(open){
+ $('villageTools').hidden=!open
+ $('villageMenu').setAttribute('aria-expanded',String(open))
+ if(open)closePanel()
+}
+$('villageMenu').onclick=()=>toggleVillage($('villageTools').hidden)
+document.addEventListener('click',event=>{
+ if(!event.target.closest('#villageMenu'))toggleVillage(false)
+})
+document.addEventListener('keydown',event=>{if(event.key==='Escape')toggleVillage(false)})
 function restart(){if(!coop)Worlds.open()}
 function createWorld(spec){
  const next=createIsland(null,toast,spec)
@@ -3271,8 +3388,8 @@ function profile(uid){
        const entry=S.family[id]
        if(!entry)continue
        const b=document.createElement('button')
-       b.textContent=entry.name+(entry.died?' †':'')
-       b.disabled=!!entry.died
+       b.textContent=entry.name+(entry.died?' †':entry.abroad?' ↗':'')
+       b.disabled=!!entry.died||!!entry.abroad
        b.onclick=()=>profile(id)
        line.append(b)
      }
@@ -3331,7 +3448,7 @@ function displayRate(n){
  if(coop){
    const clock=document.querySelector('.time')
    clock.querySelectorAll('button').forEach(b=>{b.disabled=true;b.style.display='none'})
-   $('serverRate').textContent=n?'×'+n:'Pause'
+   $('serverRate').textContent=n?(clockMode==='classic'?'×'+n:clockMode==='hour'?'1 h/j':'24 h/j'):'Pause'
    return
  }
  document.querySelectorAll('.time button').forEach((el,i)=>el.classList.toggle('on',[0,1,2,4][i]===n))}

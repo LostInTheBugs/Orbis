@@ -73,7 +73,7 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,mindDay:day(),pointer:mouse,isle:destination,chart:Ocean.load,marine:Harbour.active})
+        body:JSON.stringify({actions,version,mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
@@ -107,6 +107,7 @@ const online = (()=>{
       accounts.setUser(data.user,data.territory)
       document.title='Orbis · '+data.name
       Harbour.receive(data)
+      clockMode=data.clock||'classic';yearDays=data.years||1
       apply(data)
       Ocean.update(data)
       if(selected>=7&&Maris.find(S,(selected>=10?Aetas.plans[selected-10]:Maris.plans[selected-7]).type))select(0)

@@ -4,6 +4,14 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Mundus 0.16.0 · L’archipel vivant
+
+Cliquez sur le nom du village **☰** pour accéder à la population, aux recherches, au conseil, à Maris, à Terra et à l’aide. Dans **Archipel**, sélectionnez une destination pour consulter sa culture et ses relations avec votre île. Un clic sur une île lance une visite en observation. Les pointillés dorés indiquent les alliances et les traits blancs suivent les convois en mer.
+
+Le commerce automatique et les migrations sont désactivés par défaut pour chaque joueur. Le commerce nécessite un chantier naval. Les offres manuelles restent possibles. Pour une migration, les deux îles doivent l’autoriser. Un adulte sans conjoint ni enfant mineur peut partir une fois en cas de crise ou de surpopulation si une île possède des vivres et un logement. Il emporte ses compétences, ses pièces et ses souvenirs.
+
+Dans **/monde → Mundus**, un administrateur du monde peut fonder une civilisation à la fois (plafond initial de 5, réglable jusqu’à 20), consulter le classement et le journal diplomatique, ou modifier le temps pour toutes les îles. Le réglage classique conserve les vitesses existantes et un an de vie par jour de jeu. Sur le serveur Internet, un jour classique dure 50 secondes à ×1 et 30 minutes quand le propriétaire est absent. Une durée fixe de 1 h ou 24 h s’applique aussi hors connexion tant que le serveur persistant tourne. La pause reste prioritaire. Le vieillissement se règle séparément, à raison d’un an tous les 1, 7, 30 ou 365 jours de jeu.
+
 ## Civitas 0.15.0 · L’assemblée du village
 
 Le bouton **Civitas** ouvre le résultat des élections, le budget et les pétitions. Les habitants de 18 ans et plus élisent un chef et deux conseillers dès le jour 3, avec au moins trois adultes. Sur une ancienne sauvegarde, le premier scrutin se tient au prochain changement de jour, au plus tôt le jour 3. Le mandat dure dix jours. Les trois candidatures sont retenues selon les compétences, les traits, le bonheur et les amitiés. Les voix dépendent des programmes, des besoins et des relations. À égalité, le mérite puis l’ordre d’arrivée départagent les candidats.

@@ -90,6 +90,22 @@ footer{padding:0 0 30px}
 <div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
 <div id="overviewView">
 <section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
+<section class="worldOnly" style="margin-bottom:20px">
+<details id="mundusAdmin"><summary style="cursor:pointer;font-weight:bold">Mundus · Horloge et civilisations</summary>
+<p id="worldStats"></p>
+<form id="worldForm">
+<div class="row"><label>Durée d’un jour<select id="worldClock"><option value="classic">Classique · vitesse par île</option><option value="hour">1 heure</option><option value="real">24 heures</option></select></label>
+<label>Un an de vie tous les<select id="yearDays"><option value="1">1 jour de jeu</option><option value="7">7 jours de jeu</option><option value="30">30 jours de jeu</option><option value="365">365 jours de jeu</option></select></label></div>
+<p class="muted">L’horloge s’applique à toutes les îles. En durée fixe, seule la pause reste disponible. Les vitesses précédentes reviennent en mode classique. Le serveur Internet continue de simuler le monde hors connexion.</p>
+<div id="nationSettings" class="row">
+<label>Limite de civilisations autonomes<input id="nationLimit" type="number" min="0" max="20" required></label>
+<label><input id="tradeEnabled" type="checkbox"> Commerce automatique</label>
+<label><input id="migrationEnabled" type="checkbox"> Migrations</label></div>
+<div class="row"><button>Appliquer au monde</button><button type="button" id="newNation">Fonder une civilisation</button></div>
+</form>
+<details><summary>Population des îles</summary><ol id="rankings"></ol></details>
+<details><summary>Journal diplomatique</summary><ul id="diplomacy"></ul></details>
+</details></section>
 <div class="grid">
 <section class="island worldOnly"><canvas id="world" width="640" height="360" aria-label="Vue en direct du village"></canvas>
 <div id="government" style="padding:10px 18px 0"></div><div class="stats">
@@ -319,7 +335,40 @@ $('islandPicker').onchange=()=>{
   picked=$('islandPicker').value
   request('status')
 }
+let rulesKey
+$('worldForm').onsubmit=e=>{
+  e.preventDefault()
+  const rules={clock:$('worldClock').value,years:+$('yearDays').value,limit:+$('nationLimit').value,
+    trade:$('tradeEnabled').checked,migration:$('migrationEnabled').checked}
+  request('mundus',{rules},'Paramètres du monde enregistrés.')
+}
+$('newNation').onclick=async()=>{
+  $('newNation').disabled=true
+  await request('found',{},'Civilisation fondée.')
+}
+function showMundus({mundus:m,islands}){
+  const r=m.rules,key=JSON.stringify(r)
+  if(key!==rulesKey){
+    rulesKey=key
+    $('worldClock').value=r.clock
+    $('yearDays').value=r.years
+    $('nationLimit').value=r.limit
+    $('tradeEnabled').checked=r.trade
+    $('migrationEnabled').checked=r.migration
+  }
+  $('nationLimit').min=m.count
+  $('newNation').disabled=!islands||m.count>=r.limit
+  $('nationSettings').hidden=!islands
+  $('worldStats').textContent=m.count+' / '+r.limit+' civilisations · '+m.moves+' migrations · '+m.trades+' échanges · CPU '+m.cpu+' % · '+m.memory+' Mio'
+  const item=text=>{const li=document.createElement('li');li.textContent=text;return li}
+  const name=id=>islands?.find(t=>t.id===id)?.name||'…'
+  $('rankings').replaceChildren(...(islands||[]).slice().sort((a,b)=>b.population-a.population).map(t=>item(t.name+' · '+t.population+' habitants')))
+  $('diplomacy').replaceChildren(...m.history.map(h=>item('J'+h.day+' · '+name(h.a)+' → '+name(h.b)+' · '+h.text)))
+}
 function show(data){
+  if(isWorld)showMundus(data)
+  const fixed=isWorld&&data.mundus.rules.clock!=='classic'
+  for(const opt of $('adminRate').options)opt.disabled=fixed&&+opt.value>1
   if(data.islands){
     $('fleet').hidden=false
     const key=JSON.stringify(data.islands.map(t=>[t.id,t.name]))
@@ -331,7 +380,7 @@ function show(data){
     const here=data.islands.find(t=>t.id===picked)
     $('islandInfo').textContent=data.islands.length+' îles · '+here.name+' · '+here.players+' sur place · '+here.population+' habitants'
   }
-  $('adminRate').value=String(data.rate)
+  $('adminRate').value=String(fixed&&data.rate?1:data.rate)
   $('adminRate').onchange=()=>request('setRate',{rate:Number($('adminRate').value)})
   $('pauseIsland').textContent=data.rate?'Mettre en pause':'Reprendre'
   $('pauseIsland').onclick=()=>request('setRate',{rate:data.rate?0:1})
@@ -360,7 +409,7 @@ function show(data){
   $('government').textContent='Civitas · '+(S.family[S.civitas.chief]?.name||'Élection à venir')+' · '+(Civitas.law(S.civitas.active)?.name||'Aucune loi')+' · '+S.civitas.treasury+' pièces'
   $('day').textContent=day+' · '+Aetas.ages[S.aetas.age].name+' · '+Natura.seasons[Natura.season(S)]
   for(const k of ['people','food','wood'])$(k).textContent=k==='people'?S.people.length:S[k]
-  $('status').textContent=players+'/'+config.capacity+' en ligne · '+(!rate?'Pause':data.idleSlow?'Un jour en 30 min':players||config.persistent?'Vitesse ×'+rate:'En veille')
+  $('status').textContent=players+'/'+config.capacity+' en ligne · '+(!rate?'Pause':fixed?(data.mundus.rules.clock==='hour'?'Un jour en 1 h':'Un jour en 24 h'):data.idleSlow?'Un jour en 30 min':players||config.persistent?'Vitesse ×'+rate:'En veille')
   }else $('status').textContent=players+'/'+config.capacity+' en ligne · v'+release.version
   $('warning').textContent=data.savingError?'Échec de la sauvegarde sur disque.':data.archiveError?'Échec de l’archivage automatique.':''
   $('version').textContent='Orbis Nexus '+release.version

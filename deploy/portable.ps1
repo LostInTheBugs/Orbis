@@ -24,7 +24,7 @@ try {
         [IO.Compression.ZipFileExtensions]::ExtractToFile($zip.GetEntry("$node/$file"),(Join-Path $runtime $file))
     }
 } finally { $zip.Dispose() }
-$files = 'Jouer-ensemble.cmd Lancer-Atlas.cmd launcher.cjs access.cjs aetas.js anima.js archipelago.cjs atlas.cjs atlas.html civitas.js Apercu.png art.js engine.js home.html index.html internet.cjs maris.js members.js natura.js nexus.cjs nexus.html publisher.cjs render.js server.cjs terra.js version.json worlds.js'
+$files = 'Jouer-ensemble.cmd Lancer-Atlas.cmd launcher.cjs access.cjs aetas.js anima.js archipelago.cjs atlas.cjs atlas.html civitas.js Apercu.png art.js engine.js home.html index.html internet.cjs maris.js members.js mundus.cjs natura.js nexus.cjs nexus.html publisher.cjs render.js server.cjs terra.js version.json worlds.js'
 foreach ($file in $files.Split(' ')) { Copy-Item -LiteralPath (Join-Path $root $file) -Destination $folder }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Demarrer.txt') -Destination $folder
 $target = Join-Path $out "Orbis-$version-Windows-x64.zip"

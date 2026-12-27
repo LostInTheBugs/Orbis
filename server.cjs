@@ -35,7 +35,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   function manifest(preview=false,home){
     const accounts=users()
     const wild=sea.discover(home)
-    return (wild?[...sea.all,wild]:sea.all).map(t=>sea.describe(t,accounts,clients,preview))
+    return (wild?[...sea.all,wild]:sea.all).map(t=>sea.describe(t,accounts,clients,preview,home))
   }
   const html = fs.readFileSync(path.join(__dirname, 'index.html'))
   const atlasPage=require('./atlas.cjs').page(web?'online':'node')
@@ -50,7 +50,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const common=['status','issue','revoke','backup']
   const actions={
     '/nexus':new Set([...common,'config','atlasAdd','atlasRemove','check']),
-    '/monde':new Set([...common,'setRate','generate','restore','change'])
+    '/monde':new Set([...common,'mundus','found','setRate','generate','restore','change'])
   }
   async function manage(body,worldAdmin,actor){
     const issuer=actor?.name||(worldAdmin?'Monde':'Nexus')
@@ -97,7 +97,22 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         store.archive(snapshot(),'manuel')
         access.log('Nexus','Archive manuelle créée')
         break
+      case 'mundus': {
+        const error=sea.mundus.configure(body.rules)
+        if(error)return {error}
+        dirty=true;save()
+        access.log(issuer,'Réglages de Mundus mis à jour')
+        break
+      }
+      case 'found': {
+        const error=sea.mundus.create()
+        if(error)return {error}
+        dirty=true;save()
+        access.log(issuer,'Fondation d’une civilisation autonome')
+        break
+      }
       case 'setRate':
+        if(sea.mundus.state.rules.clock!=='classic'&&body.rate>1)return {error:'Horloge fixe active.'}
         if(![0,1,2,4].includes(body.rate))return {error:'Vitesse inconnue.'}
         target.rate=body.rate
         dirty=true
@@ -130,6 +145,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         // Une archive classique restaure seulement le port. Les nouvelles îles sont conservées.
         const current=snapshot()
         if(current.islands){
+          const archivedNations=data.mundus?.nations||{}
+          const retained=current.islands.filter(row=>!current.mundus.nations[row.id]||archivedNations[row.id])
+          for(const row of data.islands||[])if(archivedNations[row.id]&&!retained.some(t=>t.id===row.id))retained.push(row)
+          current.islands=retained.map((row,i)=>({...row,slot:i+1}))
           const archived=new Map((data.islands||[]).map(t=>[t.owner,t]))
           data.islands=current.islands.map(t=>{
             const old=archived.get(t.owner)
@@ -160,7 +179,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       return {release,config,atlas:atlas.report(),access:{nodeId,tickets,log,users:[]},connected:[],players:clients.size,
         invite:server.invite,archives:store.list(),savingError,archiveError}
     }
-    return {release,actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
+    return {release,mundus:{...sea.mundus.report(),memory:Math.round(process.memoryUsage().rss/1048576),cpu:cpuPercent},actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:sea.mundus.state.rules.clock==="classic"&&!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
       invite:server.invite,archives:store.list(),savingError,archiveError}
   }
 
@@ -203,7 +222,8 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     for (const action of actions) {
       if(!writable){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
       if(action?.command){
-        const error=action.command==='propose'?island.propose(action.law):action.command==='families'?island.policy(action.enabled):action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
+        const error=personal&&action.command==='autonomy'?sea.mundus.policy(target,action):
+          personal&&action.command==='gift'?sea.mundus.gift(target,action.to):action.command==='propose'?island.propose(action.law):action.command==='families'?island.policy(action.enabled):action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
         if(error){errors.push(error);continue}
         applied.add(action.command==='propose'?'Pétition':action.command==='families'?'Hameaux':action.command==='research'?'Recherche':'Navigation')
       }else if (action?.rate!==undefined) {
@@ -230,6 +250,8 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     return {user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
       territory:personal?{id:target.id,home:home.id,writable,name:summary(target).name}:undefined,
       maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,
+      clock:sea.mundus.state.rules.clock,years:sea.mundus.state.rules.years,
+      mundus:personal&&request.mapOpen?sea.mundus.report(home):undefined,
       chart:personal&&request.chart===true?manifest(true,home):undefined,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}
   }
 
@@ -303,34 +325,50 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     } catch { if(!res.headersSent) reject(400) }
   }
   const server=tls?require('node:https').createServer(tls,handle):http.createServer(handle)
+  let cpuPercent=0,usage=process.cpuUsage(),lastCpu=performance.now(),previousTime=performance.now()
   const clock=setInterval(()=>{
+    const now=performance.now(),elapsed=(now-previousTime)/1000
+    previousTime=now
+    const rules=sea.mundus.state.rules
     for(const [client,peer] of clients) if(Date.now()-peer.last>5000) clients.delete(client)
     const active=new Set([...clients.values()].map(p=>p.isle))
     for(const t of sea.all){
       const empty=personal?clients.get(t.owner)?.isle!==t.id:!active.has(t.id)
       if(!t.rate||(empty&&!config.persistent))continue
       const before=t.game.state.uid
-      if(web&&empty){
-        t.idle=(t.idle||0)+1
-        if(t.idle<4)continue
-        t.idle=0
-        t.game.tick(.2/36)
-      }else for(let i=0;i<t.rate;i++)t.game.tick(.05)
+      const fixed=rules.clock!=='classic'
+      const dt=fixed?elapsed*50/(rules.clock==='hour'?3600:86400):(web&&empty ? .05/36 : .05*t.rate)
+      // Regrouper les pas hors champ. Une visite ne modifie pas la vitesse de l’île.
+      const distant=web&&empty&&!active.has(t.id)
+      t.pending=(t.pending||0)+dt
+      t.idle=(t.idle||0)+1
+      if(distant&&t.pending<.2&&t.id!=='port'&&t.idle<100)continue
+      t.idle=0
+      if(distant&&t.id==='port'&&t.pending<.005)continue
+      while(t.pending>1e-8){
+        const step=Math.min(distant?.25:.05,t.pending)
+        t.game.tick(step,rules.years)
+        t.pending-=step
+      }
       if(t.game.state.uid!==before)t.revision++
-      if(personal&&t===sea.capital){
+      if(personal){
         const s=t.game.state
         if(s.maris.lastDecision!==t.game.day()){
           s.maris.lastDecision=t.game.day()
-          if(s.people.length>=10){
+          if((t===sea.capital||sea.mundus.nation(t))&&s.people.length>=10){
             s[s.maris.native]++
             if(t.game.govern())t.revision++
           }
+          if(t!==sea.capital)sea.mundus.daily(t)
         }
       }
       dirty=true
     }
   },50)
   const autosave=setInterval(()=>{
+    const delta=process.cpuUsage(usage),now=performance.now()
+    cpuPercent=Math.round((delta.user+delta.system)/(now-lastCpu)/10)
+    usage=process.cpuUsage();lastCpu=now
     access.prune()
     save()
     if(config.interval && Date.now()-lastArchive>=config.interval*60000){

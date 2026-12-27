@@ -102,7 +102,7 @@ const Civitas=(()=>{
    if(l.id==='works'){s.wood+=Math.floor(n/2);s.stone+=Math.floor(n/4)}
    if(l.id==='school')s.aetas.points+=2
    for(const p of s.people){
-    if(l.id==='school'&&p.age===16)p.skill+=2
+    if(l.id==='school'&&p.age===16&&!s.aging)p.skill+=2
     if(l.id==='care')p.health=Math.min(100,p.health+5)
     if(l.id==='rest')p.energy=Math.min(100,p.energy+6)
    }

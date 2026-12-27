@@ -4,7 +4,7 @@ const Anima=(()=>{
  const dreams=['Maîtriser mon métier','Fonder une famille','Vivre près des bois','Me faire trois amis']
  const has=(m,t)=>m.traits.includes(t)
  const texts={
-  elected:'Élection à la tête du village ·',start:'Début de mon carnet',born:'Ma naissance',arrival:'Arrivée du continent',
+  migration:'Arrivée depuis',elected:'Élection à la tête du village ·',start:'Début de mon carnet',born:'Ma naissance',arrival:'Arrivée du continent',
   love:'En couple avec',friend:'Nouvelle amitié avec',rival:'Dispute avec',loss:'Décès de',
   child:'Naissance de',job:'Début dans le métier de',change:'Reconversion professionnelle',
   move:'Installation à',settle:'Fondation du hameau',help:'Aide apportée à',care:'Coup de main de',

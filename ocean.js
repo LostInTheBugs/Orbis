@@ -2,10 +2,60 @@ const Ocean=(()=>{
  const map=$('ocean'),area=$('waters'),view=$('seaView'),boat=$('sailboat')
  let current,entries=[],scale=1,pending=false,load=false,trip
  const palette=['','#65d5ca','#ffdf94','#9bc849','#4e973e','#e7ad61','#f7fcff','#788f44','#6e7995']
+ let world,refresh=0,waiting=false
+ const routes=$('routes'),ports=$('ports')
+ const lookup=id=>entries.find(r=>r.id===id)
+ function lines(){
+   const ctx=routes.getContext('2d')
+   ctx.clearRect(0,0,routes.width,routes.height)
+   ctx.lineWidth=2;ctx.setLineDash([6,6])
+   function route(a,b,color,p){
+     if(!a||!b)return
+     ctx.strokeStyle=color
+     ctx.beginPath();ctx.moveTo(a.px,a.py);ctx.lineTo(b.px,b.py);ctx.stroke()
+     if(p==null)return
+     ctx.save();ctx.translate(a.px+(b.px-a.px)*p,a.py+(b.py-a.py)*p)
+     ctx.fillStyle='#673f28';ctx.fillRect(-10,1,20,4)
+     ctx.fillStyle='#fff5cb';ctx.beginPath();ctx.moveTo(-8,-1);ctx.lineTo(1,-15);ctx.lineTo(7,-1);ctx.fill()
+     ctx.restore()
+   }
+   for(const b of entries)if(b.allied)route(lookup(current.home),b,'#ffde84')
+   for(const r of world.routes)route(lookup(r.from),lookup(r.to),'#fff7dd',r.progress)
+ }
+ function detail(){
+   const r=lookup(ports.value)
+   if(!r||!world)return
+   const n=r.nation,own=r.id===current.home
+   $('nationInfo').textContent=[n?'⚑ '+n.name:r.name,r.age,r.chief&&'Chef · '+r.chief,n?.specialty,n?.temper,n?.tradition].filter(Boolean).join(' · ')
+   $('nationRelation').textContent=own?'Ton île · Choisis une destination pour consulter ses relations.':
+     (r.allied?'Alliance':'Opinion')+' · '+(r.opinion>0?'+':'')+r.opinion+' / 100 · '+r.population+' habitants'
+   $('sendGift').disabled=own||!current.writable||!r.rate
+   for(const [key,id] of [['trade','autoTrade'],['migration','autoMove']]){
+     $(id).disabled=!current.writable||!world.rules[key]
+     if(!waiting)$(id).checked=world.options[key]
+   }
+   $('relationsLog').replaceChildren(...world.history.map(h=>{
+     const p=document.createElement('p')
+     p.textContent='J'+h.day+' · '+(lookup(h.a)?.name||'…')+' → '+(lookup(h.b)?.name||'…')+' · '+h.text
+     return p
+   }))
+   if(!world.history.length)$('relationsLog').textContent='Aucun événement pour le moment.'
+ }
+ ports.onchange=detail
+ $('sendGift').onclick=()=>{
+   online.enqueue({command:'gift',to:ports.value})
+   load=true
+ }
+ $('autoMove').onchange=$('autoTrade').onchange=()=>{
+   waiting=true
+   online.enqueue({command:'autonomy',trade:$('autoTrade').checked,migration:$('autoMove').checked})
+   load=true
+ }
  function draw(row){
    const tile=document.createElement('button')
    tile.className='islet'
    tile.dataset.isle=row.id
+   if(row.nation){tile.dataset.nation=row.nation.name;tile.style.setProperty('--flag',row.nation.color)}
    const canvas=make(107,60),ctx=canvas.getContext('2d')
    for(let i=0;i<row.pixels.length;i++){
      const v=+row.pixels[i]
@@ -24,7 +74,7 @@ const Ocean=(()=>{
      ctx.fillStyle='#bd4729';ctx.fillRect(x-1,y-1,7,2);ctx.fillRect(x,y-2,5,1)
    }
    const title=document.createElement('b'),info=document.createElement('small')
-   title.textContent=row.id===current.home?'⚑ '+row.name:row.name
+   title.textContent=row.id===current.home?'⚑ '+row.name:(row.nation?'⚑ ':'')+row.name
    info.textContent=row.population+' hab. · '+(row.rate?'Jour '+row.day:'Pause')+(row.players?' · '+row.players+' en ligne':'')
    tile.setAttribute('aria-current',String(row.id===current.id))
    tile.title=row.id===current.id?'Tu es ici':row.id===current.home?'Rentrer chez toi':'Visiter en observateur'
@@ -33,7 +83,7 @@ const Ocean=(()=>{
    area.append(tile)
    row.tile=tile
  }
- function layout(){
+ function layout(center=true){
    const w=Math.max(view.clientWidth,(Math.max(...entries.map(t=>t.x))-Math.min(...entries.map(t=>t.x))+1.1)*260*scale)
    const h=Math.max(view.clientHeight,(Math.max(...entries.map(t=>t.y))-Math.min(...entries.map(t=>t.y))+1.1)*185*scale)
    area.style.width=w+'px';area.style.height=h+'px'
@@ -47,6 +97,9 @@ const Ocean=(()=>{
    const here=entries.find(t=>t.id===current.id)
    boat.style.left=here.px+92*scale+'px'
    boat.style.top=here.py-36*scale+'px'
+   routes.width=Math.ceil(w);routes.height=Math.ceil(h)
+   lines()
+   if(!center)return
    view.scrollLeft=here.px-view.clientWidth/2
    view.scrollTop=here.py-view.clientHeight/2
  }
@@ -70,7 +123,8 @@ const Ocean=(()=>{
    closePanel()
    load=true
    area.querySelectorAll('.islet').forEach(t=>t.remove())
-   entries=[]
+   entries=[];world=null;waiting=false;routes.width=1
+   for(const id of ['mapNotice','nationInfo','nationRelation','relationsLog'])$(id).textContent=''
    boat.hidden=true
    $('ports').replaceChildren()
    $('voyage').textContent='Lecture de la carte…'
@@ -90,18 +144,30 @@ const Ocean=(()=>{
      $('islandName').textContent=t.name
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }
-   if(!map.open||!data.chart||changed)return
+   if(!map.open||changed||!data.mundus||trip)return
+   world=data.mundus
+   if(data.error)$('mapNotice').textContent=data.error
+   if(!data.chart){
+     if(entries.length)lines()
+     if(Date.now()>refresh)load=true
+     return
+   }
+   const first=!entries.length,selected=ports.value||t.id
+   if(waiting&&!data.error)$('mapNotice').textContent='Préférences enregistrées.'
+   waiting=false;refresh=Date.now()+7000
+   ports.replaceChildren()
+   for(const r of entries)r.tile.remove()
    load=false
    entries=data.chart
    for(const row of entries){
      draw(row)
      const option=new Option(row.name,row.id)
-     option.selected=row.id===t.id
+     option.selected=row.id===selected
      $('ports').add(option)
    }
    boat.hidden=false
    $('voyage').textContent=entries.length+' îles · Choisis une destination'
-   layout()
+   layout(first);detail()
  }
  function zoom(factor){
    if(!entries.length||trip)return

@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
-@media(max-width:420px){.brand span{display:none}.brand{gap:2px;font-size:16px}.brand canvas{width:28px}.time canvas{width:23px}}
+@media(max-width:420px){.brand span{font-size:14px}.brand{gap:2px;font-size:16px}.brand canvas{width:28px}.time canvas{width:23px}}
 @media(max-height:540px){header{top:5px;zoom:.77}footer{bottom:10px;zoom:.74}#panel{top:55px;max-height:65dvh}#hint{bottom:75px}#toast{top:50px}#zoom,#journal{margin:0}}
 #panel.profile{left:18px;transform:none;width:230px}
 @media(max-width:700px){#panel.profile{top:122px;padding:8px 12px 12px;width:210px;font-size:13px}#panel.profile h2{font-size:17px;margin:0}#panel.profile p{margin:0}#panel.profile button{display:inline-block;margin:0 6px}}
@@ -190,16 +190,47 @@ button:disabled{opacity:.55;cursor:default}
 #history{border-top:1px solid #cbad6d;margin-top:12px;padding:10px 0}
 #history summary{cursor:pointer}
 @media(max-width:560px){#laws{grid-template-columns:1fr 1fr}#ballots{grid-template-columns:1fr}#councilBody{padding:6px 11px}#councilHead{padding:10px;gap:6px}#councilHead h2{font-size:20px}#councilHead canvas{width:42px}#council small{font-size:12px}}
+
+#villageMenu span{display:inline;font-size:17px}
+#villageTools{position:fixed;top:86px;left:2%;z-index:6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(390px,96vw);max-height:72dvh;overflow:auto;gap:6px;padding:10px 10px 14px}
+#villageTools[hidden]{display:none}
+#villageTools button{position:static;zoom:1;align-items:flex-start;justify-content:center;flex-direction:column;border:1px solid #d5ab70;border-radius:8px;gap:4px;padding:12px;background:#ffe4a4;font-size:15px;min-height:70px;text-align:left}
+#villageTools button:hover,#villageTools button:focus-visible{background:#ffcf74}
+#villageTools button::after{content:attr(data-info);font-size:12px;font-weight:400}
+#villageTools button canvas{display:none}
+#villageTools #civicBadge,#villageTools #terra,#villageTools #menuLife{background:#e2edbc}
+body #coop{top:88px}
+@media(max-width:920px){body #coop{top:128px;font-size:12px}#villageTools{top:70px}}
+@media(max-height:540px){body #coop{top:90px}#villageTools{top:50px;max-height:80dvh}}
+#mundus{border-top:1px solid #d7a65a;padding:8px 0}
+#mundus p{margin:4px 0;font:14px/1.35 "Trebuchet MS",sans-serif}
+#mundus summary{cursor:pointer;padding:7px 0;color:#245443}
+#mundusControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+#mundusControls button{padding:7px 10px;background:#ffca65;border:2px solid #864726}
+#routes{position:absolute;inset:0;pointer-events:none}
+#ocean{max-height:94dvh;overflow:auto}
+#seaView{height:min(49dvh,465px)}
+#waters .islet b{border-left:7px solid var(--flag,#f2b74e)}
+#waters .islet[data-nation] canvas{outline:2px dashed var(--flag);outline-offset:-6px;border-radius:50%}
+@media(max-width:560px){#seaView{height:42dvh}#mundus p{font-size:12px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
-<header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
+<header><button class="box brand" id="villageMenu" aria-expanded="false" aria-controls="villageTools" title="Menu du village"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>☰</span></button>
 <div class="box resources" id="stats"></div>
 <div class="box time"><i data-icon="sun"></i><b id="day"></b><span id="serverRate" title="Temps géré par le serveur"></span><button title="Pause (espace)" onclick="speed(0)">Ⅱ</button><button onclick="speed(1)">1×</button><button onclick="speed(2)">2×</button><button onclick="speed(4)">4×</button></div></header>
+<nav class="box" id="villageTools" hidden aria-label="Menu du village">
+<button id="terra" data-info="Relief et graine" title="Monde et graine" onclick="Worlds.open()">Terra</button>
+<button id="ageBadge" data-info="Bâtiments et recherches"></button>
+<button id="maris" data-info="Port et commerce" title="Constructions et navigation">Maris</button>
+<button id="civicBadge" data-info="Élections et lois">Civitas</button>
+<button id="menuLife" data-info="Familles et carnets" onclick="villagers()">Population</button>
+<button id="menuHelp" data-info="Aide et options" onclick="menu()">Ma partie</button>
+</nav>
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
-<button id="terra" class="box" title="Monde et graine" onclick="Worlds.open()">Terra</button><button class="box" id="climate" onclick="Worlds.forecast()"></button>
+<button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <button hidden id="arch" class="box">⚑ Archipel</button>
-<button id="civicBadge" class="box">Civitas</button>
+
 <dialog id="council" aria-labelledby="civicTitle">
 <div id="councilHead"><canvas id="councilArt" width="44" height="44"></canvas><div><h2 id="civicTitle">Civitas · Assemblée</h2><small id="term"></small></div><button id="civicClose">Fermer</button></div>
 <div id="councilBody">
@@ -208,7 +239,7 @@ button:disabled{opacity:.55;cursor:default}
 <h3 id="currentLaw"></h3><p id="lastVote"></p><p id="civicMessage" role="status"></p><div id="laws"></div>
 <details id="history"><summary>Chronique du village</summary><div id="decisions"></div></details>
 </div></dialog>
-<button id="ageBadge" class="box"></button>
+
 <dialog id="anima" aria-labelledby="lifeName">
 <div id="animaTop"><canvas id="portrait" width="32" height="32"></canvas><div><small>ANIMA · CARNET DE VIE</small><h2 id="lifeName"></h2><div id="lifeRole"></div></div><button id="leaveLife">Fermer</button></div>
 <div id="animaInfo"><div id="traits"></div><p id="reflection"></p><div id="aspire"></div><div id="relations"></div>
@@ -233,7 +264,7 @@ button:disabled{opacity:.55;cursor:default}
 <h3 id="agePlans"></h3><div id="blueprints"></div>
 <h3 id="researchTitle"></h3><small id="affinity"></small><div id="branches"></div>
 </dialog>
-<button id="maris" class="box" title="Constructions et navigation">Maris</button>
+
 <dialog id="harbour" aria-labelledby="marineTitle">
 <div class="seaRow"><h2 id="marineTitle">Vie maritime</h2><button id="marineClose" aria-label="Fermer">×</button></div>
 <div id="marineStats"></div>
@@ -250,9 +281,14 @@ button:disabled{opacity:.55;cursor:default}
 <div id="marineNotice" role="status"></div>
 </dialog>
 <dialog id="ocean" aria-labelledby="oceanTitle">
-<div class="seaRow"><h2 id="oceanTitle">L’archipel</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
-<div id="seaView"><div id="waters"><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
+<div class="seaRow"><h2 id="oceanTitle">Mundus</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
+<div id="seaView"><div id="waters"><canvas id="routes"></canvas><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
 <div class="seaRow"><button id="seaMinus" aria-label="Réduire">−</button><button id="seaPlus" aria-label="Agrandir">+</button><select aria-label="Destination" id="ports"></select><button id="explore">Naviguer</button></div>
+<div id="mundus">
+<p id="nationInfo"></p><p id="nationRelation"></p>
+<div id="mundusControls"><button id="sendGift">Offrir 8 vivres</button><label><input id="autoTrade" type="checkbox"> Commerce automatique</label><label><input id="autoMove" type="checkbox"> Migrations</label></div>
+<p id="mapNotice" role="status"></p><details><summary>Journal diplomatique</summary><div id="relationsLog"></div></details>
+</div>
 <div id="voyage" role="status"></div>
 </dialog>
 <dialog id="login" aria-labelledby="villageName">

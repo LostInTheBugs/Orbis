@@ -272,7 +272,7 @@ function produce(p,o,sky){
  p.path=route(p,{x:h.x,y:h.y+2})
 }
 
-function tick(dt){
+function tick(dt,years=1){
  let old=day();S.time+=dt
  if(day()!=old){
   const before=S.people.map(p=>p.job)
@@ -284,7 +284,10 @@ function tick(dt){
  const sky=Geography.sky(S)
  nature.move(dt)
  if(day()!=old){
- for(const p of S.people){
+ S.aging=(S.aging||0)+1/years
+ const birthday=S.aging>=1-1e-9
+ if(birthday)S.aging=0
+ if(birthday)for(const p of S.people){
    p.age++
    if(p.age===16){if((p.mentor?.job==='Berger'&&!ofType('Bergerie').length)||(p.mentor?.job==='Forestier'&&!ofType('Pépinière').length))delete p.mentor;p.job=p.mentor?.job||soul.mind(p).wish;p.skill=p.mentor?.skill||0;soul.mind(p).since=day();soul.remember(p,'job',p.job);record(p.name+' commence à travailler · '+p.job)}
  }
