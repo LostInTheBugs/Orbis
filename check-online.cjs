@@ -96,6 +96,13 @@ const {once}=require('node:events')
   await p.click('#federate')
   await p.locator('#networkState',{hasText:'active'}).waitFor()
   assert.equal(await p.isVisible('#memberID'),false)
+  const totals=await p.evaluate(()=>{
+   const f={active:true,id:'local',nodes:[{id:'local',online:true,total:9,accounts:3},{id:'remote',online:true,total:1,accounts:1},{id:'offline',online:false,total:8,accounts:9}]}
+   const now={at:Date.now(),servers:1,members:2,fedPlayers:4,fedPopulation:901}
+   Dashboard.show({config:{},federation:f,metrics:{now,history:[],minutes:15,peers:[]}},true)
+   return Array.from(document.querySelectorAll('#pulseCards b'),el=>el.textContent).slice(0,3)
+  })
+  assert.deepEqual(totals,['4','901','2'])
   const worldID=await p.textContent('#worldUuid')
   assert.equal(worldID,await p.textContent('#nodeUuid'))
   await p.goto(origin+'/nexus')
