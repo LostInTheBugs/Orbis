@@ -1,3 +1,4 @@
+const Politics=typeof module==='undefined'?Civitas:require('./civitas.js')
 const Psyche=typeof module==='undefined'?Anima:require('./anima.js')
 const Ecology=typeof module==='undefined'?Natura:require('./natura.js')
 const Civil=typeof module==='undefined'?Aetas:require('./aetas.js')
@@ -108,6 +109,7 @@ function route(a,b){
 const jobs=['Agriculteur','Bûcheron','Agriculteur','Mineur','Pêcheur','Artisan','Agriculteur','Bûcheron']
 const clamp=n=>Math.max(0,Math.min(100,n))
 function identity(p,parents=[]){
+ p.coins??=0
  p.job??=p.age<16?'Enfant':jobs[(p.uid-1)%jobs.length]
  p.energy??=95
  p.hunger??=0
@@ -146,7 +148,7 @@ function settlements(){
      }
    }
    const hamlet=S.hamlets[home.id]
-   if(hamlet&&residents.some(p=>p.age>=16)&&S.tools>0){
+   if(hamlet&&!hamlet.autonomous&&residents.some(p=>p.age>=16)&&S.tools>0){
      S.tools--;S.food+=3;hamlet.sent+=3
    }
  }
@@ -304,6 +306,7 @@ function tick(dt){
  }
  settlements()
  soul.daily(houses(),age().beds)
+ assembly.daily()
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
  // Un village isolé peut finir par ne compter qu’une seule lignée.
@@ -473,6 +476,7 @@ function tick(dt){
  }
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
- return {state:S,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ const assembly=Politics.connect(S,day,record,soul)
+ return {state:S,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

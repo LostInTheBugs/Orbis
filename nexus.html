@@ -92,7 +92,7 @@ footer{padding:0 0 30px}
 <section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
 <div class="grid">
 <section class="island worldOnly"><canvas id="world" width="640" height="360" aria-label="Vue en direct du village"></canvas>
-<div class="stats">
+<div id="government" style="padding:10px 18px 0"></div><div class="stats">
 <div><b id="day"></b><span>Jour</span></div>
 <div><b id="people"></b><span>Habitants</span></div>
 <div><b id="food"></b><span>Vivres</span></div>
@@ -176,7 +176,7 @@ footer{padding:0 0 30px}
 <footer class="muted">Cet espace est confidentiel. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script>
 <script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
@@ -357,6 +357,7 @@ function show(data){
   $('title').textContent=config.name
   $('join').href=data.invite
   if(isWorld){
+  $('government').textContent='Civitas · '+(S.family[S.civitas.chief]?.name||'Élection à venir')+' · '+(Civitas.law(S.civitas.active)?.name||'Aucune loi')+' · '+S.civitas.treasury+' pièces'
   $('day').textContent=day+' · '+Aetas.ages[S.aetas.age].name+' · '+Natura.seasons[Natura.season(S)]
   for(const k of ['people','food','wood'])$(k).textContent=k==='people'?S.people.length:S[k]
   $('status').textContent=players+'/'+config.capacity+' en ligne · '+(!rate?'Pause':data.idleSlow?'Un jour en 30 min':players||config.persistent?'Vitesse ×'+rate:'En veille')

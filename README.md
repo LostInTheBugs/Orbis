@@ -4,6 +4,18 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Civitas 0.15.0 · L’assemblée du village
+
+Le bouton **Civitas** ouvre le résultat des élections, le budget et les pétitions. Les habitants de 18 ans et plus élisent un chef et deux conseillers dès le jour 3, avec au moins trois adultes. Sur une ancienne sauvegarde, le premier scrutin se tient au prochain changement de jour, au plus tôt le jour 3. Le mandat dure dix jours. Les trois candidatures sont retenues selon les compétences, les traits, le bonheur et les amitiés. Les voix dépendent des programmes, des besoins et des relations. À égalité, le mérite puis l’ordre d’arrivée départagent les candidats.
+
+Une seule loi s’applique à la fois. Trois jours après le dernier vote, un joueur peut soumettre une pétition qui sera votée le lendemain. Sans pétition, le conseil propose une loi après cinq jours ou lors de l’élection. Il faut une majorité absolue. Un compte visiteur ou en déplacement peut consulter les résultats.
+
+Les adultes gagnent entre 3 et 6 pièces par jour selon leur expérience et versent de 0 à 2 pièces selon la loi. Le trésor finance le service adopté et, si nécessaire, des vivres de secours. La fortune de chaque personne apparaît dans Anima. Les manifestations peuvent provoquer des élections anticipées et un foyer de hameau durablement mécontent peut obtenir son autonomie fiscale. Ces règles concernent les habitants simulés. Les mandats ne confèrent aucun droit d’administration.
+
+**Affichage** · Cliquer sur le compteur de population puis choisir 15, 40, 80 ou tous les habitants. Le plafond de 40 par défaut reste local au navigateur. Les habitants hors affichage continuent de travailler, de vivre et de voter. La fiche de la personne suivie et le chef ont priorité sur la carte.
+
+![Assemblée du village et lois](Civitas.png)
+
 ## Orbis 0.14.0 · Installation, administrations et invitations
 
 **Solo** · Ouvrir index.html dans un navigateur. Aucun compte requis.

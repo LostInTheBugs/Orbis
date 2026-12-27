@@ -55,7 +55,8 @@ const online = (()=>{
       if(target)focus=target
       else closePanel()
     }
-    if(error)toast(error)
+    if(error&&$('council').open)$('civicMessage').textContent=error
+    else if(error)toast(error)
     else if(lastLog && lastLog!==S.logs[0])toast(S.logs[0])
     lastLog=S.logs[0]
     version=next
@@ -79,7 +80,7 @@ const online = (()=>{
         queue.length=0
         badge.textContent='Déconnecté'
         Ocean.reset()
-        $("harbour").close();$("anima").close()
+        $("harbour").close();$("anima").close();$("council").close()
         accounts.expired()
         return
       }
@@ -99,7 +100,7 @@ const online = (()=>{
         connected=false
         lastLog=null
         queue.length=0
-        $("anima").close()
+        $("anima").close();$("council").close()
         here=destination=next
         closePanel()
       }

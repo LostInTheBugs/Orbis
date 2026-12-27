@@ -160,6 +160,36 @@ button:disabled{opacity:.55;cursor:default}
 #lifeNav #trace{background:#29614e;color:#fff1c7;border-color:#153c34}
 @media(max-width:500px){#animaTop{padding:12px;gap:9px}#animaTop canvas{width:56px}#anima h2{font-size:20px}#animaTop small{font-size:10px}#animaInfo{padding:12px}#anima button{font-size:12px;padding:7px}#traits span{font-size:12px;padding:4px 6px}}
 #panel #myCode{user-select:text;display:block;width:100%;font:13px monospace;padding:8px;background:#fff9e6;border:1px solid #af8242;border-radius:6px;color:inherit}
+
+#crowd{font:inherit;color:inherit;background:#ffdd97;border:1px solid #ad7940;border-radius:6px;padding:4px 12px}
+#civicBadge{position:fixed;top:88px;left:calc(2% + 358px);font-size:13px;padding:7px 12px 10px;background:#ffe19b}
+@media(max-width:920px){#civicBadge{left:auto;right:2%;top:217px;font-size:12px;padding:5px 9px 8px}}
+@media(max-height:540px){#civicBadge{top:185px;zoom:.78}}
+#council{background:#fff1cd;color:#472f26;width:min(716px,95vw);max-height:92dvh;overflow:auto;border:3px solid #432e26;border-radius:16px;box-shadow:0 6px #75422c;padding:0}
+#council::backdrop{background:#102e3599;backdrop-filter:blur(3px)}
+#council h2,#council h3{margin:4px 0;font:700 25px Georgia}
+#council h3{font-size:19px;color:#245443;margin:10px 0 6px}
+#council button{padding:7px 10px;color:#492e20;font-size:13px;font-weight:700;background:#ffce72;border:2px solid #9a5c2e}
+#council button:hover:enabled{background:#ffb64a}
+#council button:disabled{opacity:1;background:#ebdbb3;border-color:#c3a36a;color:#72563a}
+#council small,#council p{font-size:14px;font-weight:400;line-height:1.35}
+#council p{margin:6px 0}
+#councilHead{display:flex;align-items:center;gap:12px;background:#224f43;color:#fff4cc;padding:12px 18px;border-bottom:4px solid #da9b52}
+#councilHead canvas{width:64px}
+#councilHead button{margin-left:auto}
+#councilBody{padding:6px 20px 16px}
+#ballots,#laws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#ballots button,#laws article{display:flex;flex-direction:column;justify-content:start;align-items:stretch;text-align:left;border:1px solid #ceaa67;background:#fff9e6;border-radius:9px;padding:9px;gap:4px}
+#ballots button:first-child,#laws article.enacted{background:#e2edbc;border-color:#729154;color:#204e35}
+#ballots span{height:6px;background:#ddc8a4;border-radius:6px}
+#ballots i{height:100%;display:block;background:#2d765f;border-radius:6px}
+#laws button{margin-top:auto}
+#laws small{margin-bottom:5px}
+#ledger{padding:8px 11px;background:#f3d9a1;border-radius:6px;font-size:14px}
+#civicMessage{color:#934322}
+#history{border-top:1px solid #cbad6d;margin-top:12px;padding:10px 0}
+#history summary{cursor:pointer}
+@media(max-width:560px){#laws{grid-template-columns:1fr 1fr}#ballots{grid-template-columns:1fr}#councilBody{padding:6px 11px}#councilHead{padding:10px;gap:6px}#councilHead h2{font-size:20px}#councilHead canvas{width:42px}#council small{font-size:12px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" onclick="menu()" title="Menu et aide"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>▾</span></button>
@@ -169,6 +199,15 @@ button:disabled{opacity:.55;cursor:default}
 <button id="terra" class="box" title="Monde et graine" onclick="Worlds.open()">Terra</button><button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
 <button hidden id="arch" class="box">⚑ Archipel</button>
+<button id="civicBadge" class="box">Civitas</button>
+<dialog id="council" aria-labelledby="civicTitle">
+<div id="councilHead"><canvas id="councilArt" width="44" height="44"></canvas><div><h2 id="civicTitle">Civitas · Assemblée</h2><small id="term"></small></div><button id="civicClose">Fermer</button></div>
+<div id="councilBody">
+<h3 id="results"></h3><div id="ballots"></div><p id="civicRules"></p>
+<div id="ledger"></div>
+<h3 id="currentLaw"></h3><p id="lastVote"></p><p id="civicMessage" role="status"></p><div id="laws"></div>
+<details id="history"><summary>Chronique du village</summary><div id="decisions"></div></details>
+</div></dialog>
 <button id="ageBadge" class="box"></button>
 <dialog id="anima" aria-labelledby="lifeName">
 <div id="animaTop"><canvas id="portrait" width="32" height="32"></canvas><div><small>ANIMA · CARNET DE VIE</small><h2 id="lifeName"></h2><div id="lifeRole"></div></div><button id="leaveLife">Fermer</button></div>
@@ -227,4 +266,4 @@ button:disabled{opacity:.55;cursor:default}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="game.js"></script></body></html>

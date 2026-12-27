@@ -1,3 +1,26 @@
+// La limite ne concerne que le rendu. Le classement reste stable pendant les déplacements.
+const Crowd=(()=>{
+ const sizes=[15,40,80,0]
+ let limit=40
+ try{
+  const stored=localStorage.getItem('orbis.crowd')
+  if(stored!==null&&sizes.includes(+stored))limit=+stored
+ }catch{}
+ function set(value){
+  if(!sizes.includes(value))return
+  limit=value
+  try{localStorage.setItem('orbis.crowd',String(limit))}catch{}
+ }
+ const rank=p=>Math.imul(p.uid,0x9e3779b1)>>>0
+ function list(s,selected){
+  const active=s.people.filter(p=>p.task!=='Dort à la maison'||p.uid===selected)
+  if(!limit||active.length<=limit)return active
+  const priority=p=>p.uid===selected?-2:p.uid===s.civitas.chief?-1:rank(p)
+  return active.sort((a,b)=>priority(a)-priority(b)).slice(0,limit)
+ }
+ return {list,set,get limit(){return limit}}
+})()
+let drawnPeople=[]
 let baseKey,basePixels,baseHeight
 function paint(state=S){
  paintMap(state)
@@ -45,11 +68,13 @@ function draw(){
  r(x,y-5,21,2,wood);r(x,y-3,21,1,dark)
  for(let j=0;j<=20;j+=10){r(x+j,y-7,3,8,wood);r(x+j,y-7,3,2,'#ffd484')}
  }
- const visiblePeople=coop?S.people.map(online.position):S.people
+ const active=Crowd.list(S,marker?.uid)
+ drawnPeople=coop?active.map(online.position):active
+ const visiblePeople=drawnPeople
  let items=[...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
  for(let o of items){
  let {x,y,type,t}=o
- if(o.task==='Dort à la maison')continue
+ if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type=='Maison'){house(x,y,t);for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-time)/16)

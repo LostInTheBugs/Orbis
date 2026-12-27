@@ -22,7 +22,7 @@ const Diary=(()=>{
   key=stamp
   portrait(p)
   $('lifeName').textContent=p.name+' · '+p.age+(p.age===1?' an':' ans')
-  $('lifeRole').textContent=p.job+(p.age>=16?' · Niveau '+(1+Math.floor(p.skill/3)):'')+' · '+p.joy+' % de bonheur'
+  $('lifeRole').textContent=p.job+(p.age>=16?' · Niveau '+(1+Math.floor(p.skill/3)):'')+' · '+p.joy+' % de bonheur · '+p.coins+' pièces'+(S.civitas.chief===id?' · Chef du village':S.civitas.council.includes(id)?' · Conseil':'')
   $('traits').replaceChildren()
   for(const name of m.traits){
    const el=document.createElement('span')
