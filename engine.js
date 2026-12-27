@@ -272,7 +272,52 @@ function produce(p,o,sky){
  p.path=route(p,{x:h.x,y:h.y+2})
 }
 
-function tick(dt,years=1){
+// Le soleil suit l'heure du monde. Les trajets ont leur propre cadence, les récoltes restent bornées.
+function schedule(p,hour){
+ const shift=(p.uid%4)*.25,kid=p.age<16
+ const start=(kid?8:7)+shift,end=(kid?16:17)+shift
+ if(hour<start-1||hour>=(kid?20:22)+shift)return {phase:'sleep',label:'Nuit · repos à la maison'}
+ if(hour<start)return {phase:'breakfast',label:'Matin · petit déjeuner'}
+ if(hour>=12+shift&&hour<13+shift)return {phase:'lunch',label:'Midi · pause déjeuner'}
+ if(hour>=end)return {phase:'leisure',label:'Soirée · famille et loisirs'}
+ return {phase:kid?'play':'work',label:kid?'Journée · jeux et apprentissage':'Journée · travail'}
+}
+function routine(p,phase){
+ if(phase==='work'&&(!p.nextShift||S.time>=p.nextShift)){
+  p.nextShift=S.time+8
+  work(p)
+  return
+ }
+ const home=S.objects.find(o=>o.id===p.home)||houses()[0]
+ const meal=phase==='breakfast'||phase==='lunch'
+ if(phase==='sleep'||meal){
+  if(distance(home,p)>5){
+   p.path=route(p,home)
+   p.task=meal?'Rentre pour le repas':'Rentre pour la nuit'
+   if(!p.path.length)p.wait=3
+  }else{
+   p.task=meal?(phase==='lunch'?'Déjeune en famille':'Prend son petit déjeuner'):'Dort à la maison'
+   p.wait=5
+  }
+  return
+ }
+ const working=phase==='work'
+ if(!working&&p.lastOuting!==day()){
+  const other=S.people.find(v=>v!==p&&v.lastOuting!==day()&&(v.age<16)===(p.age<16)&&distance(p,v)<25)
+  if(other){
+   soul.meet(p,other)
+   p.lastOuting=other.lastOuting=day()
+  }
+ }
+ const partner=!working&&p.partner&&S.people.find(v=>v.uid===p.partner)
+ const dest=partner&&random()<.3?partner:choose(S.roads.filter(a=>distance(a,p)<55&&reachable(a)))||home
+ p.path=route(p,dest)
+ p.task=working?(p.guard?'Patrouille dans le village':'Prépare son travail'):phase==='play'?'Joue avec les enfants':dest===partner?'Retrouve '+partner.name:'Se promène au village'
+ if(!p.path.length)p.wait=4
+}
+function tick(dt,years=1,realHour=null){
+ S.realHour=realHour
+ const live=realHour!=null,travel=live?dt*216:dt
  let old=day();S.time+=dt
  if(day()!=old){
   const before=S.people.map(p=>p.job)
@@ -282,7 +327,7 @@ function tick(dt,years=1){
   })
  }
  const sky=Geography.sky(S)
- nature.move(dt)
+ nature.move(travel)
  if(day()!=old){
  S.aging=(S.aging||0)+1/years
  const birthday=S.aging>=1-1e-9
@@ -345,8 +390,14 @@ function tick(dt,years=1){
  const resting=p.task==='Dort à la maison'||p.task==='Reprend des forces'
  p.energy=clamp(p.energy+dt*(resting?6:p.path.length?-1.35:-.25))
  p.hunger=clamp(p.hunger+dt*1.65)
- p.wait-=dt;if(p.wait>0)continue
- if(sky.night>.7&&!p.target&&!p.path.length){
+ if(live){
+   const {phase}=schedule(p,realHour)
+   if(phase!==p.phase){
+    p.phase=phase;p.path=[];p.target=null;p.wait=0
+   }
+ }else if(p.phase){delete p.phase;delete p.nextShift;p.wait=0}
+ p.wait-=travel;if(p.wait>0)continue
+ if(!live&&sky.night>.7&&!p.target&&!p.path.length){
    const home=S.objects.find(o=>o.id===p.home)||houses()[0]
    if(distance(home,p)<5){
      p.task='Dort à la maison'
@@ -358,12 +409,12 @@ function tick(dt,years=1){
    continue
  }
  if(p.path.length){
- let b=p.path[0],d=distance(p,b),step=dt*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(S.roads.some(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)?18:11)
- if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=2;p.task=p.target?'Travaille sur place':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
+ let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(S.roads.some(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)?18:11)
+ if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;work(p)}
+ else{p.target=null;if(live)routine(p,p.phase);else work(p)}
  }
  }}
 
@@ -481,6 +532,6 @@ function tick(dt,years=1){
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

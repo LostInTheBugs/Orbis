@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.17.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.18.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -342,7 +342,7 @@ const Terra = (() => {
     return {layout:input.layout,seed:input.seed.trim().normalize('NFC'),generator:1}
   }
   function sky(world){
-    const t=world.time, day=floor(t/50), hours=(8+24*t/50)%24
+    const t=world.time, day=floor(t/50), hours=world.realHour??((8+24*t/50)%24)
     const base=hash(world.terra?.seed||'Belle-Rive')
     const forecast=['Soleil','Pluie','Brume','Soleil','Neige']
     const index=day%5===0?0:1+(day-1+(base%4))%4
@@ -1417,7 +1417,52 @@ function produce(p,o,sky){
  p.path=route(p,{x:h.x,y:h.y+2})
 }
 
-function tick(dt,years=1){
+// Le soleil suit l'heure du monde. Les trajets ont leur propre cadence, les récoltes restent bornées.
+function schedule(p,hour){
+ const shift=(p.uid%4)*.25,kid=p.age<16
+ const start=(kid?8:7)+shift,end=(kid?16:17)+shift
+ if(hour<start-1||hour>=(kid?20:22)+shift)return {phase:'sleep',label:'Nuit · repos à la maison'}
+ if(hour<start)return {phase:'breakfast',label:'Matin · petit déjeuner'}
+ if(hour>=12+shift&&hour<13+shift)return {phase:'lunch',label:'Midi · pause déjeuner'}
+ if(hour>=end)return {phase:'leisure',label:'Soirée · famille et loisirs'}
+ return {phase:kid?'play':'work',label:kid?'Journée · jeux et apprentissage':'Journée · travail'}
+}
+function routine(p,phase){
+ if(phase==='work'&&(!p.nextShift||S.time>=p.nextShift)){
+  p.nextShift=S.time+8
+  work(p)
+  return
+ }
+ const home=S.objects.find(o=>o.id===p.home)||houses()[0]
+ const meal=phase==='breakfast'||phase==='lunch'
+ if(phase==='sleep'||meal){
+  if(distance(home,p)>5){
+   p.path=route(p,home)
+   p.task=meal?'Rentre pour le repas':'Rentre pour la nuit'
+   if(!p.path.length)p.wait=3
+  }else{
+   p.task=meal?(phase==='lunch'?'Déjeune en famille':'Prend son petit déjeuner'):'Dort à la maison'
+   p.wait=5
+  }
+  return
+ }
+ const working=phase==='work'
+ if(!working&&p.lastOuting!==day()){
+  const other=S.people.find(v=>v!==p&&v.lastOuting!==day()&&(v.age<16)===(p.age<16)&&distance(p,v)<25)
+  if(other){
+   soul.meet(p,other)
+   p.lastOuting=other.lastOuting=day()
+  }
+ }
+ const partner=!working&&p.partner&&S.people.find(v=>v.uid===p.partner)
+ const dest=partner&&random()<.3?partner:choose(S.roads.filter(a=>distance(a,p)<55&&reachable(a)))||home
+ p.path=route(p,dest)
+ p.task=working?(p.guard?'Patrouille dans le village':'Prépare son travail'):phase==='play'?'Joue avec les enfants':dest===partner?'Retrouve '+partner.name:'Se promène au village'
+ if(!p.path.length)p.wait=4
+}
+function tick(dt,years=1,realHour=null){
+ S.realHour=realHour
+ const live=realHour!=null,travel=live?dt*216:dt
  let old=day();S.time+=dt
  if(day()!=old){
   const before=S.people.map(p=>p.job)
@@ -1427,7 +1472,7 @@ function tick(dt,years=1){
   })
  }
  const sky=Geography.sky(S)
- nature.move(dt)
+ nature.move(travel)
  if(day()!=old){
  S.aging=(S.aging||0)+1/years
  const birthday=S.aging>=1-1e-9
@@ -1490,8 +1535,14 @@ function tick(dt,years=1){
  const resting=p.task==='Dort à la maison'||p.task==='Reprend des forces'
  p.energy=clamp(p.energy+dt*(resting?6:p.path.length?-1.35:-.25))
  p.hunger=clamp(p.hunger+dt*1.65)
- p.wait-=dt;if(p.wait>0)continue
- if(sky.night>.7&&!p.target&&!p.path.length){
+ if(live){
+   const {phase}=schedule(p,realHour)
+   if(phase!==p.phase){
+    p.phase=phase;p.path=[];p.target=null;p.wait=0
+   }
+ }else if(p.phase){delete p.phase;delete p.nextShift;p.wait=0}
+ p.wait-=travel;if(p.wait>0)continue
+ if(!live&&sky.night>.7&&!p.target&&!p.path.length){
    const home=S.objects.find(o=>o.id===p.home)||houses()[0]
    if(distance(home,p)<5){
      p.task='Dort à la maison'
@@ -1503,12 +1554,12 @@ function tick(dt,years=1){
    continue
  }
  if(p.path.length){
- let b=p.path[0],d=distance(p,b),step=dt*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(S.roads.some(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)?18:11)
- if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=2;p.task=p.target?'Travaille sur place':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
+ let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(S.roads.some(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)?18:11)
+ if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;work(p)}
+ else{p.target=null;if(live)routine(p,p.phase);else work(p)}
  }
  }}
 
@@ -1626,7 +1677,7 @@ function tick(dt,years=1){
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -2053,7 +2104,7 @@ function paintMap(S){
 function draw(){
  const marker=coop&&focus&&!focus.type?online.position(focus):focus
  if(following&&marker){camX=marker.x;camY=marker.y-6}
- let X=round(view.width/2-camX),Y=round(view.height/2-camY),time=S.time
+ let X=round(view.width/2-camX),Y=round(view.height/2-camY),time=S.realHour==null?S.time:water
  c=view.getContext('2d');c.setTransform(1,0,0,1,X,Y)
  r(-X,-Y,view.width,view.height,'#32b6be')
  seed=62
@@ -2082,10 +2133,10 @@ function draw(){
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type=='Maison'){house(x,y,t);for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
- else if(type=='Champ')farm(x,y,1-(o.ready-time)/16)
+ else if(type=='Champ')farm(x,y,1-(o.ready-S.time)/16)
  else if(type=='Moulin')mill(x,y,time)
- else if(type=='Forêt'){if(o.ready-time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
- else if(type=='Rocher'){rock(x,y);if(o.ready-time>36)line(x-4,y-7,x+2,y-2,dark,2)}
+ else if(type=='Forêt'){if(o.ready-S.time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
+ else if(type=='Rocher'){rock(x,y);if(o.ready-S.time>36)line(x-4,y-7,x+2,y-2,dark,2)}
  else if(type&&Aetas.plans.some(p=>p.type===type))civic(o)
  else if(type)coastal(o,time,S)
  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
@@ -2115,7 +2166,7 @@ function draw(){
 
 function atmosphere(state,X,Y){
  const {night,dusk,weather}=Terra.sky(state)
- const w=view.width,h=view.height,t=state.time
+ const w=view.width,h=view.height,t=state.realHour==null?state.time:water
  const tint=(color,opacity)=>{
    c.globalAlpha=opacity
    r(-X,-Y,w,h,color)
@@ -2296,10 +2347,10 @@ const Worlds=(()=>{
     $('terra').prepend(icon('Terre',25))
     $('climate').onclick=forecast
   }
-  const timeLabel=sky=>String(Math.floor(sky.hours)).padStart(2,'0')+' h · '+sky.weather
+  const timeLabel=sky=>String(Math.floor(sky.hours)).padStart(2,'0')+' h '+(S.realHour!=null?String(Math.round(sky.hours*60)%60).padStart(2,'0')+' ':'')+'· '+sky.weather
   function hud(){
     const sky=Terra.sky(S)
-    $('climate').textContent='Natura · '+(S.natura.event?.name||Natura.seasons[Natura.season(S)])+(innerWidth>620?' · '+timeLabel(sky):'')
+    $('climate').textContent='Natura · '+(S.natura.event?.name||Natura.seasons[Natura.season(S)])+(innerWidth>620?' · '+timeLabel(sky):S.realHour!=null?' · '+timeLabel(sky).split(' · ')[0]:'')
     Almanac.update()
     if(selected===5)$('hint').textContent='Terre · Rivage gratuit · Eau profonde 1 pierre · Stock '+(S.stone||0)
   }
@@ -3507,7 +3558,7 @@ function profile(uid){
  if(!p)return
  closePanel();focus=p
  $('panel').classList.add('profile')
- panel('','<div id="trade"></div><p id="job"></p><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
+ panel('','<div id="trade"></div><p id="job"></p><small id="routine"></small><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
  $('biography').onclick=()=>Diary.open(uid)
  const fields=[['Faim','hunger','#c17432'],['Énergie','energy','#438b84'],['Santé','health','#669439'],['Bonheur','joy','#c48a16']]
  for(const [label,key,color] of fields){
@@ -3521,6 +3572,7 @@ function profile(uid){
    $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
    $('trade').textContent=v.job+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
    $('job').textContent=v.task
+   $('routine').textContent=S.realHour==null?'':island.schedule(v,S.realHour).label
    for(const [,key] of fields){
      const m=$('life-'+key)
      m.value=Math.round(v[key]);m.nextSibling.textContent=m.value+' %'

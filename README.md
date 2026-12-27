@@ -4,6 +4,18 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Tempus 0.18.0 · Vie quotidienne et statistiques
+
+En mode **24 heures**, le soleil, les lumières et les occupations des habitants suivent l’heure du fuseau choisi dans **/monde → Mundus**. Le fuseau initial est Europe/Paris. Les habitants ont des horaires légèrement décalés. Ils rentrent pour les repas, travaillent, jouent ou retrouvent des proches avant de dormir. Leur fiche indique la période et l’activité en cours. Les déplacements et les animations restent visibles sans accélérer le calendrier. Les rations sont toujours comptées au changement de jour de simulation. Une pause fige la simulation. À la reprise, l’éclairage retrouve l’heure locale.
+
+![Tableau de bord Nexus sur un serveur de test](Pulse.png)
+
+Dans **/nexus**, consultez les connexions, le CPU du processus (100 % par cœur), sa mémoire résidente, le volume du dossier de données et la place libre sur son disque. Les annuaires configurés affichent l’état et le temps de réponse de la dernière annonce réussie. Dans **/monde**, la population inclut toutes les îles du monde local, colonies et civilisations autonomes comprises. La fréquence cible est de 20 pas par seconde. La durée d’un pas mesure le travail de simulation, hors attente.
+
+Les deux courbes sont configurables sur 15 minutes, 1 heure ou 24 heures. Les relevés commencent à l’installation. Le serveur garde un point toutes les 5 secondes en mémoire pendant 15 minutes et un échantillon par minute pendant 24 heures dans metrics.json. Le stockage est mesuré chaque minute. Les interruptions prolongées laissent un espace vide.
+
+Atlas référence des mondes distincts. Le compteur de serveurs inclut le nœud local et les serveurs ayant annoncé leur présence à cet annuaire depuis moins de 90 secondes. Leurs joueurs et habitants restent séparés des totaux locaux. Les nœuds 0.18.0 publient aussi la durée moyenne de simulation en millisecondes par pas à leurs annuaires configurés. Seuls les administrateurs de l’annuaire intégré voient cette donnée. Le CPU, la mémoire et le disque ne sont pas publiés.
+
 ## Imperium 0.17.0 · Territoires et ambitions
 
 Dans le monde Internet, ouvrez **Archipel** depuis votre île. Les boutons **Imperium**, **Diplomatie** et **Histoire** regroupent les décisions territoriales, les négociations et les chroniques partagées.

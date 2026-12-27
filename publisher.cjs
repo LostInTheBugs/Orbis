@@ -5,7 +5,7 @@ const {origin,randomKey,keyPattern}=require('./atlas.cjs')
 function publisher(folder,info){
   const file=path.join(folder,'atlas.json')
   let config=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{url:'',targets:[]}
-  const status=new Map()
+  const status=new Map(),latency=new Map()
   let stopped=false, sequence=Promise.resolve()
   const pendingRemovals=new Map()
   function store(next){
@@ -18,6 +18,7 @@ function publisher(folder,info){
     const body=withdraw?{action:'withdraw',nodeId,owner:target.owner}:
       {action:'publish',nodeId,owner:target.owner,url:config.url,...details}
     try{
+      const start=performance.now()
       const response=await fetch(target.origin+'/v1/servers',{
         method:'POST',redirect:'error',signal:AbortSignal.timeout(4500),
         headers:{Authorization:'Bearer '+target.key,'Content-Type':'application/json'},
@@ -25,8 +26,9 @@ function publisher(folder,info){
       })
       await response.body?.cancel()
       if(!response.ok)throw Error('Refus HTTP '+response.status)
+      if(!withdraw)latency.set(target.origin,Math.round(performance.now()-start))
       return withdraw?'Retiré':'Publié'
-    }catch(e){return e.message.startsWith('Refus HTTP')?e.message:'Injoignable'}
+    }catch(e){latency.delete(target.origin);return e.message.startsWith('Refus HTTP')?e.message:'Injoignable'}
   }
   function refresh(){
     // Sérialiser les envois pour qu’un retrait suive toujours une publication en vol.
@@ -65,7 +67,7 @@ function publisher(folder,info){
       const keep=config.targets.filter(t=>!remove.includes(t))
       store({url:keep.length?config.url:'',targets:keep})
       for(const t of remove){
-        status.delete(t.origin)
+        status.delete(t.origin);latency.delete(t.origin)
         pendingRemovals.set(t.origin,{...t,since:Date.now()})
       }
     }
@@ -73,7 +75,7 @@ function publisher(folder,info){
     return {}
   }
   function report(){
-    return {url:config.url,targets:config.targets.map(t=>({origin:t.origin,state:status.get(t.origin)||'En attente'})),
+    return {url:config.url,targets:config.targets.map(t=>({origin:t.origin,ms:latency.get(t.origin),state:status.get(t.origin)||'En attente'})),
       removing:[...pendingRemovals.keys()]}
   }
   const timer=setInterval(refresh,30000)

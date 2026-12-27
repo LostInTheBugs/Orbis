@@ -44,10 +44,17 @@ test('Internet · proxy, Nexus, visiteurs, annuaire et monde persistant',async t
   const own=(await list()).servers[0]
   assert.equal(own.url,publicOrigin)
   assert.equal(own.nodeId,(await get('/info')).nodeId)
-  const advert={...own,action:'publish',owner:randomKey(),nodeId:crypto.randomUUID(),url:'https://island.example'}
+  const advert={...own,tickMs:3.75,action:'publish',owner:randomKey(),nodeId:crypto.randomUUID(),url:'https://island.example'}
   assert.equal((await post('/v1/servers',advert,admin)).status,403)
   assert.equal((await post('/v1/servers',advert,atlas)).status,204)
   assert.equal((await list()).servers.length,2)
+  assert.equal((await list()).servers[1].tickMs,undefined)
+  const {metrics}=await manage('status')
+  assert.equal(metrics.now.servers,2)
+  assert.equal(metrics.peers[0].tickMs,3.75)
+  assert.equal(metrics.peers[0].owner,undefined)
+  assert.ok(metrics.storage.total>0)
+  assert.equal(metrics.now.population,own.population)
   const ticket=await manage('issue',{hours:24,role:'visitor'})
   const visitor=await (await post('/auth',{action:'register',name:'Marin',invite:ticket.link.split('#')[1],password:'test-local-orbis'})).json()
   assert.equal(visitor.user.role,'visitor')

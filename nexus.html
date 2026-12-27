@@ -73,6 +73,25 @@ footer{padding:0 0 30px}
 #created input{font-family:monospace}
 #brand{font-size:21px}
 @media(max-width:600px){nav{height:auto;min-height:74px;padding-block:10px}#brand{font-size:18px}}
+#pulse{margin-bottom:20px;--teal:#086f67;--amber:#b85b25}
+#pulse h2{margin:0}
+#pulse .live{display:inline-block;background:#d7eee3;color:#11634e;padding:3px 10px;border-radius:20px;font-size:12px}
+#pulseCards,#plots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+#pulseCards div{padding:14px;background:#eff3ea;border-radius:10px}
+#pulseCards div:first-child{background:#154c44;color:#fff4d8}
+#pulseCards span{font-size:13px;font-weight:600}
+#pulseCards b{display:block;font:600 clamp(21px,2.4vw,30px)/1.45 Georgia;font-variant-numeric:tabular-nums}
+#pulseCards em{font-size:12px;font-style:normal;opacity:.85}
+#plots{grid-template-columns:repeat(2,minmax(0,1fr))}
+#plots article{position:relative;padding:14px 12px 5px;border:1px solid #d6dacb;border-radius:12px;min-width:0}
+#plots select,#pulseRange{width:auto;max-width:100%;font-size:14px;font-weight:600;padding:6px;border-radius:7px}
+#plots output{font-size:13px;font-weight:600}
+#plots svg{display:block;width:100%;touch-action:pan-y;overflow:visible}
+#pulse .nodes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#pulse .nodes div{background:#f5f4e9;border-radius:9px;padding:12px;overflow-wrap:anywhere;font-size:13px}
+#pulse .nodes b{display:block;color:#154c44}
+#pulse p{margin:6px 0;font-size:13px}
+@media(max-width:820px){#pulseCards{grid-template-columns:repeat(2,minmax(0,1fr))}#plots,#pulse .nodes{grid-template-columns:1fr}#pulse{padding:14px}#pulseCards div{padding:9px}}
 </style>
 </head>
 <body class="__SCOPE__">
@@ -89,6 +108,14 @@ footer{padding:0 0 30px}
 <div id="dashboard" hidden>
 <div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
 <div id="overviewView">
+<section id="pulse">
+<div class="row"><div><small id="pulseTitle"></small><h2 id="pulseName"></h2></div>
+<div class="row"><span class="live" id="sampleTime"></span><select id="pulseRange" aria-label="Période des graphiques"><option value="15">15 minutes</option><option value="60">1 heure</option><option value="1440">24 heures</option></select></div></div>
+<div id="pulseCards"></div><div id="plots"></div>
+<p class="muted" id="pulseNote"></p>
+<h3>Serveurs et annuaires</h3>
+<div id="nodes" class="nodes"></div><p class="muted" id="nodeNote"></p>
+</section>
 <section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
 <section class="worldOnly" style="margin-bottom:20px">
 <details id="realmAdmin"><summary style="cursor:pointer;font-weight:bold">Imperium · Territoires et conflits</summary>
@@ -101,8 +128,9 @@ footer{padding:0 0 30px}
 <p id="worldStats"></p>
 <form id="worldForm">
 <div class="row"><label>Durée d’un jour<select id="worldClock"><option value="classic">Classique · vitesse par île</option><option value="hour">1 heure</option><option value="real">24 heures</option></select></label>
+<label>Fuseau du cycle de 24 h<input id="worldZone" list="zones" required maxlength="64" placeholder="Europe/Paris"><datalist id="zones"></datalist></label>
 <label>Un an de vie tous les<select id="yearDays"><option value="1">1 jour de jeu</option><option value="7">7 jours de jeu</option><option value="30">30 jours de jeu</option><option value="365">365 jours de jeu</option></select></label></div>
-<p class="muted">L’horloge s’applique à toutes les îles. En durée fixe, seule la pause reste disponible. Les vitesses précédentes reviennent en mode classique. Le serveur Internet continue de simuler le monde hors connexion.</p>
+<p class="muted">L’horloge s’applique à toutes les îles. En mode 24 h, le soleil et les activités suivent le fuseau choisi. En durée fixe, seule la pause reste disponible. Les vitesses précédentes reviennent en mode classique. Le serveur Internet continue de simuler le monde hors connexion.</p>
 <div id="nationSettings" class="row">
 <label>Limite de civilisations autonomes<input id="nationLimit" type="number" min="0" max="20" required></label>
 <label><input id="tradeEnabled" type="checkbox"> Commerce automatique</label>
@@ -198,7 +226,7 @@ footer{padding:0 0 30px}
 <footer class="muted">Cet espace est confidentiel. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script>
 <script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
@@ -313,7 +341,7 @@ function showAtlas(data){
   const allowed=config.mode==='public'
   $('atlasForm').hidden=!allowed
   $('atlasHint').textContent=allowed?
-    'Choisis uniquement des annuaires de confiance. Ils recevront le nom, l’adresse, l’identifiant du nœud, la version, le protocole et les compteurs de population et de joueurs toutes les 30 secondes.':
+    'Choisis uniquement des annuaires de confiance. Ils recevront le nom, l’adresse, l’identifiant du nœud, la version, le protocole et les compteurs de population et de joueurs ainsi que la durée moyenne d’un pas de simulation toutes les 30 secondes.':
     'Ce monde reste hors annuaire. Active le mode public pour pouvoir le publier.'
   if(atlas.url||!$('atlasUrl').value)$('atlasUrl').value=atlas.url||location.origin
   $('atlasUrl').readOnly=!!atlas.url
@@ -367,10 +395,11 @@ $('realmForm').onsubmit=e=>{
   const rules=Object.fromEntries([...$('realmSettings').querySelectorAll('input')].map(i=>[i.name,i.checked]))
   request('imperium',{rules},'Règles enregistrées.')
 }
+$('zones').replaceChildren(...['UTC',...(Intl.supportedValuesOf?.('timeZone')||['Europe/Paris'])].map(z=>new Option(z,z)))
 let rulesKey
 $('worldForm').onsubmit=e=>{
   e.preventDefault()
-  const rules={clock:$('worldClock').value,years:+$('yearDays').value,limit:+$('nationLimit').value,
+  const rules={clock:$('worldClock').value,zone:$('worldZone').value.trim(),years:+$('yearDays').value,limit:+$('nationLimit').value,
     trade:$('tradeEnabled').checked,migration:$('migrationEnabled').checked}
   request('mundus',{rules},'Paramètres du monde enregistrés.')
 }
@@ -383,6 +412,7 @@ function showMundus({mundus:m,islands}){
   if(key!==rulesKey){
     rulesKey=key
     $('worldClock').value=r.clock
+    $('worldZone').value=r.zone
     $('yearDays').value=r.years
     $('nationLimit').value=r.limit
     $('tradeEnabled').checked=r.trade
@@ -397,7 +427,9 @@ function showMundus({mundus:m,islands}){
   $('rankings').replaceChildren(...(islands||[]).slice().sort((a,b)=>b.population-a.population).map(t=>item(t.name+' · '+t.population+' habitants')))
   $('diplomacy').replaceChildren(...m.history.map(h=>item('J'+h.day+' · '+name(h.a)+' → '+name(h.b)+' · '+h.text)))
 }
+$('pulseRange').onchange=()=>request('status')
 function show(data){
+  Dashboard.show(data,isWorld)
   if(isWorld){showMundus(data);showRealm(data)}
   const fixed=isWorld&&data.mundus.rules.clock!=='classic'
   for(const opt of $('adminRate').options)opt.disabled=fixed&&+opt.value>1
@@ -455,7 +487,7 @@ function show(data){
 async function request(action,extra={},success){
   const id=++serial
   try{
-    const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,isle:picked,...extra})})
+    const res=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action,isle:picked,range:+$('pulseRange').value,...extra})})
     if(res.status===403){
       token=''
       $('unlock').hidden=false

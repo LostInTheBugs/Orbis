@@ -48,7 +48,7 @@ function paintMap(S){
 function draw(){
  const marker=coop&&focus&&!focus.type?online.position(focus):focus
  if(following&&marker){camX=marker.x;camY=marker.y-6}
- let X=round(view.width/2-camX),Y=round(view.height/2-camY),time=S.time
+ let X=round(view.width/2-camX),Y=round(view.height/2-camY),time=S.realHour==null?S.time:water
  c=view.getContext('2d');c.setTransform(1,0,0,1,X,Y)
  r(-X,-Y,view.width,view.height,'#32b6be')
  seed=62
@@ -77,10 +77,10 @@ function draw(){
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type=='Maison'){house(x,y,t);for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
- else if(type=='Champ')farm(x,y,1-(o.ready-time)/16)
+ else if(type=='Champ')farm(x,y,1-(o.ready-S.time)/16)
  else if(type=='Moulin')mill(x,y,time)
- else if(type=='Forêt'){if(o.ready-time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
- else if(type=='Rocher'){rock(x,y);if(o.ready-time>36)line(x-4,y-7,x+2,y-2,dark,2)}
+ else if(type=='Forêt'){if(o.ready-S.time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
+ else if(type=='Rocher'){rock(x,y);if(o.ready-S.time>36)line(x-4,y-7,x+2,y-2,dark,2)}
  else if(type&&Aetas.plans.some(p=>p.type===type))civic(o)
  else if(type)coastal(o,time,S)
  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
@@ -110,7 +110,7 @@ function draw(){
 
 function atmosphere(state,X,Y){
  const {night,dusk,weather}=Terra.sky(state)
- const w=view.width,h=view.height,t=state.time
+ const w=view.width,h=view.height,t=state.realHour==null?state.time:water
  const tint=(color,opacity)=>{
    c.globalAlpha=opacity
    r(-X,-Y,w,h,color)

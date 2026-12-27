@@ -48,7 +48,7 @@ function directoryHandler({key,now=Date.now,localEntry}={}){
     purge()
     if(req.method==='GET'){
       const own=localEntry?.()
-      const servers=[...entries.values()].map(({owner,...d})=>({...d,online:now()-d.lastSeen<90000}))
+      const servers=[...entries.values()].map(({owner,tickMs,...d})=>({...d,online:now()-d.lastSeen<90000}))
       if(own?.mode==='public')servers.unshift({...own,lastSeen:now(),online:true})
       return res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'})
         .end(JSON.stringify({schema:1,servers}))
@@ -79,10 +79,12 @@ function directoryHandler({key,now=Date.now,localEntry}={}){
       const own=localEntry?.()
       if(own&&(own.nodeId===nodeId||own.url===url))return stop(409)
       if([...entries.values()].some(e=>e.url===url&&e.nodeId!==nodeId))return stop(409)
-      entries.set(nodeId,{owner,nodeId,name,url,version,protocol,players,capacity,population,lastSeen:now()})
+      const tickMs=Number.isFinite(d.tickMs)&&d.tickMs>=0&&d.tickMs<=60000?d.tickMs:null
+      entries.set(nodeId,{owner,nodeId,name,url,version,protocol,players,capacity,population,tickMs,lastSeen:now()})
       return stop(204)
     }catch{return stop(400)}
   }
+  handle.peers=()=>{purge();return [...entries.values()].map(({owner,...d})=>({...d,online:now()-d.lastSeen<90000}))}
   return handle
 }
 

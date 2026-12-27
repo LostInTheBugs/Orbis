@@ -7,10 +7,22 @@ const cultures=[
  ['Soléane','#b57816','Savoirs','Diplomatique','food','Nuit des étoiles'],
  ['Nordheim','#70458b','Sylviculture','Isolationniste','wood','Veillée des pins']
 ]
-const defaults={limit:5,trade:true,migration:true,clock:'classic',years:1}
+const defaults={limit:5,trade:true,migration:true,clock:'classic',years:1,zone:'Europe/Paris'}
 function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled}){
  const state=saved||{rules:{...defaults},nations:{},relations:{},options:{},history:[],moves:0,trades:0}
  const {rules,nations,relations,options,history}=state
+ rules.zone??=defaults.zone
+ let zone,formatter,minute,hours
+ function localHour(now=Date.now()){
+  if(rules.clock!=='real')return null
+  const stamp=Math.floor(now/60000)
+  if(zone!==rules.zone||stamp!==minute){
+   if(zone!==rules.zone)formatter=new Intl.DateTimeFormat('fr-FR',{timeZone:rules.zone,hourCycle:'h23',hour:'2-digit',minute:'2-digit'})
+   const [h,m]=formatter.format(now).split(':').map(Number)
+   hours=h+m/60;minute=stamp;zone=rules.zone
+  }
+  return hours
+ }
  const count=()=>Object.keys(nations).length
  const nation=t=>nations[t.id]
  const opts=t=>nation(t)||t.id.startsWith('colony-')?{trade:true,migration:true}:options[t.id]||{trade:false,migration:false}
@@ -26,7 +38,10 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   if(!input||!Number.isInteger(input.limit)||input.limit<count()||input.limit>20||input.limit<0||
     typeof input.trade!=='boolean'||typeof input.migration!=='boolean'||
     !['classic','hour','real'].includes(input.clock)||![1,7,30,365].includes(input.years))return 'Paramètres invalides. Conserve au moins le nombre de civilisations existantes.'
-  for(const key of Object.keys(defaults))rules[key]=input[key]
+  const next=input.zone??rules.zone
+  if(typeof next!=='string'||next.length>64)return 'Fuseau inconnu.'
+  try{new Intl.DateTimeFormat('fr-FR',{timeZone:next})}catch{return 'Fuseau inconnu.'}
+  for(const key of Object.keys(defaults))rules[key]=key==='zone'?next:input[key]
  }
  function harbour(t){
   const g=t.game,s=g.state
@@ -165,6 +180,6 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   return {rules,history:history.filter(r=>!home||r.a===home.id||r.b===home.id).slice(0,15),
    routes:routes(),count:count(),moves:state.moves,trades:state.trades,options:home?opts(home):undefined}
  }
- return {state,adjust,configure,create,policy,gift,deal,migrate,daily,report,nation,opinion,ally}
+ return {state,localHour,adjust,configure,create,policy,gift,deal,migrate,daily,report,nation,opinion,ally}
 }
 module.exports={connect}

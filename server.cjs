@@ -24,7 +24,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const worldKey=web?.worldKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|maris|aetas|natura|anima|civitas|engine|art|render|members|worlds).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|maris|aetas|natura|anima|civitas|engine|art|render|members|worlds|dashboard).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -43,7 +43,15 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     return {name:config.name,nodeId:access.nodeId,mode:config.mode,protocol:release.protocol,
       version:release.version,players:clients.size,capacity:config.capacity,day:sea.capital.game.day(),islands:personal?sea.all.length:undefined,population:sea.all.reduce((n,t)=>n+t.game.state.people.length,0)}
   }
-  const atlas=require('./publisher.cjs').publisher(folder,metadata)
+  const metrics=require('./metrics.cjs').monitor(folder,()=>{
+    const info=metadata(),peers=web?.peers()||[]
+    return {players:info.players,accounts:users().length,population:info.population,islands:sea.all.length,
+      servers:1+peers.filter(p=>p.online).length}
+  })
+  const atlas=require('./publisher.cjs').publisher(folder,()=>({...metadata(),tickMs:metrics.latest().tick}))
+  function stats(body,world){
+    return {...metrics.report(body.range,world),peers:web?.peers()||[],name:config.name}
+  }
   let dirty=!saved||sea.all.length-1!==(saved?.islands?.length||0)
   let savingError=false
   const snapshot=(map=sea)=>({format:release.saveFormat,...map.snapshot()})
@@ -183,10 +191,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const island=target.game
     if(!worldAdmin){
       const {nodeId,tickets,log}=access.report()
-      return {release,config,atlas:atlas.report(),access:{nodeId,tickets,log,users:[]},connected:[],players:clients.size,
+      return {release,metrics:stats(body,false),config,atlas:atlas.report(),access:{nodeId,tickets,log,users:[]},connected:[],players:clients.size,
         invite:server.invite,archives:store.list(),savingError,archiveError}
     }
-    return {release,imperium:sea.imperium.report(),mundus:{...sea.mundus.report(),memory:Math.round(process.memoryUsage().rss/1048576),cpu:cpuPercent},actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:sea.mundus.state.rules.clock==="classic"&&!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
+    return {release,metrics:stats(body,true),imperium:sea.imperium.report(),mundus:{...sea.mundus.report(),memory:Math.round(process.memoryUsage().rss/1048576),cpu:metrics.latest().cpu??0},actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:sea.mundus.state.rules.clock==="classic"&&!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
       invite:server.invite,archives:store.list(),savingError,archiveError}
   }
 
@@ -334,11 +342,11 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     } catch { if(!res.headersSent) reject(400) }
   }
   const server=tls?require('node:https').createServer(tls,handle):http.createServer(handle)
-  let cpuPercent=0,usage=process.cpuUsage(),lastCpu=performance.now(),previousTime=performance.now()
+  let previousTime=performance.now()
   const clock=setInterval(()=>{
     const now=performance.now(),elapsed=(now-previousTime)/1000
     previousTime=now
-    const rules=sea.mundus.state.rules
+    const rules=sea.mundus.state.rules,localHour=sea.mundus.localHour()
     for(const [client,peer] of clients) if(Date.now()-peer.last>5000) clients.delete(client)
     const active=new Set([...clients.values()].map(p=>p.isle))
     for(const t of sea.all){
@@ -356,7 +364,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       if(distant&&t.id==='port'&&t.pending<.005)continue
       while(t.pending>1e-8){
         const step=Math.min(distant?.25:.05,t.pending)
-        t.game.tick(step,rules.years)
+        t.game.tick(step,rules.years,localHour)
         t.pending-=step
       }
       if(t.game.state.uid!==before)t.revision++
@@ -376,11 +384,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       }
       dirty=true
     }
+    metrics.step(performance.now()-now)
   },50)
   const autosave=setInterval(()=>{
-    const delta=process.cpuUsage(usage),now=performance.now()
-    cpuPercent=Math.round((delta.user+delta.system)/(now-lastCpu)/10)
-    usage=process.cpuUsage();lastCpu=now
+    metrics.sample()
     access.prune()
     save()
     if(config.interval && Date.now()-lastArchive>=config.interval*60000){
@@ -391,7 +398,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       }catch{archiveError=true}
     }
   },5000)
-  server.on('close',()=>{atlas.close();clearInterval(clock);clearInterval(autosave);save()})
+  server.on('close',()=>{metrics.close();atlas.close();clearInterval(clock);clearInterval(autosave);save()})
   server.listen(port,address,()=>{
     save()
     const url=web?.url||(tls?'https://':'http://')+address+':'+server.address().port

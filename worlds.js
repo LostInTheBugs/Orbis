@@ -128,10 +128,10 @@ const Worlds=(()=>{
     $('terra').prepend(icon('Terre',25))
     $('climate').onclick=forecast
   }
-  const timeLabel=sky=>String(Math.floor(sky.hours)).padStart(2,'0')+' h · '+sky.weather
+  const timeLabel=sky=>String(Math.floor(sky.hours)).padStart(2,'0')+' h '+(S.realHour!=null?String(Math.round(sky.hours*60)%60).padStart(2,'0')+' ':'')+'· '+sky.weather
   function hud(){
     const sky=Terra.sky(S)
-    $('climate').textContent='Natura · '+(S.natura.event?.name||Natura.seasons[Natura.season(S)])+(innerWidth>620?' · '+timeLabel(sky):'')
+    $('climate').textContent='Natura · '+(S.natura.event?.name||Natura.seasons[Natura.season(S)])+(innerWidth>620?' · '+timeLabel(sky):S.realHour!=null?' · '+timeLabel(sky).split(' · ')[0]:'')
     Almanac.update()
     if(selected===5)$('hint').textContent='Terre · Rivage gratuit · Eau profonde 1 pierre · Stock '+(S.stone||0)
   }

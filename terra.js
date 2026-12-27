@@ -20,7 +20,7 @@ const Terra = (() => {
     return {layout:input.layout,seed:input.seed.trim().normalize('NFC'),generator:1}
   }
   function sky(world){
-    const t=world.time, day=floor(t/50), hours=(8+24*t/50)%24
+    const t=world.time, day=floor(t/50), hours=world.realHour??((8+24*t/50)%24)
     const base=hash(world.terra?.seed||'Belle-Rive')
     const forecast=['Soleil','Pluie','Brume','Soleil','Neige']
     const index=day%5===0?0:1+(day-1+(base%4))%4

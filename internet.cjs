@@ -35,6 +35,6 @@ function internet(folder,address,publicOrigin,metadata){
     }
     return false
   }
-  return {url,adminKey,worldKey,serve}
+  return {url,adminKey,worldKey,serve,peers:directory.peers}
 }
 module.exports={internet}
