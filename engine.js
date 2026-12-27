@@ -125,7 +125,7 @@ function relatives(p){
  return set
 }
 const age=()=>Civil.ages[S.aetas.age]
-const capacity=()=>Math.min(360,houses().length*age().beds)
+const capacity=()=>Math.min(360,houses().length*age().beds)-(S.reserved||0)
 const research=name=>Civil.research(S,name,record)
 function availableHouse(){
  return houses().find(h=>S.people.filter(p=>p.home===h.id).length<age().beds)
@@ -443,7 +443,7 @@ function tick(dt,years=1,realHour=null){
    record('Granit extrait · +3 pierres')
  }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
- if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length)return ('Ces habitants ont besoin de leur maison.')
+ if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length+(S.reserved||0))return ('Ces habitants ont besoin de leur maison.')
  if(o.type==='Caserne')for(const v of S.people)delete v.guard
  nature.remove(o.type)
  delete S.natura.uses[o.id]

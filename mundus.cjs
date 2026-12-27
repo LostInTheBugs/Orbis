@@ -180,6 +180,6 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   return {rules,history:history.filter(r=>!home||r.a===home.id||r.b===home.id).slice(0,15),
    routes:routes(),count:count(),moves:state.moves,trades:state.trades,options:home?opts(home):undefined}
  }
- return {state,localHour,adjust,configure,create,policy,gift,deal,migrate,daily,report,nation,opinion,ally}
+ return {state,opts,localHour,adjust,configure,create,policy,gift,deal,migrate,daily,report,nation,opinion,ally}
 }
 module.exports={connect}

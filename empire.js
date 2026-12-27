@@ -2,7 +2,8 @@ const Empire=(()=>{
  function draw(tab,m,row,current,lookup,send){
   const root=$('imperium'),rules=m.rules,home=current.home
   const name=id=>lookup(id)?.name||'Île inconnue'
-  const previous=root.querySelector('select')?.value
+  const remembered=[...root.querySelectorAll('select')].map(v=>v.value)
+  const previous=remembered[0]
   root.replaceChildren()
   function element(tag,text,parent=root){
    const el=document.createElement(tag)
@@ -20,9 +21,48 @@ const Empire=(()=>{
    b.disabled=!current.writable
    b.onclick=()=>{
     const order=typeof action==='function'?action():action
+    if(order.kind==='move'&&!confirm('Autoriser le départ définitif d’un adulte volontaire vers cette île ? Son carnet et son arbre familial ne seront pas transférés.'))return
     if(order.op==='release'&&!confirm('Reconnaître définitivement l’indépendance de '+name(order.to)+' ? La capitale ne pourra plus fonder de colonie.'))return
     send(order)
    }
+  }
+  if(tab==='network'){
+   const f=m.network
+   if(!f)return
+   element('h3','Foedus · Îles des autres serveurs')
+   element('p','Les deux îles doivent autoriser le commerce automatique ou les migrations dans Carte. Un échange nécessite deux chantiers navals.')
+   const choices=f.nodes.flatMap(n=>n.online?n.islands.map(v=>({...v,node:n.id,host:n.name})):[])
+   if(choices.length){
+    const select=element('select')
+    select.setAttribute('aria-label','Île distante')
+    for(const v of choices)select.add(new Option(v.host+' · '+v.name+' · '+v.pop+' hab.',v.node+'/'+v.id))
+    if([...select.options].some(o=>o.value===previous))select.value=previous
+    const details=element('div')
+    function refresh(){
+     details.replaceChildren()
+     const v=choices[select.selectedIndex]
+     const box=element('article',null,details)
+     const base={to:v.id,node:v.node}
+     element('strong',v.name,box)
+     element('p',(v.trade?'Commerce ouvert':'Commerce fermé')+' · '+(v.move?'Migrations ouvertes':'Migrations fermées'),box)
+     if(v.trade){
+      const pick=(label,i)=>{
+       const sel=element('select',null,box)
+       sel.setAttribute('aria-label',label)
+       for(const k of ['food','wood','stone'])sel.add(new Option(label+' '+Maris.lots[k]+' '+Maris.goods[k].toLowerCase(),k))
+       sel.value=remembered[i]||(i===1?'wood':'food')
+       return sel
+      }
+      const give=pick('Donner',1),take=pick('Recevoir',2)
+      button(box,'Échanger',()=>({...base,kind:'swap',give:give.value,take:take.value}))
+     }
+     if(v.move)button(box,'Départ volontaire',()=>({...base,kind:'move'}))
+    }
+    select.onchange=refresh;refresh()
+   }else element('p','Aucune île distante disponible actuellement.')
+   element('p',f.pending+' passage(s) en attente · Les envois reprennent après reconnexion.')
+   for(const event of f.events.slice(0,6))element('p',new Date(event.at).toLocaleTimeString('fr-FR')+' · '+event.text)
+   return
   }
   if(tab==='history'){
    element('h3','Chroniques de l’archipel')

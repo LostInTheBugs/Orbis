@@ -24,7 +24,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const worldKey=web?.worldKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|maris|aetas|natura|anima|civitas|engine|art|render|members|worlds|dashboard).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|maris|aetas|natura|anima|civitas|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -43,9 +43,12 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     return {name:config.name,nodeId:access.nodeId,mode:config.mode,protocol:release.protocol,
       version:release.version,players:clients.size,capacity:config.capacity,day:sea.capital.game.day(),islands:personal?sea.all.length:undefined,population:sea.all.reduce((n,t)=>n+t.game.state.people.length,0)}
   }
+  let federation
   const metrics=require('./metrics.cjs').monitor(folder,()=>{
     const info=metadata(),peers=web?.peers()||[]
-    return {players:info.players,accounts:users().length,population:info.population,islands:sea.all.length,
+    const f=federation?.totals()
+    return {members:f?.members||0,fedPopulation:f?.members?info.population+f.remotePop:null,
+      fedPlayers:f?.members?info.players+f.remotePlayers:null,players:info.players,accounts:users().length,population:info.population,islands:sea.all.length,
       servers:1+peers.filter(p=>p.online).length}
   })
   const atlas=require('./publisher.cjs').publisher(folder,()=>({...metadata(),tickMs:metrics.latest().tick}))
@@ -54,11 +57,17 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   }
   let dirty=!saved||sea.all.length-1!==(saved?.islands?.length||0)
   let savingError=false
-  const snapshot=(map=sea)=>({format:release.saveFormat,...map.snapshot()})
+  federation=require('./foedus.cjs').federation({
+    folder,id:access.nodeId,url:web?.url,getSea:()=>sea,summary,saved:saved?.foedus,
+    active:()=>config.mode!=='standalone',
+    counts:()=>({...metadata(),accounts:users().length,tick:metrics.latest().tick}),
+    commit:()=>{dirty=true;save();return !savingError}
+  })
+  const snapshot=(map=sea)=>({format:release.saveFormat,...map.snapshot(),foedus:structuredClone(federation.ledger)})
   const common=['status','issue','revoke','backup']
   const actions={
-    '/nexus':new Set([...common,'config','atlasAdd','atlasRemove','check']),
-    '/monde':new Set([...common,'imperium','mundus','found','setRate','generate','restore','change'])
+    '/nexus':new Set([...common,'permit','rotate','block','join','config','atlasAdd','atlasRemove','check']),
+    '/monde':new Set([...common,'federate','imperium','mundus','found','setRate','generate','restore','change'])
   }
   async function manage(body,worldAdmin,actor){
     const issuer=actor?.name||(worldAdmin?'Monde':'Nexus')
@@ -67,6 +76,17 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     target??=sea.capital
     switch(body?.action){
       case 'status': break
+      case 'federate':
+      case 'permit':
+      case 'rotate':
+      case 'block':
+      case 'join': {
+        const result=await federation.admin(body)
+        if(result?.error)return result
+        access.log(issuer,'Foedus · '+body.action)
+        if(result?.pair)return result
+        break
+      }
       case 'atlasAdd':
       case 'atlasRemove': {
         const result=atlas.configure(body)
@@ -135,6 +155,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         access.log(issuer,'Vitesse de '+summary(target).name+' ×'+body.rate)
         break
       case 'generate': {
+        if(Object.values(federation.ledger.pending).some(v=>v.order.from===target.id))return {error:'Attends la confirmation des passages de cette île.'}
         if([...clients.values()].some(p=>p.isle===target.id))return {error:'Déconnecte les joueurs de cette île avant de la remplacer.'}
         if(!body.terra||body.confirm!==true)return {error:'Création non confirmée.'}
         const next=createIsland(null,undefined,body.terra)
@@ -157,6 +178,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       case 'restore': {
         if(clients.size)return {error:'Déconnecte les joueurs et attends cinq secondes avant de restaurer.'}
         const data=store.read(body.id)
+        if((data.foedus?.rev||0)!==federation.ledger.rev||Object.keys(federation.ledger.pending).length)return {error:'Cette restauration annulerait des passages entre serveurs. Choisis une archive après les derniers échanges.'}
         // Une archive classique restaure seulement le port. Les nouvelles îles sont conservées.
         const current=snapshot()
         if(current.islands){
@@ -191,10 +213,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const island=target.game
     if(!worldAdmin){
       const {nodeId,tickets,log}=access.report()
-      return {release,metrics:stats(body,false),config,atlas:atlas.report(),access:{nodeId,tickets,log,users:[]},connected:[],players:clients.size,
+      return {release,federation:federation.report(),metrics:stats(body,false),config,atlas:atlas.report(),access:{nodeId,tickets,log,users:[]},connected:[],players:clients.size,
         invite:server.invite,archives:store.list(),savingError,archiveError}
     }
-    return {release,metrics:stats(body,true),imperium:sea.imperium.report(),mundus:{...sea.mundus.report(),memory:Math.round(process.memoryUsage().rss/1048576),cpu:metrics.latest().cpu??0},actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:sea.mundus.state.rules.clock==="classic"&&!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
+    return {release,federation:federation.report(),metrics:stats(body,true),imperium:sea.imperium.report(),mundus:{...sea.mundus.report(),memory:Math.round(process.memoryUsage().rss/1048576),cpu:metrics.latest().cpu??0},actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:sea.mundus.state.rules.clock==="classic"&&!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
       invite:server.invite,archives:store.list(),savingError,archiveError}
   }
 
@@ -237,7 +259,8 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     for (const action of actions) {
       if(!writable){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
       if(action?.command){
-        const error=personal&&action.command==='imperium'?sea.imperium.order(target,action):
+        const error=personal&&action.command==='passage'?federation.queue(target,action):
+          personal&&action.command==='imperium'?sea.imperium.order(target,action):
           personal&&action.command==='autonomy'?sea.mundus.policy(target,action):
           personal&&action.command==='gift'?sea.mundus.gift(target,action.to):action.command==='propose'?island.propose(action.law):action.command==='families'?island.policy(action.enabled):action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
         if(error){errors.push(error);continue}
@@ -267,6 +290,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       territory:personal?{id:target.id,home:home.id,writable,name:summary(target).name}:undefined,
       maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,
       clock:sea.mundus.state.rules.clock,years:sea.mundus.state.rules.years,
+      federation:personal&&request.chart&&federation.ledger.enabled?federation.report(true):undefined,
       imperium:personal&&request.mapOpen?sea.imperium.report(home):undefined,
       mundus:personal&&request.mapOpen?sea.mundus.report(home):undefined,
       chart:personal&&request.chart===true?manifest(true,home):undefined,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}
@@ -307,7 +331,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       return res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'})
         .end(JSON.stringify({...details,available}))
     }
-    if (req.method!=='POST' || !['/nexus','/monde','/sync','/auth','/account'].includes(req.url)) return reject(404)
+    if (req.method!=='POST' || !['/nexus','/monde','/sync','/auth','/account','/foedus'].includes(req.url)) return reject(404)
     const token=req.headers.authorization?.match(/^Bearer (.+)$/)?.[1]
     const actor=worldAdmin&&token!==worldKey?access.resolve(token,local):null
     if(admin&&(worldAdmin?token!==worldKey&&actor?.role!=='admin':token!==adminKey))return reject(403)
@@ -317,11 +341,14 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     try {
       for await (const chunk of req) {
         body+=chunk
-        if(body.length>4096) return reject(413)
+        if(body.length>(req.url==='/foedus'?8192:4096)) return reject(413)
       }
       const payload=JSON.parse(body)
       let result
-      if(admin){
+      if(req.url==='/foedus'){
+        result=federation.receive(payload,token)
+        if(!result)return reject(403)
+      }else if(admin){
         if(!actions[req.url].has(payload?.action))return reject(403)
         if(actor&&access.resolve(token,local)?.role!=='admin')return reject(403)
         try{result=await manage(payload,worldAdmin,actor?access.resolve(token,local):null)}
@@ -342,6 +369,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     } catch { if(!res.headersSent) reject(400) }
   }
   const server=tls?require('node:https').createServer(tls,handle):http.createServer(handle)
+  server.syncFederation=()=>federation.pulse()
   let previousTime=performance.now()
   const clock=setInterval(()=>{
     const now=performance.now(),elapsed=(now-previousTime)/1000
@@ -398,7 +426,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       }catch{archiveError=true}
     }
   },5000)
-  server.on('close',()=>{metrics.close();atlas.close();clearInterval(clock);clearInterval(autosave);save()})
+  server.on('close',()=>{federation.close();metrics.close();atlas.close();clearInterval(clock);clearInterval(autosave);save()})
   server.listen(port,address,()=>{
     save()
     const url=web?.url||(tls?'https://':'http://')+address+':'+server.address().port

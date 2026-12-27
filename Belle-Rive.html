@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.18.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.19.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -299,7 +299,7 @@ body #coop{top:88px}
 <div class="seaRow"><h2 id="oceanTitle">Mundus</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
 <div id="seaView"><div id="waters"><canvas id="routes"></canvas><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
 <div class="seaRow"><button id="seaMinus" aria-label="Réduire">−</button><button id="seaPlus" aria-label="Agrandir">+</button><select aria-label="Destination" id="ports"></select><button id="explore">Naviguer</button></div>
-<nav id="realmTabs" aria-label="Archipel"><button data-tab="map" aria-pressed="true">Carte</button><button data-tab="empire">Imperium</button><button data-tab="talk">Diplomatie</button><button data-tab="history">Histoire</button></nav>
+<nav id="realmTabs" aria-label="Archipel"><button data-tab="map" aria-pressed="true">Carte</button><button data-tab="empire">Imperium</button><button data-tab="talk">Diplomatie</button><button data-tab="history">Histoire</button><button data-tab="network" id="networkTab" hidden>Foedus</button></nav>
 <p id="mapNotice" role="status"></p><div id="imperium" hidden></div>
 <div id="mundus">
 <p id="nationInfo"></p><p id="nationRelation"></p>
@@ -1270,7 +1270,7 @@ function relatives(p){
  return set
 }
 const age=()=>Civil.ages[S.aetas.age]
-const capacity=()=>Math.min(360,houses().length*age().beds)
+const capacity=()=>Math.min(360,houses().length*age().beds)-(S.reserved||0)
 const research=name=>Civil.research(S,name,record)
 function availableHouse(){
  return houses().find(h=>S.people.filter(p=>p.home===h.id).length<age().beds)
@@ -1588,7 +1588,7 @@ function tick(dt,years=1,realHour=null){
    record('Granit extrait · +3 pierres')
  }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
- if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length)return ('Ces habitants ont besoin de leur maison.')
+ if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length+(S.reserved||0))return ('Ces habitants ont besoin de leur maison.')
  if(o.type==='Caserne')for(const v of S.people)delete v.guard
  nature.remove(o.type)
  delete S.natura.uses[o.id]
@@ -2559,7 +2559,8 @@ const Empire=(()=>{
  function draw(tab,m,row,current,lookup,send){
   const root=$('imperium'),rules=m.rules,home=current.home
   const name=id=>lookup(id)?.name||'Île inconnue'
-  const previous=root.querySelector('select')?.value
+  const remembered=[...root.querySelectorAll('select')].map(v=>v.value)
+  const previous=remembered[0]
   root.replaceChildren()
   function element(tag,text,parent=root){
    const el=document.createElement(tag)
@@ -2577,9 +2578,48 @@ const Empire=(()=>{
    b.disabled=!current.writable
    b.onclick=()=>{
     const order=typeof action==='function'?action():action
+    if(order.kind==='move'&&!confirm('Autoriser le départ définitif d’un adulte volontaire vers cette île ? Son carnet et son arbre familial ne seront pas transférés.'))return
     if(order.op==='release'&&!confirm('Reconnaître définitivement l’indépendance de '+name(order.to)+' ? La capitale ne pourra plus fonder de colonie.'))return
     send(order)
    }
+  }
+  if(tab==='network'){
+   const f=m.network
+   if(!f)return
+   element('h3','Foedus · Îles des autres serveurs')
+   element('p','Les deux îles doivent autoriser le commerce automatique ou les migrations dans Carte. Un échange nécessite deux chantiers navals.')
+   const choices=f.nodes.flatMap(n=>n.online?n.islands.map(v=>({...v,node:n.id,host:n.name})):[])
+   if(choices.length){
+    const select=element('select')
+    select.setAttribute('aria-label','Île distante')
+    for(const v of choices)select.add(new Option(v.host+' · '+v.name+' · '+v.pop+' hab.',v.node+'/'+v.id))
+    if([...select.options].some(o=>o.value===previous))select.value=previous
+    const details=element('div')
+    function refresh(){
+     details.replaceChildren()
+     const v=choices[select.selectedIndex]
+     const box=element('article',null,details)
+     const base={to:v.id,node:v.node}
+     element('strong',v.name,box)
+     element('p',(v.trade?'Commerce ouvert':'Commerce fermé')+' · '+(v.move?'Migrations ouvertes':'Migrations fermées'),box)
+     if(v.trade){
+      const pick=(label,i)=>{
+       const sel=element('select',null,box)
+       sel.setAttribute('aria-label',label)
+       for(const k of ['food','wood','stone'])sel.add(new Option(label+' '+Maris.lots[k]+' '+Maris.goods[k].toLowerCase(),k))
+       sel.value=remembered[i]||(i===1?'wood':'food')
+       return sel
+      }
+      const give=pick('Donner',1),take=pick('Recevoir',2)
+      button(box,'Échanger',()=>({...base,kind:'swap',give:give.value,take:take.value}))
+     }
+     if(v.move)button(box,'Départ volontaire',()=>({...base,kind:'move'}))
+    }
+    select.onchange=refresh;refresh()
+   }else element('p','Aucune île distante disponible actuellement.')
+   element('p',f.pending+' passage(s) en attente · Les envois reprennent après reconnexion.')
+   for(const event of f.events.slice(0,6))element('p',new Date(event.at).toLocaleTimeString('fr-FR')+' · '+event.text)
+   return
   }
   if(tab==='history'){
    element('h3','Chroniques de l’archipel')
@@ -2696,7 +2736,7 @@ const Ocean=(()=>{
        if(actionPending)return
        actionPending=true;load=true
        $('mapNotice').textContent='Envoi…'
-       online.enqueue({command:'imperium',to:r.id,...a})
+       online.enqueue({command:tab==='network'?'passage':'imperium',to:r.id,...a})
      })
    }
    const n=r.nation,own=r.id===current.home
@@ -2830,14 +2870,17 @@ const Ocean=(()=>{
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }
    if(!map.open||changed||!data.mundus||trip)return
-   world=data.mundus;empire=data.imperium
+   world=data.mundus;empire={...data.imperium,network:data.federation||empire?.network}
    if(data.error)$('mapNotice').textContent=data.error
    if(!data.chart){
      if(entries.length)lines()
      if(Date.now()>refresh)load=true
      return
    }
-   if(actionPending&&!data.error)$('mapNotice').textContent='Décision appliquée.'
+   empire.network=data.federation
+   $('networkTab').hidden=!data.federation
+   if(tab==='network'&&!data.federation)switchTab('map')
+   if(actionPending&&!data.error)$('mapNotice').textContent=tab==='network'?'Départ enregistré · confirmation en attente.':'Décision appliquée.'
    actionPending=false
    const first=!entries.length,selected=data.chart.some(r=>r.id===ports.value)?ports.value:t.id
    if(waiting&&!data.error)$('mapNotice').textContent='Préférences enregistrées.'

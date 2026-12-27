@@ -92,6 +92,14 @@ footer{padding:0 0 30px}
 #pulse .nodes b{display:block;color:#154c44}
 #pulse p{margin:6px 0;font-size:13px}
 @media(max-width:820px){#pulseCards{grid-template-columns:repeat(2,minmax(0,1fr))}#plots,#pulse .nodes{grid-template-columns:1fr}#pulse{padding:14px}#pulseCards div{padding:9px}}
+#foedus{margin-bottom:20px;overflow-wrap:anywhere}
+#foedus summary{cursor:pointer;font-weight:600;padding:6px 0}
+#networkGraph{background:radial-gradient(#ffffff19 1px,transparent 1px) 0 0/16px 16px,#153d38;border-radius:12px;margin:12px 0;overflow:auto}
+#networkGraph svg{display:block;width:100%;min-width:540px;max-width:860px;margin:auto}
+#networkList>*{border-bottom:1px solid #d6dacb;padding:6px}
+#networkList button{margin-left:10px}
+#foedus form{margin:12px 0}
+#foedus form label{flex:1;min-width:150px}
 </style>
 </head>
 <body class="__SCOPE__">
@@ -108,6 +116,19 @@ footer{padding:0 0 30px}
 <div id="dashboard" hidden>
 <div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
 <div id="overviewView">
+<section id="foedus" hidden>
+<details id="networkPanel"><summary>Foedus · Fédération <span id="networkState"></span></summary>
+<div class="row"><h2 id="networkMode"></h2><button class="worldOnly" id="federate"></button></div>
+<p>Monde · <code id="worldUuid"></code><br>Ce serveur · <code id="nodeUuid"></code></p>
+<p id="networkError"></p><strong id="networkTotals"></strong>
+<div id="networkGraph"></div><div id="networkList"></div>
+<div class="serverOnly">
+<p>Active Foedus dans Monde sur chaque serveur. Sur le coordinateur, autorise l’identifiant du membre puis colle le lien secret dans son Nexus. Chaque serveur conserve ses comptes et simule ses propres îles. N’associe que des administrateurs de confiance.</p>
+<form class="row" id="pairForm"><label>Identifiant du membre<input id="memberID" required maxlength="36" autocomplete="off"></label><button>Autoriser un membre</button></form>
+<div id="pairBox" hidden><label>Lien secret réservé au membre<input id="pairOutput" readonly></label><button id="hidePair">Masquer le lien</button></div>
+<form class="row" id="joinForm"><label>Lien secret du coordinateur<input type="password" id="pairInput" required autocomplete="off"></label><button>Rejoindre le monde</button></form>
+</div>
+<ol id="networkLog"></ol></details></section>
 <section id="pulse">
 <div class="row"><div><small id="pulseTitle"></small><h2 id="pulseName"></h2></div>
 <div class="row"><span class="live" id="sampleTime"></span><select id="pulseRange" aria-label="Période des graphiques"><option value="15">15 minutes</option><option value="60">1 heure</option><option value="1440">24 heures</option></select></div></div>
@@ -226,7 +247,7 @@ footer{padding:0 0 30px}
 <footer class="muted">Cet espace est confidentiel. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script><script src="network.js"></script>
 <script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
@@ -430,6 +451,7 @@ function showMundus({mundus:m,islands}){
 $('pulseRange').onchange=()=>request('status')
 function show(data){
   Dashboard.show(data,isWorld)
+  Network.show(data.federation,isWorld,request)
   if(isWorld){showMundus(data);showRealm(data)}
   const fixed=isWorld&&data.mundus.rules.clock!=='classic'
   for(const opt of $('adminRate').options)opt.disabled=fixed&&+opt.value>1
@@ -503,6 +525,12 @@ async function request(action,extra={},success){
       else notice(data.error)
       return
     }
+    if(data.pair){
+      $('pairBox').hidden=false
+      $('pairOutput').value=data.pair
+      await request('status')
+      return true
+    }
     if(data.link){
       lastTicket=data.ticketId
       $('created').hidden=false
@@ -536,6 +564,7 @@ $('check').onclick=async()=>{
   $('check').disabled=false
 }
 window.onhashchange=()=>location.reload()
+Network.init()
 if(token)request('status')
 else if(isWorld){
   fetch('/info').then(r=>r.json()).then(info=>{

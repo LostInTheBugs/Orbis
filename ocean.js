@@ -42,7 +42,7 @@ const Ocean=(()=>{
        if(actionPending)return
        actionPending=true;load=true
        $('mapNotice').textContent='Envoi…'
-       online.enqueue({command:'imperium',to:r.id,...a})
+       online.enqueue({command:tab==='network'?'passage':'imperium',to:r.id,...a})
      })
    }
    const n=r.nation,own=r.id===current.home
@@ -176,14 +176,17 @@ const Ocean=(()=>{
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }
    if(!map.open||changed||!data.mundus||trip)return
-   world=data.mundus;empire=data.imperium
+   world=data.mundus;empire={...data.imperium,network:data.federation||empire?.network}
    if(data.error)$('mapNotice').textContent=data.error
    if(!data.chart){
      if(entries.length)lines()
      if(Date.now()>refresh)load=true
      return
    }
-   if(actionPending&&!data.error)$('mapNotice').textContent='Décision appliquée.'
+   empire.network=data.federation
+   $('networkTab').hidden=!data.federation
+   if(tab==='network'&&!data.federation)switchTab('map')
+   if(actionPending&&!data.error)$('mapNotice').textContent=tab==='network'?'Départ enregistré · confirmation en attente.':'Décision appliquée.'
    actionPending=false
    const first=!entries.length,selected=data.chart.some(r=>r.id===ports.value)?ports.value:t.id
    if(waiting&&!data.error)$('mapNotice').textContent='Préférences enregistrées.'

@@ -4,6 +4,28 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Foedus 0.19.0 · Fédération sur invitation
+
+![Deux serveurs sur le réseau de test](Foedus.png)
+
+Un monde fédéré réunit un coordinateur et jusqu’à seize serveurs membres. Son identifiant est celui du coordinateur. Chaque serveur Internet conserve ses îles et ses comptes. Les nouvelles îles sont hébergées par le serveur où le joueur crée son compte. Les autres membres reçoivent les noms des îles, les effectifs, les options d’échange et les mesures de latence et de simulation. Les sauvegardes et les comptes demeurent locaux. Atlas reste facultatif.
+
+### Ajouter un serveur
+
+1. Installer la version 0.19.0 en mode Internet derrière HTTPS sur les deux machines. Autoriser les requêtes POST vers /foedus sur le coordinateur. Le proxy fourni le fait déjà. Les membres initient les connexions. Les modes public et privé sont compatibles.
+2. Sur les deux serveurs, ouvrir **/monde → Foedus → Activer la fédération**. Un monde neuf reste isolé par défaut.
+3. Copier l’identifiant **Ce serveur** du membre. Dans **/nexus → Foedus** sur le coordinateur, saisir cet identifiant et cliquer sur **Autoriser un membre**.
+4. Transmettre le lien secret à l’administrateur du membre par un canal privé. Le coller dans le Nexus du membre, vérifier l’adresse du coordinateur puis cliquer sur **Rejoindre le monde**. Comparer les identifiants de monde et la carte des connexions.
+5. Pour suspendre un membre, utiliser **Suspendre** dans le Nexus du coordinateur. **Nouveau lien** invalide le précédent. Sur le membre, utiliser **Renouveler la connexion** avec ce nouveau lien. Conserver foedus.json et les sauvegardes système hors du répertoire servi publiquement.
+
+### Jouer entre serveurs
+
+Dans **Archipel → Carte**, autoriser le commerce automatique ou les migrations. Dans **Archipel → Foedus**, choisir le serveur et son île puis le lot à échanger ou le départ d’un volontaire. Les deux îles doivent autoriser cette activité. Le commerce exige deux chantiers navals et des réserves suffisantes. Un adulte volontaire sans conjoint ni enfant mineur peut partir depuis une île de plus de douze habitants. Il conserve son nom, son âge, sa santé, son métier, ses compétences, ses pièces, ses traits et son rêve. Il commence un nouveau carnet et une nouvelle lignée à destination.
+
+Les serveurs échangent un signal toutes les dix secondes. Après 35 secondes sans nouvelles, un membre apparaît hors ligne. Les îles continuent leur simulation locale si le coordinateur tombe en panne. Les passages attendent une confirmation, à raison d’un envoi en attente par serveur destinataire. Une réponse perdue peut être redemandée sans seconde livraison. Un refus restitue les ressources ou le voyageur. Une archive antérieure à un transfert ne peut pas être restaurée isolément depuis l’interface. Pour une reprise complète, coordonner les sauvegardes système des membres concernés.
+
+Les membres doivent être de confiance. Ils font autorité sur leur propre économie. Les courbes **Foedus** cumulent les serveurs actifs et les indicateurs locaux restent distincts. La version 0.19.0 ne déplace pas automatiquement les îles entre machines et ne réplique pas une île en cas de panne.
+
 ## Tempus 0.18.0 · Vie quotidienne et statistiques
 
 En mode **24 heures**, le soleil, les lumières et les occupations des habitants suivent l’heure du fuseau choisi dans **/monde → Mundus**. Le fuseau initial est Europe/Paris. Les habitants ont des horaires légèrement décalés. Ils rentrent pour les repas, travaillent, jouent ou retrouvent des proches avant de dormir. Leur fiche indique la période et l’activité en cours. Les déplacements et les animations restent visibles sans accélérer le calendrier. Les rations sont toujours comptées au changement de jour de simulation. Une pause fige la simulation. À la reprise, l’éclairage retrouve l’heure locale.

@@ -1,5 +1,5 @@
 const Dashboard=(()=>{
- const fields={players:['Joueurs en ligne',''],population:['Population',''],accounts:['Comptes',''],islands:['Îles',''],
+ const fields={members:['Foedus · serveurs',''],fedPopulation:['Foedus · habitants',''],fedPlayers:['Foedus · en ligne',''],players:['Joueurs en ligne',''],population:['Population',''],accounts:['Comptes',''],islands:['Îles',''],
   servers:['Serveurs actifs avec Atlas',''],cpu:['CPU Orbis',' %'],memory:['Mémoire Orbis',' Mio'],
   tick:['Pas moyen',' ms'],peak:['Pas maximal',' ms'],hz:['Fréquence',' Hz']}
  const fmt=n=>n==null?'—':n.toLocaleString('fr-FR',{maximumFractionDigits:2})
