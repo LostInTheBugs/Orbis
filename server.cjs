@@ -47,7 +47,9 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const metrics=require('./metrics.cjs').monitor(folder,()=>{
     const info=metadata(),peers=web?.peers()||[]
     const f=federation?.totals()
-    return {...require('./mercatura.js').metrics(sea.all),members:f?.members||0,fedPopulation:f?.members?info.population+f.remotePop:null,
+    const market=require('./mercatura.js').metrics(sea.all)
+    const total=k=>f?.members&&f.remoteMarket?market[k]+f.remoteMarket[k]:null
+    return {...market,fedTick:f?.members?Math.max(f.remoteTick,metrics.latest().tick||0):null,fedCoins:total('coins'),fedSavings:total('savings'),fedTurnover:total('turnover'),members:f?.members||0,fedPopulation:f?.members?info.population+f.remotePop:null,
       fedPlayers:f?.members?info.players+f.remotePlayers:null,players:info.players,accounts:users().length,population:info.population,islands:sea.all.length,
       servers:1+peers.filter(p=>p.online).length}
   })
@@ -59,18 +61,18 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   let savingError=false
   const custos=require('./custos.cjs').create({
     folder,id:access.nodeId,url:web?.url,snapshot:()=>snapshot(),issue:hours=>access.issue('player',hours,'Custos'),
-    counts:()=>({...metadata(),cpu:metrics.latest().cpu})
+    counts:()=>({...metadata(),cpu:metrics.latest().cpu,tick:metrics.latest().tick,lowDisk:metrics.lowDisk()})
   })
   federation=require('./foedus.cjs').federation({
     folder,custos,id:access.nodeId,url:web?.url,getSea:()=>sea,summary,saved:saved?.foedus,
     active:()=>config.mode!=='standalone',
-    counts:()=>({...metadata(),accounts:users().length,tick:metrics.latest().tick}),
+    counts:()=>({...metadata(),accounts:users().length,tick:metrics.latest().tick,memory:metrics.latest().memory}),
     commit:()=>{dirty=true;save();return !savingError}
   })
   const snapshot=(map=sea)=>({format:release.saveFormat,...map.snapshot(),foedus:structuredClone(federation.ledger)})
   const common=['status','issue','revoke','backup']
   const actions={
-    '/nexus':new Set([...common,'custos','replicate','campaign','permit','rotate','block','join','config','atlasAdd','atlasRemove','check']),
+    '/nexus':new Set([...common,'custos','receiveCopy','replicate','campaign','permit','rotate','block','join','config','atlasAdd','atlasRemove','check']),
     '/monde':new Set([...common,'federate','imperium','mundus','found','setRate','generate','restore','change'])
   }
   async function manage(body,worldAdmin,actor){
@@ -81,6 +83,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     switch(body?.action){
       case 'status': break
       case 'custos':
+      case 'receiveCopy':
       case 'replicate':
       case 'campaign': {
         const result=custos.configure(body,federation.report())
@@ -306,7 +309,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       territory:personal?{id:target.id,home:home.id,writable,name:summary(target).name}:undefined,
       maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,
       clock:sea.mundus.state.rules.clock,years:sea.mundus.state.rules.years,
-      federation:personal&&request.chart&&federation.ledger.enabled?federation.report(true):undefined,
+      federation:personal&&request.chart&&federation.ledger.enabled?federation.report(true,home):undefined,
       imperium:personal&&request.mapOpen?sea.imperium.report(home):undefined,
       mundus:personal&&request.mapOpen?sea.mundus.report(home):undefined,
       chart:personal&&request.chart===true?manifest(true,home):undefined,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}

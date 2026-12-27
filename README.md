@@ -4,6 +4,26 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Concordia 0.22.0 · Les îles de la fédération
+
+![Carte de deux serveurs en environnement de test](Concordia.png)
+
+Dans la partie en ligne, ouvre **Archipel → Concordia**. Choisis une île locale pour naviguer ou clique sur une île distante pour voir ses relations. Le port public reste visible même quand le serveur n’a encore aucun joueur. Les huit premiers caractères de l’identifiant distinguent les serveurs de même nom.
+
+**Observer le village** affiche un aperçu en lecture seule. La carte montre le relief, une sélection de bâtiments et jusqu’à 20 habitants anonymes. Le membre transmet son port et jusqu’à trois autres îles toutes les dix secondes. Les grands archipels apparaissent progressivement. La carte regroupe les destinations par serveur, sans reproduire les distances.
+
+- **Délégation** — Avec la diplomatie active sur les deux serveurs, 3 pièces passent du trésor de départ au trésor du port ou d’une île avec auberge. Le retour améliore le moral de 1 point. Une visite refusée est remboursée.
+- **Traité** — Deux îles de joueurs disposant d’une ambassade peuvent signer un accord réciproque. Chaque île choisit un seul partenaire. Tant que les signatures sont actives, chaque trésor reçoit 2 pièces par échange confirmé. Chacun peut retirer sa signature.
+- **Commerce et migrations** — Les règles locales restent prioritaires. Active le commerce automatique des deux côtés et construis un chantier naval par île. Les départs volontaires restent soumis à l’accueil, au logement et aux réserves de la destination.
+
+Dans **Monde → Foedus**, consulte les ventes, l’épargne et le patrimoine des serveurs en ligne. Les ventes additionnent les derniers jours de jeu locaux, dont la durée peut varier. Les courbes Foedus incluent aussi le pas moyen de simulation le plus lent. La répartition automatique des invitations exclut les serveurs dont le pas moyen dépasse 50 ms ou qui disposent de moins de 512 Mio libres.
+
+### Sauvegardes entre serveurs
+
+Les deux sens se configurent séparément dans **Nexus → Foedus** sur des machines de confiance. Pour recevoir une copie du coordinateur, voir Custos. Pour le sens inverse, le coordinateur doit choisir **Autoriser les dépôts** pour le membre, puis le membre doit cocher **Envoyer une copie** et appliquer ses préférences. Ces transferts sont désactivés par défaut.
+
+Le coordinateur vérifie la copie du membre avant de remplacer la précédente dans le dossier des données sous le nom `custos-member-<UUID>.gz`. Le dépôt est fractionné, avec un intervalle minimal de cinq minutes entre deux sauvegardes complètes. Limites de 6 Mio compressés et 48 Mio décompressés. Les copies incluent les propriétaires et la simulation, sans comptes d’accès, mots de passe ni clés. Pour extraire une copie dans un fichier neuf, exécuter `node deploy/recover.cjs copie.gz UUID_DU_MEMBRE sortie.json`. La reprise d’un membre est manuelle.
+
 ## Mercatura 0.21.0 · L’économie du village
 
 ![Prix, commerces et évolution des ventes](Mercatura.png)

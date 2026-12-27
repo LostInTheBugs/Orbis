@@ -54,22 +54,25 @@ const Network=(()=>{
    const rows=(control?.flows||[]).filter(v=>[v.from,v.to].includes(chosen.id))
    if(!rows.length)create(detail,'p','Aucun passage enregistré.')
    const name=k=>nodes.find(n=>n.id===k)?.name||k.slice(0,8)
-   for(const v of rows.slice(0,8))create(detail,'p',new Date(v.at).toLocaleString('fr-FR')+' · '+name(v.from)+' → '+name(v.to)+' · '+(v.kind==='move'?'Migration':Maris.goods[v.give]+' contre '+Maris.goods[v.take]))
+   for(const v of rows.slice(0,8))create(detail,'p',new Date(v.at).toLocaleString('fr-FR')+' · '+name(v.from)+' → '+name(v.to)+' · '+(v.kind==='move'?'Migration':v.kind==='visit'?'Visite diplomatique':Maris.goods[v.give]+' contre '+Maris.goods[v.take]))
   }
  }
  function monitor(m,c){
   const hub=!m.hub
-  const key=JSON.stringify([hub,c.accept,c.auto,c.backup,c.maintenance])
+  const key=JSON.stringify([hub,c.accept,c.auto,c.backup,c.exportCopy,c.maintenance])
   if(key!==settingsKey){
    settingsKey=key
    $('autoPlacement').checked=c.auto
    $('acceptPlacement').checked=c.accept
    $('replicaMode').checked=c.backup
+   $('exportCopy').checked=c.exportCopy
    $('maintenance').checked=c.maintenance
   }
   $('localOption').hidden=!c.auto||!m.active
   $('assignLabel').hidden=!hub
   $('acceptLabel').hidden=$('replicaLabel').hidden=hub
+  $('exportLabel').hidden=$('exportInfo').hidden=hub
+  $('exportInfo').textContent=c.exported?'Dernier dépôt · '+new Date(c.exported).toLocaleString('fr-FR'):c.exportCopy?'En attente du dépôt ou de son autorisation dans Nexus du coordinateur.':''
   $('campaign').hidden=!hub
   $('campaign').textContent=c.campaign?'Clôturer la campagne':'Définir la version locale comme cible'
   $('targetVersion').textContent=c.campaign?'Version cible · '+c.campaign.version:'Aucune campagne en cours.'
@@ -112,6 +115,9 @@ const Network=(()=>{
   $('networkError').textContent=m.failure||(!m.active?'Active Foedus dans Monde et utilise un serveur public ou privé.':'')
   const live=m.nodes.filter(n=>n.online),sum=k=>live.reduce((total,n)=>total+n[k],0)
   $('networkTotals').textContent=live.length+' serveurs actifs · '+sum('total')+' îles · '+sum('pop')+' habitants · '+sum('accounts')+' comptes · '+sum('players')+' en ligne · '+m.pending+' en attente'
+  const reporting=live.filter(n=>n.market)
+  const total=k=>reporting.reduce((a,n)=>a+n.market[k],0).toLocaleString('fr-FR')
+  $('economyTotals').textContent=reporting.length?'Patrimoine '+total('coins')+' pièces · dont '+total('savings')+' épargnées · ventes '+total('turnover')+' pièces · '+reporting.length+'/'+live.length+' serveurs · derniers jours locaux':''
   diagram(m.nodes,$('networkGraph'))
   const list=$('networkList')
   list.replaceChildren()
@@ -119,7 +125,8 @@ const Network=(()=>{
    const row=create(list,'details')
    const text=n.name+' · '+n.id.slice(0,8)+(m.id===n.id?' · local':'')+' · '+(n.online?'En ligne':'Hors connexion')+' · '+(n.latency==null?'':n.latency+' ms aller-retour · ')+(n.tick??'—')+' ms/pas'
    create(row,'summary',text)
-   const islands=create(row,'p',n.islands.map(v=>v.name+' ('+v.pop+')').join(' · ')||'Aucune île personnelle')
+   create(row,'p','CPU '+(n.custos?.cpu??'—')+' % · Mémoire '+(n.memory??'—')+' Mio'+(n.custos?.lowDisk?' · Disque presque plein':'')+' · Ventes '+(n.market?.turnover??'—')+' pièces · '+n.players+' en ligne')
+   const islands=create(row,'p',[n.port,...n.islands].filter(Boolean).map(v=>v.name+' ('+v.pop+')').join(' · ')||'Aucune île personnelle')
    islands.prepend(n.id+' · ')
    row.open=opened.has(n.id)
    row.ontoggle=()=>{if(row.isConnected){if(row.open)opened.add(n.id);else opened.delete(n.id)}}
@@ -135,6 +142,10 @@ const Network=(()=>{
      const enabled=!c.targets.includes(member.id)
      if(!enabled||confirm('Autoriser ce serveur de confiance à conserver une copie du monde, y compris les habitants et les identifiants de propriétaires, sans les mots de passe ni les clés ?'))request('replicate',{node:member.id,enabled})
     }
+    const accepts=c.receivers.includes(member.id)
+    const receive=create(row,'button',accepts?'Suspendre les dépôts':'Autoriser les dépôts')
+    receive.onclick=()=>request('receiveCopy',{node:member.id,enabled:!accepts})
+    if(c.archived[member.id])create(row,'small',' Dépôt vérifié · '+new Date(c.archived[member.id].at).toLocaleString('fr-FR'))
     const saved=m.nodes.find(n=>n.id===member.id)?.custos?.saved
     if(saved)create(row,'small',' Copie · '+new Date(saved).toLocaleString('fr-FR'))
    }
@@ -150,7 +161,7 @@ const Network=(()=>{
   }
   $('custosForm').onsubmit=e=>{
    e.preventDefault()
-   call('custos',{auto:$('autoPlacement').checked,accept:$('acceptPlacement').checked,backup:$('replicaMode').checked,maintenance:$('maintenance').checked},'Préférences enregistrées.')
+   call('custos',{auto:$('autoPlacement').checked,accept:$('acceptPlacement').checked,backup:$('replicaMode').checked,exportCopy:$('exportCopy').checked,maintenance:$('maintenance').checked},'Préférences enregistrées.')
   }
   $('campaign').onclick=()=>call('campaign',{enabled:!control.campaign})
   $('federate').onclick=()=>call('federate',{enabled:!data.enabled})

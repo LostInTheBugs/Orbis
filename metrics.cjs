@@ -63,7 +63,7 @@ function monitor(folder,counts){
     ...(!world?{storage,hostRAM:Math.round(os.totalmem()/MiB),cores:os.availableParallelism()}:{})}
  }
  sample()
- return {sample,step,report,latest:()=>current,close(){
+ return {sample,step,report,lowDisk:()=>!!storage&&storage.free<512,latest:()=>current,close(){
   if(current.cpu!==null&&current.at!==series.at(-1)?.at){series.push(current);persist()}
  }}
 }

@@ -12,6 +12,45 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  let config=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{members:{},hub:null}
  const ledger=saved||{enabled:false,rev:0,pending:{},sent:{},received:{},events:[]}
  const peers=new Map()
+ const pacts=ledger.pacts??={}
+ const economy=require('./mercatura.js')
+ const embassy=t=>!!(t?.owner&&t.owner!==t.id&&t.rate&&getSea().imperium.state.rules.diplomacy&&t.game.state.objects.some(o=>o.type==='Ambassade'))
+ const offers=(t,node,to)=>pacts[t.id]?.node===node&&pacts[t.id].to===to
+ function allied(t,node,dest){
+  return !!(embassy(t)&&dest?.embassy&&offers(t,node,dest.id)&&dest.offer?.node===id&&dest.offer.to===t.id)
+ }
+ const marks=['Maison','Champ','Arbre','Moulin',...require('./aetas.js').plans.map(p=>p.type)]
+ function scenery(s){
+  const coords=[]
+  const point=(o,type)=>coords.push(Math.round(o.x/3),Math.round(o.y/2),type)
+  const rows=s.objects.filter(o=>marks.includes(o.type))
+  for(const [test,limit] of [[o=>o.type!=='Arbre',44],[o=>o.type==='Arbre',12]]){
+   const part=rows.filter(test)
+   for(let i=0;i<Math.min(limit,part.length);i++){
+    const o=part[Math.floor(i*Math.max(1,part.length/limit))]
+    point(o,marks.indexOf(o.type))
+   }
+  }
+  for(const p of s.people.slice(0,20))point(p,p.age<18?251:250)
+  return Buffer.from(coords).toString('base64')
+ }
+ function coast(t){
+  const info=summary(t,true),s=t.game.state
+  let shore=''
+  if(info.pixels)for(let y=1;y<60;y+=3)for(let x=1;x<107;x+=3)shore+=info.pixels[y*107+x]
+  return {id:t.id,name:info.name,pop:s.people.length,scene:scenery(s),shore,day:t.game.day(),age:t.game.age().name,
+   houses:t.game.houses().length,embassy:embassy(t),offer:embassy(t)?pacts[t.id]:undefined,
+   visit:!!(t.rate&&getSea().imperium.state.rules.diplomacy&&(t===getSea().capital||t.owner&&s.objects.some(o=>o.type==='Auberge'))),
+   ...(t.owner?passage.rights(getSea(),t):{})}
+ }
+ function readCoast(t){
+  const {id,name,pop,trade,move,visit,embassy,shore,age,day,houses,offer}=t
+  return {id,name,pop,trade:trade===true,move:move===true,visit:visit===true,embassy:embassy===true,
+   scene:typeof t.scene==='string'&&/^[a-zA-Z0-9+/]{0,304}$/.test(t.scene)&&t.scene.length%4===0?t.scene:'',
+   shore:typeof shore==='string'&&/^[0-8]{720}$/.test(shore)?shore:'',age:label(age)?age:'',
+   day:number(day)?day:null,houses:number(houses)?houses:null,
+   offer:uuid(offer?.node)&&uuid(offer.to)?{node:offer.node,to:offer.to}:undefined}
+ }
  let last=0,busy=false,closed=false,latency=null,failure='',page=0
  const world=()=>config.hub?.id||id
  const on=()=>!!url&&active()&&ledger.enabled
@@ -22,8 +61,8 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  }
  function local(){
   const sea=getSea(),c=counts()
-  const islands=sea.all.filter(t=>t.owner).map(t=>({id:t.id,name:summary(t).name,pop:t.game.state.people.length,...passage.rights(sea,t)}))
-  return {id,custos:cleanVersion(custos?.advertise()),name:c.name,players:c.players,pop:c.population,accounts:c.accounts,total:sea.all.length,
+  const islands=sea.all.filter(t=>t!==sea.capital).map(coast)
+  return {id,port:coast(sea.capital),market:economy.metrics(sea.all),memory:c.memory,custos:cleanVersion(custos?.advertise()),name:c.name,players:c.players,pop:c.population,accounts:c.accounts,total:sea.all.length,
    tick:c.tick,latency,islands,seen:now(),online:on()}
  }
  function list(){
@@ -32,15 +71,22 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  function totals(){
   const nodes=on()?list().filter(n=>n.online):[]
   const sum=k=>nodes.reduce((n,p)=>n+p[k],0)
-  return {members:on()?1+nodes.length:0,remotePop:sum('pop'),remotePlayers:sum('players')}
+  const remoteMarket=nodes.every(n=>n.market)?Object.fromEntries(['coins','turnover','savings'].map(k=>[k,nodes.reduce((a,n)=>a+n.market[k],0)])):null
+  return {remoteMarket,remoteTick:Math.max(0,...nodes.map(n=>n.tick||0)),members:on()?1+nodes.length:0,remotePop:sum('pop'),remotePlayers:sum('players')}
  }
- function report(player=false){
+ function report(player=false,home){
   const nodes=[local(),...list()]
   const info={enabled:ledger.enabled,active:on(),world:world(),id,nodes,events:ledger.events,
     pending:Object.keys(ledger.pending).length}
   if(!player)Object.assign(info,{available:!!url,hub:config.hub?.origin,failure,
    members:Object.keys(config.members).map(node=>({id:node,seen:peers.get(node)?.seen,blocked:config.members[node].blocked}))})
-  else info.nodes=nodes.filter(n=>n.id!==id).map(({id,name,online,islands})=>({id,name,online,islands}))
+  else{
+   info.offer=home?pacts[home.id]:undefined
+   info.embassy=embassy(home)
+   info.local={name:nodes[0].name,port:nodes[0].port,pop:nodes[0].pop,total:nodes[0].total}
+   info.nodes=nodes.filter(n=>n.id!==id).map(({id:node,name,online,islands,port,pop,total})=>({id:node,name,online,port,pop,total,
+    islands:islands.map(({offer,...v})=>({...v,incoming:!!home&&offer?.node===id&&offer.to===home.id}))}))
+  }
   return info
  }
  function admin(a){
@@ -79,10 +125,25 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  }
  function queue(t,a){
   if(!on()||!uuid(a.node)||a.node===id)return 'Fédération indisponible.'
+  if(a.kind==='withdraw'){
+   if(!offers(t,a.node,a.to))return 'Aucun accord à retirer.'
+   delete pacts[t.id];ledger.rev++
+   log('Accord retiré')
+   if(!commit())return 'Retrait en attente de sauvegarde.'
+   return
+  }
   const remote=list().find(v=>v.id===a.node&&v.online)
-  const dest=remote?.islands.find(v=>v.id===a.to)
+  const dest=a.to==='port'?remote?.port:remote?.islands.find(v=>v.id===a.to)
   if(remote?.custos&&!remote.custos.compatible)return 'Version du serveur incompatible.'
   if(!dest)return 'Serveur ou île indisponible.'
+  if(a.kind==='pact'){
+   if(!embassy(t)||!dest.embassy||!uuid(dest.id))return 'Deux ambassades actives sont nécessaires.'
+   if(pacts[t.id])return 'Retire d’abord ton accord actuel.'
+   pacts[t.id]={node:a.node,to:dest.id};ledger.rev++
+   log('Accord proposé à '+dest.name)
+   if(!commit())return 'Accord en attente de sauvegarde.'
+   return
+  }
   if(ledger.pending[a.node])return 'Un passage vers ce serveur attend confirmation.'
   const seq=(ledger.sent[a.node]||0)+1
   const item=passage.embark(getSea(),t,dest,a,seq)
@@ -92,11 +153,17 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
   t.game.record('Foedus · départ vers '+dest.name)
   if(!commit())return 'Envoi en attente de sauvegarde.'
  }
+ function dividend(t,source,other,kind){
+  if(kind!=='swap')return
+  const dest=list().find(n=>n.online&&n.id===source)?.islands.find(v=>v.id===other)
+  if(allied(t,source,dest)){t.game.state.civitas.treasury+=2;t.game.record('Concordia · prime de traité +2 pièces')}
+ }
  function exchange(source,order,receipt){
   if(order&&passage.validOrder(order)){
    const prev=ledger.received[source]?.seq||0
    if(order.seq===prev+1){
     const ok=passage.land(getSea(),order)
+    if(ok)dividend(getSea().find(order.to),source,order.from,order.kind)
     if(ok)custos?.flow(source,id,order)
     ledger.received[source]={seq:order.seq,ok}
     ledger.rev++
@@ -105,6 +172,7 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
   }
   const item=ledger.pending[source]
   if(item&&receipt?.seq===item.order.seq&&typeof receipt.ok==='boolean'){
+   if(receipt.ok)dividend(getSea().find(item.order.from),source,item.order.to,item.order.kind)
    if(receipt.ok)custos?.flow(id,source,item.order)
    passage.settle(getSea().find(item.order.from),item,receipt.ok)
    delete ledger.pending[source];ledger.rev++
@@ -115,8 +183,11 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
   if(!n||!uuid(n.id)||n.total<1||n.total>1001||!label(n.name)||!['players','pop','accounts','total'].every(k=>number(n[k])&&Number.isInteger(n[k]))||
     !Array.isArray(n.islands)||n.islands.length>1000||!n.islands.every(t=>t&&label(t.id)&&label(t.name)&&number(t.pop)))throw Error('État incorrect.')
   const {name,id,players,pop,accounts,total}=n
-  return {name,id,custos:cleanVersion(n.custos),players,pop,accounts,total,latency:number(n.latency,60000)?n.latency:null,tick:number(n.tick,60000)?n.tick:null,
-   islands:n.islands.map(({id,name,pop,trade,move})=>({id,name,pop,trade:trade===true,move:move===true}))}
+  const port=n.port?.id==='port'&&label(n.port.name)&&number(n.port.pop)?readCoast(n.port):undefined
+  const keys=['coins','savings','turnover','imports','exports']
+  const market=keys.every(k=>number(n.market?.[k],1e14))?Object.fromEntries(keys.map(k=>[k,n.market[k]])):undefined
+  return {name,id,port,market,memory:number(n.memory)?n.memory:null,custos:cleanVersion(n.custos),players,pop,accounts,total,latency:number(n.latency,60000)?n.latency:null,tick:number(n.tick,60000)?n.tick:null,
+   islands:n.islands.map(readCoast)}
  }
  function allowed(node,token){
   const key=uuid(node)&&config.members[node]
@@ -127,6 +198,7 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  function receive(body,token){
   const source=body?.node?.id
   if(!allowed(source,token)||body.world!==id||body.schema!==1)return null
+  if(body.part)return custos?.receivePart(source,body.part)
   if(body.answer)return custos?.answer(source,body.answer)?{ok:true}:null
   const node=clean(body.node)
   if(!Number.isInteger(body.page)||body.page<0||body.page>1000||node.islands.length>12)return null
@@ -157,7 +229,8 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
    if(Object.keys(ledger.pending).length&&!commit())throw Error()
    const node=local(),length=node.islands.length
    if(page>=length)page=0
-   node.islands=node.islands.slice(page,page+12)
+   node.islands=node.islands.slice(page,page+3)
+   while(node.islands.length>1&&Buffer.byteLength(JSON.stringify(node))>6800)node.islands.pop()
    const targets=[hub.id,...new Set([...peers.keys(),...Object.keys(ledger.pending),...Object.keys(ledger.received)].filter(k=>k!==hub.id))]
    const target=targets[turn++%targets.length]
    const start=performance.now()
@@ -185,6 +258,15 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
    for(const v of nodes)if(v.id!==id)peers.set(v.id,{...v,seen:last})
    for(const p of reply.packets)if(p.source!==id&&nodes.some(n=>n.id===p.source&&(!n.custos||n.custos.compatible)))exchange(p.source,p.order,p.receipt)
    if(!commit())throw Error()
+   const deadline=AbortSignal.timeout(4500)
+   await custos?.sendCopy(reply.custos?.receive===true&&nodes[0].custos?.compatible,async part=>{
+    if(closed||!on())throw Error()
+    const ack=await post(hub.origin+'/foedus',{method:'POST',redirect:'error',signal:deadline,
+     headers:{Authorization:'Bearer '+hub.token,'Content-Type':'application/json'},
+     body:JSON.stringify({world:hub.id,schema:1,node:{id},part})})
+    if(!ack.ok)throw Error()
+    return ack.json()
+   })
   }catch{
    failure='Coordinateur injoignable ou accès refusé.'
    return {error:failure}

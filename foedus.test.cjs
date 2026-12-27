@@ -72,10 +72,23 @@ test('Foedus · deux serveurs HTTP, coupure après livraison, reprise, refus et 
   assert.equal(joined.federation.nodes.length,2)
   assert.equal(joined.metrics.now.members,2)
   assert.equal(joined.metrics.now.fedPopulation,32)
+  assert.equal(joined.federation.nodes[1].port.shore.length,720)
+  assert.equal(joined.federation.nodes[1].islands[0].shore.length,720)
+  assert.equal(joined.metrics.now.fedCoins,0)
   assert.ok(!JSON.stringify(await cap.manage('status')).includes(pair.split('.').at(-1)))
   const config={auto:false,accept:false,backup:false,maintenance:false}
   assert.equal(await cap.manage('custos',config,'monde'),403)
-  await north.manage('custos',{...config,accept:true,backup:true})
+  await north.manage('custos',{...config,accept:true,backup:true,exportCopy:true})
+  const archive=path.join(cap.folder,'custos-member-'+north.id+'.gz')
+  assert.equal(await cap.manage('receiveCopy',{node:north.id,enabled:true},'monde'),403)
+  await north.server.syncFederation()
+  assert.equal(fs.existsSync(archive),false)
+  await cap.manage('receiveCopy',{node:north.id,enabled:true})
+  for(let i=0;i<5&&!fs.existsSync(archive);i++)await north.server.syncFederation()
+  const back=require('./custos.cjs').decode(fs.readFileSync(archive),north.id)
+  assert.equal(back.data.islands[0].id,north.isle)
+  assert.equal(back.data.users,undefined)
+  await cap.manage('receiveCopy',{node:north.id,enabled:false})
   await north.server.syncFederation()
   assert.equal(fs.existsSync(path.join(north.folder,'custos-replica.gz')),false)
   await cap.manage('custos',{...config,auto:true,maintenance:true})
@@ -149,6 +162,37 @@ test('Relais entre membres · migration volontaire, conservation et détection d
  }
  await a.f.pulse()
  const g=a.home.game,s=g.state
+ const pact={kind:'pact',node:b.id,to:b.home.id}
+ assert.match(a.f.queue(a.home,pact),/ambassades/)
+ for(const n of [a,b]){n.home.game.add('Ambassade',18,18);await n.f.pulse()}
+ await a.f.pulse()
+ assert.equal(a.f.queue(a.home,pact),undefined)
+ await a.f.pulse();await b.f.pulse()
+ assert.equal(b.f.report(true,b.home).nodes.find(n=>n.id===a.id).islands[0].incoming,true)
+ assert.equal(b.f.queue(b.home,{kind:'pact',node:a.id,to:a.home.id}),undefined)
+ await b.f.pulse();await a.f.pulse()
+ const treasury=n=>n.home.game.state.civitas.treasury
+ const initial=[treasury(a),treasury(b)]
+ assert.equal(a.f.queue(a.home,{...pact,kind:'swap',give:'wood',take:'food'}),undefined)
+ for(let i=0;i<6;i++){await a.f.pulse();await b.f.pulse()}
+ assert.deepEqual([treasury(a),treasury(b)],initial.map(x=>x+2))
+ assert.equal(a.f.queue(a.home,{...pact,kind:'withdraw'}),undefined)
+ const port=hub.sea.capital.game.state
+ const before=port.civitas.treasury
+ const visit={kind:'visit',node:hub.id,to:'port'}
+ s.civitas.treasury=2
+ assert.match(a.f.queue(a.home,visit),/3 pièces/)
+ s.civitas.treasury=6
+ assert.equal(a.f.queue(a.home,visit),undefined)
+ for(let i=0;i<5;i++)await a.f.pulse()
+ assert.equal(port.civitas.treasury,before+3)
+ assert.equal(port.market.guests,1)
+ assert.equal(s.civitas.treasury,3)
+ assert.equal(a.f.queue(a.home,visit),undefined)
+ hub.sea.capital.rate=0
+ for(let i=0;i<5;i++)await a.f.pulse()
+ assert.equal(s.civitas.treasury,3)
+ assert.equal(port.market.guests,1)
  for(let i=0;i<8;i++){g.govern();for(let j=0;j<100;j++)g.tick(.5)}
  const p=s.people.at(-1)
  p.age=20;p.job='Artisan';p.joy=50;p.coins=21

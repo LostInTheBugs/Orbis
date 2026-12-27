@@ -9,7 +9,7 @@ const validPerson=p=>p&&typeof p.name==='string'&&/^[\p{L}0-9 ’-]{1,48}$/u.tes
  integer(p.dream,3)&&Array.isArray(p.traits)&&p.traits.length===3&&p.traits.every(v=>traits.includes(v))&&
  ['health','energy','joy','hunger'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100)
 const validOrder=o=>o&&integer(o.seq,Number.MAX_SAFE_INTEGER)&&o.seq>0&&typeof o.from==='string'&&typeof o.to==='string'&&
- o.from.length<=64&&o.to.length<=64&&(o.kind==='move'?validPerson(o.person):o.kind==='swap'&&goods.includes(o.give)&&goods.includes(o.take)&&o.give!==o.take)
+ o.from.length<=64&&o.to.length<=64&&(o.kind==='visit'||(o.kind==='move'?validPerson(o.person):o.kind==='swap'&&goods.includes(o.give)&&goods.includes(o.take)&&o.give!==o.take))
 function rights(sea,t){
  const r=sea.mundus.state.rules,opts=sea.mundus.opts(t)
  return {trade:!!(t.rate&&r.trade&&opts.trade&&find(t.game.state,'Chantier naval')),move:!!(t.rate&&r.migration&&opts.migration)}
@@ -21,6 +21,12 @@ function embark(sea,t,dest,request,seq){
  const s=t.game.state,can=rights(sea,t)
  const {kind,give,take}=request
  const order={seq,from:t.id,to:dest.id,kind}
+ if(kind==='visit'){
+  if(!t.rate||!dest.visit||!sea.imperium.state.rules.diplomacy)return 'Les visites sont fermées.'
+  if(s.civitas.treasury<3)return 'Il faut 3 pièces dans le trésor public.'
+  s.civitas.treasury-=3
+  return {order}
+ }
  if(kind==='swap'){
   Object.assign(order,{give,take})
   if(!can.trade||!dest.trade)return 'Commerce automatique et chantier naval requis sur les deux îles.'
@@ -49,6 +55,14 @@ function embark(sea,t,dest,request,seq){
 function land(sea,order){
  if(!validOrder(order))return false
  const t=sea.find(order.to)
+ if(order.kind==='visit'){
+  if(!t?.rate||!sea.imperium.state.rules.diplomacy||t!==sea.capital&&(!t.owner||!find(t.game.state,'Auberge')))return false
+  const s=t.game.state
+  s.civitas.treasury+=3
+  s.market.guests=(s.market.guests||0)+1
+  t.game.record('Concordia · une délégation en visite apporte 3 pièces.')
+  return true
+ }
  if(!t||!t.owner)return false
  const can=rights(sea,t),g=t.game,s=g.state
  if(order.kind==='swap'){
@@ -71,6 +85,12 @@ function land(sea,order){
 }
 function settle(t,{order,passenger},ok){
  const s=t.game.state
+ if(order.kind==='visit'){
+  if(!ok)s.civitas.treasury+=3
+  else for(const p of s.people)p.joy=Math.min(100,p.joy+1)
+  t.game.record(ok?'Concordia · retour de la délégation, moral +1':'Visite refusée · 3 pièces restituées')
+  return
+ }
  if(order.kind==='swap'){
   const key=ok?order.take:order.give
   if(ok){market.trade(s,order.give,lots[order.give],false);market.trade(s,key,lots[key],true)}

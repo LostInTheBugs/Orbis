@@ -141,7 +141,7 @@ footer{padding:0 0 30px}
 <details id="networkPanel"><summary>Foedus · Fédération <span id="networkState"></span></summary>
 <div class="row"><h2 id="networkMode"></h2><button class="worldOnly" id="federate"></button></div>
 <p>Monde · <code id="worldUuid"></code><br>Ce serveur · <code id="nodeUuid"></code></p>
-<p id="networkError"></p><strong id="networkTotals"></strong>
+<p id="networkError"></p><strong id="networkTotals"></strong><p id="economyTotals"></p>
 <div class="serverOnly"><details id="custosGuide"><summary>Assistant de configuration</summary>
 <ol id="custosSteps"></ol><p id="guideHint"></p></details></div>
 <div id="networkGraph"></div><p class="muted">Sélectionne un serveur pour consulter les passages. Sur la dernière heure, le turquoise indique les échanges et le jaune les migrations. La flèche indique le dernier sens de circulation.</p><div id="nodeFocus" hidden></div>
@@ -149,6 +149,7 @@ footer{padding:0 0 30px}
 <form id="custosForm"><strong>Protection et répartition</strong>
 <label id="assignLabel"><input id="autoPlacement" type="checkbox"> Répartir les invitations de joueurs selon la charge</label>
 <label id="acceptLabel"><input id="acceptPlacement" type="checkbox"> Autoriser le coordinateur à demander des invitations de joueurs</label>
+<label id="exportLabel"><input id="exportCopy" type="checkbox"> Envoyer une copie des îles de ce membre au coordinateur, sans les mots de passe ni les clés</label><p id="exportInfo"></p>
 <label id="replicaLabel"><input id="replicaMode" type="checkbox"> Conserver une copie du coordinateur et simuler hors ligne après 35 secondes</label>
 <label><input id="maintenance" type="checkbox"> Maintenance · exclure ce serveur de la répartition automatique</label>
 <p id="standbyStatus"></p><button>Appliquer les préférences</button></form>

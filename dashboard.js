@@ -1,5 +1,5 @@
 const Dashboard=(()=>{
- const fields={coins:['Patrimoine monétaire',' pièces'],savings:['Épargne',' pièces'],turnover:['Ventes du jour',' pièces'],poor:['Adultes sous 3 pièces',''],breadPrice:['Prix moyen du pain',' pièces'],inflation:['Inflation moyenne',' %'],imports:['Importations',' unités'],exports:['Exportations',' unités'],members:['Foedus · serveurs',''],fedPopulation:['Foedus · habitants',''],fedPlayers:['Foedus · en ligne',''],players:['Joueurs en ligne',''],population:['Population',''],accounts:['Comptes',''],islands:['Îles',''],
+ const fields={coins:['Patrimoine monétaire',' pièces'],savings:['Épargne',' pièces'],turnover:['Ventes du jour',' pièces'],poor:['Adultes sous 3 pièces',''],breadPrice:['Prix moyen du pain',' pièces'],inflation:['Inflation moyenne',' %'],imports:['Importations',' unités'],exports:['Exportations',' unités'],fedTick:['Foedus · pas moyen le plus lent',' ms'],fedCoins:['Foedus · patrimoine',' pièces'],fedSavings:['Foedus · épargne',' pièces'],fedTurnover:['Foedus · ventes',' pièces'],members:['Foedus · serveurs',''],fedPopulation:['Foedus · habitants',''],fedPlayers:['Foedus · en ligne',''],players:['Joueurs en ligne',''],population:['Population',''],accounts:['Comptes',''],islands:['Îles',''],
   servers:['Atlas · local et annonces actives',''],cpu:['CPU Orbis',' %'],memory:['Mémoire Orbis',' Mio'],
   tick:['Pas moyen',' ms'],peak:['Pas maximal',' ms'],hz:['Fréquence',' Hz']}
  const fmt=n=>n==null?'—':n.toLocaleString('fr-FR',{maximumFractionDigits:2})
@@ -110,7 +110,7 @@ const Dashboard=(()=>{
   if(f?.active)for(const v of f.nodes)if(v.id!==f.id)node('Foedus · '+v.name+' · '+v.id.slice(0,8),v.online?v.total+' îles · '+v.pop+' habitants · '+v.players+' en ligne · '+fmt(v.tick)+' ms/pas':'Hors connexion')
   for(const p of m.peers)node('Atlas · '+p.name+' · '+p.url,(p.online?'Actif':'Sans signal')+' · '+p.players+'/'+p.capacity+' en ligne · '+fmt(p.population)+' habitants · '+fmt(p.tickMs)+' ms/pas · '+clock(p.lastSeen))
   for(const a of atlas?.targets||[])node('Annuaire · '+a.origin,a.state+(a.ms==null?'':' · '+a.ms+' ms par annonce'))
-  $('nodeNote').textContent=(fed?'Les totaux incluent les serveurs Foedus en ligne. ':'Les compteurs concernent le serveur local. ')+'Atlas référence des mondes distincts. Les mesures économiques et de performance sont locales.'
+  $('nodeNote').textContent=(fed?'Les totaux incluent les serveurs Foedus en ligne. ':'Les compteurs concernent le serveur local. ')+'Atlas référence des mondes distincts. Les courbes Foedus cumulent les serveurs en ligne. Les autres indicateurs économiques et de performance sont locaux.'
  }
  return {show}
 })()

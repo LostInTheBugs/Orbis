@@ -40,10 +40,10 @@ const Ocean=(()=>{
      $('realmTabs').querySelector('[data-tab=talk]').textContent='Diplomatie'+(empire.talks.some(v=>v.to===current.home)?' •':'')
      if(tab!=='map')Empire.draw(tab,empire,r,current,lookup,a=>{
        if(actionPending)return
-       actionPending=true;load=true
+       actionPending=a.kind||true;load=true
        $('mapNotice').textContent='Envoi…'
        online.enqueue({command:tab==='network'?'passage':'imperium',to:r.id,...a})
-     })
+     },entries,sail)
    }
    const n=r.nation,own=r.id===current.home
    $('nationInfo').textContent=[n?'⚑ '+n.name:r.name,r.age,r.chief&&'Chef · '+r.chief,n?.specialty,n?.temper,n?.tradition].filter(Boolean).join(' · ')
@@ -65,6 +65,7 @@ const Ocean=(()=>{
  }
  function switchTab(next){
    tab=next
+   map.classList.toggle('concordia',tab==='network')
    map.classList.toggle('realm',tab!=='map')
    $('mundus').hidden=tab!=='map'
    $('imperium').hidden=tab==='map'
@@ -186,7 +187,7 @@ const Ocean=(()=>{
    empire.network=data.federation
    $('networkTab').hidden=!data.federation
    if(tab==='network'&&!data.federation)switchTab('map')
-   if(actionPending&&!data.error)$('mapNotice').textContent=tab==='network'?'Départ enregistré · confirmation en attente.':'Décision appliquée.'
+   if(actionPending&&!data.error)$('mapNotice').textContent=tab==='network'?(['pact','withdraw'].includes(actionPending)?'Diplomatie mise à jour · synchronisation en cours.':'Départ enregistré · confirmation en attente.'):'Décision appliquée.'
    actionPending=false
    const first=!entries.length,selected=data.chart.some(r=>r.id===ports.value)?ports.value:t.id
    if(waiting&&!data.error)$('mapNotice').textContent='Préférences enregistrées.'

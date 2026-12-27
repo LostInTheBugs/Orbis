@@ -13,12 +13,12 @@ function clean(v){
  if(!v||typeof v.version!=='string'||!/^\d{1,7}\.\d{1,7}\.\d{1,7}$/.test(v.version))return null
  const num=(n,max)=>Number.isFinite(n)&&n>=0&&n<=max?n:null
  return {version:v.version,protocol:num(v.protocol,10000),saveFormat:num(v.saveFormat,10000),
-  cpu:num(v.cpu,100000),capacity:num(v.capacity,10000),accept:v.accept===true,backup:v.backup===true,
+  lowDisk:v.lowDisk===true,cpu:num(v.cpu,100000),capacity:num(v.capacity,10000),accept:v.accept===true,backup:v.backup===true,
   saved:num(v.saved,Number.MAX_SAFE_INTEGER),maintenance:v.maintenance===true,compatible:compatible(v)}
 }
 function score(n){
  const c=n.custos
- if(!n.online||!c?.compatible||!c.accept||c.maintenance||!c.capacity||n.players>=c.capacity||n.total>=1001)return Infinity
+ if(!n.online||!c?.compatible||!c.accept||c.maintenance||c.lowDisk||n.tick>50||!c.capacity||n.players>=c.capacity||n.total>=1001)return Infinity
  return (n.players/c.capacity)*50+Math.min(50,(n.tick??10))+(c.cpu??25)*.15+n.pop/200+n.total/10
 }
 function write(file,bytes){
@@ -36,7 +36,71 @@ function create({folder,id,url,counts,snapshot,issue,now=Date.now}){
  const file=path.join(folder,'custos.json'),replica=path.join(folder,'custos-replica.gz'),recovery=path.join(folder,'custos-recovery.gz')
  const state=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):
   {accept:false,backup:false,maintenance:false,targets:[],auto:false,events:[],flows:[],alarms:{},campaign:null}
+ state.receivers??=[]
+ state.archived??={}
  const jobs=new Map()
+ let upload
+ // Blocs bornés pour rester sous la limite HTTP de 8 Kio, même derrière Nginx.
+ const partial=new Map()
+ function receivePart(source,v){
+  if(!state.receivers.includes(source)||!goodId(source)||!goodId(v?.ref)||
+    !Number.isSafeInteger(v.offset)||v.offset<0||typeof v.data!=='string'||!v.data.length||v.data.length>7200||
+    v.data.length%4||!/^[a-zA-Z0-9+/]+={0,2}$/.test(v.data)||typeof v.last!=='boolean')return null
+  const prior=state.archived[source]
+  if(prior?.ref===v.ref)return {done:true}
+  if(prior&&now()-prior.at<300000)return null
+  const file=path.join(folder,'custos-member-'+source+'.gz')
+  const tmp=file+'.partial',bytes=Buffer.from(v.data,'base64')
+  let part=partial.get(source)
+  if(part?.ref!==v.ref){
+   if(v.offset!==0)return {offset:0}
+   part={ref:v.ref,offset:0}
+   partial.set(source,part)
+  }
+  if(v.offset!==part.offset)return {offset:part.offset}
+  if(part.offset+bytes.length>cap)return null
+  try{
+   fs.writeFileSync(tmp,bytes,{flag:v.offset?'a':'w',mode:0o600})
+   part.offset+=bytes.length
+   if(!v.last)return {offset:part.offset}
+   decode(fs.readFileSync(tmp),source)
+   fs.renameSync(tmp,file)
+   partial.delete(source)
+   state.archived[source]={ref:v.ref,at:now()}
+   event('Copie du membre vérifiée · '+source.slice(0,8))
+   alarm('receive'+source,'Copie du membre refusée · '+source.slice(0,8),false)
+   return {done:true}
+  }catch{
+   partial.delete(source)
+   alarm('receive'+source,'Copie du membre refusée · '+source.slice(0,8),true)
+   return {offset:0}
+  }
+ }
+ async function sendCopy(ready,send){
+  if(!state.exportCopy||!ready){upload=null;return}
+  try{
+   if(!upload){
+    const raw=Buffer.from(JSON.stringify({at:now(),world:id,release,data:snapshot()}))
+    if(raw.length>48*1024*1024)throw Error()
+    const bytes=gzipSync(raw,{level:3})
+    if(bytes.length>cap)throw Error()
+    upload={bytes,offset:0,ref:randomUUID()}
+   }
+   for(let i=0;i<6&&upload&&state.exportCopy;i++){
+    const {bytes,offset,ref}=upload,end=Math.min(offset+5400,bytes.length)
+    const result=await send({ref,offset,last:end===bytes.length,data:bytes.subarray(offset,end).toString('base64')})
+    if(!upload||!state.exportCopy)return
+    if(result?.done===true){
+     upload=null;state.exported=now()
+     event('Copie enregistrée chez le coordinateur')
+     break
+    }
+    if(!Number.isSafeInteger(result?.offset)||result.offset<0||result.offset>=bytes.length)throw Error()
+    upload.offset=result.offset
+   }
+   alarm('export','Envoi de la copie en échec',false)
+  }catch{alarm('export','Envoi de la copie en échec',true)}
+ }
  let previousTicket
  let shadow,checkpoint=0,lastStep=0,started=now(),lastBackup=null,lastPulse=0
  const persist=()=>write(file,JSON.stringify(state))
@@ -59,7 +123,7 @@ function create({folder,id,url,counts,snapshot,issue,now=Date.now}){
  }
  function advertise(){
   const c=counts()
-  return {...release,cpu:c.cpu,capacity:c.capacity,maintenance:state.maintenance,
+  return {...release,lowDisk:c.lowDisk,cpu:c.cpu,capacity:c.capacity,maintenance:state.maintenance,
    accept:state.accept,backup:state.backup,saved:state.saved||null}
  }
  function configure(a,f){
@@ -70,8 +134,16 @@ function create({folder,id,url,counts,snapshot,issue,now=Date.now}){
    state.auto=!f.hub&&a.auto
    state.accept=!!f.hub&&a.accept
    state.backup=!!f.hub&&a.backup
+   if(typeof a.exportCopy==='boolean')state.exportCopy=!!f.hub&&a.exportCopy
+   if(!state.exportCopy)upload=null
    if(!state.backup)shadow=null
    event('Préférences Custos enregistrées')
+  }else if(a.action==='receiveCopy'){
+   if(f.hub||!goodId(a.node)||typeof a.enabled!=='boolean'||!f.members.some(n=>n.id===a.node&&!n.blocked))return {error:'Membre indisponible.'}
+   state.receivers=state.receivers.filter(k=>k!==a.node)
+   if(a.enabled)state.receivers.push(a.node)
+   else partial.delete(a.node)
+   event((a.enabled?'Dépôt autorisé · ':'Dépôt suspendu · ')+a.node)
   }else if(a.action==='replicate'){
    if(f.hub||!goodId(a.node)||typeof a.enabled!=='boolean'||!f.members.some(n=>n.id===a.node&&!n.blocked))return {error:'Membre indisponible.'}
    state.targets=state.targets.filter(k=>k!==a.node)
@@ -116,14 +188,15 @@ function create({folder,id,url,counts,snapshot,issue,now=Date.now}){
   if(!job||!goodId(job.id)||!state.accept||state.maintenance||![1,24,168].includes(job.hours))return {id:job?.id}
   if(previousTicket?.id===job.id)return previousTicket
   const c=counts()
-  if(c.players>=c.capacity)return {id:job.id}
+  if(c.lowDisk||c.tick>50||c.players>=c.capacity)return {id:job.id}
   const v=issue(job.hours)
   previousTicket={id:job.id,link:url+'/coop#'+v.code}
   return previousTicket
  }
  function outgoing(n){
   if(!n.custos?.compatible)return {}
-  const response={campaign:state.campaign,job:jobs.get(n.id)?.job}
+  const receive=state.receivers.includes(n.id)&&(!state.archived[n.id]||now()-state.archived[n.id].at>=300000)
+  const response={receive,campaign:state.campaign,job:jobs.get(n.id)?.job}
   if(state.targets.includes(n.id)&&n.custos.backup&&(!n.custos.saved||now()-n.custos.saved>=300000)){
    try{
     if(!lastBackup||now()-lastBackup.at>=60000){
@@ -216,11 +289,13 @@ function create({folder,id,url,counts,snapshot,issue,now=Date.now}){
  }
  function report(f){
   const {events,alarms,targets,campaign,auto,backup,accept,maintenance,saved,flows}=state
+  const candidate=best(f)
   return {events,alarms,targets,campaign,auto,backup,accept,maintenance,saved,flows,
    standby:shadow?{at:checkpoint,day:shadow.sea.capital.game.day(),islands:shadow.sea.all.length}:null,
-   suggested:best(f)?.name}
+   receivers:state.receivers,exportCopy:!!state.exportCopy,exported:state.exported,archived:state.archived,
+   suggested:candidate&&candidate.name+' · '+candidate.id.slice(0,8)}
  }
- return {flows:()=>state.flows,report,advertise,configure,event,watch,invite,answer,ticket,outgoing,incoming,flow,
+ return {sendCopy,receivePart,flows:()=>state.flows,report,advertise,configure,event,watch,invite,answer,ticket,outgoing,incoming,flow,
   close(){for(const j of jobs.values())j.finish({error:'Arrêt du serveur.'})}}
 }
 module.exports={create,clean,score,decode}

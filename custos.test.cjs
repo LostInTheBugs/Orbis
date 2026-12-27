@@ -65,6 +65,8 @@ test('Custos · charge, compatibilité, saturation et maintenance',()=>{
  const node={online:true,players:2,pop:20,total:3,tick:1,custos:clean({...release,capacity:16,accept:true,cpu:15})}
  assert.ok(score(node)<score({...node,players:8}))
  assert.ok(score(node)<score({...node,tick:30}))
+ assert.equal(score({...node,tick:51}),Infinity)
+ assert.equal(score({...node,custos:{...node.custos,lowDisk:true}}),Infinity)
  assert.equal(score({...node,online:false}),Infinity)
  assert.equal(score({...node,players:16}),Infinity)
  assert.equal(score({...node,custos:{...node.custos,maintenance:true}}),Infinity)

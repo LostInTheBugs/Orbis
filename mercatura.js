@@ -52,6 +52,7 @@ const Mercatura=(()=>{
   m.turnover=0;m.sold=0;m.shortage=0
   m.visitors=b('Auberge')?Math.min(10,Math.floor(m.imports/3)+Number(b('Port'))):0
   if(m.visitors){m.till+=m.visitors*3;m.turnover+=m.visitors*3}
+  m.visitors+=m.guests||0;m.guests=0
   const capacity=warehouse?2*n:Math.ceil(n/2)
   if(!warehouse){m.bread=Math.floor(m.bread*.75);m.cloth=Math.floor(m.cloth*.95)}
   if(b('Boulangerie')){
