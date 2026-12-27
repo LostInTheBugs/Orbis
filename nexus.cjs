@@ -91,4 +91,4 @@ async function checkUpdates(){
   const {stdout}=await git('show','refs/orbis/nexus-main:version.json')
   return compare(JSON.parse(stdout))
 }
-module.exports={release,settings,storage,compare,checkUpdates}
+module.exports={validate,release,settings,storage,compare,checkUpdates}

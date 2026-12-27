@@ -39,3 +39,26 @@ Atlas inclut le monde local quand il est public. Pour autoriser d’autres hébe
 Depuis une copie Git propre et authentifiée du dépôt privé, exécuter git pull --ff-only origin main, examiner la version puis lancer sudo bash deploy/install.sh. Il est aussi possible de transférer une archive du nouveau code. Le service ne réclame aucun identifiant GitHub. Les mises à jour restent manuelles. Les comptes connectés devront se reconnecter.
 
 Le script arrête le moteur, archive les données dans /var/backups/orbis et bascule le lien current. Si les contrôles HTTP locaux échouent pendant une mise à jour, il tente de relancer la version précédente avec sa copie de données. Le premier déploiement n’a aucune version de secours. Vérifier systemctl status orbis et journalctl -u orbis en cas d’erreur. Conserver une copie privée hors machine des données, des secrets et de /etc/orbis/server.env. Les archives de déploiement contiennent les secrets et doivent rester protégées. Prévoir leur rotation.
+
+## Custos · exploitation Linux
+
+Pour une première installation, lancer **bash deploy/setup.sh** depuis le dépôt sur une machine disposant des prérequis ci-dessus. L’assistant vérifie l’adresse et demande confirmation avant l’installation. Configurer le site Nginx et le certificat HTTPS comme indiqué plus haut, puis ouvrir **Nexus → Configurer un nœud**. Ne jamais publier les fichiers de /var/lib/orbis.
+
+### Déploiement séquentiel
+
+Depuis une copie Git à jour sur un poste Linux, utiliser Git, Node.js, SSH, SCP et sha256sum. Vérifier les clés d’hôte SSH au préalable. Le compte d’exploitation doit pouvoir lancer le script d’installation avec sudo sans interaction. La version distribuée est celle du commit HEAD. L’ordre des noms détermine l’ordre des redémarrages. Terminer par le coordinateur.
+
+    bash deploy/fleet.sh --check orbis-nord orbis-centre
+    bash deploy/fleet.sh --apply orbis-nord orbis-centre
+
+Le précontrôle interroge chaque service, refuse un changement de protocole ou de format et refuse les rétrogradations. L’application vérifie l’archive, compare la configuration du proxy, sauvegarde les données avant chaque redémarrage et vérifie la version installée. Une erreur arrête la suite du lot. Les machines déjà mises à jour restent sur leur nouvelle version. Après la mise à jour du coordinateur, annoncer la cible dans **Nexus → Foedus → Versions et mises à jour** pour identifier les membres restants. La campagne ne transmet aucune clé SSH ni commande à exécuter.
+
+### Récupération du coordinateur
+
+Le membre autorisé conserve la dernière copie reçue dans custos-replica.gz et, après déclenchement du secours, la branche isolée dans custos-recovery.gz. L’arrêt du partage conserve ces fichiers. Avant toute remise en service, isoler l’ancien coordinateur et suspendre les échanges. Comparer les dates de copie et les passages confirmés depuis la sauvegarde. Ne jamais exécuter deux coordinateurs actifs avec la même identité.
+
+Depuis une copie du dépôt de même version, exporter vers un **nouveau** fichier privé en remplaçant IDENTIFIANT par l’UUID du monde source.
+
+    node deploy/recover.cjs /var/lib/orbis/custos-recovery.gz IDENTIFIANT ./village-reprise.json
+
+Pour reprendre le dernier état reçu sans simulation supplémentaire, utiliser custos-replica.gz. L’outil vérifie l’identité, la compatibilité et le format du monde puis refuse d’écraser un fichier existant. Tester l’export hors réseau avec les données du coordinateur d’origine avant toute substitution de village.json, service arrêté. Récupérer séparément les comptes, les paramètres et les clés du coordinateur depuis sa sauvegarde système. Une copie Custos seule ne permet pas de reconnecter les comptes. En cas d’écart sur les passages entre serveurs, conserver les deux branches pour rapprochement avant de réactiver Foedus.

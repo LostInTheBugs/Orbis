@@ -4,6 +4,16 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Custos 0.20.0 · Exploitation de la fédération
+
+Dans **Nexus → Configurer un nœud**, l’assistant suit l’activation de Foedus, l’autorisation du membre et son premier signal. La carte est interactive. Sélectionnez un serveur pour afficher sa latence, sa charge et ses derniers échanges ou migrations. Les alertes couvrent notamment les interruptions de connexion, les versions inconnues ou incompatibles, les erreurs de sauvegarde et le manque de place. Le journal conserve les 80 dernières opérations et alertes.
+
+**Placement des îles.** Le membre doit accepter les demandes d’invitations et le coordinateur activer la répartition. Pour chaque invitation de joueur créée dans l’administration du coordinateur, Custos compare les places disponibles, le temps de simulation, le CPU, la population et le nombre d’îles. La réponse du serveur retenu peut demander jusqu’à 18 secondes. L’invitation est créée, utilisée et révocable sur ce serveur. Les invitations de visiteurs et les codes personnels restent locaux. La maintenance écarte un nœud des placements automatiques. Elle ne déconnecte personne.
+
+**Secours.** Le coordinateur choisit les membres de confiance dans Nexus. Chaque membre doit accepter la conservation des copies. Le monde du coordinateur est alors transmis en HTTPS environ toutes les cinq minutes (limites de 6 Mio compressés et 48 Mio décompressés). La copie contient la simulation, les identifiants des propriétaires et les passages, sans la base des comptes, les mots de passe ou les clés. Après plus de 35 secondes sans signal, un membre de secours démarre une simulation isolée à partir du dernier état vérifié. Les îles en pause le restent. Le membre sauvegarde cette branche toutes les 30 secondes et l’arrête au retour du coordinateur. Aucune fusion automatique ne remplace le monde actif. Les serveurs membres conservent leurs propres sauvegardes locales.
+
+**Mises à jour.** Nexus annonce la version cible et compare les versions déclarées. La commande de déploiement est réservée au poste SSH de l’opérateur. Les opérations Linux et la récupération sont détaillées dans [le guide de déploiement](deploy/README.md).
+
 ## Foedus 0.19.0 · Fédération sur invitation
 
 ![Deux serveurs sur le réseau de test](Foedus.png)

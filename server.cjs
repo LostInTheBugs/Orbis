@@ -57,8 +57,12 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   }
   let dirty=!saved||sea.all.length-1!==(saved?.islands?.length||0)
   let savingError=false
+  const custos=require('./custos.cjs').create({
+    folder,id:access.nodeId,url:web?.url,snapshot:()=>snapshot(),issue:hours=>access.issue('player',hours,'Custos'),
+    counts:()=>({...metadata(),cpu:metrics.latest().cpu})
+  })
   federation=require('./foedus.cjs').federation({
-    folder,id:access.nodeId,url:web?.url,getSea:()=>sea,summary,saved:saved?.foedus,
+    folder,custos,id:access.nodeId,url:web?.url,getSea:()=>sea,summary,saved:saved?.foedus,
     active:()=>config.mode!=='standalone',
     counts:()=>({...metadata(),accounts:users().length,tick:metrics.latest().tick}),
     commit:()=>{dirty=true;save();return !savingError}
@@ -66,7 +70,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const snapshot=(map=sea)=>({format:release.saveFormat,...map.snapshot(),foedus:structuredClone(federation.ledger)})
   const common=['status','issue','revoke','backup']
   const actions={
-    '/nexus':new Set([...common,'permit','rotate','block','join','config','atlasAdd','atlasRemove','check']),
+    '/nexus':new Set([...common,'custos','replicate','campaign','permit','rotate','block','join','config','atlasAdd','atlasRemove','check']),
     '/monde':new Set([...common,'federate','imperium','mundus','found','setRate','generate','restore','change'])
   }
   async function manage(body,worldAdmin,actor){
@@ -76,6 +80,14 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     target??=sea.capital
     switch(body?.action){
       case 'status': break
+      case 'custos':
+      case 'replicate':
+      case 'campaign': {
+        const result=custos.configure(body,federation.report())
+        if(result?.error)return result
+        access.log(issuer,'Custos · '+body.action)
+        break
+      }
       case 'federate':
       case 'permit':
       case 'rotate':
@@ -95,6 +107,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         break
       }
       case 'issue': {
+        if(body.role==='player'&&[1,24,168].includes(body.hours)&&!body.localOnly){
+          const routed=await custos.invite(federation.report(),body.hours)
+          if(routed)return routed
+        }
         const {code,error,ticketId}=access.issue(body.role,body.hours,issuer)
         if(error)return {error}
         return {link:server.invite+'#'+code,ticketId}
@@ -213,10 +229,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const island=target.game
     if(!worldAdmin){
       const {nodeId,tickets,log}=access.report()
-      return {release,federation:federation.report(),metrics:stats(body,false),config,atlas:atlas.report(),access:{nodeId,tickets,log,users:[]},connected:[],players:clients.size,
+      return {release,custos:custos.report(federation.report()),federation:federation.report(),metrics:stats(body,false),config,atlas:atlas.report(),access:{nodeId,tickets,log,users:[]},connected:[],players:clients.size,
         invite:server.invite,archives:store.list(),savingError,archiveError}
     }
-    return {release,federation:federation.report(),metrics:stats(body,true),imperium:sea.imperium.report(),mundus:{...sea.mundus.report(),memory:Math.round(process.memoryUsage().rss/1048576),cpu:metrics.latest().cpu??0},actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:sea.mundus.state.rules.clock==="classic"&&!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
+    return {release,custos:{flows:custos.flows()},federation:federation.report(),metrics:stats(body,true),imperium:sea.imperium.report(),mundus:{...sea.mundus.report(),memory:Math.round(process.memoryUsage().rss/1048576),cpu:metrics.latest().cpu??0},actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:sea.mundus.state.rules.clock==="classic"&&!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
       invite:server.invite,archives:store.list(),savingError,archiveError}
   }
 
@@ -416,6 +432,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   },50)
   const autosave=setInterval(()=>{
     metrics.sample()
+    try{custos.watch(federation.report(),{saving:savingError,archive:archiveError,disk:metrics.report(15,false).storage?.free<512})}catch{console.error("Custos · journal indisponible")}
     access.prune()
     save()
     if(config.interval && Date.now()-lastArchive>=config.interval*60000){
@@ -426,7 +443,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       }catch{archiveError=true}
     }
   },5000)
-  server.on('close',()=>{federation.close();metrics.close();atlas.close();clearInterval(clock);clearInterval(autosave);save()})
+  server.on('close',()=>{custos.close();federation.close();metrics.close();atlas.close();clearInterval(clock);clearInterval(autosave);save()})
   server.listen(port,address,()=>{
     save()
     const url=web?.url||(tls?'https://':'http://')+address+':'+server.address().port

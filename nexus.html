@@ -100,6 +100,25 @@ footer{padding:0 0 30px}
 #networkList button{margin-left:10px}
 #foedus form{margin:12px 0}
 #foedus form label{flex:1;min-width:150px}
+#custosHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+#custosHead span{background:#d6ede2;color:#195a48;padding:5px 12px;border-radius:20px;font-weight:600}
+#custosHead span.warn{color:#8f3226;background:#ffe4ce}
+#custosAlerts{padding:0;list-style:none;color:#983b19}
+#custosAlerts li{background:#fff1d9;padding:8px;margin-bottom:5px;border-left:4px solid #cf633e}
+#custosForm{background:#eff3ea;padding:14px;border-radius:12px}
+#custosForm label{display:block;margin:6px 0}
+#custosForm input[type=checkbox]{vertical-align:middle}
+#networkGraph [role=button]{cursor:pointer}
+#networkGraph [role=button]:focus{outline:2px solid #f1c86a}
+#networkGraph path.stream{animation:passage 2s linear infinite}
+@keyframes passage{to{stroke-dashoffset:-32}}
+@media(prefers-reduced-motion:reduce){#networkGraph path.stream{animation:none}}
+#nodeFocus{padding:12px;background:#e4f1ec;border-radius:10px;margin-bottom:10px}
+#custosSteps{padding-left:22px}
+#custosSteps li{margin:5px 0}
+#custosSteps li.done{color:#207659}
+#custosSteps li.done::after{content:" ✓"}
+#custosLog{max-height:230px;overflow:auto}
 </style>
 </head>
 <body class="__SCOPE__">
@@ -117,11 +136,27 @@ footer{padding:0 0 30px}
 <div class="tabs"><button id="overview" onclick="switchView(false)" aria-pressed="true">Vue d’ensemble</button><button id="communityTab" onclick="switchView(true)" aria-pressed="false">Communauté et accès</button></div>
 <div id="overviewView">
 <section id="foedus" hidden>
+<div class="serverOnly" id="custosHead"><b>Custos</b><span id="custosHealth"></span><button id="openGuide">Configurer un nœud</button></div>
+<ul id="custosAlerts" class="serverOnly"></ul>
 <details id="networkPanel"><summary>Foedus · Fédération <span id="networkState"></span></summary>
 <div class="row"><h2 id="networkMode"></h2><button class="worldOnly" id="federate"></button></div>
 <p>Monde · <code id="worldUuid"></code><br>Ce serveur · <code id="nodeUuid"></code></p>
 <p id="networkError"></p><strong id="networkTotals"></strong>
-<div id="networkGraph"></div><div id="networkList"></div>
+<div class="serverOnly"><details id="custosGuide"><summary>Assistant de configuration</summary>
+<ol id="custosSteps"></ol><p id="guideHint"></p></details></div>
+<div id="networkGraph"></div><p class="muted">Sélectionne un serveur pour consulter les passages. Sur la dernière heure, le turquoise indique les échanges et le jaune les migrations. La flèche indique le dernier sens de circulation.</p><div id="nodeFocus" hidden></div>
+<div class="serverOnly">
+<form id="custosForm"><strong>Protection et répartition</strong>
+<label id="assignLabel"><input id="autoPlacement" type="checkbox"> Répartir les invitations de joueurs selon la charge</label>
+<label id="acceptLabel"><input id="acceptPlacement" type="checkbox"> Autoriser le coordinateur à demander des invitations de joueurs</label>
+<label id="replicaLabel"><input id="replicaMode" type="checkbox"> Conserver une copie du coordinateur et simuler hors ligne après 35 secondes</label>
+<label><input id="maintenance" type="checkbox"> Maintenance · exclure ce serveur de la répartition automatique</label>
+<p id="standbyStatus"></p><button>Appliquer les préférences</button></form>
+<details id="fleetRelease"><summary>Versions et mises à jour</summary>
+<p id="targetVersion"></p><button id="campaign"></button><p class="muted">La campagne indique la version cible aux membres. Le déploiement Linux s’effectue depuis la machine d’administration avec deploy/fleet.sh et les accès SSH de l’opérateur.</p>
+<div id="fleetVersions"></div></details>
+<details><summary>Journal des incidents et des opérations</summary><ol id="custosLog"></ol></details>
+</div><div id="networkList"></div>
 <div class="serverOnly">
 <p>Active Foedus dans Monde sur chaque serveur. Sur le coordinateur, autorise l’identifiant du membre puis colle le lien secret dans son Nexus. Chaque serveur conserve ses comptes et simule ses propres îles. N’associe que des administrateurs de confiance.</p>
 <form class="row" id="pairForm"><label>Identifiant du membre<input id="memberID" required maxlength="36" autocomplete="off"></label><button>Autoriser un membre</button></form>
@@ -218,6 +253,7 @@ footer{padding:0 0 30px}
 <div class="pair">
 <label>Rôle<select id="inviteRole"><option value="player">Joueur</option><option value="visitor">Visiteur</option></select></label>
 <label>Validité<select id="hours"><option value="1">1 heure</option><option value="24" selected>24 heures</option><option value="168">7 jours</option></select></label></div>
+<label id="localOption" hidden><input type="checkbox" id="localOnly"> Créer cette invitation sur ce serveur uniquement</label>
 <button class="primary" id="issue">Créer une invitation</button>
 <div id="created" hidden>
 <label>Code à usage unique<input readonly id="ticketCode" onclick="this.select()"></label><label>Lien à usage unique<input readonly id="ticketUrl" onclick="this.select()"></label>
@@ -301,7 +337,7 @@ $('setMode').onclick=()=>{
 }
 $('issue').onclick=async()=>{
   $('issue').disabled=true
-  await request('issue',{role:$('inviteRole').value,hours:Number($('hours').value)})
+  await request('issue',{localOnly:$('localOnly').checked,role:$('inviteRole').value,hours:Number($('hours').value)})
   $('issue').disabled=false
 }
 function showAccess({nodeId,users,tickets,log},connected,role){
@@ -451,7 +487,7 @@ function showMundus({mundus:m,islands}){
 $('pulseRange').onchange=()=>request('status')
 function show(data){
   Dashboard.show(data,isWorld)
-  Network.show(data.federation,isWorld,request)
+  Network.show(data.federation,isWorld,request,data.custos)
   if(isWorld){showMundus(data);showRealm(data)}
   const fixed=isWorld&&data.mundus.rules.clock!=='classic'
   for(const opt of $('adminRate').options)opt.disabled=fixed&&+opt.value>1
@@ -533,6 +569,7 @@ async function request(action,extra={},success){
     }
     if(data.link){
       lastTicket=data.ticketId
+      if(data.remote)notice('Invitation créée sur '+data.remote)
       $('created').hidden=false
       $('ticketUrl').value=data.link
       $('ticketCode').value=data.link.split('#')[1]
