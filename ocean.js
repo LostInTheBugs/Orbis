@@ -2,6 +2,7 @@ const Ocean=(()=>{
  const map=$('ocean'),area=$('waters'),view=$('seaView'),boat=$('sailboat')
  let current,entries=[],scale=1,pending=false,load=false,trip
  const palette=['','#65d5ca','#ffdf94','#9bc849','#4e973e','#e7ad61','#f7fcff','#788f44','#6e7995']
+ let empire,tab="map",actionPending=false
  let world,refresh=0,waiting=false
  const routes=$('routes'),ports=$('ports')
  const lookup=id=>entries.find(r=>r.id===id)
@@ -19,16 +20,37 @@ const Ocean=(()=>{
      ctx.fillStyle='#fff5cb';ctx.beginPath();ctx.moveTo(-8,-1);ctx.lineTo(1,-15);ctx.lineTo(7,-1);ctx.fill()
      ctx.restore()
    }
+   for(const b of entries)if(b.parent){
+     const a=lookup(b.parent)
+     if(!a)continue
+     const color=a.nation?.color||'#8a461c'
+     ctx.save();ctx.translate(a.px,a.py);ctx.rotate(Math.atan2(b.py-a.py,b.px-a.px))
+     const length=Math.hypot(b.px-a.px,b.py-a.py)
+     ctx.beginPath();ctx.roundRect(-115*scale,-78*scale,length+230*scale,156*scale,75*scale)
+     ctx.fillStyle=color+'29';ctx.strokeStyle=color;ctx.fill();ctx.stroke();ctx.restore()
+     route(a,b,color)
+   }
    for(const b of entries)if(b.allied)route(lookup(current.home),b,'#ffde84')
    for(const r of world.routes)route(lookup(r.from),lookup(r.to),'#fff7dd',r.progress)
  }
  function detail(){
    const r=lookup(ports.value)
    if(!r||!world)return
+   if(empire){
+     $('realmTabs').querySelector('[data-tab=talk]').textContent='Diplomatie'+(empire.talks.some(v=>v.to===current.home)?' •':'')
+     if(tab!=='map')Empire.draw(tab,empire,r,current,lookup,a=>{
+       if(actionPending)return
+       actionPending=true;load=true
+       $('mapNotice').textContent='Envoi…'
+       online.enqueue({command:'imperium',to:r.id,...a})
+     })
+   }
    const n=r.nation,own=r.id===current.home
    $('nationInfo').textContent=[n?'⚑ '+n.name:r.name,r.age,r.chief&&'Chef · '+r.chief,n?.specialty,n?.temper,n?.tradition].filter(Boolean).join(' · ')
    $('nationRelation').textContent=own?'Ton île · Choisis une destination pour consulter ses relations.':
      (r.allied?'Alliance':'Opinion')+' · '+(r.opinion>0?'+':'')+r.opinion+' / 100 · '+r.population+' habitants'
+   if(r.parent)$('nationRelation').textContent+=' · Colonie de '+lookup(r.parent)?.name
+   if(r.id==='reef')$('nationRelation').textContent='Terre inhabitée · Fondation depuis Imperium'
    $('sendGift').disabled=own||!current.writable||!r.rate
    for(const [key,id] of [['trade','autoTrade'],['migration','autoMove']]){
      $(id).disabled=!current.writable||!world.rules[key]
@@ -41,7 +63,16 @@ const Ocean=(()=>{
    }))
    if(!world.history.length)$('relationsLog').textContent='Aucun événement pour le moment.'
  }
- ports.onchange=detail
+ function switchTab(next){
+   tab=next
+   map.classList.toggle('realm',tab!=='map')
+   $('mundus').hidden=tab!=='map'
+   $('imperium').hidden=tab==='map'
+   for(const btn of $('realmTabs').children)btn.setAttribute('aria-pressed',String(btn.dataset.tab===tab))
+   if(entries.length){layout();detail()}
+ }
+ for(const btn of $('realmTabs').children)btn.onclick=()=>{ $('mapNotice').textContent='';switchTab(btn.dataset.tab) }
+ ports.onchange=()=>{ $('mapNotice').textContent='';detail() }
  $('sendGift').onclick=()=>{
    online.enqueue({command:'gift',to:ports.value})
    load=true
@@ -94,7 +125,7 @@ const Ocean=(()=>{
      row.py=h/2+(row.y-y0)*185*scale
      Object.assign(row.tile.style,{left:row.px+'px',top:row.py+'px',transform:'translate(-50%,-50%) scale('+scale+')'})
    }
-   const here=entries.find(t=>t.id===current.id)
+   const here=entries.find(t=>t.id===current.id)||lookup(current.home)||entries[0]
    boat.style.left=here.px+92*scale+'px'
    boat.style.top=here.py-36*scale+'px'
    routes.width=Math.ceil(w);routes.height=Math.ceil(h)
@@ -123,7 +154,7 @@ const Ocean=(()=>{
    closePanel()
    load=true
    area.querySelectorAll('.islet').forEach(t=>t.remove())
-   entries=[];world=null;waiting=false;routes.width=1
+   entries=[];empire=null;actionPending=false;switchTab('map');world=null;waiting=false;routes.width=1
    for(const id of ['mapNotice','nationInfo','nationRelation','relationsLog'])$(id).textContent=''
    boat.hidden=true
    $('ports').replaceChildren()
@@ -145,14 +176,16 @@ const Ocean=(()=>{
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }
    if(!map.open||changed||!data.mundus||trip)return
-   world=data.mundus
+   world=data.mundus;empire=data.imperium
    if(data.error)$('mapNotice').textContent=data.error
    if(!data.chart){
      if(entries.length)lines()
      if(Date.now()>refresh)load=true
      return
    }
-   const first=!entries.length,selected=ports.value||t.id
+   if(actionPending&&!data.error)$('mapNotice').textContent='Décision appliquée.'
+   actionPending=false
+   const first=!entries.length,selected=data.chart.some(r=>r.id===ports.value)?ports.value:t.id
    if(waiting&&!data.error)$('mapNotice').textContent='Préférences enregistrées.'
    waiting=false;refresh=Date.now()+7000
    ports.replaceChildren()

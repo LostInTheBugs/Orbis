@@ -46,17 +46,16 @@ function archipelago(saved,users,enabled){
   const byOwner=id=>all.find(t=>t.owner===id)
   const find=id=>all.find(t=>t.id===id)
   for(const user of users)provision(user)
-  let wild
   function discover(home){
     if(!enabled||!home?.game.state.maris.routes)return
-    if(!wild){
-      const seed='Atoll-'+(capital.game.state.terra?.seed||'Belle-Rive').slice(0,30)
-      wild=territory({id:'reef',slot:90,rate:0},{seed,layout:'small'})
+    if(!home.reef||home.reef.slot!==all.length){
+      const seed='Atoll-'+home.id.slice(-28)
+      const wild=home.reef=territory({id:'reef',slot:all.length,rate:0},{seed,layout:'small'})
       const s=wild.game.state
       s.objects=s.objects.filter(o=>['Forêt','Rocher'].includes(o.type))
       Object.assign(s,{people:[],anima:{},roads:[],logs:['Une île déserte, refuge des oiseaux de mer.'],family:{},wood:0,stone:0,food:0,wild:true})
     }
-    return wild
+    return home.reef
   }
   const offers=saved?.offers||[],pacts=saved?.pacts||[]
   const connected=(link,id)=>link.from===id||link.to===id
@@ -117,9 +116,11 @@ function archipelago(saved,users,enabled){
         const w=row.game.state
         if(row===capital){w[kind]+=Maris.lots[kind];continue}
         w.maris.cargo.push({from:row===t?other.id:t.id,kind,qty:Maris.lots[kind],start:w.time,end:w.time+Maris.duration(w)*(pact ? .5 : 1)})
+        imperium.voyage(row,row===t?other:t,w.maris.cargo.at(-1))
         row.game.record('Échange conclu · navire marchand en mer.')
       }
     }
+    if(alliance)imperium.log(t,other,'Alliance maritime')
     mundus.deal(t,other,alliance?'ally':'trade')
     if(offer)offers.splice(offers.indexOf(offer),1)
   }
@@ -128,22 +129,23 @@ function archipelago(saved,users,enabled){
   }
 
   const mundus=require('./mundus.cjs').connect(saved?.mundus,{all,find,territory,commerce,offers,pacts,between,enabled})
+  const imperium=require('./imperium.cjs').connect(saved?.imperium,{all,find,territory,mundus,discover,enabled})
   function snapshot(){
     const row=t=>({world:t.game.state,rate:t.rate})
-    return {...row(capital),mundus:structuredClone(mundus.state),...(enabled?{offers:[...offers],pacts:[...pacts]}:{}),...(all.length>1?{islands:all.slice(1).map(t=>({...row(t),id:t.id,owner:t.owner,slot:t.slot}))}:{})}
+    return {...row(capital),imperium:structuredClone(imperium.state),mundus:structuredClone(mundus.state),...(enabled?{offers:[...offers],pacts:[...pacts]}:{}),...(all.length>1?{islands:all.slice(1).map(t=>({...row(t),id:t.id,owner:t.owner,slot:t.slot}))}:{})}
   }
   function describe(t,accounts,clients,preview=false,home){
     const owner=accounts.find(u=>u.id===t.owner)
     const name=owner?.name||'la colonie'
     const prefix=/^[aeiouyàâéèêëîïôöûü]/i.test(name)?'Île d’':'Île de '
-    const nation=mundus.nation(t),s=t.game.state
-    return {id:t.id,nation,chief:s.family[s.civitas.chief]?.name,age:t.game.age().name,mood:s.mood,
+    const nation=imperium.culture(t),s=t.game.state
+    return {id:t.id,...imperium.describe(t,home),nation,chief:s.family[s.civitas.chief]?.name,age:t.game.age().name,mood:s.mood,
       opinion:home?mundus.opinion(home,t):0,allied:home?mundus.ally(home,t):false,
-      name:nation?nation.name:t===wild?'Atoll des Brumes':t.owner?prefix+name:'Belle-Rive',
+      name:nation?nation.name:t.id==='reef'?'Atoll des Brumes':t.owner?prefix+name:'Belle-Rive',
       x:t.x,y:t.y,population:t.game.state.people.length,day:t.game.day(),rate:t.rate,
       players:[...clients.values()].filter(p=>p.isle===t.id).length,
       ...(preview?{pixels:chart(t)}:{})}
   }
-  return {mundus,commerce,report,discover,clearDeals,capital,all,find,byOwner,provision,snapshot,describe}
+  return {imperium,mundus,commerce,report,discover,clearDeals,capital,all,find,byOwner,provision,snapshot,describe}
 }
 module.exports={archipelago,position}

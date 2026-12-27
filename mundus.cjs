@@ -13,7 +13,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
  const {rules,nations,relations,options,history}=state
  const count=()=>Object.keys(nations).length
  const nation=t=>nations[t.id]
- const opts=t=>nation(t)?{trade:true,migration:true}:options[t.id]||{trade:false,migration:false}
+ const opts=t=>nation(t)||t.id.startsWith('colony-')?{trade:true,migration:true}:options[t.id]||{trade:false,migration:false}
  const pair=(a,b)=>[a.id,b.id].sort().join('/')
  const ally=(a,b)=>pacts.some(p=>between(p,a.id,b.id))
  const opinion=(a,b)=>relations[pair(a,b)]??0
@@ -82,7 +82,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   if(!crisis)return false
   const home=b.game.houses().find(h=>d.people.filter(p=>p.home===h.id).length<b.game.age().beds)
   if(!home)return false
-  const p=s.people.find(v=>v.age>=18&&v.age<70&&!v.partner&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
+  const p=s.people.find(v=>v.age>=18&&v.age<70&&!v.partner&&!v.guard&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
     !['Berger','Forestier'].includes(v.job)&&!v.migrated&&
     (v.joy<65||v.hunger>=95||s.anima[v.uid].traits.includes('Curiosité'))&&
     !s.people.some(child=>child.age<18&&s.family[child.uid].parents.includes(v.uid)))
@@ -118,8 +118,8 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   return true
  }
  const yard=t=>!!Maris.find(t.game.state,'Chantier naval')
- function daily(t){
-  const s=t.game.state,ai=nation(t),day=t.game.day()
+ function daily(t,ai=nation(t)){
+  const s=t.game.state,day=t.game.day()
   if(ai){
    if(ai.specialty==='Savoirs')s.aetas.points+=2
    s[ai.resource]+=Maris.lots[ai.resource]
@@ -165,6 +165,6 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   return {rules,history:history.filter(r=>!home||r.a===home.id||r.b===home.id).slice(0,15),
    routes:routes(),count:count(),moves:state.moves,trades:state.trades,options:home?opts(home):undefined}
  }
- return {state,configure,create,policy,gift,deal,migrate,daily,report,nation,opinion,ally}
+ return {state,adjust,configure,create,policy,gift,deal,migrate,daily,report,nation,opinion,ally}
 }
 module.exports={connect}

@@ -393,6 +393,7 @@ function tick(dt,years=1){
  }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
  if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length)return ('Ces habitants ont besoin de leur maison.')
+ if(o.type==='Caserne')for(const v of S.people)delete v.guard
  nature.remove(o.type)
  delete S.natura.uses[o.id]
  S.natura.settled=S.natura.settled.filter(id=>id!==o.id)
@@ -480,6 +481,6 @@ function tick(dt,years=1){
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

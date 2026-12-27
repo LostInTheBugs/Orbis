@@ -91,6 +91,12 @@ footer{padding:0 0 30px}
 <div id="overviewView">
 <section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
 <section class="worldOnly" style="margin-bottom:20px">
+<details id="realmAdmin"><summary style="cursor:pointer;font-weight:bold">Imperium · Territoires et conflits</summary>
+<form id="realmForm"><div class="row" id="realmSettings"></div>
+<p class="muted">Les raids concernent uniquement les civilisations autonomes et nécessitent la défense. Les pirates peuvent aussi affecter les convois des joueurs. Suspendre les colonies conserve les territoires existants.</p>
+<button>Enregistrer les règles</button></form>
+<p id="realmStats"></p><ol id="worldEvents"></ol></details>
+<hr>
 <details id="mundusAdmin"><summary style="cursor:pointer;font-weight:bold">Mundus · Horloge et civilisations</summary>
 <p id="worldStats"></p>
 <form id="worldForm">
@@ -335,6 +341,32 @@ $('islandPicker').onchange=()=>{
   picked=$('islandPicker').value
   request('status')
 }
+let realmKey
+const realmLabels={colonies:'Colonisation et contributions',independence:'Indépendance',diplomacy:'Ambassades et traités',defense:'Garde et fortifications',pirates:'Piraterie',war:'Raids entre civilisations autonomes',chronicle:'Histoire publique'}
+function showRealm({imperium:m,islands}){
+  const key=JSON.stringify(m.rules)
+  if(key!==realmKey){
+    realmKey=key
+    $('realmSettings').replaceChildren(...Object.entries(realmLabels).map(([k,name])=>{
+      const label=document.createElement('label'),input=document.createElement('input')
+      input.type='checkbox';input.name=k;input.checked=m.rules[k]
+      label.append(input,' '+name)
+      return label
+    }))
+  }
+  $('realmStats').textContent=m.count+' territoires fondés'
+  const name=id=>islands?.find(t=>t.id===id)?.name||'…'
+  $('worldEvents').replaceChildren(...m.history.slice(0,8).map(v=>{
+    const li=document.createElement('li')
+    li.textContent='J'+v.day+' · '+name(v.a)+(v.b?' → '+name(v.b):'')+' · '+v.text
+    return li
+  }))
+}
+$('realmForm').onsubmit=e=>{
+  e.preventDefault()
+  const rules=Object.fromEntries([...$('realmSettings').querySelectorAll('input')].map(i=>[i.name,i.checked]))
+  request('imperium',{rules},'Règles enregistrées.')
+}
 let rulesKey
 $('worldForm').onsubmit=e=>{
   e.preventDefault()
@@ -366,7 +398,7 @@ function showMundus({mundus:m,islands}){
   $('diplomacy').replaceChildren(...m.history.map(h=>item('J'+h.day+' · '+name(h.a)+' → '+name(h.b)+' · '+h.text)))
 }
 function show(data){
-  if(isWorld)showMundus(data)
+  if(isWorld){showMundus(data);showRealm(data)}
   const fixed=isWorld&&data.mundus.rules.clock!=='classic'
   for(const opt of $('adminRate').options)opt.disabled=fixed&&+opt.value>1
   if(data.islands){

@@ -71,7 +71,7 @@ function villagers(){
  $('crowd').onchange=()=>Crowd.set(Number($('crowd').value))
  for(const p of S.people){
    const b=document.createElement('button')
-   b.textContent=p.name+' · '+p.job+(p.uid===S.civitas.chief?' · Chef du village':'')
+   b.textContent=p.name+' · '+p.job+(p.guard?' · Garde':'')+(p.uid===S.civitas.chief?' · Chef du village':'')
    b.onclick=()=>profile(p.uid)
    $('roster').append(b)
  }

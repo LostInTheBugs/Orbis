@@ -4,6 +4,18 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Imperium 0.17.0 · Territoires et ambitions
+
+Dans le monde Internet, ouvrez **Archipel** depuis votre île. Les boutons **Imperium**, **Diplomatie** et **Histoire** regroupent les décisions territoriales, les négociations et les chroniques partagées.
+
+![Négociations dans l’archipel](Imperium.png)
+
+- **Colonie** — Terminez une expédition dans Maris. À partir de 24 habitants, une capitale possédant un chantier naval peut consacrer 30 bois, 8 pierres et 24 vivres à la fondation après avoir réservé deux rations par habitant. Une seule fondation par capitale. Huit nouveaux colons peuplent l’atoll. Le village se développe seul et peut contribuer deux bois tous les trois jours. Envoyez 16 vivres pour le soutenir. La carte relie les territoires dépendants à leur capitale.
+- **Indépendance** — Une colonie peut la demander à partir du jour 15 si elle compte 24 habitants ou si son bonheur passe sous 55 %. Elle la réclame au plus tard au jour 35 et suspend sa contribution. La capitale décide de la reconnaître. Cette décision est définitive.
+- **Diplomatie** — Sélectionnez une destination. Une ambassade permet de proposer un traité commercial (durée des trajets réduite de 25 %) ou un pacte de non-agression. Une seule signature ne suffit pas. Les civilisations autonomes répondent au changement de jour. La réputation correspond à la moyenne des opinions bilatérales.
+- **Défense** — Chaque garde conserve son métier et apporte un point de défense. Une caserne accueille jusqu’à six adultes de 18 à 64 ans. La formation coûte cinq vivres. Tour et fortifications apportent deux et quatre points. Les bâtiments sont placés automatiquement. Si la piraterie est active, trois points cumulés aux deux extrémités d’une route protègent le convoi.
+- **Administration** — Dans **/monde → Imperium**, sept options règlent la colonisation, l’indépendance, les traités, la défense, la piraterie, les raids et les chroniques. Piraterie et raids sont désactivés par défaut. Les raids sont limités aux civilisations autonomes rivales. Ils coûtent au plus quatre bois au défenseur. Les chroniques montrent les 40 derniers événements enregistrés avec le jour local de leur île d’origine.
+
 ## Mundus 0.16.0 · L’archipel vivant
 
 Cliquez sur le nom du village **☰** pour accéder à la population, aux recherches, au conseil, à Maris, à Terra et à l’aide. Dans **Archipel**, sélectionnez une destination pour consulter sa culture et ses relations avec votre île. Un clic sur une île lance une visite en observation. Les pointillés dorés indiquent les alliances et les traits blancs suivent les convois en mer.

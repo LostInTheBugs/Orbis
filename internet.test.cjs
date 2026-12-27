@@ -69,6 +69,7 @@ test('Internet · proxy, Nexus, visiteurs, annuaire et monde persistant',async t
   assert.equal(after.config.mode,'standalone')
   assert.equal((await get('/info')).available,false)
   assert.equal((await post('/nexus',{action:'mundus'},admin)).status,403)
+  assert.equal((await post('/nexus',{action:'imperium'},admin)).status,403)
   const change=async payload=>(await post('/monde',payload,key('monde'))).json()
   await change({action:'setRate',rate:4})
   const rules={...after.mundus.rules,clock:'hour',years:30}

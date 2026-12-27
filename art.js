@@ -239,6 +239,15 @@ function coastal(o,time,state){
      const journey=state.maris.expedition||state.maris.cargo[0]
      if(journey)ship(x+(u-x)*.68,y+(v-y)*.68,journey.kind?'#d8893f':'#65cde0')
    }
+ }else if(['Ambassade','Caserne','Tour de garde','Fortifications'].includes(type)){
+   const tower=type==='Tour de garde',wall=type==='Fortifications',embassy=type==='Ambassade'
+   const w=tower?7:14,h=tower?26:wall?10:16,accent=embassy?'#218579':'#b03a2e'
+   r(x-w-1,y-h-1,2*w+2,h+2,dark)
+   for(let j=0;j<h;j+=3)for(let i=0;i<2*w;i+=5)r(x-w+i,y-h+j,Math.min(4,2*w-i),2,(j+i)%2?'#b8b1a1':'#ded4b3')
+   if(wall||tower)for(let i=-w;i<w;i+=6)r(x+i,y-h-4,4,4,'#a5a599')
+   else for(let j=0;j<7;j++)r(x-w-2+j,y-h-j,2*w+4-2*j,2,j%2?accent:dark)
+   r(x-3,y-8,6,9,dark);r(x-2,y-7,4,7,wood)
+   r(x+3,y-h-15,1,13,dark);r(x+4,y-h-15,9,5,accent);r(x+5,y-h-14,3,2,gold)
  }else if(type==='Chantier naval'){
    r(x-15,y-13,31,14,dark);r(x-14,y-12,29,11,'#cc8042')
    for(let i=-12;i<=12;i+=4)r(x+i,y-12,1,11,wood)

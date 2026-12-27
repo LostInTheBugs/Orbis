@@ -34,7 +34,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   function summary(t,preview=false){return sea.describe(t,users(),clients,preview)}
   function manifest(preview=false,home){
     const accounts=users()
-    const wild=sea.discover(home)
+    const wild=home&&!sea.imperium.colony(home)&&sea.discover(home)
     return (wild?[...sea.all,wild]:sea.all).map(t=>sea.describe(t,accounts,clients,preview,home))
   }
   const html = fs.readFileSync(path.join(__dirname, 'index.html'))
@@ -50,7 +50,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const common=['status','issue','revoke','backup']
   const actions={
     '/nexus':new Set([...common,'config','atlasAdd','atlasRemove','check']),
-    '/monde':new Set([...common,'mundus','found','setRate','generate','restore','change'])
+    '/monde':new Set([...common,'imperium','mundus','found','setRate','generate','restore','change'])
   }
   async function manage(body,worldAdmin,actor){
     const issuer=actor?.name||(worldAdmin?'Monde':'Nexus')
@@ -97,6 +97,13 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         store.archive(snapshot(),'manuel')
         access.log('Nexus','Archive manuelle créée')
         break
+      case 'imperium': {
+        const error=sea.imperium.configure(body.rules)
+        if(error)return {error}
+        dirty=true;save()
+        access.log(issuer,'Réglages d’Imperium mis à jour')
+        break
+      }
       case 'mundus': {
         const error=sea.mundus.configure(body.rules)
         if(error)return {error}
@@ -145,8 +152,8 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         // Une archive classique restaure seulement le port. Les nouvelles îles sont conservées.
         const current=snapshot()
         if(current.islands){
-          const archivedNations=data.mundus?.nations||{}
-          const retained=current.islands.filter(row=>!current.mundus.nations[row.id]||archivedNations[row.id])
+          const archivedNations={...data.mundus?.nations,...data.imperium?.colonies}
+          const retained=current.islands.filter(row=>(!current.mundus.nations[row.id]&&!current.imperium.colonies[row.id])||archivedNations[row.id])
           for(const row of data.islands||[])if(archivedNations[row.id]&&!retained.some(t=>t.id===row.id))retained.push(row)
           current.islands=retained.map((row,i)=>({...row,slot:i+1}))
           const archived=new Map((data.islands||[]).map(t=>[t.owner,t]))
@@ -179,7 +186,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       return {release,config,atlas:atlas.report(),access:{nodeId,tickets,log,users:[]},connected:[],players:clients.size,
         invite:server.invite,archives:store.list(),savingError,archiveError}
     }
-    return {release,mundus:{...sea.mundus.report(),memory:Math.round(process.memoryUsage().rss/1048576),cpu:cpuPercent},actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:sea.mundus.state.rules.clock==="classic"&&!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
+    return {release,imperium:sea.imperium.report(),mundus:{...sea.mundus.report(),memory:Math.round(process.memoryUsage().rss/1048576),cpu:cpuPercent},actorRole:actor?.role,isle:target.id,islands:personal?manifest():undefined,idleSlow:sea.mundus.state.rules.clock==="classic"&&!!web&&config.persistent&&clients.get(target.owner)?.isle!==target.id,config,access:access.report(),connected:[...clients.keys()],players:clients.size,world:island.state,day:island.day(),rate:target.rate,revision:target.id+'/'+target.revision,
       invite:server.invite,archives:store.list(),savingError,archiveError}
   }
 
@@ -200,7 +207,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     if ( !Array.isArray(actions) || actions.length>24) return null
     if (clients.size>=config.capacity && !clients.has(client)) return {full:true}
     const home=personal?sea.byOwner(client):sea.capital
-    const target=personal&&request.isle?(request.isle==='reef'?sea.discover(home):sea.find(request.isle)):home
+    const target=personal&&request.isle?(request.isle==='reef'?(sea.imperium.colony(home)?home:sea.discover(home)):sea.find(request.isle)):home
     if(!target||!home)return null
     const island=target.game
     const writable=target===home&&user.role!=='visitor'
@@ -222,7 +229,8 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     for (const action of actions) {
       if(!writable){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
       if(action?.command){
-        const error=personal&&action.command==='autonomy'?sea.mundus.policy(target,action):
+        const error=personal&&action.command==='imperium'?sea.imperium.order(target,action):
+          personal&&action.command==='autonomy'?sea.mundus.policy(target,action):
           personal&&action.command==='gift'?sea.mundus.gift(target,action.to):action.command==='propose'?island.propose(action.law):action.command==='families'?island.policy(action.enabled):action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
         if(error){errors.push(error);continue}
         applied.add(action.command==='propose'?'Pétition':action.command==='families'?'Hameaux':action.command==='research'?'Recherche':'Navigation')
@@ -251,6 +259,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       territory:personal?{id:target.id,home:home.id,writable,name:summary(target).name}:undefined,
       maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,
       clock:sea.mundus.state.rules.clock,years:sea.mundus.state.rules.years,
+      imperium:personal&&request.mapOpen?sea.imperium.report(home):undefined,
       mundus:personal&&request.mapOpen?sea.mundus.report(home):undefined,
       chart:personal&&request.chart===true?manifest(true,home):undefined,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}
   }
@@ -355,11 +364,14 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         const s=t.game.state
         if(s.maris.lastDecision!==t.game.day()){
           s.maris.lastDecision=t.game.day()
-          if((t===sea.capital||sea.mundus.nation(t))&&s.people.length>=10){
+          if((t===sea.capital||sea.imperium.culture(t))&&s.people.length>=10){
             s[s.maris.native]++
             if(t.game.govern())t.revision++
           }
-          if(t!==sea.capital)sea.mundus.daily(t)
+          if(t!==sea.capital){
+            sea.imperium.daily(t)
+            sea.mundus.daily(t,sea.imperium.culture(t))
+          }
         }
       }
       dirty=true

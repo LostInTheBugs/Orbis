@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.16.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.17.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -202,6 +202,21 @@ button:disabled{opacity:.55;cursor:default}
 body #coop{top:88px}
 @media(max-width:920px){body #coop{top:128px;font-size:12px}#villageTools{top:70px}}
 @media(max-height:540px){body #coop{top:90px}#villageTools{top:50px;max-height:80dvh}}
+#realmTabs{display:flex;gap:4px;overflow:auto;padding:5px 0}
+#realmTabs button,#imperium button,#imperium select{border:1px solid #aa7342;color:#482f29;background:#ffdc91;border-radius:7px;padding:8px;font:bold 14px "Trebuchet MS",sans-serif}
+#realmTabs button{flex:1}
+#realmTabs button[aria-pressed=true]{background:#20595a;color:#fff4d5;border-color:#153e41}
+#imperium button:hover{background:#ffbf58}
+#imperium select{max-width:100%;background:#fffaf0}
+#imperium{font:15px/1.35 "Trebuchet MS",sans-serif}
+#imperium p{margin:6px 0}
+#imperium article{background:#fff7dd;border:1px solid #dcb771;border-radius:9px;padding:10px;margin:6px 0;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#imperium article strong{margin-right:auto}
+#imperium article p{flex-basis:100%}
+#imperium h3{margin:10px 0;color:#1b5856}
+#imperium .chronicle{border-left:3px solid #b57816;padding:4px 10px}
+#ocean.realm #seaView{height:25dvh;min-height:145px}
+#mapNotice:not(:empty){background:#ffe3a2;padding:6px;border-radius:6px}
 #mundus{border-top:1px solid #d7a65a;padding:8px 0}
 #mundus p{margin:4px 0;font:14px/1.35 "Trebuchet MS",sans-serif}
 #mundus summary{cursor:pointer;padding:7px 0;color:#245443}
@@ -284,10 +299,12 @@ body #coop{top:88px}
 <div class="seaRow"><h2 id="oceanTitle">Mundus</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
 <div id="seaView"><div id="waters"><canvas id="routes"></canvas><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
 <div class="seaRow"><button id="seaMinus" aria-label="Réduire">−</button><button id="seaPlus" aria-label="Agrandir">+</button><select aria-label="Destination" id="ports"></select><button id="explore">Naviguer</button></div>
+<nav id="realmTabs" aria-label="Archipel"><button data-tab="map" aria-pressed="true">Carte</button><button data-tab="empire">Imperium</button><button data-tab="talk">Diplomatie</button><button data-tab="history">Histoire</button></nav>
+<p id="mapNotice" role="status"></p><div id="imperium" hidden></div>
 <div id="mundus">
 <p id="nationInfo"></p><p id="nationRelation"></p>
 <div id="mundusControls"><button id="sendGift">Offrir 8 vivres</button><label><input id="autoTrade" type="checkbox"> Commerce automatique</label><label><input id="autoMove" type="checkbox"> Migrations</label></div>
-<p id="mapNotice" role="status"></p><details><summary>Journal diplomatique</summary><div id="relationsLog"></div></details>
+<details><summary>Journal diplomatique</summary><div id="relationsLog"></div></details>
 </div>
 <div id="voyage" role="status"></div>
 </dialog>
@@ -1521,6 +1538,7 @@ function tick(dt,years=1){
  }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
  if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length)return ('Ces habitants ont besoin de leur maison.')
+ if(o.type==='Caserne')for(const v of S.people)delete v.guard
  nature.remove(o.type)
  delete S.natura.uses[o.id]
  S.natura.settled=S.natura.settled.filter(id=>id!==o.id)
@@ -1608,7 +1626,7 @@ function tick(dt,years=1){
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -1854,6 +1872,15 @@ function coastal(o,time,state){
      const journey=state.maris.expedition||state.maris.cargo[0]
      if(journey)ship(x+(u-x)*.68,y+(v-y)*.68,journey.kind?'#d8893f':'#65cde0')
    }
+ }else if(['Ambassade','Caserne','Tour de garde','Fortifications'].includes(type)){
+   const tower=type==='Tour de garde',wall=type==='Fortifications',embassy=type==='Ambassade'
+   const w=tower?7:14,h=tower?26:wall?10:16,accent=embassy?'#218579':'#b03a2e'
+   r(x-w-1,y-h-1,2*w+2,h+2,dark)
+   for(let j=0;j<h;j+=3)for(let i=0;i<2*w;i+=5)r(x-w+i,y-h+j,Math.min(4,2*w-i),2,(j+i)%2?'#b8b1a1':'#ded4b3')
+   if(wall||tower)for(let i=-w;i<w;i+=6)r(x+i,y-h-4,4,4,'#a5a599')
+   else for(let j=0;j<7;j++)r(x-w-2+j,y-h-j,2*w+4-2*j,2,j%2?accent:dark)
+   r(x-3,y-8,6,9,dark);r(x-2,y-7,4,7,wood)
+   r(x+3,y-h-15,1,13,dark);r(x+4,y-h-15,9,5,accent);r(x+5,y-h-14,3,2,gold)
  }else if(type==='Chantier naval'){
    r(x-15,y-13,31,14,dark);r(x-14,y-12,29,11,'#cc8042')
    for(let i=-12;i<=12;i+=4)r(x+i,y-12,1,11,wood)
@@ -2477,10 +2504,108 @@ const accounts=(()=>{
 })()
 
 </script><script>
+const Empire=(()=>{
+ function draw(tab,m,row,current,lookup,send){
+  const root=$('imperium'),rules=m.rules,home=current.home
+  const name=id=>lookup(id)?.name||'Île inconnue'
+  const previous=root.querySelector('select')?.value
+  root.replaceChildren()
+  function element(tag,text,parent=root){
+   const el=document.createElement(tag)
+   if(text)el.textContent=text
+   parent.append(el)
+   return el
+  }
+  function card(title){
+   const box=element('article')
+   element('strong',title,box)
+   return box
+  }
+  function button(box,label,action){
+   const b=element('button',label,box)
+   b.disabled=!current.writable
+   b.onclick=()=>{
+    const order=typeof action==='function'?action():action
+    if(order.op==='release'&&!confirm('Reconnaître définitivement l’indépendance de '+name(order.to)+' ? La capitale ne pourra plus fonder de colonie.'))return
+    send(order)
+   }
+  }
+  if(tab==='history'){
+   element('h3','Chroniques de l’archipel')
+   if(!m.history.length)element('p',rules.chronicle?'Les prochains événements du monde apparaîtront ici.':'Chroniques désactivées.')
+   for(const v of m.history){
+    const p=element('p')
+    p.className='chronicle'
+    element('strong','Jour '+v.day+' · '+name(v.a)+(v.b?' → '+name(v.b):''),p)
+    p.append(' — '+v.text)
+   }
+   return
+  }
+  if(!current.writable)element('p','Observation uniquement · Reviens sur ton île pour agir.')
+  if(tab==='talk'){
+   element('h3',row.name+' · Réputation '+row.reputation+' / 100')
+   if(!rules.diplomacy)return element('p','Diplomatie désactivée.')
+   const types={market:'Traité commercial',peace:'Pacte de non-agression'}
+   for(const offer of m.talks.filter(v=>v.to===home&&v.from!==row.id)){
+    const box=card(name(offer.from)+' · '+types[offer.kind])
+    for(const [op,label] of [['accept','Accepter'],['reject','Refuser']])button(box,label,{op,kind:offer.kind,to:offer.from})
+   }
+   if([home,'port','reef'].includes(row.id))return element('p','Choisis une autre île habitée dans la liste des destinations pour négocier.')
+   element('p','Opinion bilatérale '+row.opinion+' / 100 · Proposer un accord nécessite une ambassade. Les civilisations autonomes répondent au prochain jour de leur île.')
+   for(const [kind,title] of Object.entries(types)){
+    const box=card(title),v=m.talks.find(v=>v.kind===kind&&(v.from===row.id||v.to===row.id))
+    if(row.agreements.includes(kind))button(box,'Rompre le traité',{op:'break',kind})
+    else if(v){
+     if(v.to===home)button(box,'Accepter',{op:'accept',kind})
+     button(box,v.to===home?'Refuser':'Retirer la proposition',{op:'reject',kind})
+    }else button(box,'Proposer',{op:'propose',kind})
+    element('p',kind==='market'?'Traversées commerciales 25 % plus courtes.':'Empêche les raids entre les signataires.',box)
+   }
+   return
+  }
+  element('h3',name(home)+' · Puissance défensive '+m.power)
+  if(current.writable)element('p',Math.floor(S.food)+' vivres · '+S.wood+' bois · '+S.stone+' pierres')
+  if(m.settled&&![...$('ports').options].some(opt=>lookup(opt.value)?.parent===home))element('p','Ta colonie est désormais indépendante.')
+  if(!m.settled&&rules.colonies){
+   const box=card('Nouvelle colonie')
+   if(current.writable&&S.maris.routes)button(box,'Fonder sur l’atoll',{op:'settle'})
+   element('p','Termine une expédition dans Maris. Il faut 24 habitants, 30 bois, 8 pierres et 24 vivres au-delà de deux jours de réserve.',box)
+  }
+  for(const opt of $('ports').options){
+   const b=lookup(opt.value)
+   if(b?.parent!==home)continue
+   const box=card(b.name+(b.request?' · Indépendance demandée':' · Colonie'))
+   if(rules.colonies)button(box,'Envoyer 16 vivres',{op:'supply',to:b.id})
+   if(rules.independence)button(box,'Accorder l’indépendance',()=>({op:'release',to:b.id}))
+  }
+  element('p','Les bâtiments sont placés automatiquement sur une parcelle libre.')
+  for(const [index,plan] of m.plans.entries()){
+   if(!(index?rules.defense:rules.diplomacy))continue
+   const box=card(plan.name+(plan.built?' ✓':''))
+   if(!plan.built){
+    element('span',plan.pop+' hab. · J'+plan.day+' · '+plan.wood+' bois · '+plan.stone+' pierres',box)
+    button(box,'Construire',{op:'build',index})
+   }
+   element('p',['Permet de proposer des traités.','Forme six gardes au maximum. Chaque garde ajoute un point de défense.','Défense +2','Défense +4'][index],box)
+   if(index===1&&plan.built&&current.writable){
+    const select=element('select',null,box)
+    select.setAttribute('aria-label','Recrue')
+    for(const p of S.people.filter(p=>p.age>=18&&p.age<65))select.add(new Option(p.name+' · '+p.age+' ans · '+(p.guard?'Garde':p.job),p.uid))
+    if([...select.options].some(o=>o.value===previous))select.value=previous
+    if(select.length)button(box,'Recruter (5 vivres) / Libérer',()=>({op:'recruit',uid:+select.value}))
+   }
+  }
+  element('p',(rules.pirates?'Pirates actifs · 3 points cumulés protègent le convoi.':'Piraterie désactivée.')+' '+(rules.war&&rules.defense?'Raids entre civilisations autonomes.':'Raids désactivés.'))
+ }
+ return {draw}
+})()
+
+</script><script>
 const Ocean=(()=>{
  const map=$('ocean'),area=$('waters'),view=$('seaView'),boat=$('sailboat')
  let current,entries=[],scale=1,pending=false,load=false,trip
  const palette=['','#65d5ca','#ffdf94','#9bc849','#4e973e','#e7ad61','#f7fcff','#788f44','#6e7995']
+ let empire,tab="map",actionPending=false
  let world,refresh=0,waiting=false
  const routes=$('routes'),ports=$('ports')
  const lookup=id=>entries.find(r=>r.id===id)
@@ -2498,16 +2623,37 @@ const Ocean=(()=>{
      ctx.fillStyle='#fff5cb';ctx.beginPath();ctx.moveTo(-8,-1);ctx.lineTo(1,-15);ctx.lineTo(7,-1);ctx.fill()
      ctx.restore()
    }
+   for(const b of entries)if(b.parent){
+     const a=lookup(b.parent)
+     if(!a)continue
+     const color=a.nation?.color||'#8a461c'
+     ctx.save();ctx.translate(a.px,a.py);ctx.rotate(Math.atan2(b.py-a.py,b.px-a.px))
+     const length=Math.hypot(b.px-a.px,b.py-a.py)
+     ctx.beginPath();ctx.roundRect(-115*scale,-78*scale,length+230*scale,156*scale,75*scale)
+     ctx.fillStyle=color+'29';ctx.strokeStyle=color;ctx.fill();ctx.stroke();ctx.restore()
+     route(a,b,color)
+   }
    for(const b of entries)if(b.allied)route(lookup(current.home),b,'#ffde84')
    for(const r of world.routes)route(lookup(r.from),lookup(r.to),'#fff7dd',r.progress)
  }
  function detail(){
    const r=lookup(ports.value)
    if(!r||!world)return
+   if(empire){
+     $('realmTabs').querySelector('[data-tab=talk]').textContent='Diplomatie'+(empire.talks.some(v=>v.to===current.home)?' •':'')
+     if(tab!=='map')Empire.draw(tab,empire,r,current,lookup,a=>{
+       if(actionPending)return
+       actionPending=true;load=true
+       $('mapNotice').textContent='Envoi…'
+       online.enqueue({command:'imperium',to:r.id,...a})
+     })
+   }
    const n=r.nation,own=r.id===current.home
    $('nationInfo').textContent=[n?'⚑ '+n.name:r.name,r.age,r.chief&&'Chef · '+r.chief,n?.specialty,n?.temper,n?.tradition].filter(Boolean).join(' · ')
    $('nationRelation').textContent=own?'Ton île · Choisis une destination pour consulter ses relations.':
      (r.allied?'Alliance':'Opinion')+' · '+(r.opinion>0?'+':'')+r.opinion+' / 100 · '+r.population+' habitants'
+   if(r.parent)$('nationRelation').textContent+=' · Colonie de '+lookup(r.parent)?.name
+   if(r.id==='reef')$('nationRelation').textContent='Terre inhabitée · Fondation depuis Imperium'
    $('sendGift').disabled=own||!current.writable||!r.rate
    for(const [key,id] of [['trade','autoTrade'],['migration','autoMove']]){
      $(id).disabled=!current.writable||!world.rules[key]
@@ -2520,7 +2666,16 @@ const Ocean=(()=>{
    }))
    if(!world.history.length)$('relationsLog').textContent='Aucun événement pour le moment.'
  }
- ports.onchange=detail
+ function switchTab(next){
+   tab=next
+   map.classList.toggle('realm',tab!=='map')
+   $('mundus').hidden=tab!=='map'
+   $('imperium').hidden=tab==='map'
+   for(const btn of $('realmTabs').children)btn.setAttribute('aria-pressed',String(btn.dataset.tab===tab))
+   if(entries.length){layout();detail()}
+ }
+ for(const btn of $('realmTabs').children)btn.onclick=()=>{ $('mapNotice').textContent='';switchTab(btn.dataset.tab) }
+ ports.onchange=()=>{ $('mapNotice').textContent='';detail() }
  $('sendGift').onclick=()=>{
    online.enqueue({command:'gift',to:ports.value})
    load=true
@@ -2573,7 +2728,7 @@ const Ocean=(()=>{
      row.py=h/2+(row.y-y0)*185*scale
      Object.assign(row.tile.style,{left:row.px+'px',top:row.py+'px',transform:'translate(-50%,-50%) scale('+scale+')'})
    }
-   const here=entries.find(t=>t.id===current.id)
+   const here=entries.find(t=>t.id===current.id)||lookup(current.home)||entries[0]
    boat.style.left=here.px+92*scale+'px'
    boat.style.top=here.py-36*scale+'px'
    routes.width=Math.ceil(w);routes.height=Math.ceil(h)
@@ -2602,7 +2757,7 @@ const Ocean=(()=>{
    closePanel()
    load=true
    area.querySelectorAll('.islet').forEach(t=>t.remove())
-   entries=[];world=null;waiting=false;routes.width=1
+   entries=[];empire=null;actionPending=false;switchTab('map');world=null;waiting=false;routes.width=1
    for(const id of ['mapNotice','nationInfo','nationRelation','relationsLog'])$(id).textContent=''
    boat.hidden=true
    $('ports').replaceChildren()
@@ -2624,14 +2779,16 @@ const Ocean=(()=>{
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }
    if(!map.open||changed||!data.mundus||trip)return
-   world=data.mundus
+   world=data.mundus;empire=data.imperium
    if(data.error)$('mapNotice').textContent=data.error
    if(!data.chart){
      if(entries.length)lines()
      if(Date.now()>refresh)load=true
      return
    }
-   const first=!entries.length,selected=ports.value||t.id
+   if(actionPending&&!data.error)$('mapNotice').textContent='Décision appliquée.'
+   actionPending=false
+   const first=!entries.length,selected=data.chart.some(r=>r.id===ports.value)?ports.value:t.id
    if(waiting&&!data.error)$('mapNotice').textContent='Préférences enregistrées.'
    waiting=false;refresh=Date.now()+7000
    ports.replaceChildren()
@@ -3340,7 +3497,7 @@ function villagers(){
  $('crowd').onchange=()=>Crowd.set(Number($('crowd').value))
  for(const p of S.people){
    const b=document.createElement('button')
-   b.textContent=p.name+' · '+p.job+(p.uid===S.civitas.chief?' · Chef du village':'')
+   b.textContent=p.name+' · '+p.job+(p.guard?' · Garde':'')+(p.uid===S.civitas.chief?' · Chef du village':'')
    b.onclick=()=>profile(p.uid)
    $('roster').append(b)
  }
