@@ -84,6 +84,8 @@ const Maris=(()=>{
     }
     while(m.cargo.length&&m.cargo[0].end<=s.time){
       const delivery=m.cargo.shift()
+      const market=typeof module==='undefined'?Mercatura:require('./mercatura.js')
+      market.trade(s,delivery.kind,delivery.qty,true)
       s[delivery.kind]+=delivery.qty
       log('Cargaison livrée · '+goods[delivery.kind]+' +'+delivery.qty)
     }

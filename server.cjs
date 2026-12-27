@@ -24,7 +24,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const worldKey=web?.worldKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|maris|aetas|natura|anima|civitas|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|maris|aetas|natura|anima|mercatura|civitas|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -47,7 +47,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const metrics=require('./metrics.cjs').monitor(folder,()=>{
     const info=metadata(),peers=web?.peers()||[]
     const f=federation?.totals()
-    return {members:f?.members||0,fedPopulation:f?.members?info.population+f.remotePop:null,
+    return {...require('./mercatura.js').metrics(sea.all),members:f?.members||0,fedPopulation:f?.members?info.population+f.remotePop:null,
       fedPlayers:f?.members?info.players+f.remotePlayers:null,players:info.players,accounts:users().length,population:info.population,islands:sea.all.length,
       servers:1+peers.filter(p=>p.online).length}
   })

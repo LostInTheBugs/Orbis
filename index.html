@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.20.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.21.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -228,6 +228,32 @@ body #coop{top:88px}
 #waters .islet b{border-left:7px solid var(--flag,#f2b74e)}
 #waters .islet[data-nation] canvas{outline:2px dashed var(--flag);outline-offset:-6px;border-radius:50%}
 @media(max-width:560px){#seaView{height:42dvh}#mundus p{font-size:12px}}
+#marketButton{background:#ffcf80!important}
+#fortune{margin:5px 0;font:14px/1.35 "Trebuchet MS",sans-serif;color:#32584a}
+#marketView{width:min(812px,96vw);max-height:92dvh;overflow:auto;background:#fff0c8;color:inherit;padding:18px;border:3px solid #482f29;border-radius:16px;box-shadow:0 6px #75422c;font:15px/1.4 "Trebuchet MS",sans-serif}
+#marketView::backdrop{background:#12333cae;backdrop-filter:blur(3px)}
+#marketView h2,#marketView h3{margin:0;font:700 26px Georgia}
+#marketView h3{font-size:18px;margin:12px 0 6px}
+#marketView button{padding:7px 10px;background:#ffdd93;border:1px solid #b37b44;border-radius:8px;font-size:14px}
+#marketView button:hover{background:#ffbf59}
+#marketView p{margin:5px 0}
+#marketFacts,#shopList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+#marketFacts div{background:#245951;border-radius:9px;color:#fef2cc;padding:10px;font-size:13px}
+#marketFacts b{display:block;color:#ffda8b;font:bold 22px Georgia}
+#marketBody{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#marketBody article{border:1px solid #d5aa64;background:#fff8df;border-radius:10px;padding:0 12px 10px}
+#marketView table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
+#marketView th:first-child,#marketView td:first-child{text-align:left}
+#marketView td,#marketView th{padding:5px 0;border-bottom:1px solid #e8cc94}
+#marketView canvas{max-width:100%}
+#marketView #shopList button{display:flex;align-items:center;text-align:left;gap:6px;padding:4px}
+#marketView #shopList button.built{background:#d9e8ba;border-color:#96ab6c}
+#shopList canvas{width:45px;height:45px}
+#shopList small{display:block;font-size:12px;font-weight:400}
+#marketView summary{cursor:pointer;font-weight:bold}
+#marketView #marketChart{width:100%;height:auto;image-rendering:auto}
+#marketView #marketSeries{border-radius:5px;background:#ffedc4;padding:5px;color:inherit}
+@media(max-width:670px){#marketFacts,#shopList{grid-template-columns:repeat(2,minmax(0,1fr))}#marketBody{grid-template-columns:1fr}#marketView{padding:11px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" id="villageMenu" aria-expanded="false" aria-controls="villageTools" title="Menu du village"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>☰</span></button>
@@ -238,6 +264,7 @@ body #coop{top:88px}
 <button id="ageBadge" data-info="Bâtiments et recherches"></button>
 <button id="maris" data-info="Port et commerce" title="Constructions et navigation">Maris</button>
 <button id="civicBadge" data-info="Élections et lois">Civitas</button>
+<button id="marketButton" data-info="Prix, ventes et patrimoine">Mercatura</button>
 <button id="menuLife" data-info="Familles et carnets" onclick="villagers()">Population</button>
 <button id="menuHelp" data-info="Aide et options" onclick="menu()">Ma partie</button>
 </nav>
@@ -272,6 +299,17 @@ body #coop{top:88px}
 <p id="pioneers"></p><button id="autonomy"></button>
 <div id="natureLog"></div>
 </section>
+</dialog>
+<dialog id="marketView" aria-labelledby="marketTitle">
+<div class="seaRow"><h2 id="marketTitle">Mercatura</h2><button id="marketClose" aria-label="Fermer Mercatura">×</button></div>
+<p id="marketCaption"></p><div id="marketFacts"></div>
+<div id="marketBody"><article><h3>Prix du jour</h3><table><thead><tr><th>Produit</th><th>Stock</th><th>Pièces / unité</th></tr></thead><tbody id="prices"></tbody></table>
+<p id="marketNotice"></p></article>
+<article><h3>Évolution du village</h3>
+<select id="marketSeries" aria-label="Indicateur économique"><option value="turnover">Ventes · pièces</option><option value="price">Prix du pain · pièces</option><option value="savings">Épargne · pièces</option><option value="inflation">Inflation · %</option><option value="poor">Adultes sous 3 pièces</option><option value="imports">Importations · unités</option><option value="exports">Exportations · unités</option></select>
+<canvas id="marketChart" width="640" height="242"></canvas><p id="marketSummary"></p></article></div>
+<h3>Commerces et services</h3><div id="shopList"></div>
+<details><summary>Registre des successions et des pénuries</summary><div id="marketEvents"></div></details>
 </dialog>
 <dialog id="ages" aria-labelledby="ageTitle">
 <button id="ageExit">Fermer</button><h2 id="ageTitle">Aetas · Les âges</h2>
@@ -520,6 +558,8 @@ const Maris=(()=>{
     }
     while(m.cargo.length&&m.cargo[0].end<=s.time){
       const delivery=m.cargo.shift()
+      const market=typeof module==='undefined'?Mercatura:require('./mercatura.js')
+      market.trade(s,delivery.kind,delivery.qty,true)
       s[delivery.kind]+=delivery.qty
       log('Cargaison livrée · '+goods[delivery.kind]+' +'+delivery.qty)
     }
@@ -550,7 +590,14 @@ const Aetas=(()=>{
   ['Université',5,28,8,'+6 savoirs par jour'],
   ['Aqueduc',5,24,10,'+30 vivres par jour par champ'],
   ['Bergerie',1,16,2,'Un berger élève des mouflons et récolte leur lait'],
-  ['Pépinière',2,14,2,'Un forestier replante et accélère la repousse du bois']
+  ['Pépinière',2,14,2,'Un forestier replante et accélère la repousse du bois'],
+  ['Boulangerie',2,12,2,'Deux pains par vivre excédentaire, vendus au marché'],
+  ['Boutique',2,10,2,'Deux tenues par bois excédentaire, vendues au marché'],
+  ['Taverne',2,14,3,'Rencontres du soir · +4 de joie pour deux pièces'],
+  ['Entrepôt',3,18,4,'Quadruple le stockage et évite les pertes'],
+  ['Auberge',3,16,5,'Accueille les voyageurs du port et des importations'],
+  ['Banque',4,24,8,'Épargne et intérêts financés par les commerces'],
+  ['Comptoir',3,18,6,'Recettes sur les exportations maritimes']
  ].map(([type,age,wood,stone,use])=>({type,age,wood,stone,use}))
  const techs=[
   ['Semis',1,4,'+1 vivre par récolte'],
@@ -989,6 +1036,136 @@ const Anima=(()=>{
 if(typeof module!=='undefined')module.exports=Anima
 
 </script><script>
+const Mercatura=(()=>{
+ const goods=['food','wood','stone']
+ const has=(s,type)=>s.objects.some(o=>o.type===type)
+ function init(s){
+  s.market??={prices:{bread:2,cloth:5,food:2,wood:3,stone:5},bread:0,cloth:0,owners:{},till:0,
+   turnover:0,sold:0,visitors:0,imports:0,exports:0,history:[],inflation:0,shortage:0,events:[]}
+ }
+ function note(s,text){
+  const events=s.market.events
+  events.unshift([1+Math.floor(s.time/50),text])
+  events.length=Math.min(14,events.length)
+ }
+ function wage(s,p){
+  const demand=p.job==='Mineur'?s.stone<12:p.job==='Bûcheron'||p.job==='Forestier'?s.wood<24:
+   p.job==='Artisan'?s.tools<4:s.food<2*s.people.length
+  return 3+Number(demand)+Math.min(3,Math.floor(p.skill/10))+Number(!!p.service)
+ }
+ function inherit(s,p){
+  const m=s.market
+  const children=s.people.filter(v=>v!==p&&s.family[v.uid]?.parents.includes(p.uid))
+  const heirs=children.length?children:s.people.filter(v=>v.uid===p.partner)
+  if(heirs.length){
+   const share=Math.floor(p.coins/heirs.length)
+   heirs.forEach((v,i)=>{v.coins+=share+Number(i<p.coins%heirs.length)})
+   if(p.coins)note(s,p.name+' transmet '+p.coins+' pièces à '+heirs.length+' héritier(s).')
+  }else s.civitas.treasury+=p.coins
+  for(const [house,owner] of Object.entries(m.owners))if(owner===p.uid){
+   if(heirs.length)m.owners[house]=heirs[0].uid
+   else delete m.owners[house]
+  }
+ }
+ function price(base,demand,supply){
+  return Math.max(1,Math.min(base*4,Math.round(base*(demand+3)/(supply+3))))
+ }
+ function trade(s,key,qty,incoming){
+  if(!s.market||!goods.includes(key))return
+  const m=s.market
+  m[incoming?'imports':'exports']+=qty
+  if(!incoming&&has(s,'Comptoir'))m.till+=Math.ceil(qty*m.prices[key]/5)
+ }
+ function daily(s,day){
+  const m=s.market,n=s.people.length,adults=s.people.filter(p=>p.age>=18)
+  const built=new Set(s.objects.map(o=>o.type)),b=k=>built.has(k)
+  const old=m.prices,bank=b('Banque'),warehouse=b('Entrepôt'),market=b('Marché')
+  const shops=['Boulangerie','Boutique','Taverne','Auberge','Banque','Comptoir','Marché'].filter(b)
+  const staff=[]
+  for(const p of s.people)delete p.service
+  for(const type of shops){
+   const p=adults.find(p=>!p.service&&p.job==='Artisan')||adults.find(p=>!p.service)
+   if(p){p.service=type;staff.push(p)}
+  }
+  m.turnover=0;m.sold=0;m.shortage=0
+  m.visitors=b('Auberge')?Math.min(10,Math.floor(m.imports/3)+Number(b('Port'))):0
+  if(m.visitors){m.till+=m.visitors*3;m.turnover+=m.visitors*3}
+  const capacity=warehouse?2*n:Math.ceil(n/2)
+  if(!warehouse){m.bread=Math.floor(m.bread*.75);m.cloth=Math.floor(m.cloth*.95)}
+  if(b('Boulangerie')){
+   const batch=Math.max(0,Math.min(s.food-2*n,Math.ceil(n/4),Math.floor((capacity-m.bread)/2)))
+   s.food-=batch;m.bread+=2*batch
+  }
+  if(b('Boutique')){
+   const batch=Math.max(0,Math.min(s.wood-18,Math.ceil(n/12),Math.floor((capacity-m.cloth)/2)))
+   s.wood-=batch;m.cloth+=2*batch
+  }
+  const wants=adults.filter(p=>!(p.clothedUntil>day)).length
+  const demand=Math.ceil(adults.length/2)
+  m.prices={bread:price(2,demand,m.bread),cloth:price(5,Math.ceil(wants/5),m.cloth),
+   food:price(2,2*n,s.food),wood:price(3,Math.ceil(n/3),s.wood),stone:price(5,Math.ceil(n/5),s.stone)}
+  const basket=p=>p.food*2+p.wood+p.stone+(b('Boulangerie')?p.bread:0)+(b('Boutique')?p.cloth:0)
+  m.inflation=m.history.length?Math.round((basket(m.prices)/basket(old)-1)*100):0
+  const ids=new Set(s.people.map(p=>p.uid))
+  for(const [key,owner] of Object.entries(m.owners))if(!ids.has(owner)||!s.objects.some(o=>o.id===+key&&o.type==='Maison'))delete m.owners[key]
+  function buy(p,key){
+   const cost=m.prices[key]
+   if(!m[key]){m.shortage++;return false}
+   if(p.coins<cost)return false
+   p.coins-=cost;m.till+=cost;m.turnover+=cost;m.sold++;m[key]--
+   return true
+  }
+  for(let i=0;i<adults.length;i++){
+   const p=adults[(i+day)%adults.length]
+   if(market&&b('Boulangerie')&&((day+p.uid)%2===0||p.hunger>=95)&&buy(p,'bread')){
+    p.energy=Math.min(100,p.energy+6);p.lastBread=day
+   }
+   if(market&&b('Boutique')&&!(p.clothedUntil>day)&&buy(p,'cloth'))p.clothedUntil=day+6
+   if(p.clothedUntil>day)p.joy=Math.min(100,p.joy+2)
+   if(b('Taverne')&&p.coins>=4&&(day+p.uid)%3===0){
+    p.coins-=2;m.till+=2;m.turnover+=2;p.joy=Math.min(100,p.joy+4);p.tavern=day
+   }
+   if(market&&p.coins>=45&&p.home&&!m.owners[p.home]&&!Object.values(m.owners).includes(p.uid)){
+    m.owners[p.home]=p.uid;p.coins-=40;s.civitas.treasury+=40
+    note(s,p.name+' achète son foyer pour 40 pièces.')
+   }
+  }
+  if(staff.length){
+   const bonus=Math.min(5,Math.floor(m.till/staff.length))
+   for(const p of staff){p.coins+=bonus;m.till-=bonus}
+  }
+  for(const p of adults){
+   p.savings=bank?Math.floor(Math.max(0,p.coins-6)*.6):0
+   if(p.savings>=10&&m.till>0){m.till--;p.coins++;p.savings++}
+  }
+  if(m.shortage)note(s,m.shortage+' demandes sans stock au marché.')
+  const row={day,price:m.prices.bread,turnover:m.turnover,inflation:m.inflation,imports:m.imports,exports:m.exports,
+   savings:adults.reduce((a,p)=>a+p.savings,0),poor:adults.filter(p=>p.coins<3).length}
+  m.history.unshift(row);m.history.length=Math.min(30,m.history.length)
+  m.imports=0;m.exports=0
+ }
+ function destination(s,p,day,phase){
+  if(p.age<18)return
+  const type=phase==='work'?p.service:phase==='leisure'&&p.tavern===day?'Taverne':
+   phase==='leisure'&&(p.lastBread===day||p.clothedUntil===day+6)?'Marché':null
+  return type&&s.objects.find(o=>o.type===type)
+ }
+ function metrics(islands){
+  let coins=0,savings=0,turnover=0,poor=0,price=0,inflation=0,imports=0,exports=0
+  for(const t of islands){
+   const s=t.game.state,m=s.market
+   for(const p of s.people){coins+=p.coins;savings+=p.savings||0;if(p.age>=18&&p.coins<3)poor++}
+   price+=m.prices.bread;inflation+=m.inflation;turnover+=m.turnover
+   imports+=m.history[0]?.imports||0;exports+=m.history[0]?.exports||0
+  }
+  return {coins,savings,turnover,poor,breadPrice:Math.round(price*100/islands.length)/100,inflation:Math.round(inflation/islands.length),imports,exports}
+ }
+ return {init,daily,wage,trade,inherit,destination,metrics,price}
+})()
+if(typeof module!=='undefined')module.exports=Mercatura
+
+</script><script>
+const Wages=typeof module==='undefined'?Mercatura:require('./mercatura.js')
 const Civitas=(()=>{
  const laws=[
   {id:'bread',name:'Grenier commun',tax:2,description:'Une ration par adulte imposé.',traits:['Générosité','Prudence'],jobs:['Agriculteur','Berger']},
@@ -1081,7 +1258,8 @@ const Civitas=(()=>{
    const taxpayers=voters.filter(p=>!s.hamlets[p.home]?.autonomous)
    for(const p of voters){
     const tax=s.hamlets[p.home]?.autonomous?0:l?.tax||0
-    p.coins=(p.coins||0)+3+Math.min(3,Math.floor(p.skill/10))-tax
+    p.salary=Wages.wage(s,p);p.tax=tax
+    p.coins=(p.coins||0)+p.salary-tax
     c.income+=tax
    }
    c.treasury+=c.income
@@ -1143,6 +1321,7 @@ const Civitas=(()=>{
 if(typeof module!=='undefined')module.exports=Civitas
 
 </script><script>
+const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
 const Politics=typeof module==='undefined'?Civitas:require('./civitas.js')
 const Psyche=typeof module==='undefined'?Anima:require('./anima.js')
 const Ecology=typeof module==='undefined'?Natura:require('./natura.js')
@@ -1427,7 +1606,17 @@ function schedule(p,hour){
  if(hour>=end)return {phase:'leisure',label:'Soirée · famille et loisirs'}
  return {phase:kid?'play':'work',label:kid?'Journée · jeux et apprentissage':'Journée · travail'}
 }
+function visitShop(p,phase){
+ if(p.shopDay===day()&&p.shopPhase===phase)return false
+ const dest=Economy.destination(S,p,day(),phase)
+ if(!dest)return false
+ p.shopDay=day();p.shopPhase=phase
+ p.path=route(p,dest)
+ p.task=phase==='work'?'En service · '+dest.type:dest.type==='Taverne'?'Retrouve ses amis à la taverne':'Fait ses achats au marché'
+ return p.path.length>0
+}
 function routine(p,phase){
+ if((phase==='work'||phase==='leisure')&&visitShop(p,phase))return
  if(phase==='work'&&(!p.nextShift||S.time>=p.nextShift)){
   p.nextShift=S.time+8
   work(p)
@@ -1485,6 +1674,7 @@ function tick(dt,years=1,realHour=null){
  lifeDay()
  for(const elder of S.people.filter(p=>p.age>=80)){
  if(S.people.length<=4)break
+ Economy.inherit(S,elder)
  S.family[elder.uid].died=day()
  for(const p of S.people){
    if(p.partner===elder.uid||S.family[p.uid].parents.includes(elder.uid)||S.family[elder.uid].parents.includes(p.uid))soul.remember(p,'loss',elder.name)
@@ -1500,6 +1690,7 @@ function tick(dt,years=1,realHour=null){
  settlements()
  soul.daily(houses(),age().beds)
  assembly.daily()
+ Economy.daily(S,day())
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
  // Un village isolé peut finir par ne compter qu’une seule lignée.
@@ -1559,7 +1750,7 @@ function tick(dt,years=1,realHour=null){
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;if(live)routine(p,p.phase);else work(p)}
+ else{p.target=null;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
  }
  }}
 
@@ -1627,7 +1818,7 @@ function tick(dt,years=1,realHour=null){
    }
    const needHome=S.people.length>=capacity()-1&&S.people.length<250
    const tool=needHome?1:ofType('Champ').length<4?2:0
-   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15].find(i=>!Civil.reason(S,Civil.plans[i]))
+   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22].find(i=>!Civil.reason(S,Civil.plans[i]))
    const choice=tool||(next!==undefined?10+next:0)
    if(!choice||S.wood<(choice===1?12:6))return false
    for(const step of [6,2])for(let y=72;y<=292;y+=step)for(let x=112;x<=540;x+=step){
@@ -1676,6 +1867,7 @@ function tick(dt,years=1,realHour=null){
  }
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
+ Economy.init(S)
  const assembly=Politics.connect(S,day,record,soul)
  return {state:S,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
@@ -1965,6 +2157,24 @@ function civic({x,y,type}){
    r(x+dx-w+1,y-h+1,w*2-1,h-1,color)
    r(x+dx-w+1,y-h+1,2,h-1,light)
    r(x+dx+w-3,y-h+1,3,h-1,'#51282f50')
+ }
+ if(i>=16){
+   const color=['#b84727','#326e95','#7e4935','#5f7c55','#9e4957','#59637a','#2e8584'][i-16]
+   const h=i===20?21:15
+   block(0,12,h,i===21?'#c2cacd':'#edc58b')
+   for(let j=0;j<8;j++){r(x-15+j,y-h-j,31-j*2,2,dark);r(x-14+j,y-h-j,29-j*2,1,color)}
+   r(x-3,y-9,7,10,dark);r(x-2,y-8,5,9,wood)
+   for(const dx of [-9,6]){r(x+dx,y-9,4,5,dark);r(x+dx+1,y-8,2,3,gold)}
+   if(i===21){for(const dx of [-10,-5,4,9])r(x+dx,y-13,2,14,light);oval(x,y-18,3,3,gold)}
+   else if(i===19){for(const dx of [-12,7]){r(x+dx,y-5,7,6,dark);r(x+dx+1,y-4,5,4,wood)}}
+   else{
+    for(let j=0;j<7;j++)r(x-13+j*4,y-14,4,4,j%2?light:color)
+    if(i===16){r(x+7,y-25,4,9,stone);oval(x,y-18,6,2,gold)}
+    if(i===18){r(x+9,y-19,7,8,dark);r(x+10,y-18,5,6,gold);r(x+10,y-18,5,2,light)}
+    if(i===20)for(const d of [-8,0,8])r(x+d-1,y-19,3,4,blue)
+    if(i===22){r(x+9,y-28,1,13,dark);r(x+10,y-28,8,5,blue)}
+   }
+   return
  }
  if(i===1){
    block(0,7,6,stone)
@@ -3518,6 +3728,74 @@ const Council=(()=>{
 })()
 
 </script><script>
+const MarketView=(()=>{
+ const view=$('marketView')
+ let stamp
+ function add(el,tag,text){
+  const node=document.createElement(tag)
+  node.textContent=text;el.append(node);return node
+ }
+ const fmt=v=>v.toLocaleString('fr-FR')
+ function graph(){
+  const canvas=$('marketChart'),ctx=canvas.getContext('2d')
+  const rows=S.market.history.slice().reverse(),k=$('marketSeries').value
+  ctx.clearRect(0,0,640,242)
+  ctx.font='23px Trebuchet MS';ctx.fillStyle='#755134'
+  if(!rows.length){ctx.fillText('Premier relevé au prochain jour',16,112);return}
+  const low=Math.min(0,...rows.map(v=>v[k])),high=Math.max(1,...rows.map(v=>v[k]))
+  const x=i=>84+528*i/Math.max(1,rows.length-1)
+  const y=v=>183-146*(v-low)/(high-low)
+  for(const n of [low,(low+high)/2,high]){
+   ctx.fillText(fmt(Math.round(n)),2,y(n)+7,76)
+   ctx.strokeStyle='#e2c99a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(84,y(n));ctx.lineTo(620,y(n));ctx.stroke()
+  }
+  ctx.fillText('J'+rows[0].day,84,224);ctx.fillText('J'+rows.at(-1).day,538,224)
+  ctx.beginPath();rows.forEach((v,i)=>ctx.lineTo(x(i),y(v[k])))
+  ctx.strokeStyle='#177167';ctx.lineWidth=5;ctx.stroke()
+  ctx.lineTo(x(rows.length-1),184);ctx.lineTo(84,184);ctx.fillStyle='#258c7530';ctx.fill()
+  ctx.fillStyle='#b84826';ctx.beginPath();ctx.arc(x(rows.length-1),y(rows.at(-1)[k]),7,0,Math.PI*2);ctx.fill()
+ }
+ function update(){
+  if(!view.open||!S.market)return
+  const m=S.market,now=[day(),S.uid,S.objects.length,S.food,S.wood,S.stone,m.till,m.imports,m.exports,S.people.length].join('/')
+  if(stamp===now)return
+  stamp=now
+  $('marketCaption').textContent=$('islandName').textContent+' · Jour '+day()+' · '+S.people.length+' habitants · Trésor public '+fmt(S.civitas.treasury)+' pièces'
+  const facts=$('marketFacts')
+  facts.replaceChildren()
+  const balance=S.people.reduce((s,p)=>s+p.coins,0)
+  for(const [name,n] of [['Ventes du jour',fmt(m.turnover)+' p.'],['Inflation',(m.inflation>0?'+':'')+m.inflation+' %'],['Avoirs des habitants',fmt(balance)+' p.'],['Foyers achetés',Object.keys(m.owners).length+' / '+houses().length]])add(add(facts,'div',name),'b',n)
+  $('prices').replaceChildren()
+  for(const [k,name] of Object.entries({bread:'Pain',cloth:'Vêtements',food:'Vivres',wood:'Bois',stone:'Pierres'})){
+   const row=add($('prices'),'tr','')
+   for(const v of [name,fmt(m[k]??S[k]),m.prices[k]])add(row,'td',v)
+  }
+  $('marketNotice').textContent=!m.history.length?'Tarifs de départ · premières ventes au prochain jour de jeu.':!Aetas.has(S,'Marché')?'Construis le marché au Bourg pour ouvrir les ventes.':m.shortage?m.shortage+' demandes sans stock.':m.sold+' articles vendus · '+m.visitors+' voyageurs'
+  $('marketSummary').textContent='Ce jour · '+m.imports+' unités importées, '+m.exports+' exportées. '+m.history.length+' jours enregistrés.'
+  $('shopList').replaceChildren()
+  for(const t of Aetas.plans.filter((v,i)=>i===4||i>=16)){
+   const b=add($('shopList'),'button',''),prev=c,canvas=make(44,44)
+   c=canvas.getContext('2d')
+   try{civic({x:22,y:36,type:t.type})}finally{c=prev}
+   b.append(canvas)
+   const owned=Aetas.has(S,t.type)
+   add(add(b,'span',t.type),'small',owned?'En service':Aetas.ages[t.age].name)
+   b.classList.toggle('built',owned)
+   b.title=t.use
+   b.onclick=()=>{view.close();Ages.open(t.age)}
+  }
+  $('marketEvents').replaceChildren()
+  for(const [d,text] of m.events)add($('marketEvents'),'p','Jour '+d+' · '+text)
+  if(!m.events.length)$('marketEvents').textContent='Aucun événement pour le moment.'
+  graph()
+ }
+ $('marketButton').onclick=()=>{select(0);stamp=null;view.showModal();view.scrollTop=0;update()}
+ $('marketSeries').onchange=graph
+ $('marketClose').onclick=()=>view.close()
+ return {update}
+})()
+
+</script><script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360), key='bellerive1'
 const tips=['Clique sur un habitant ou un bâtiment pour découvrir son histoire.','Maison · 12 bois · 4 places. Choisis une clairière.','Champ · 6 bois · Produit des vivres.','Plante un arbre sur l’herbe. Il grandira en deux jours.','Clique ou fais glisser sur l’herbe. Les habitants y marchent plus vite.','Clique sur le rivage pour agrandir l’île.','Retire un arbre, un chemin ou un bâtiment. Un bâtiment rend la moitié du bois.']
 let following=false,rate=1,selected=0,focus=null,camX=320,camY=180,z=1,scale,mouse,down,moved,timer,refresh,water=0
@@ -3601,7 +3879,7 @@ function profile(uid){
  if(!p)return
  closePanel();focus=p
  $('panel').classList.add('profile')
- panel('','<div id="trade"></div><p id="job"></p><small id="routine"></small><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
+ panel('','<div id="trade"></div><div id="fortune"></div><p id="job"></p><small id="routine"></small><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
  $('biography').onclick=()=>Diary.open(uid)
  const fields=[['Faim','hunger','#c17432'],['Énergie','energy','#438b84'],['Santé','health','#669439'],['Bonheur','joy','#c48a16']]
  for(const [label,key,color] of fields){
@@ -3614,6 +3892,8 @@ function profile(uid){
    const v=focus
    $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
    $('trade').textContent=v.job+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
+   const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
+   $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')
    $('job').textContent=v.task
    $('routine').textContent=S.realHour==null?'':island.schedule(v,S.realHour).label
    for(const [,key] of fields){
@@ -3708,7 +3988,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();Diary.update();Council.update()}
+function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();Diary.update();Council.update()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}
 world.onpointermove=e=>{mouse=point(e);if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];if(hypot(dx,dy)>5)moved=true;if(moved&&selected===4){if(elevation(mouse.x,mouse.y)>=14)clickMap(mouse);return}if(moved){if(following)closePanel();camX=Math.max(0,Math.min(640,down[2]-dx/scale));camY=Math.max(0,Math.min(360,down[3]-dy/scale))}}

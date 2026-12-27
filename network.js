@@ -24,7 +24,7 @@ const Network=(()=>{
    const color=n.online?'#82e2bb':'#ffb277'
    item('circle',{cx:x,cy:y,r:selectedNode===n.id?24:18,fill:color,opacity:.13})
    item('circle',{cx:x,cy:y,r:8,fill:color,stroke:'#fff8df','stroke-width':2})
-   item('text',{x:x+23,y:y-3,fill:'white','font-size':16,'font-weight':600},n.name.slice(0,22))
+   item('text',{x:x+23,y:y-3,fill:'white','font-size':16,'font-weight':600},n.name.slice(0,15)+(n.id?' · '+n.id.slice(0,8):''))
    item('text',{x:x+23,y:y+17,fill:color,'font-size':13},n.online?n.total+' îles · '+n.pop+' hab.':'Hors connexion')
    if(n.id){
     item('rect',{x:x-18,y:y-26,width:253,height:53,fill:'transparent',role:'button',tabindex:0,'aria-label':n.name+' · '+recent.length+' passages'})
@@ -104,6 +104,7 @@ const Network=(()=>{
   $('worldUuid').textContent=m.world
   $('nodeUuid').textContent=m.id
   $('federate').textContent=m.enabled?'Suspendre la fédération':'Activer la fédération'
+  $('networkState').textContent+=m.active?' · '+m.nodes.filter(n=>n.online).length+' en ligne':''
   $('networkMode').textContent=m.hub?'Membre de '+m.hub:'Coordinateur'
   $('pairForm').hidden=!!m.hub||!m.active
   $('joinForm').hidden=!m.active||m.members.length>0
@@ -116,7 +117,7 @@ const Network=(()=>{
   list.replaceChildren()
   for(const n of m.nodes){
    const row=create(list,'details')
-   const text=n.name+(m.id===n.id?' · local':'')+' · '+(n.online?'En ligne':'Hors connexion')+' · '+(n.latency==null?'':n.latency+' ms aller-retour · ')+(n.tick??'—')+' ms/pas'
+   const text=n.name+' · '+n.id.slice(0,8)+(m.id===n.id?' · local':'')+' · '+(n.online?'En ligne':'Hors connexion')+' · '+(n.latency==null?'':n.latency+' ms aller-retour · ')+(n.tick??'—')+' ms/pas'
    create(row,'summary',text)
    const islands=create(row,'p',n.islands.map(v=>v.name+' ('+v.pop+')').join(' · ')||'Aucune île personnelle')
    islands.prepend(n.id+' · ')
@@ -124,7 +125,7 @@ const Network=(()=>{
    row.ontoggle=()=>{if(row.isConnected){if(row.open)opened.add(n.id);else opened.delete(n.id)}}
   }
   if(!world)for(const member of m.members){
-   const row=create(list,'div',member.id+' · '+(member.blocked?'Suspendu':member.seen?'Appairé':'Autorisé'))
+   const row=create(list,'div',member.id+' · '+(member.blocked?'Suspendu':member.seen?'Appairé':'Autorisé · en attente de connexion'))
    const button=create(row,'button',member.blocked?'Réactiver':'Suspendre')
    const renew=create(row,'button','Nouveau lien')
    renew.onclick=()=>{if(confirm('Invalider le lien actuel et réautoriser ce membre avec un nouveau secret ?'))request('rotate',{node:member.id})}

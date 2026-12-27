@@ -1,3 +1,4 @@
+const market=require('./mercatura.js')
 const {lots,find}=require('./maris.js')
 const goods=['food','wood','stone']
 const jobs=['Agriculteur','Bûcheron','Mineur','Pêcheur','Artisan']
@@ -52,6 +53,7 @@ function land(sea,order){
  const can=rights(sea,t),g=t.game,s=g.state
  if(order.kind==='swap'){
   if(!can.trade||!sufficient(s,order.take))return false
+  market.trade(s,order.take,lots[order.take],false);market.trade(s,order.give,lots[order.give],true)
   s[order.take]-=lots[order.take];s[order.give]+=lots[order.give]
   g.record('Foedus · échange reçu')
   return true
@@ -71,6 +73,7 @@ function settle(t,{order,passenger},ok){
  const s=t.game.state
  if(order.kind==='swap'){
   const key=ok?order.take:order.give
+  if(ok){market.trade(s,order.give,lots[order.give],false);market.trade(s,key,lots[key],true)}
   s[key]+=lots[key]
  }else{
   s.reserved--

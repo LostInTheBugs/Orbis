@@ -1,3 +1,4 @@
+const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
 const Politics=typeof module==='undefined'?Civitas:require('./civitas.js')
 const Psyche=typeof module==='undefined'?Anima:require('./anima.js')
 const Ecology=typeof module==='undefined'?Natura:require('./natura.js')
@@ -282,7 +283,17 @@ function schedule(p,hour){
  if(hour>=end)return {phase:'leisure',label:'Soirée · famille et loisirs'}
  return {phase:kid?'play':'work',label:kid?'Journée · jeux et apprentissage':'Journée · travail'}
 }
+function visitShop(p,phase){
+ if(p.shopDay===day()&&p.shopPhase===phase)return false
+ const dest=Economy.destination(S,p,day(),phase)
+ if(!dest)return false
+ p.shopDay=day();p.shopPhase=phase
+ p.path=route(p,dest)
+ p.task=phase==='work'?'En service · '+dest.type:dest.type==='Taverne'?'Retrouve ses amis à la taverne':'Fait ses achats au marché'
+ return p.path.length>0
+}
 function routine(p,phase){
+ if((phase==='work'||phase==='leisure')&&visitShop(p,phase))return
  if(phase==='work'&&(!p.nextShift||S.time>=p.nextShift)){
   p.nextShift=S.time+8
   work(p)
@@ -340,6 +351,7 @@ function tick(dt,years=1,realHour=null){
  lifeDay()
  for(const elder of S.people.filter(p=>p.age>=80)){
  if(S.people.length<=4)break
+ Economy.inherit(S,elder)
  S.family[elder.uid].died=day()
  for(const p of S.people){
    if(p.partner===elder.uid||S.family[p.uid].parents.includes(elder.uid)||S.family[elder.uid].parents.includes(p.uid))soul.remember(p,'loss',elder.name)
@@ -355,6 +367,7 @@ function tick(dt,years=1,realHour=null){
  settlements()
  soul.daily(houses(),age().beds)
  assembly.daily()
+ Economy.daily(S,day())
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
  // Un village isolé peut finir par ne compter qu’une seule lignée.
@@ -414,7 +427,7 @@ function tick(dt,years=1,realHour=null){
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;if(live)routine(p,p.phase);else work(p)}
+ else{p.target=null;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
  }
  }}
 
@@ -482,7 +495,7 @@ function tick(dt,years=1,realHour=null){
    }
    const needHome=S.people.length>=capacity()-1&&S.people.length<250
    const tool=needHome?1:ofType('Champ').length<4?2:0
-   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15].find(i=>!Civil.reason(S,Civil.plans[i]))
+   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22].find(i=>!Civil.reason(S,Civil.plans[i]))
    const choice=tool||(next!==undefined?10+next:0)
    if(!choice||S.wood<(choice===1?12:6))return false
    for(const step of [6,2])for(let y=72;y<=292;y+=step)for(let x=112;x<=540;x+=step){
@@ -531,6 +544,7 @@ function tick(dt,years=1,realHour=null){
  }
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
+ Economy.init(S)
  const assembly=Politics.connect(S,day,record,soul)
  return {state:S,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }

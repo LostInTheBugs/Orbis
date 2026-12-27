@@ -81,7 +81,7 @@ function profile(uid){
  if(!p)return
  closePanel();focus=p
  $('panel').classList.add('profile')
- panel('','<div id="trade"></div><p id="job"></p><small id="routine"></small><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
+ panel('','<div id="trade"></div><div id="fortune"></div><p id="job"></p><small id="routine"></small><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
  $('biography').onclick=()=>Diary.open(uid)
  const fields=[['Faim','hunger','#c17432'],['Énergie','energy','#438b84'],['Santé','health','#669439'],['Bonheur','joy','#c48a16']]
  for(const [label,key,color] of fields){
@@ -94,6 +94,8 @@ function profile(uid){
    const v=focus
    $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
    $('trade').textContent=v.job+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
+   const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
+   $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')
    $('job').textContent=v.task
    $('routine').textContent=S.realHour==null?'':island.schedule(v,S.realHour).label
    for(const [,key] of fields){
@@ -188,7 +190,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();Diary.update();Council.update()}
+function hud(){Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();Diary.update();Council.update()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}
 world.onpointermove=e=>{mouse=point(e);if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];if(hypot(dx,dy)>5)moved=true;if(moved&&selected===4){if(elevation(mouse.x,mouse.y)>=14)clickMap(mouse);return}if(moved){if(following)closePanel();camX=Math.max(0,Math.min(640,down[2]-dx/scale));camY=Math.max(0,Math.min(360,down[3]-dy/scale))}}

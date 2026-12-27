@@ -111,10 +111,12 @@ function archipelago(saved,users,enabled){
       const reserve=other===capital?({food:2*b.people.length,wood:18,stone:6}[incoming]||0):0
       if(b[incoming]<Maris.lots[incoming]+reserve)return 'Le partenaire ne peut pas fournir ce lot.'
       if(s.maris.cargo.length||(other!==capital&&b.maris.cargo.length))return 'Un navire marchand est encore en mer.'
+      const market=require('./mercatura.js')
+      market.trade(s,out,Maris.lots[out],false);market.trade(b,incoming,Maris.lots[incoming],false)
       s[out]-=Maris.lots[out];b[incoming]-=Maris.lots[incoming]
       for(const [row,kind] of [[t,incoming],[other,out]]){
         const w=row.game.state
-        if(row===capital){w[kind]+=Maris.lots[kind];continue}
+        if(row===capital){w[kind]+=Maris.lots[kind];market.trade(w,kind,Maris.lots[kind],true);continue}
         w.maris.cargo.push({from:row===t?other.id:t.id,kind,qty:Maris.lots[kind],start:w.time,end:w.time+Maris.duration(w)*(pact ? .5 : 1)})
         imperium.voyage(row,row===t?other:t,w.maris.cargo.at(-1))
         row.game.record('Échange conclu · navire marchand en mer.')

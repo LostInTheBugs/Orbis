@@ -1,5 +1,5 @@
 const Dashboard=(()=>{
- const fields={members:['Foedus · serveurs',''],fedPopulation:['Foedus · habitants',''],fedPlayers:['Foedus · en ligne',''],players:['Joueurs en ligne',''],population:['Population',''],accounts:['Comptes',''],islands:['Îles',''],
+ const fields={coins:['Patrimoine monétaire',' pièces'],savings:['Épargne',' pièces'],turnover:['Ventes du jour',' pièces'],poor:['Adultes sous 3 pièces',''],breadPrice:['Prix moyen du pain',' pièces'],inflation:['Inflation moyenne',' %'],imports:['Importations',' unités'],exports:['Exportations',' unités'],members:['Foedus · serveurs',''],fedPopulation:['Foedus · habitants',''],fedPlayers:['Foedus · en ligne',''],players:['Joueurs en ligne',''],population:['Population',''],accounts:['Comptes',''],islands:['Îles',''],
   servers:['Serveurs actifs avec Atlas',''],cpu:['CPU Orbis',' %'],memory:['Mémoire Orbis',' Mio'],
   tick:['Pas moyen',' ms'],peak:['Pas maximal',' ms'],hz:['Fréquence',' Hz']}
  const fmt=n=>n==null?'—':n.toLocaleString('fr-FR',{maximumFractionDigits:2})
@@ -27,7 +27,8 @@ const Dashboard=(()=>{
    const end=data.now.at,begin=Math.max(end-data.minutes*60000,Math.min(end-30000,data.history[0]?.at??end))
    const readings=data.history.filter(v=>Number.isFinite(v[k])&&v.at>=begin&&v.at<=end)
    const high=Math.max(.1,...readings.map(p=>p[k]))
-   const low=Math.max(0,Math.floor(Math.min(high,...readings.map(p=>p[k]))*.98))
+   const bottom=Math.min(high,...readings.map(p=>p[k]))
+   const low=bottom<0?Math.floor(bottom):Math.max(0,Math.floor(bottom*.98))
    const max=high+Math.max(.05,(high-low)*.1)
    const x=t=>55+(t-begin)/(end-begin)*393
    const y=n=>145-122*(n-low)/(max-low)

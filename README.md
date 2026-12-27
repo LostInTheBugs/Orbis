@@ -4,6 +4,18 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Mercatura 0.21.0 · L’économie du village
+
+![Prix, commerces et évolution des ventes](Mercatura.png)
+
+Clique sur le nom de ton île en haut à gauche, puis sur **Mercatura**. Chaque commerce ouvre son plan dans les âges. Le marché, la boulangerie et la boutique deviennent accessibles au Bourg. Le pain utilise les vivres excédentaires et complète les repas habituels. Les vêtements améliorent le moral. L’entrepôt limite les pertes. La taverne accueille les habitants le soir. L’auberge estime la fréquentation à partir du port et des importations. Le comptoir rapporte des pièces sur les exportations.
+
+Le salaire dépend du métier, des besoins, du savoir-faire et du service en commerce. L’impôt suit la loi de Civitas. La fiche de chaque habitant indique ses avoirs, dont la part épargnée à la banque. Les intérêts viennent de la caisse commerciale. Avec un marché et au moins 45 pièces, un adulte peut acheter son foyer libre pour 40 pièces. Les enfants se partagent les pièces héritées, le premier reçoit le titre de propriété. À défaut, le conjoint hérite puis, sans héritier, les pièces reviennent au trésor.
+
+La première clôture a lieu au prochain jour de jeu, sans modifier l’horloge des parties existantes. Le graphique conserve 30 jours. Les menus des courbes de l’administration proposent les indicateurs économiques des îles hébergées sur le serveur. Les flux maritimes y correspondent au dernier jour clôturé.
+
+Dans **Monde** ou **Nexus**, ouvre **Foedus · Fédération**. Le compteur indique les serveurs en ligne, y compris le serveur local. Les huit premiers caractères de chaque identifiant permettent de distinguer deux serveurs de même nom. Un membre autorisé en attente n’a pas encore établi la liaison.
+
 ## Custos 0.20.0 · Exploitation de la fédération
 
 Dans **Nexus → Configurer un nœud**, l’assistant suit l’activation de Foedus, l’autorisation du membre et son premier signal. La carte est interactive. Sélectionnez un serveur pour afficher sa latence, sa charge et ses derniers échanges ou migrations. Les alertes couvrent notamment les interruptions de connexion, les versions inconnues ou incompatibles, les erreurs de sauvegarde et le manque de place. Le journal conserve les 80 dernières opérations et alertes.

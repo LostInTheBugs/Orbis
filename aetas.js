@@ -19,7 +19,14 @@ const Aetas=(()=>{
   ['Université',5,28,8,'+6 savoirs par jour'],
   ['Aqueduc',5,24,10,'+30 vivres par jour par champ'],
   ['Bergerie',1,16,2,'Un berger élève des mouflons et récolte leur lait'],
-  ['Pépinière',2,14,2,'Un forestier replante et accélère la repousse du bois']
+  ['Pépinière',2,14,2,'Un forestier replante et accélère la repousse du bois'],
+  ['Boulangerie',2,12,2,'Deux pains par vivre excédentaire, vendus au marché'],
+  ['Boutique',2,10,2,'Deux tenues par bois excédentaire, vendues au marché'],
+  ['Taverne',2,14,3,'Rencontres du soir · +4 de joie pour deux pièces'],
+  ['Entrepôt',3,18,4,'Quadruple le stockage et évite les pertes'],
+  ['Auberge',3,16,5,'Accueille les voyageurs du port et des importations'],
+  ['Banque',4,24,8,'Épargne et intérêts financés par les commerces'],
+  ['Comptoir',3,18,6,'Recettes sur les exportations maritimes']
  ].map(([type,age,wood,stone,use])=>({type,age,wood,stone,use}))
  const techs=[
   ['Semis',1,4,'+1 vivre par récolte'],

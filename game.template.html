@@ -228,6 +228,32 @@ body #coop{top:88px}
 #waters .islet b{border-left:7px solid var(--flag,#f2b74e)}
 #waters .islet[data-nation] canvas{outline:2px dashed var(--flag);outline-offset:-6px;border-radius:50%}
 @media(max-width:560px){#seaView{height:42dvh}#mundus p{font-size:12px}}
+#marketButton{background:#ffcf80!important}
+#fortune{margin:5px 0;font:14px/1.35 "Trebuchet MS",sans-serif;color:#32584a}
+#marketView{width:min(812px,96vw);max-height:92dvh;overflow:auto;background:#fff0c8;color:inherit;padding:18px;border:3px solid #482f29;border-radius:16px;box-shadow:0 6px #75422c;font:15px/1.4 "Trebuchet MS",sans-serif}
+#marketView::backdrop{background:#12333cae;backdrop-filter:blur(3px)}
+#marketView h2,#marketView h3{margin:0;font:700 26px Georgia}
+#marketView h3{font-size:18px;margin:12px 0 6px}
+#marketView button{padding:7px 10px;background:#ffdd93;border:1px solid #b37b44;border-radius:8px;font-size:14px}
+#marketView button:hover{background:#ffbf59}
+#marketView p{margin:5px 0}
+#marketFacts,#shopList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+#marketFacts div{background:#245951;border-radius:9px;color:#fef2cc;padding:10px;font-size:13px}
+#marketFacts b{display:block;color:#ffda8b;font:bold 22px Georgia}
+#marketBody{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#marketBody article{border:1px solid #d5aa64;background:#fff8df;border-radius:10px;padding:0 12px 10px}
+#marketView table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
+#marketView th:first-child,#marketView td:first-child{text-align:left}
+#marketView td,#marketView th{padding:5px 0;border-bottom:1px solid #e8cc94}
+#marketView canvas{max-width:100%}
+#marketView #shopList button{display:flex;align-items:center;text-align:left;gap:6px;padding:4px}
+#marketView #shopList button.built{background:#d9e8ba;border-color:#96ab6c}
+#shopList canvas{width:45px;height:45px}
+#shopList small{display:block;font-size:12px;font-weight:400}
+#marketView summary{cursor:pointer;font-weight:bold}
+#marketView #marketChart{width:100%;height:auto;image-rendering:auto}
+#marketView #marketSeries{border-radius:5px;background:#ffedc4;padding:5px;color:inherit}
+@media(max-width:670px){#marketFacts,#shopList{grid-template-columns:repeat(2,minmax(0,1fr))}#marketBody{grid-template-columns:1fr}#marketView{padding:11px}}
 </style></head>
 <body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" id="villageMenu" aria-expanded="false" aria-controls="villageTools" title="Menu du village"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>☰</span></button>
@@ -238,6 +264,7 @@ body #coop{top:88px}
 <button id="ageBadge" data-info="Bâtiments et recherches"></button>
 <button id="maris" data-info="Port et commerce" title="Constructions et navigation">Maris</button>
 <button id="civicBadge" data-info="Élections et lois">Civitas</button>
+<button id="marketButton" data-info="Prix, ventes et patrimoine">Mercatura</button>
 <button id="menuLife" data-info="Familles et carnets" onclick="villagers()">Population</button>
 <button id="menuHelp" data-info="Aide et options" onclick="menu()">Ma partie</button>
 </nav>
@@ -272,6 +299,17 @@ body #coop{top:88px}
 <p id="pioneers"></p><button id="autonomy"></button>
 <div id="natureLog"></div>
 </section>
+</dialog>
+<dialog id="marketView" aria-labelledby="marketTitle">
+<div class="seaRow"><h2 id="marketTitle">Mercatura</h2><button id="marketClose" aria-label="Fermer Mercatura">×</button></div>
+<p id="marketCaption"></p><div id="marketFacts"></div>
+<div id="marketBody"><article><h3>Prix du jour</h3><table><thead><tr><th>Produit</th><th>Stock</th><th>Pièces / unité</th></tr></thead><tbody id="prices"></tbody></table>
+<p id="marketNotice"></p></article>
+<article><h3>Évolution du village</h3>
+<select id="marketSeries" aria-label="Indicateur économique"><option value="turnover">Ventes · pièces</option><option value="price">Prix du pain · pièces</option><option value="savings">Épargne · pièces</option><option value="inflation">Inflation · %</option><option value="poor">Adultes sous 3 pièces</option><option value="imports">Importations · unités</option><option value="exports">Exportations · unités</option></select>
+<canvas id="marketChart" width="640" height="242"></canvas><p id="marketSummary"></p></article></div>
+<h3>Commerces et services</h3><div id="shopList"></div>
+<details><summary>Registre des successions et des pénuries</summary><div id="marketEvents"></div></details>
 </dialog>
 <dialog id="ages" aria-labelledby="ageTitle">
 <button id="ageExit">Fermer</button><h2 id="ageTitle">Aetas · Les âges</h2>
@@ -319,4 +357,4 @@ body #coop{top:88px}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="game.js"></script></body></html>

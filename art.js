@@ -282,6 +282,24 @@ function civic({x,y,type}){
    r(x+dx-w+1,y-h+1,2,h-1,light)
    r(x+dx+w-3,y-h+1,3,h-1,'#51282f50')
  }
+ if(i>=16){
+   const color=['#b84727','#326e95','#7e4935','#5f7c55','#9e4957','#59637a','#2e8584'][i-16]
+   const h=i===20?21:15
+   block(0,12,h,i===21?'#c2cacd':'#edc58b')
+   for(let j=0;j<8;j++){r(x-15+j,y-h-j,31-j*2,2,dark);r(x-14+j,y-h-j,29-j*2,1,color)}
+   r(x-3,y-9,7,10,dark);r(x-2,y-8,5,9,wood)
+   for(const dx of [-9,6]){r(x+dx,y-9,4,5,dark);r(x+dx+1,y-8,2,3,gold)}
+   if(i===21){for(const dx of [-10,-5,4,9])r(x+dx,y-13,2,14,light);oval(x,y-18,3,3,gold)}
+   else if(i===19){for(const dx of [-12,7]){r(x+dx,y-5,7,6,dark);r(x+dx+1,y-4,5,4,wood)}}
+   else{
+    for(let j=0;j<7;j++)r(x-13+j*4,y-14,4,4,j%2?light:color)
+    if(i===16){r(x+7,y-25,4,9,stone);oval(x,y-18,6,2,gold)}
+    if(i===18){r(x+9,y-19,7,8,dark);r(x+10,y-18,5,6,gold);r(x+10,y-18,5,2,light)}
+    if(i===20)for(const d of [-8,0,8])r(x+d-1,y-19,3,4,blue)
+    if(i===22){r(x+9,y-28,1,13,dark);r(x+10,y-28,8,5,blue)}
+   }
+   return
+ }
  if(i===1){
    block(0,7,6,stone)
    oval(x,y-6,7,3,dark);oval(x,y-6,5,2,'#5de3e5')

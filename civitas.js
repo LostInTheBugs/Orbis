@@ -1,3 +1,4 @@
+const Wages=typeof module==='undefined'?Mercatura:require('./mercatura.js')
 const Civitas=(()=>{
  const laws=[
   {id:'bread',name:'Grenier commun',tax:2,description:'Une ration par adulte imposé.',traits:['Générosité','Prudence'],jobs:['Agriculteur','Berger']},
@@ -90,7 +91,8 @@ const Civitas=(()=>{
    const taxpayers=voters.filter(p=>!s.hamlets[p.home]?.autonomous)
    for(const p of voters){
     const tax=s.hamlets[p.home]?.autonomous?0:l?.tax||0
-    p.coins=(p.coins||0)+3+Math.min(3,Math.floor(p.skill/10))-tax
+    p.salary=Wages.wage(s,p);p.tax=tax
+    p.coins=(p.coins||0)+p.salary-tax
     c.income+=tax
    }
    c.treasury+=c.income
