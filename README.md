@@ -4,6 +4,24 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Persona 0.23.0 · Incarner un habitant
+
+![Lison dans sa maison](Persona.png)
+
+Clique sur un adulte de ton île, ou ouvre **Habitants** et choisis sa fiche. Clique sur **Incarner**. Le personnage garde son métier, sa famille, son argent et son sac de 12 unités. Le reste du village poursuit sa vie pendant que tu le diriges.
+
+| Action | Commandes |
+|---|---|
+| Marcher | Clique ou touche le sol, ou utilise les flèches, ZQSD ou WASD. |
+| Travailler | Choisis un champ, une forêt ou un rocher. **Récolter** cherche un site disponible. À l’arrivée, appuie sur **Travailler**. Le sac reçoit jusqu’à deux unités et le surplus rejoint le village. |
+| Rentrer | **Chez moi** ouvre la maison à l’arrivée. Tu peux te reposer ou déposer le contenu du sac dans les réserves. Une nuitée à l’auberge coûte deux pièces. |
+| Manger | Utilise **Manger** quand le sac contient des vivres et que ton personnage a faim ou manque d’énergie. |
+| Commercer | Dans un village avec marché, entre pour acheter ou vendre une unité au prix du jour. Le trésor finance les achats du village. Les réserves minimales restent protégées. |
+| Discuter | Clique sur un autre habitant ou choisis **Parler**. Demande-lui des nouvelles de sa journée, de son travail ou du village. Une rencontre par jour peut modifier vos liens. |
+| Quitter | **Civilisation** rend le personnage autonome. Échap ferme d’abord la conversation ou l’intérieur, puis ramène au village. |
+
+Le mode fonctionne en solo, en coopération et sur ton île en ligne. En solo, entrer dans ce mode relance une partie en pause. Le serveur conserve la maîtrise du temps en ligne. Les visiteurs restent en observation. Un habitant ne peut avoir qu’un joueur aux commandes. La déconnexion, cinq secondes sans synchronisation ou le départ vers une autre île libèrent le personnage. Le sac persiste dans les sauvegardes. Lors d’une migration vers un autre serveur, son contenu rejoint les réserves de l’île de départ.
+
 ## Concordia 0.22.0 · Les îles de la fédération
 
 ![Carte de deux serveurs en environnement de test](Concordia.png)

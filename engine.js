@@ -326,7 +326,147 @@ function routine(p,phase){
  p.task=working?(p.guard?'Patrouille dans le village':'Prépare son travail'):phase==='play'?'Joue avec les enfants':dest===partner?'Retrouve '+partner.name:'Se promène au village'
  if(!p.path.length)p.wait=4
 }
-function tick(dt,years=1,realHour=null){
+// Le joueur occupe une place temporaire. Seul le sac appartient à la sauvegarde.
+ const seats=new Map(),pilots=new Map()
+ const controlled=uid=>pilots.has(uid)
+ const goods={food:'vivres',wood:'bois',stone:'pierre'}
+ const resource=type=>type==='Champ'?'food':type==='Forêt'?'wood':type==='Rocher'?'stone':null
+ const packSize=p=>p.bag.food+p.bag.wood+p.bag.stone
+ function release(owner){
+  const seat=seats.get(owner)
+  if(!seat)return
+  const p=S.people.find(v=>v.uid===seat.uid)
+  if(p){p.task='Reprend sa routine';p.path=[];p.wait=0;p.target=null;delete p.phase;delete p.nextShift}
+  pilots.delete(seat.uid);seats.delete(owner)
+ }
+ function persona(owner){
+  const seat=seats.get(owner)
+  if(!seat)return null
+  const p=S.people.find(v=>v.uid===seat.uid)
+  if(!p){release(owner);return null}
+  return {uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
+ }
+ function arrive(p,h){
+  const o=S.objects.find(v=>v.id===h.site)
+  const friend=S.people.find(v=>v.uid===h.talk)
+  p.task='Explore le village'
+  if(friend&&distance(p,friend)<=24){
+   h.notice=friend.name+' · '+friend.job+' · Comment vas-tu ?'
+   p.task='Discute avec '+friend.name
+  }else if(o&&distance(p,o)<=18){
+   if(resource(o.type)){h.notice=o.type+' · Prêt à travailler';return}
+   h.inside=o.id;p.task='À l’intérieur · '+o.type;h.notice=o.type
+  }else{h.talk=null;h.site=null;h.notice='Choisis un lieu ou un habitant.'}
+ }
+ function pilotStep(p,h,elapsed){
+  if(h.inside&&!S.objects.some(o=>o.id===h.inside)){h.inside=h.site=null;h.notice='Le bâtiment a disparu.'}
+  let step=elapsed*(p.energy<10?18:36)
+  while(step>0&&h.path.length){
+   const b=h.path[0],d=distance(p,b)
+   if(d>step){p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d;return}
+   p.x=b.x;p.y=b.y;h.path.shift();step-=d
+   if(!h.path.length){
+    const friend=h.talk&&S.people.find(v=>v.uid===h.talk)
+    if(friend&&distance(p,friend)>24&&h.attempts++<3)h.path=route(p,friend)
+    if(!h.path.length)arrive(p,h)
+   }
+  }
+ }
+ function control(owner,a){
+  if(a.op==='leave'){release(owner);return}
+  if(a.op==='play'){
+   const p=S.people.find(v=>v.uid===a.uid)
+   if(!p||p.age<18)return 'Choisis un habitant adulte.'
+   if(controlled(p.uid))return 'Cet habitant est déjà incarné.'
+   release(owner)
+   const h={uid:p.uid,path:[],notice:'Clique sur la carte ou déplace-toi avec les flèches ou ZQSD.'}
+   seats.set(owner,h);pilots.set(p.uid,h)
+   p.bag??={food:0,wood:0,stone:0}
+   p.path=[];p.target=null;p.wait=0;p.task='Explore le village'
+   return
+  }
+  const h=seats.get(owner),p=S.people.find(v=>v.uid===h?.uid)
+  if(!p||a.uid!==p.uid)return 'Sélectionne ton personnage.'
+  if(a.op==='walk'){
+   const o=a.site!=null&&S.objects.find(v=>v.id===a.site)
+   const friend=a.talk!=null&&S.people.find(v=>v.uid===a.talk&&v!==p)
+   const dest=o||friend||a
+   const {x,y}=dest
+   if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>=640||y<0||y>=360||!walk(x,y))return 'Choisis un endroit sur la terre ferme.'
+   const path=route(p,{x,y})
+   if(!path.length)return 'Aucun chemin praticable.'
+   h.path=path;h.attempts=0;h.inside=null;h.site=o?.id;h.talk=friend?.uid
+   h.notice='En route'+(o?' · '+o.type:friend?' · '+friend.name:'…');p.task=h.notice
+   return
+  }
+  if(a.op==='outside'){
+   h.site=h.inside=h.talk=null;h.path=[];arrive(p,h);return
+  }
+  if(a.op==='eat'){
+   if(!p.bag.food)return 'Pas de vivres dans le sac.'
+   if(p.hunger<1&&p.energy>=99)return 'Tu es déjà en pleine forme.'
+   p.bag.food--;p.hunger=clamp(p.hunger-35);p.energy=clamp(p.energy+18);h.notice='Repas pris dans ton sac.'
+   return
+  }
+  if(h.path.length)return 'Attends la fin du trajet.'
+  if(a.op==='chat'){
+   const v=S.people.find(v=>v.uid===h.talk)
+   if(!v||distance(p,v)>28)return 'Cette personne s’est éloignée.'
+   if(p.lastChat!==day()){soul.meet(p,v);p.lastChat=day()}
+   const reply=a.topic==='village'?(S.food<2*S.people.length?'Il faut remplir le grenier.':S.people.length>=capacity()?'On manque de maisons.':'Les réserves tiennent bon.') :
+    a.topic==='job'?'Mon métier ? '+v.job+'. '+(v.service?'Je travaille aussi au service du village.':'Je me perfectionne chaque jour.') :
+    v.hunger>65?'J’ai un petit creux.':v.energy<30?'Je rêve de mon lit…':(v.bonds[p.uid]||0)<0?'Pas maintenant, merci.':'Quel plaisir de te voir, '+p.name+' !'
+   h.notice=v.name+' · « '+reply+' »'
+   return
+  }
+  const o=S.objects.find(v=>v.id===h.site)
+  if(!o||distance(p,o)>18)return 'Approche-toi d’abord.'
+  const k=resource(o.type)
+  if(a.op==='work'&&k){
+   if(p.energy<12)return 'Repose-toi ou mange avant de travailler.'
+   if(packSize(p)>=12)return 'Sac plein · dépose tes ressources ou vends-les.'
+   if(o.ready>S.time||S.people.some(v=>v.target===o.id))return 'Ressource en repos ou réservée. Choisis Récolter pour en trouver une autre.'
+   const before=S[k]
+   produce(p,o,Geography.sky(S))
+   const qty=Math.min(2,S[k]-before,12-packSize(p))
+   p.path=[];p.task='Travaille · '+o.type;p.energy-=12
+   p.bag[k]+=qty;S[k]-=qty
+   h.notice='Sac +'+qty+' '+goods[k]+' · Village +'+(S[k]-before)
+   return
+  }
+  if(h.inside!==o.id)return 'Entre dans le bâtiment.'
+  if(a.op==='rest'&&(o.id===p.home||o.type==='Auberge')){
+   if(p.energy>=99)return 'Tu es déjà reposé.'
+   if(o.id!==p.home){
+    if(p.coins<2)return 'La nuitée coûte 2 pièces.'
+    p.coins-=2;S.market.till+=2;S.market.turnover+=2
+   }
+   p.energy=100;h.notice='Bien reposé · énergie 100 %';p.savings=Math.min(p.savings||0,p.coins)
+   return
+  }
+  if(a.op==='give'&&['Maison','Entrepôt','Marché'].includes(o.type)){
+   const n=packSize(p)
+   for(const g of Object.keys(goods)){S[g]+=p.bag[g];p.bag[g]=0}
+   h.notice=n+' unités déposées dans les réserves.';return
+  }
+  if(o.type==='Marché'&&typeof a.good==='string'&&Object.hasOwn(goods,a.good)){
+   const g=a.good,m=S.market,price=m.prices[g]
+   if(a.op==='sell'){
+    if(!p.bag[g]||S.civitas.treasury<price)return 'Sac vide ou trésor insuffisant.'
+    S.civitas.treasury-=price;p.coins+=price;p.bag[g]--;S[g]++
+    h.notice='Vente · +'+price+' pièces';return
+   }
+   if(a.op==='buy'){
+    if(packSize(p)>=12||p.coins<price)return 'Sac plein ou solde insuffisant.'
+    if(S[g]<=(g==='food'?2*S.people.length:g==='wood'?12:3))return 'Stock réservé au village.'
+    S[g]--;p.bag[g]++;p.coins-=price;p.savings=Math.min(p.savings||0,p.coins)
+    S.civitas.treasury+=price;m.turnover+=price;m.sold++
+    h.notice='Achat · +1 '+goods[g];return
+   }
+  }
+  return 'Action indisponible ici.'
+ }
+function tick(dt,years=1,realHour=null,elapsed=dt){
  S.realHour=realHour
  const live=realHour!=null,travel=live?dt*216:dt
  let old=day();S.time+=dt
@@ -351,6 +491,8 @@ function tick(dt,years=1,realHour=null){
  lifeDay()
  for(const elder of S.people.filter(p=>p.age>=80)){
  if(S.people.length<=4)break
+ if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
+ for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
  Economy.inherit(S,elder)
  S.family[elder.uid].died=day()
  for(const p of S.people){
@@ -367,7 +509,7 @@ function tick(dt,years=1,realHour=null){
  settlements()
  soul.daily(houses(),age().beds)
  assembly.daily()
- Economy.daily(S,day())
+ Economy.daily(S,day(),controlled)
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
  // Un village isolé peut finir par ne compter qu’une seule lignée.
@@ -403,6 +545,7 @@ function tick(dt,years=1,realHour=null){
  const resting=p.task==='Dort à la maison'||p.task==='Reprend des forces'
  p.energy=clamp(p.energy+dt*(resting?6:p.path.length?-1.35:-.25))
  p.hunger=clamp(p.hunger+dt*1.65)
+ if(controlled(p.uid)){pilotStep(p,pilots.get(p.uid),elapsed);continue}
  if(live){
    const {phase}=schedule(p,realHour)
    if(phase!==p.phase){
@@ -546,6 +689,6 @@ function tick(dt,years=1,realHour=null){
  S.natura.uses??={}
  Economy.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

@@ -38,7 +38,7 @@ const Mercatura=(()=>{
   m[incoming?'imports':'exports']+=qty
   if(!incoming&&has(s,'Comptoir'))m.till+=Math.ceil(qty*m.prices[key]/5)
  }
- function daily(s,day){
+ function daily(s,day,controlled=()=>false){
   const m=s.market,n=s.people.length,adults=s.people.filter(p=>p.age>=18)
   const built=new Set(s.objects.map(o=>o.type)),b=k=>built.has(k)
   const old=m.prices,bank=b('Banque'),warehouse=b('Entrepôt'),market=b('Marché')
@@ -80,6 +80,7 @@ const Mercatura=(()=>{
   }
   for(let i=0;i<adults.length;i++){
    const p=adults[(i+day)%adults.length]
+   if(controlled(p.uid))continue
    if(market&&b('Boulangerie')&&((day+p.uid)%2===0||p.hunger>=95)&&buy(p,'bread')){
     p.energy=Math.min(100,p.energy+6);p.lastBread=day
    }

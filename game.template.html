@@ -266,8 +266,43 @@ body #coop{top:88px}
 #marketView #marketChart{width:100%;height:auto;image-rendering:auto}
 #marketView #marketSeries{border-radius:5px;background:#ffedc4;padding:5px;color:inherit}
 @media(max-width:670px){#marketFacts,#shopList{grid-template-columns:repeat(2,minmax(0,1fr))}#marketBody{grid-template-columns:1fr}#marketView{padding:11px}}
+
+#panel #incarnate{background:#145e57;color:#fff4d8;width:100%;font-size:15px;justify-content:center}
+body.playing :is(header,footer,#arch,#coop,#climate,#panel,#hint,#villageTools){display:none!important}
+#persona{position:fixed;inset:0;pointer-events:none;z-index:3;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(7px,2vh,20px) 7px;gap:6px}
+#persona[hidden],#room[hidden]{display:none}
+#persona .box{pointer-events:auto;max-width:100%;gap:8px;align-items:center;justify-content:center;padding:9px 12px 12px}
+#persona button{background:#ffd383;padding:8px 11px;border:1px solid #9a6035;color:#4b3023;font-size:14px;border-radius:7px;display:inline-flex}
+#persona button:hover{background:#ffbc53}
+#persona #civilMode,#persona #heroActions button:first-child{background:#18564e;color:#fff5cb;border-color:#16463e}
+#portrait{height:55px;image-rendering:pixelated;background:#84caba;border:2px solid #4f342b;border-radius:10px}
+#heroName{font: bold 20px Georgia;color:#155451}
+#heroLife,#heroPack{font-size:13px;line-height:1.55}
+#persona #heroDock{display:block;text-align:center;width:max-content;max-height:36dvh;overflow:auto}
+#heroNotice{font-size:16px;margin:2px auto 8px;max-width:600px}
+#heroActions{display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+#heroPack{margin-top:5px;color:#754526}
+#persona #room{flex-direction:column;gap:4px;max-height:46dvh}
+#room canvas{max-height:36dvh;max-width:100%;width:510px;object-fit:contain;image-rendering:pixelated}
+#room b{font: bold 19px Georgia}
+body.playing #toast{top:22%;z-index:5}
+@media(max-width:600px),(max-height:510px){
+ #persona .box{padding:6px 6px 9px;gap:5px}
+ #persona button{font-size:12px;padding:7px}
+ #heroLife,#heroPack{font-size:12px}
+ #heroName,#heroNotice{font-size:14px}
+ #portrait{height:40px}
+ #persona #civilMode{max-width:80px}
+}
+@media(max-height:470px){#persona #room canvas{max-height:25dvh}#room b{font-size:14px}}
 </style></head>
-<body><canvas id="world" aria-label="Île de Belle-Rive"></canvas>
+<body>
+<section id="persona" hidden aria-label="Mode personnage">
+ <div class="box"><canvas id="portrait" width="24" height="24"></canvas><div><div id="heroName"></div><div id="heroLife"></div></div><button id="civilMode">Civilisation</button></div>
+ <div id="room" class="box" hidden><b id="roomName"></b><canvas id="inside" width="240" height="112"></canvas></div>
+ <div id="heroDock" class="box"><div id="heroNotice" role="status"></div><div id="heroActions"></div><div id="heroPack"></div></div>
+</section>
+<canvas id="world" aria-label="Île de Belle-Rive"></canvas>
 <header><button class="box brand" id="villageMenu" aria-expanded="false" aria-controls="villageTools" title="Menu du village"><i data-icon="flag"></i><b id="islandName">Belle-Rive</b> <span>☰</span></button>
 <div class="box resources" id="stats"></div>
 <div class="box time"><i data-icon="sun"></i><b id="day"></b><span id="serverRate" title="Temps géré par le serveur"></span><button title="Pause (espace)" onclick="speed(0)">Ⅱ</button><button onclick="speed(1)">1×</button><button onclick="speed(2)">2×</button><button onclick="speed(4)">4×</button></div></header>
@@ -369,4 +404,4 @@ body #coop{top:88px}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="persona.js"></script><script src="game.js"></script></body></html>

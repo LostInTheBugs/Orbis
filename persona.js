@@ -1,0 +1,136 @@
+const Persona=(()=>{
+ const held=new Set(),directions={z:[0,-1],w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],q:[-1,0],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}
+ let state=null,stamp='',next=0,previousView
+ const player=()=>state&&S.people.find(v=>v.uid===state.uid)
+ function enter(h){
+  const before=state
+  state=h
+  if(h?.uid===before?.uid)return
+  $('persona').hidden=!h
+  document.body.classList.toggle('playing',!!h)
+  held.clear();stamp=''
+  select(0);toggleVillage(false)
+  if(h){
+   previousView={camX,camY,z};z=innerWidth<600?3:2.45
+   if(!coop&&!rate)speed(1)
+   const prev=c
+   c=$('portrait').getContext('2d')
+   c.clearRect(0,0,24,24);human(12,21,player().id);c=prev
+   resize()
+  }else if(before){({camX,camY,z}=previousView);resize()}
+ }
+ function send(op,params={}){
+  const a={command:'persona',uid:state?.uid,op,...params}
+  if(coop)return online.enqueue(a)
+  const error=island.control('solo',a)
+  if(error)toast(error)
+  update()
+ }
+ function go(p){
+  const friend=drawnPeople.find(v=>v.uid!==state.uid&&distance(p,{x:v.x,y:v.y-7})<8)
+  const o=hit(p)
+  send('walk',friend?{talk:friend.uid}:o?{site:o.id}:p)
+ }
+ function interior(o,p){
+  $('roomName').textContent=o.id===p.home?'Chez '+p.name:o.type
+  const prev=c
+  c=$('inside').getContext('2d')
+  try{
+   r(0,0,240,112,'#412f34')
+   r(5,5,230,102,'#996247')
+   for(let i=0;i<15;i++)r(7+i*15,6,14,47,i%2?'#cf9162':'#cd8957')
+   for(let y=56;y<107;y+=6)for(let x=y%12?5:-14;x<235;x+=38)r(Math.max(5,x),y,Math.min(x+37,235)-Math.max(5,x),5,y%12?'#c38755':'#bc794e')
+   for(const x of [6,78,156,228])r(x,4,6,51,'#623a2b')
+   for(const x of [25,177]){
+    r(x,13,35,29,dark);r(x+3,16,29,23,'#91e0e0')
+    r(x+4,32,28,7,'#79b961');r(x+16,15,3,25,wood);r(x+2,24,31,2,wood)
+    r(x-3,40,41,4,wood)
+   }
+   r(91,13,58,40,dark);r(95,15,50,37,'#676061')
+   r(101,28,38,25,dark);oval(120,46,12,6,'#e7652d');oval(119,44,5,6,gold)
+   r(88,10,64,5,wood)
+   r(84,69,72,29,'#67352b');r(86,70,68,26,'#bc5130');r(89,72,62,22,'#ecc273');r(91,74,58,18,'#206864')
+   if(['Maison','Auberge'].includes(o.type)){
+    r(15,57,51,27,dark);r(17,55,47,24,cream);r(30,55,34,24,'#398695');r(19,58,8,17,'#fff7dd')
+   }else{
+    human(45,63,3);r(14,62,60,17,dark);r(16,65,56,11,wood);r(12,59,64,6,'#df9f55')
+    for(let i=0;i<5;i++)oval(23+i*10,57,4,4,i%2?'#c8492f':gold)
+   }
+   r(173,59,47,22,dark);r(171,57,51,17,'#e7ab65')
+   for(const x of [180,195,210]){oval(x,65,6,3,cream);oval(x,65,3,2,'#b85331')}
+   human(120,86,p.id)
+  }finally{c=prev}
+ }
+ function update(){
+  if(!coop)enter(island.persona('solo'))
+  const p=player()
+  if(!p)return
+  const h=state,b=p.bag
+  $('heroName').textContent=p.name+' · '+p.job
+  $('heroLife').textContent='Énergie '+Math.round(p.energy)+' % · Faim '+Math.round(p.hunger)+' % · '+p.coins+' pièces'
+  $('heroPack').textContent='Sac '+(b.food+b.wood+b.stone)+'/12 · '+b.food+' vivres · '+b.wood+' bois · '+b.stone+' pierre'
+  $('heroNotice').textContent=h.notice
+  const o=S.objects.find(v=>v.id===h.site)
+  const key=[h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  if(stamp===key)return
+  stamp=key
+  const row=$('heroActions')
+  row.replaceChildren()
+  function btn(label,fn){
+   const el=document.createElement('button')
+   el.textContent=label;el.onclick=fn;row.append(el)
+  }
+  $('room').hidden=!(h.inside&&o)
+  if(h.goal)btn('Arrêter',()=>send('outside'))
+  else if(h.inside&&o){
+   interior(o,p)
+   if(o.id===p.home||o.type==='Auberge')btn(o.id===p.home?'Se reposer':'Nuitée · 2 pièces',()=>send('rest'))
+   if(o.type==='Marché'){
+    for(const [good,label] of Object.entries({food:'Vivres',wood:'Bois',stone:'Pierre'})){
+     for(const op of ['sell','buy'])btn((op==='sell'?'Vendre ':'Acheter ')+label+' · '+S.market.prices[good]+' p.',()=>send(op,{good}))
+    }
+   }
+   if(['Maison','Entrepôt','Marché'].includes(o.type))btn('Déposer au village',()=>send('give'))
+   btn('Sortir',()=>send('outside'))
+  }else if(h.talk){
+   for(const [topic,label] of [['mood','Ça va ?'],['job','Ton travail ?'],['village','Le village ?']])btn(label,()=>send('chat',{topic}))
+   btn('Au revoir',()=>send('outside'))
+  }else{
+   if(o)btn('Travailler',()=>send('work'))
+   const closest=list=>list.sort((a,b)=>distance(a,p)-distance(b,p))[0]
+   btn('Chez moi',()=>send('walk',{site:p.home}))
+   btn('Récolter',()=>{
+    const site=closest(S.objects.filter(v=>['Champ','Forêt','Rocher'].includes(v.type)&&v.ready<=S.time&&island.reachable(v)&&!S.people.some(q=>q.target===v.id)))
+    if(site)send('walk',{site:site.id});else toast('Aucune ressource disponible.')
+   })
+   btn('Parler',()=>{
+    const v=closest(S.people.filter(v=>v!==p&&v.task!=='Dort à la maison'))
+    if(v)send('walk',{talk:v.uid});else toast('Tout le monde dort.')
+   })
+   const market=S.objects.find(v=>v.type==='Marché')
+   if(market)btn('Marché',()=>send('walk',{site:market.id}))
+  }
+  if(b.food)btn('Manger',()=>send('eat'))
+ }
+ function keys(now){
+  if(!state||!held.size||now<next)return
+  next=now+155
+  const p=player()
+  if(!p)return
+  let x=0,y=0
+  for(const key of held){x+=directions[key][0];y+=directions[key][1]}
+  if(x||y)send('walk',{x:Math.round(p.x+Math.sign(x)*10),y:Math.round(p.y+Math.sign(y)*10)})
+ }
+ window.addEventListener('keydown',e=>{
+  if(!state||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
+  const k=e.key.toLowerCase()
+  if(k==='escape'){e.preventDefault();send(state.inside||state.talk?'outside':'leave');return}
+  if(!Object.hasOwn(directions,k))return
+  e.preventDefault()
+  if(!e.repeat){held.add(k);next=0;keys(performance.now())}
+ })
+ window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()))
+ window.addEventListener('blur',()=>held.clear())
+ $('civilMode').onclick=()=>send('leave')
+ return {go,keys,update,play:uid=>send('play',{uid}),receive:enter,get active(){return !!state},get player(){return player()},get goal(){return state?.goal}}
+})()

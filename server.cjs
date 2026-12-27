@@ -28,7 +28,11 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
-  const access=require('./access.cjs').access(folder,()=>config.mode,id=>clients.delete(id),Date.now,personal)
+  function disconnect(id){
+    clients.get(id)?.game?.release(id)
+    clients.delete(id)
+  }
+  const access=require('./access.cjs').access(folder,()=>config.mode,disconnect,Date.now,personal)
   const users=()=>access.report().users
   let sea=archipelago(saved,users(),personal)
   function summary(t,preview=false){return sea.describe(t,users(),clients,preview)}
@@ -268,6 +272,8 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       peer={slot}
       clients.set(client,peer)
     }
+    if(peer.game!==island||!writable)peer.game?.release(client)
+    peer.game=island
     peer.isle=target.id
     peer.last=Date.now()
     const {x,y}=request.pointer||{}
@@ -277,6 +283,13 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const applied=new Set()
     for (const action of actions) {
       if(!writable){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
+      if(action?.command==='persona'){
+        const error=!target.rate&&!['leave','play'].includes(action.op)?'Île en pause.':island.control(client,action)
+        if(error)errors.push(error)
+        else if(!['walk','outside','leave','play'].includes(action.op))dirty=true
+        continue
+      }
+      if(island.persona(client)){errors.push('Reviens au mode civilisation pour gérer le village.');break}
       if(action?.command){
         const error=personal&&action.command==='passage'?federation.queue(target,action):
           personal&&action.command==='imperium'?sea.imperium.order(target,action):
@@ -305,7 +318,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     // Les dates de repousse sont incluses dans chaque mise à jour.
     const revision=target.id+'/'+target.revision
     const state = version === revision ? {...dynamic,...(request.mindDay===island.day()?{}:{anima}),ready:objects.map(o=>o.ready)} : island.state
-    return {user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
+    return {persona:island.persona(client),user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
       territory:personal?{id:target.id,home:home.id,writable,name:summary(target).name}:undefined,
       maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,
       clock:sea.mundus.state.rules.clock,years:sea.mundus.state.rules.years,
@@ -394,7 +407,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const now=performance.now(),elapsed=(now-previousTime)/1000
     previousTime=now
     const rules=sea.mundus.state.rules,localHour=sea.mundus.localHour()
-    for(const [client,peer] of clients) if(Date.now()-peer.last>5000) clients.delete(client)
+    for(const [client,peer] of clients) if(Date.now()-peer.last>5000) disconnect(client)
     const active=new Set([...clients.values()].map(p=>p.isle))
     for(const t of sea.all){
       const empty=personal?clients.get(t.owner)?.isle!==t.id:!active.has(t.id)
@@ -411,7 +424,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       if(distant&&t.id==='port'&&t.pending<.005)continue
       while(t.pending>1e-8){
         const step=Math.min(distant?.25:.05,t.pending)
-        t.game.tick(step,rules.years,localHour)
+        t.game.tick(step,rules.years,localHour,Math.min(.2,elapsed)*step/dt)
         t.pending-=step
       }
       if(t.game.state.uid!==before)t.revision++

@@ -46,8 +46,10 @@ function paintMap(S){
  for(let {x,y} of S.roads)r(x+rnd(7)-3,y+rnd(6)-3,2,1,rnd(2)?'#ffe6a1':'#e5b467')
 }
 function draw(){
- const marker=coop&&focus&&!focus.type?online.position(focus):focus
- if(following&&marker){camX=marker.x;camY=marker.y-6}
+ const hero=typeof Persona!=='undefined'&&Persona.player
+ const subject=hero||focus
+ const marker=coop&&subject&&!subject.type?online.position(subject):subject
+ if((hero||following)&&marker){camX=marker.x;camY=marker.y-6}
  let X=round(view.width/2-camX),Y=round(view.height/2-camY),time=S.realHour==null?S.time:water
  c=view.getContext('2d');c.setTransform(1,0,0,1,X,Y)
  r(-X,-Y,view.width,view.height,'#32b6be')
@@ -83,7 +85,7 @@ function draw(){
  else if(type=='Rocher'){rock(x,y);if(o.ready-S.time>36)line(x-4,y-7,x+2,y-2,dark,2)}
  else if(type&&Aetas.plans.some(p=>p.type===type))civic(o)
  else if(type)coastal(o,time,S)
- else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
+ else if(!hero||o.uid!==hero.uid)human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
  }
  for(let i=0;i<5;i++){
  let x=(time*9+i*13)%820-80,y=88+sin(time*.3+i)*8+i*3,b=round(sin(time*4+i)*2)
@@ -103,6 +105,12 @@ function draw(){
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
  if(mouse&&!down&&selected){let {x,y}=mouse;oval(x,y,selected===5?18:10,6,'#fff9ce88');r(x-4,y,9,1,dark);r(x,y-4,1,9,dark)}
+ if(hero){
+  const dest=Persona.goal
+  if(dest){oval(dest.x,dest.y,6,3,'#ffec8c');oval(dest.x,dest.y,4,2,'#945822')}
+  oval(marker.x,marker.y,7,3,'#ffc946');oval(marker.x,marker.y,5,2,'#62412a')
+  human(round(marker.x),round(marker.y),hero.id,dest?water:0)
+ }
  if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
  if(coop)online.drawCursors()
  screenCtx.imageSmoothingEnabled=false;screenCtx.drawImage(view,0,0,world.width,world.height)

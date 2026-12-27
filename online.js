@@ -39,7 +39,7 @@ const online = (()=>{
     if(queue.length>=24)return toast('Patiente un instant…')
     queue.push(action)
   }
-  function apply({state,players,peers,slot,rate,version:next,error,savingError}){
+  function apply({persona,state,players,peers,slot,rate,version:next,error,savingError}){
     origins=connected?new Map(S.people.map(v=>[v.uid,position(v)])):new Map()
     renderStart=performance.now()
     if(state.objects){
@@ -64,6 +64,7 @@ const online = (()=>{
     cursors=peers
     badge.style.borderLeft='9px solid '+color(slot)
     badge.textContent=savingError?'Échec de sauvegarde':'Coop · '+players+(players>1?' joueurs':' joueur')
+    Persona.receive(persona)
     displayRate(rate)
     hud()
   }
@@ -78,6 +79,7 @@ const online = (()=>{
       if(response.status===403){
         connected=false
         queue.length=0
+        Persona.receive(null)
         badge.textContent='Déconnecté'
         Ocean.reset()
         $("harbour").close();$("anima").close();$("council").close()
@@ -118,6 +120,7 @@ const online = (()=>{
       queue.length=0
       version=-1
       cursors=[]
+      Persona.receive(null)
       badge.textContent='Reconnexion…'
     }
     setTimeout(sync,connected?180:1200)
