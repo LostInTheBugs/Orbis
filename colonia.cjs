@@ -1,8 +1,9 @@
-const palette=['#d55737','#348869','#9d61b0','#d29922','#3677bd','#bc497f']
 function color(id){
  let k=0
  for(const c of id)k=(k*31+c.charCodeAt(0))>>>0
- return palette[k%palette.length]
+ const hue=k%360
+ const channel=offset=>Math.round(136+87*Math.cos((hue-offset)*Math.PI/180)).toString(16).padStart(2,'0')
+ return '#'+channel(0)+channel(120)+channel(240)
 }
 function colonia({all,find,territory,colonies,rules,log,release}){
  const adults=s=>s.people.filter(p=>p.age>=18&&!p.voyaging)
