@@ -216,6 +216,16 @@ const Societas=(()=>{
   else if(page==='town')town(h)
   else guilds(h)
  }
+ function shortcut(next,tab){
+  toggleVillage(false);closePanel()
+  if(tab)Viae.open(tab)
+  view.showModal();view.scrollTop=0;result('');load(next)
+ }
+ $('openLetters').onclick=()=>shortcut('letters')
+ $('openWorld').onclick=()=>shortcut('viae','Ports')
+ $('openColonies').onclick=()=>shortcut('viae','Colonies')
+ $('openCivic').onclick=()=>$('civicBadge').click()
+ $('openPeople').onclick=()=>Persona.active?$('openBook').click():villagers()
  $('socialOpen').onclick=()=>{$('closeChat').click();view.showModal();result('');load('contacts')}
  $('socialClose').onclick=()=>view.close()
  for(const b of tabs)b.onclick=()=>load(b.dataset.page)
@@ -224,7 +234,7 @@ const Societas=(()=>{
  function receive(msg){
   talk=msg.bubbles||[]
   alertCount=msg.alerts||0
-  $('chatButton').classList.toggle('mail',alertCount>0)
+  $('openLetters').classList.toggle('alert',alertCount>0)
   $('socialOpen').textContent='Societas'+(alertCount?' · '+alertCount:'')
  }
  function bubbles(){
@@ -242,5 +252,5 @@ const Societas=(()=>{
   }
   c.restore()
  }
- return {receive,bubbles,travel,reset(){Viae.clear();view.close();talk=[];alertCount=0},get away(){return document.hidden||Date.now()-last>300000}}
+ return {receive,bubbles,travel,reset(){$('compass').hidden=true;Viae.clear();view.close();talk=[];alertCount=0},get away(){return document.hidden||Date.now()-last>300000}}
 })()

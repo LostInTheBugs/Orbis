@@ -374,6 +374,27 @@ body.playing #chatButton{bottom:auto;top:104px}
 #socialView input[type=text]{flex:1;min-width:140px}
 #chatButton.mail::after{content:'✉';background:#a14224;font-size:16px;position:absolute;top:-12px;right:-10px;color:white;border:2px solid #ffe6aa;border-radius:50%;width:21px;height:21px}
 @media(max-width:550px){#socialView{padding:10px}#socialView button{font-size:13px;padding:7px}}
+#compass{position:fixed;right:2%;top:51%;transform:translateY(-50%);display:flex;flex-direction:column;gap:3px;padding:5px;border:1px solid #e4c990;border-radius:17px;background:#103e42f5;box-shadow:0 4px 0 #092e32a6,0 10px 24px #032f4240;z-index:5}
+#compass[hidden],#compass button[hidden],body:has(#panel[style*="display: block"]) #compass{display:none!important}
+#compass button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;background:none;border:0;border-radius:11px;box-shadow:none;padding:5px 3px;position:relative;inset:auto;min-width:65px;min-height:47px;font:600 11px "Trebuchet MS",sans-serif;color:#f8efd2;zoom:1;cursor:pointer}
+body.playing #compass :is(#openCivic,#openPeople){display:none}
+#compass svg{width:21px;height:21px;color:#ffda8b}
+#compass button:is(:hover,:focus-visible){background:#286966;color:white;transform:none}
+#compass #openWorld{background:#ffdf97;color:#3a3125}
+#compass #openWorld svg{color:#71411e}
+#compass #openLetters.alert::after{content:'';position:absolute;right:8px;top:3px;width:9px;height:9px;border-radius:50%;background:#fd8354;border:2px solid #fff3cc}
+@media(max-width:820px),(max-height:690px){
+ #compass{right:50%;transform:translateX(50%);top:auto;bottom:115px;flex-direction:row;align-items:center;max-width:97vw;padding:4px;gap:1px}
+ #compass button{min-width:min(13.2vw,65px);font-size:clamp(8px,2.4vw,11px);padding:3px 1px;min-height:42px}
+ #compass svg{width:18px;height:18px}
+ body.playing #compass{top:73px;bottom:auto}
+ body:not(.playing) #compass:not([hidden])~#hint{bottom:171px}
+}
+@media(max-height:540px){
+ #compass{bottom:71px}
+ #compass button{min-height:32px;min-width:min(13vw,45px)}
+ #compass span{display:none}
+}
 </style></head>
 <body>
 <dialog id="missions" aria-labelledby="bookTitle">
@@ -383,7 +404,14 @@ body.playing #chatButton{bottom:auto;top:104px}
 <p id="bookStatus" role="status"></p><h3>Équipement</h3><div id="kit"></div>
 <p id="materials"></p>
 </dialog>
-<button hidden class="box" id="chatButton" aria-label="Ouvrir le chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4H21V17H11L5 21V17H3Z M7 9H17 M7 13H14"/></svg>Chat</button>
+<nav id="compass" hidden aria-label="Navigation du monde"><button hidden id="openWorld" aria-label="Monde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 .01 0M2 12h20M12 2c-7 6-7 14 0 20 7-6 7-14 0-20"/></svg><span>Monde</span></button>
+<button hidden id="arch" aria-label="Archipel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19q5 3 10 0t10 0M3 16h18l-3 3H6zM12 14V3l8 10H12M9 6l-6 7h6z"/></svg><span>Archipel</span></button>
+<button hidden id="openColonies" aria-label="Colonies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V3M4 4c6-6 10 5 16-1v11c-6 6-10-5-16 1"/></svg><span>Colonies</span></button>
+<button hidden id="resident" aria-label="Citoyen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 .01 0M4 21a8 7 0 0 1 16 0z"/></svg><span>Citoyen</span></button>
+<button hidden id="openCivic" aria-label="Civitas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-6 10 6zM5 11v7m5-7v7m4-7v7m5-7v7M2 21h20"/></svg><span>Civitas</span></button>
+<button hidden id="openPeople" aria-label="Habitants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4a3.5 3.5 0 1 0 .01 0M2 20a7 6 0 0 1 14 0zM16 5a3 3 0 0 1 0 6M18 14q4 1 4 6"/></svg><span>Habitants</span></button>
+<button hidden id="openLetters" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 6l10 8L22 6"/></svg><span>Messages</span></button>
+<button hidden id="chatButton" aria-label="Ouvrir le chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4H21V17H11L5 21V17H3Z M7 9H17 M7 13H14"/></svg><span>Chat</span></button></nav>
 <dialog id="socialView" aria-labelledby="socialTitle">
 <button id="socialClose" aria-label="Fermer Societas">×</button><h2 id="socialTitle">Societas</h2>
 <nav id="socialTabs"><button data-page="contacts">Joueurs</button><button data-page="letters">Messages</button><button data-page="trade">Échanges</button><button data-page="town">Cité</button><button data-page="guild">Guildes</button><button data-page="viae">Viae</button></nav>
@@ -415,8 +443,8 @@ body.playing #chatButton{bottom:auto;top:104px}
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
 <button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
-<button hidden id="resident" class="box" style="position:fixed;left:2%;bottom:125px;background:#1f6054;color:#fff4d8">Mon personnage</button>
-<button hidden id="arch" class="box">⚑ Archipel</button>
+
+
 
 <dialog id="council" aria-labelledby="civicTitle">
 <div id="councilHead"><canvas id="councilArt" width="44" height="44"></canvas><div><h2 id="civicTitle">Civitas · Assemblée</h2><small id="term"></small></div><button id="civicClose">Fermer</button></div>

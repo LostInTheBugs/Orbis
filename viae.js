@@ -1,5 +1,5 @@
 const Viae=(()=>{
- let section='Ports',port='',recipient='',draft='',owner=''
+ let requested='',section='Ports',port='',recipient='',draft='',owner=''
  const short=k=>k.split('/')[1]+' · '+k.slice(0,8)
  function explore(canvas,t,shore,run){
   canvas.width=288;canvas.height=160
@@ -27,10 +27,40 @@ const Viae=(()=>{
   const {body,add,title,note,row,btn,input,pick,labels,result}=ui
   const v=d.viae,h=d.hero,t=v.trip
   if(owner!==v.me){owner=v.me;section='Ports';recipient=draft=port=''}
+  if(requested){section=requested;requested=''}
   const run=(op,args={})=>Societas.travel(op,args)
   const nav=add(body,'article')
-  for(const s of ['Ports','Courrier','Guildes du monde'])btn(nav,s,()=>{section=s;body.replaceChildren();draw(d,ui)},s===section)
+  for(const s of ['Ports','Colonies','Courrier','Guildes du monde'])btn(nav,s,()=>{section=s;body.replaceChildren();draw(d,ui)},s===section)
   if(v.landed)result(v.cancelled?'Port fermé. Cargaison restituée.':'De retour chez toi ! Tu peux reprendre ton personnage.')
+  if(section==='Colonies'){
+   title('Colonia · administration')
+   note('Pour établir un village, rejoins ton avant-poste dans Ports et accueille huit colons. Le gouverneur apporte chaque jour un bois, une pierre ou un vivre selon son métier.')
+   if(!v.colonies?.length)note('Aucune colonie rattachée à ton île.')
+   for(const b of v.colonies||[]){
+    title(b.name+' · '+(b.independent?'Indépendante':b.request?'Indépendance demandée':'Jour '+b.day))
+    row(b.population+' habitants · '+b.families+' couples · '+b.treasury+' pièces',b.food+' vivres · '+b.wood+' bois · '+b.stone+' pierres')
+    const manage=(kind,value)=>run('province',{to:b.id,kind,value})
+    const gov=b.candidates.find(([id])=>id===b.governor)?.[1]||'À nommer'
+    if(!b.owner||b.independent||!b.enabled){
+     row('Gouverneur · '+gov,b.independent?'La colonie décide désormais seule.':'Gestion réservée au propriétaire de l’île mère active.')
+     continue
+    }
+    const box=row('Gouverneur',gov)
+    const sel=pick(box,b.candidates,'Gouverneur')
+    sel.value=b.governor
+    btn(box,'Nommer',()=>manage('governor',+sel.value))
+    const tax=row('Impôt · '+b.tax+' %',b.paid+' pièces reçues · '+b.aid+' redistribuées')
+    const rate=pick(tax,[0,5,10,20].map(n=>[n,n+' %']),'Taux colonial')
+    rate.value=b.tax
+    btn(tax,'Appliquer',()=>manage('tax',+rate.value))
+    note('Tous les trois jours, seule la trésorerie excédant 20 pièces et deux pièces par habitant est imposée. Jusqu’à la moitié aide les adultes ayant moins de cinq pièces. À 20 %, une revendication peut survenir dès le jour 15.')
+    const convoy=row('Convois automatiques',b.eta?'16 vivres attendus le jour '+b.eta:'En cas de pénurie, envoi de 16 vivres en conservant deux jours de réserves.')
+    btn(convoy,b.auto?'Suspendre':'Activer',()=>manage('convoy',!b.auto))
+    if(b.request)note('La colonie réclame son indépendance. Les contributions sont suspendues.')
+    if(b.release)btn(body,'Reconnaître l’indépendance',()=>{if(confirm('Rendre '+b.name+' définitivement indépendante ?'))manage('independence')})
+   }
+   return
+  }
   if(section==='Courrier'){
    title('Courrier entre serveurs')
    note('Les courriers transitent et restent en clair sur le coordinateur. Seuls les deux correspondants peuvent les lire en jeu.')
@@ -95,7 +125,7 @@ const Viae=(()=>{
   })
   const cargo=b=>Object.entries(labels).map(([k,name])=>name+' '+b[k]).join(' · ')
   if(!t){
-   if(dest.frontier)note(dest.founder?'Avant-poste fondé par '+short(dest.founder):'Récif libre · embarque 2 bois et 1 pierre pour fonder un avant-poste.')
+   if(dest.frontier)note(dest.village?'Village fondé par '+short(dest.founder):dest.founder?'Avant-poste fondé par '+short(dest.founder):'Récif libre · embarque 2 bois et 1 pierre pour fonder un avant-poste.')
    if(!h)note('Incarne un habitant pour embarquer. Les ports publics et les îles avec auberge peuvent accueillir les voyageurs.')
    else if(dest.visit){
     const box=row(h.name+' · '+h.coins+' pièces',cargo(h.bag))
@@ -113,7 +143,13 @@ const Viae=(()=>{
   if(t.arrive>v.stamp)return note('Traversée · '+Math.ceil((t.arrive-v.stamp)/1000)+' s')
   title('Escale · '+v.guests.filter(g=>g.port===t.port).length+' voyageur(s)')
   if(dest.frontier){
-   if(dest.founder)note('Avant-poste fondé par '+short(dest.founder))
+   if(dest.village)note('Village · fondé par '+short(dest.founder))
+   else if(dest.founder){
+    note('Avant-poste fondé par '+short(dest.founder))
+    if(dest.founder===v.me&&!v.colonies?.some(b=>b.reef===dest.port))btn(body,'Accueillir huit colons',()=>{
+     if(confirm('Transformer cet avant-poste en village permanent ?'))run('populate',{port:dest.port})
+    },true)
+   }
    else btn(body,'Fonder un avant-poste · 2 bois et 1 pierre',()=>{
     const title=prompt('Nom de l’avant-poste')
     if(title)run('settle',{title})
@@ -150,5 +186,5 @@ const Viae=(()=>{
    if(g.offer)btn(box,'Acheter · '+labels[g.offer.good]+' · '+g.offer.price+' pièces',()=>run('buy',{offer:g.offer.id}))
   }
  }
- return {draw,clear(){draft=''}}
+ return {draw,open(name){requested=name},clear(){draft=''}}
 })()

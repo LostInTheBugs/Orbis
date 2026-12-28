@@ -172,7 +172,7 @@ const Ocean=(()=>{
      map.close()
      select(0);center()
      $('arch').hidden=false
-     $('arch').textContent=t.home===t.id?'⚑ Archipel':'⚓ En visite · Archipel'
+     $('arch').title=t.home===t.id?'⚑ Archipel':'⚓ En visite · Archipel'
      $('islandName').textContent=t.name
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }

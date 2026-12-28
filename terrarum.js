@@ -65,12 +65,20 @@ const Terrarum=(()=>{
     if(!a||!b||!Number.isFinite(b.x))return
     g.strokeStyle=color;g.lineWidth=2;g.setLineDash([4,5]);g.beginPath();g.moveTo(x(a),y(a));g.lineTo(x(b),y(b));g.stroke();g.setLineDash([])
    }
+   for(const p of rows){
+    if(!p.parent||p.fog)continue
+    line(index.get(p.parent),p,p.flag||'#e4dbac')
+   }
    line(home,dest,'#ffec9e')
    for(const ship of v.ships)line(index.get(ship.from),index.get(ship.to),'#f8f6cd88')
    g.textAlign='center';g.font='bold 14px Trebuchet MS'
    for(const p of rows){
     const u=Math.round(x(p)),w=Math.round(y(p)),k=Math.max(.36,z)*(p.layout==='continent'?1.5:1.15)
     if(u< -180||w< -125||u>840||w>473)continue
+    if(p.flag&&!p.fog){
+     g.fillStyle=p.flag+'36';g.strokeStyle=p.flag;g.lineWidth=2;g.beginPath()
+     g.ellipse(u,w,k*18+2,k*10+2,0,0,7);g.fill();g.stroke()
+    }
     if(p===dest||p===home){
      g.strokeStyle=p===dest?'#ffcd68':'#a0f4e3';g.lineWidth=2;g.beginPath()
      g.ellipse(u,w,k*18+5,k*10+5,0,0,7);g.stroke()
@@ -86,7 +94,7 @@ const Terrarum=(()=>{
      }
      if(p.visit){
       g.fillStyle='#56352a';g.fillRect(u-1,w-15,2,16)
-      g.fillStyle=p===dest?'#ffbf45':'#fff4cf';g.fillRect(u+1,w-15,10,6)
+      g.fillStyle='#fff4cf';g.fillRect(u+1,w-16,13,9);g.fillStyle=p.flag||'#ffbf45';g.fillRect(u+2,w-15,11,7)
      }
     }
     if(p===dest||p===home||z>1.3&&!p.fog)text(p.name,u,w+k*10+18,p===dest?'#ffe196':'#fff7dd',Math.max(60,70*z))

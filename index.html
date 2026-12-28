@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.27.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.28.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -374,6 +374,27 @@ body.playing #chatButton{bottom:auto;top:104px}
 #socialView input[type=text]{flex:1;min-width:140px}
 #chatButton.mail::after{content:'✉';background:#a14224;font-size:16px;position:absolute;top:-12px;right:-10px;color:white;border:2px solid #ffe6aa;border-radius:50%;width:21px;height:21px}
 @media(max-width:550px){#socialView{padding:10px}#socialView button{font-size:13px;padding:7px}}
+#compass{position:fixed;right:2%;top:51%;transform:translateY(-50%);display:flex;flex-direction:column;gap:3px;padding:5px;border:1px solid #e4c990;border-radius:17px;background:#103e42f5;box-shadow:0 4px 0 #092e32a6,0 10px 24px #032f4240;z-index:5}
+#compass[hidden],#compass button[hidden],body:has(#panel[style*="display: block"]) #compass{display:none!important}
+#compass button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;background:none;border:0;border-radius:11px;box-shadow:none;padding:5px 3px;position:relative;inset:auto;min-width:65px;min-height:47px;font:600 11px "Trebuchet MS",sans-serif;color:#f8efd2;zoom:1;cursor:pointer}
+body.playing #compass :is(#openCivic,#openPeople){display:none}
+#compass svg{width:21px;height:21px;color:#ffda8b}
+#compass button:is(:hover,:focus-visible){background:#286966;color:white;transform:none}
+#compass #openWorld{background:#ffdf97;color:#3a3125}
+#compass #openWorld svg{color:#71411e}
+#compass #openLetters.alert::after{content:'';position:absolute;right:8px;top:3px;width:9px;height:9px;border-radius:50%;background:#fd8354;border:2px solid #fff3cc}
+@media(max-width:820px),(max-height:690px){
+ #compass{right:50%;transform:translateX(50%);top:auto;bottom:115px;flex-direction:row;align-items:center;max-width:97vw;padding:4px;gap:1px}
+ #compass button{min-width:min(13.2vw,65px);font-size:clamp(8px,2.4vw,11px);padding:3px 1px;min-height:42px}
+ #compass svg{width:18px;height:18px}
+ body.playing #compass{top:73px;bottom:auto}
+ body:not(.playing) #compass:not([hidden])~#hint{bottom:171px}
+}
+@media(max-height:540px){
+ #compass{bottom:71px}
+ #compass button{min-height:32px;min-width:min(13vw,45px)}
+ #compass span{display:none}
+}
 </style></head>
 <body>
 <dialog id="missions" aria-labelledby="bookTitle">
@@ -383,7 +404,14 @@ body.playing #chatButton{bottom:auto;top:104px}
 <p id="bookStatus" role="status"></p><h3>Équipement</h3><div id="kit"></div>
 <p id="materials"></p>
 </dialog>
-<button hidden class="box" id="chatButton" aria-label="Ouvrir le chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4H21V17H11L5 21V17H3Z M7 9H17 M7 13H14"/></svg>Chat</button>
+<nav id="compass" hidden aria-label="Navigation du monde"><button hidden id="openWorld" aria-label="Monde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 .01 0M2 12h20M12 2c-7 6-7 14 0 20 7-6 7-14 0-20"/></svg><span>Monde</span></button>
+<button hidden id="arch" aria-label="Archipel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 19q5 3 10 0t10 0M3 16h18l-3 3H6zM12 14V3l8 10H12M9 6l-6 7h6z"/></svg><span>Archipel</span></button>
+<button hidden id="openColonies" aria-label="Colonies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V3M4 4c6-6 10 5 16-1v11c-6 6-10-5-16 1"/></svg><span>Colonies</span></button>
+<button hidden id="resident" aria-label="Citoyen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a4 4 0 1 0 .01 0M4 21a8 7 0 0 1 16 0z"/></svg><span>Citoyen</span></button>
+<button hidden id="openCivic" aria-label="Civitas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-6 10 6zM5 11v7m5-7v7m4-7v7m5-7v7M2 21h20"/></svg><span>Civitas</span></button>
+<button hidden id="openPeople" aria-label="Habitants"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4a3.5 3.5 0 1 0 .01 0M2 20a7 6 0 0 1 14 0zM16 5a3 3 0 0 1 0 6M18 14q4 1 4 6"/></svg><span>Habitants</span></button>
+<button hidden id="openLetters" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20v14H2zM2 6l10 8L22 6"/></svg><span>Messages</span></button>
+<button hidden id="chatButton" aria-label="Ouvrir le chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4H21V17H11L5 21V17H3Z M7 9H17 M7 13H14"/></svg><span>Chat</span></button></nav>
 <dialog id="socialView" aria-labelledby="socialTitle">
 <button id="socialClose" aria-label="Fermer Societas">×</button><h2 id="socialTitle">Societas</h2>
 <nav id="socialTabs"><button data-page="contacts">Joueurs</button><button data-page="letters">Messages</button><button data-page="trade">Échanges</button><button data-page="town">Cité</button><button data-page="guild">Guildes</button><button data-page="viae">Viae</button></nav>
@@ -415,8 +443,8 @@ body.playing #chatButton{bottom:auto;top:104px}
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
 <button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
-<button hidden id="resident" class="box" style="position:fixed;left:2%;bottom:125px;background:#1f6054;color:#fff4d8">Mon personnage</button>
-<button hidden id="arch" class="box">⚑ Archipel</button>
+
+
 
 <dialog id="council" aria-labelledby="civicTitle">
 <div id="councilHead"><canvas id="councilArt" width="44" height="44"></canvas><div><h2 id="civicTitle">Civitas · Assemblée</h2><small id="term"></small></div><button id="civicClose">Fermer</button></div>
@@ -3131,11 +3159,15 @@ const accounts=(()=>{
   }
   function setUser(next,territory){
     const citizen=!!next.citizenOf&&territory?.playable
+    $('compass').hidden=false
+    $('openCivic').hidden=!territory
+    $('openPeople').hidden=citizen
+    for(const id of ['openWorld','openColonies','openLetters'])$(id).hidden=!territory||next.role==='visitor'
     $('resident').hidden=!citizen
     if(citizen){
       const uid=territory.resident
       $('resident').onclick=()=>uid?Persona.play(uid):toast('Aucun habitant disponible pour le moment.')
-      $('resident').textContent='Mon personnage · '+(S.people.find(p=>p.uid===uid)?.name||'Citoyen')
+      $('resident').title='Mon personnage · '+(S.people.find(p=>p.uid===uid)?.name||'Citoyen')
     }
     const mode=next.role+String(territory?.writable)
     const changed=activeRole!==mode
@@ -3605,7 +3637,7 @@ const Ocean=(()=>{
      map.close()
      select(0);center()
      $('arch').hidden=false
-     $('arch').textContent=t.home===t.id?'⚑ Archipel':'⚓ En visite · Archipel'
+     $('arch').title=t.home===t.id?'⚑ Archipel':'⚓ En visite · Archipel'
      $('islandName').textContent=t.name
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }
@@ -4400,12 +4432,20 @@ const Terrarum=(()=>{
     if(!a||!b||!Number.isFinite(b.x))return
     g.strokeStyle=color;g.lineWidth=2;g.setLineDash([4,5]);g.beginPath();g.moveTo(x(a),y(a));g.lineTo(x(b),y(b));g.stroke();g.setLineDash([])
    }
+   for(const p of rows){
+    if(!p.parent||p.fog)continue
+    line(index.get(p.parent),p,p.flag||'#e4dbac')
+   }
    line(home,dest,'#ffec9e')
    for(const ship of v.ships)line(index.get(ship.from),index.get(ship.to),'#f8f6cd88')
    g.textAlign='center';g.font='bold 14px Trebuchet MS'
    for(const p of rows){
     const u=Math.round(x(p)),w=Math.round(y(p)),k=Math.max(.36,z)*(p.layout==='continent'?1.5:1.15)
     if(u< -180||w< -125||u>840||w>473)continue
+    if(p.flag&&!p.fog){
+     g.fillStyle=p.flag+'36';g.strokeStyle=p.flag;g.lineWidth=2;g.beginPath()
+     g.ellipse(u,w,k*18+2,k*10+2,0,0,7);g.fill();g.stroke()
+    }
     if(p===dest||p===home){
      g.strokeStyle=p===dest?'#ffcd68':'#a0f4e3';g.lineWidth=2;g.beginPath()
      g.ellipse(u,w,k*18+5,k*10+5,0,0,7);g.stroke()
@@ -4421,7 +4461,7 @@ const Terrarum=(()=>{
      }
      if(p.visit){
       g.fillStyle='#56352a';g.fillRect(u-1,w-15,2,16)
-      g.fillStyle=p===dest?'#ffbf45':'#fff4cf';g.fillRect(u+1,w-15,10,6)
+      g.fillStyle='#fff4cf';g.fillRect(u+1,w-16,13,9);g.fillStyle=p.flag||'#ffbf45';g.fillRect(u+2,w-15,11,7)
      }
     }
     if(p===dest||p===home||z>1.3&&!p.fog)text(p.name,u,w+k*10+18,p===dest?'#ffe196':'#fff7dd',Math.max(60,70*z))
@@ -4489,7 +4529,7 @@ const Terrarum=(()=>{
 
 </script><script>
 const Viae=(()=>{
- let section='Ports',port='',recipient='',draft='',owner=''
+ let requested='',section='Ports',port='',recipient='',draft='',owner=''
  const short=k=>k.split('/')[1]+' · '+k.slice(0,8)
  function explore(canvas,t,shore,run){
   canvas.width=288;canvas.height=160
@@ -4517,10 +4557,40 @@ const Viae=(()=>{
   const {body,add,title,note,row,btn,input,pick,labels,result}=ui
   const v=d.viae,h=d.hero,t=v.trip
   if(owner!==v.me){owner=v.me;section='Ports';recipient=draft=port=''}
+  if(requested){section=requested;requested=''}
   const run=(op,args={})=>Societas.travel(op,args)
   const nav=add(body,'article')
-  for(const s of ['Ports','Courrier','Guildes du monde'])btn(nav,s,()=>{section=s;body.replaceChildren();draw(d,ui)},s===section)
+  for(const s of ['Ports','Colonies','Courrier','Guildes du monde'])btn(nav,s,()=>{section=s;body.replaceChildren();draw(d,ui)},s===section)
   if(v.landed)result(v.cancelled?'Port fermé. Cargaison restituée.':'De retour chez toi ! Tu peux reprendre ton personnage.')
+  if(section==='Colonies'){
+   title('Colonia · administration')
+   note('Pour établir un village, rejoins ton avant-poste dans Ports et accueille huit colons. Le gouverneur apporte chaque jour un bois, une pierre ou un vivre selon son métier.')
+   if(!v.colonies?.length)note('Aucune colonie rattachée à ton île.')
+   for(const b of v.colonies||[]){
+    title(b.name+' · '+(b.independent?'Indépendante':b.request?'Indépendance demandée':'Jour '+b.day))
+    row(b.population+' habitants · '+b.families+' couples · '+b.treasury+' pièces',b.food+' vivres · '+b.wood+' bois · '+b.stone+' pierres')
+    const manage=(kind,value)=>run('province',{to:b.id,kind,value})
+    const gov=b.candidates.find(([id])=>id===b.governor)?.[1]||'À nommer'
+    if(!b.owner||b.independent||!b.enabled){
+     row('Gouverneur · '+gov,b.independent?'La colonie décide désormais seule.':'Gestion réservée au propriétaire de l’île mère active.')
+     continue
+    }
+    const box=row('Gouverneur',gov)
+    const sel=pick(box,b.candidates,'Gouverneur')
+    sel.value=b.governor
+    btn(box,'Nommer',()=>manage('governor',+sel.value))
+    const tax=row('Impôt · '+b.tax+' %',b.paid+' pièces reçues · '+b.aid+' redistribuées')
+    const rate=pick(tax,[0,5,10,20].map(n=>[n,n+' %']),'Taux colonial')
+    rate.value=b.tax
+    btn(tax,'Appliquer',()=>manage('tax',+rate.value))
+    note('Tous les trois jours, seule la trésorerie excédant 20 pièces et deux pièces par habitant est imposée. Jusqu’à la moitié aide les adultes ayant moins de cinq pièces. À 20 %, une revendication peut survenir dès le jour 15.')
+    const convoy=row('Convois automatiques',b.eta?'16 vivres attendus le jour '+b.eta:'En cas de pénurie, envoi de 16 vivres en conservant deux jours de réserves.')
+    btn(convoy,b.auto?'Suspendre':'Activer',()=>manage('convoy',!b.auto))
+    if(b.request)note('La colonie réclame son indépendance. Les contributions sont suspendues.')
+    if(b.release)btn(body,'Reconnaître l’indépendance',()=>{if(confirm('Rendre '+b.name+' définitivement indépendante ?'))manage('independence')})
+   }
+   return
+  }
   if(section==='Courrier'){
    title('Courrier entre serveurs')
    note('Les courriers transitent et restent en clair sur le coordinateur. Seuls les deux correspondants peuvent les lire en jeu.')
@@ -4585,7 +4655,7 @@ const Viae=(()=>{
   })
   const cargo=b=>Object.entries(labels).map(([k,name])=>name+' '+b[k]).join(' · ')
   if(!t){
-   if(dest.frontier)note(dest.founder?'Avant-poste fondé par '+short(dest.founder):'Récif libre · embarque 2 bois et 1 pierre pour fonder un avant-poste.')
+   if(dest.frontier)note(dest.village?'Village fondé par '+short(dest.founder):dest.founder?'Avant-poste fondé par '+short(dest.founder):'Récif libre · embarque 2 bois et 1 pierre pour fonder un avant-poste.')
    if(!h)note('Incarne un habitant pour embarquer. Les ports publics et les îles avec auberge peuvent accueillir les voyageurs.')
    else if(dest.visit){
     const box=row(h.name+' · '+h.coins+' pièces',cargo(h.bag))
@@ -4603,7 +4673,13 @@ const Viae=(()=>{
   if(t.arrive>v.stamp)return note('Traversée · '+Math.ceil((t.arrive-v.stamp)/1000)+' s')
   title('Escale · '+v.guests.filter(g=>g.port===t.port).length+' voyageur(s)')
   if(dest.frontier){
-   if(dest.founder)note('Avant-poste fondé par '+short(dest.founder))
+   if(dest.village)note('Village · fondé par '+short(dest.founder))
+   else if(dest.founder){
+    note('Avant-poste fondé par '+short(dest.founder))
+    if(dest.founder===v.me&&!v.colonies?.some(b=>b.reef===dest.port))btn(body,'Accueillir huit colons',()=>{
+     if(confirm('Transformer cet avant-poste en village permanent ?'))run('populate',{port:dest.port})
+    },true)
+   }
    else btn(body,'Fonder un avant-poste · 2 bois et 1 pierre',()=>{
     const title=prompt('Nom de l’avant-poste')
     if(title)run('settle',{title})
@@ -4640,7 +4716,7 @@ const Viae=(()=>{
    if(g.offer)btn(box,'Acheter · '+labels[g.offer.good]+' · '+g.offer.price+' pièces',()=>run('buy',{offer:g.offer.id}))
   }
  }
- return {draw,clear(){draft=''}}
+ return {draw,open(name){requested=name},clear(){draft=''}}
 })()
 
 </script><script>
@@ -4862,6 +4938,16 @@ const Societas=(()=>{
   else if(page==='town')town(h)
   else guilds(h)
  }
+ function shortcut(next,tab){
+  toggleVillage(false);closePanel()
+  if(tab)Viae.open(tab)
+  view.showModal();view.scrollTop=0;result('');load(next)
+ }
+ $('openLetters').onclick=()=>shortcut('letters')
+ $('openWorld').onclick=()=>shortcut('viae','Ports')
+ $('openColonies').onclick=()=>shortcut('viae','Colonies')
+ $('openCivic').onclick=()=>$('civicBadge').click()
+ $('openPeople').onclick=()=>Persona.active?$('openBook').click():villagers()
  $('socialOpen').onclick=()=>{$('closeChat').click();view.showModal();result('');load('contacts')}
  $('socialClose').onclick=()=>view.close()
  for(const b of tabs)b.onclick=()=>load(b.dataset.page)
@@ -4870,7 +4956,7 @@ const Societas=(()=>{
  function receive(msg){
   talk=msg.bubbles||[]
   alertCount=msg.alerts||0
-  $('chatButton').classList.toggle('mail',alertCount>0)
+  $('openLetters').classList.toggle('alert',alertCount>0)
   $('socialOpen').textContent='Societas'+(alertCount?' · '+alertCount:'')
  }
  function bubbles(){
@@ -4888,7 +4974,7 @@ const Societas=(()=>{
   }
   c.restore()
  }
- return {receive,bubbles,travel,reset(){Viae.clear();view.close();talk=[];alertCount=0},get away(){return document.hidden||Date.now()-last>300000}}
+ return {receive,bubbles,travel,reset(){$('compass').hidden=true;Viae.clear();view.close();talk=[];alertCount=0},get away(){return document.hidden||Date.now()-last>300000}}
 })()
 
 </script><script>

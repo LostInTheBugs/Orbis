@@ -33,9 +33,15 @@ test('Migration consentie, mémoire, liens et patrimoine',()=>{
  const p=s.people.at(-1),mind=s.anima[p.uid]
  d.food=100
  s.mood=40
- p.age=20;p.joy=20
+ for(const other of s.people)if(other!==p)other.guard=true
+ p.age=20;p.joy=20;p.job='Artisan';p.guard=false;delete p.partner
+ s.civitas.council=s.civitas.council.filter(uid=>uid!==p.uid)
+ if(s.civitas.chief===p.uid)s.civitas.chief=s.people[0].uid
  assert.equal(m.migrate(t,b),false)
  m.policy(b,{trade:false,migration:true})
+ p.voyaging=true
+ assert.equal(m.migrate(t,b),false)
+ delete p.voyaging
  assert.ok(m.migrate(t,b))
  const entry=d.people.at(-1)
  assert.equal(entry.name,p.name)

@@ -6,18 +6,31 @@ const int=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
 const fail=error=>({error})
 const valid=s=>typeof s==='string'&&/^[\p{L}\p{N}_-]{2,24}$/u.test(s)
 const refused=fail('Opération indisponible. Actualise Viae.')
-function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
+function viae({folder,id,ledger,commit,getSea,ports,online,world,send,now=Date.now}){
  const {geography,locate,route,rename,frontier}=require('./terrarum.cjs')
  const atlas=geography(folder)
  const file=path.join(folder,'viae.json')
  let db=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{trips:{},clubs:[],mail:[],blocks:[]}
  function published(){
   const rows=ports()
+  const linked=new Map()
+  for(const p of rows){
+   const [host,key]=p.port.split('/')
+   if(!key?.startsWith('colonia-'))continue
+   const reef=key.slice(8)+'/reef',claim=db.claims?.[reef]
+   if(claim?.nameBy?.startsWith(host+'/'))linked.set(reef,{...p,port:reef,frontier:true,village:true,founder:claim.nameBy})
+  }
   const extra=rows.filter(p=>p.port.endsWith('/port')&&p.opens&&p.visit).map(p=>{
    const node=p.port.split('/')[0]
+   const reef=node+'/reef'
+   if(linked.has(reef)){
+    const colony=linked.get(reef)
+    linked.delete(reef)
+    return colony
+   }
    return frontier(node,db.claims?.[node+'/reef'])
   })
-  return rows.concat(extra)
+  return rows.filter(p=>!p.port.includes('/colonia-')).concat(extra,[...linked.values()])
  }
  const busy=new Set()
  const tickets=ledger.voyages??={}
@@ -166,6 +179,22 @@ function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
   try{
    const call=body=>send({...body,isle:home.id,name:user.name})
    const s=home.game.state
+   const ticketFor=(uid,trip)=>tickets[uid]?.active&&tickets[uid].seq===trip?.seq&&tickets[uid].world===world()
+   const provinces=getSea?.().imperium.provinces
+   const local=()=>({colonies:provinces?.report(home,user)||[],canRename:home.owner===user.id,me:id+'/'+user.name})
+   if(a.op==='province'||a.op==='populate'){
+    if(!provinces)return refused
+    let error
+    if(a.op==='populate'){
+     const view=await call({op:'view'})
+     const reef=view.ports?.find(p=>p.port===a.port)
+     if(!view.ok||!reef?.visit||!ticketFor(user.id,view.trip)||reef.founder!==id+'/'+user.name||!view.trip||view.trip.port!==a.port||view.trip.back||view.trip.arrive>view.stamp)return refused
+     error=provinces.found(home,user,reef)
+     if(!error)ledger.rev++
+    }else error=provinces.manage(home,user,a)
+    if(error)return fail(error)
+    return commit()?{ok:true}:fail('Sauvegarde en attente.')
+   }
    if(a.op==='rename'){
     if(home.owner!==user.id)return refused
     const error=rename(home,a.title)
@@ -211,15 +240,15 @@ function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
      if(!r.trip||r.trip.back&&r.stamp>=r.trip.back){
       const landed=await finish()
       if(!landed.landed)return landed
-      return {...r,...landed,trip:null,canRename:home.owner===user.id,me:id+'/'+user.name}
+      return {...r,...landed,trip:null,...local()}
      }
-     return {...r,canRename:home.owner===user.id,me:id+'/'+user.name}
+     return {...r,...local()}
     }
    }
    if(a.op==='depart')return {ok:true}
    if(!ticket?.active&&!['view','message','block','join','found','leave'].includes(a.op))return refused
    const r=await call({...a,seq:ticket?.seq})
-   return a.op==='view'?{...r,canRename:home.owner===user.id,me:id+'/'+user.name}:r
+   return a.op==='view'?{...r,...local()}:r
   }catch{return fail('Liaison interrompue. Rouvre Viae pour reprendre le voyage.')}
   finally{busy.delete(user.id)}
  }

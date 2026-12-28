@@ -38,14 +38,16 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
   const info=summary(t,true),s=t.game.state
   let shore=''
   if(info.pixels)for(let y=1;y<60;y+=3)for(let x=1;x<107;x+=3)shore+=info.pixels[y*107+x]
-  return {id:t.id,name:info.name,pop:s.people.length,frontier:t===getSea().capital&&getSea().imperium.state.rules.colonies,layout:s.terra?.layout,scene:scenery(s),shore,day:t.game.day(),age:t.game.age().name,
+  const colony=getSea().imperium.state.colonies?.[t.id],parent=colony?.parent
+  const flag=parent?require('./colonia.cjs').color(parent):info.nation?.color||require('./colonia.cjs').color(t.id==='port'?id:t.id)
+  return {id:t.id,name:info.name,flag,parent,pop:s.people.length,frontier:t===getSea().capital&&getSea().imperium.state.rules.colonies,layout:s.terra?.layout,scene:scenery(s),shore,day:t.game.day(),age:t.game.age().name,
    houses:t.game.houses().length,embassy:embassy(t),offer:embassy(t)?pacts[t.id]:undefined,
-   visit:!!(t.rate&&getSea().imperium.state.rules.diplomacy&&(t===getSea().capital||t.owner&&s.objects.some(o=>o.type==='Auberge'))),
+   visit:!!(t.rate&&getSea().imperium.state.rules.diplomacy&&(t===getSea().capital||colony?.reef||t.owner&&s.objects.some(o=>o.type==='Auberge'))),
    ...(t.owner?passage.rights(getSea(),t):{})}
  }
  function readCoast(t){
   const {id,name,pop,trade,move,visit,embassy,shore,age,day,houses,offer}=t
-  return {id,name,pop,frontier:t.frontier===true,layout:['small','island','continent','archipelago'].includes(t.layout)?t.layout:'island',trade:trade===true,move:move===true,visit:visit===true,embassy:embassy===true,
+  return {id,name,pop,flag:/^#[0-9a-f]{6}$/i.test(t.flag)?t.flag:undefined,parent:label(t.parent)?t.parent:undefined,frontier:t.frontier===true,layout:['small','island','continent','archipelago'].includes(t.layout)?t.layout:'island',trade:trade===true,move:move===true,visit:visit===true,embassy:embassy===true,
    scene:typeof t.scene==='string'&&/^[a-zA-Z0-9+/]{0,304}$/.test(t.scene)&&t.scene.length%4===0?t.scene:'',
    shore:typeof shore==='string'&&/^[0-8]{720}$/.test(shore)?shore:'',age:label(age)?age:'',
    day:number(day)?day:null,houses:number(houses)?houses:null,
@@ -398,10 +400,10 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
    return {error:failure}
   }finally{busy=false}
  }
- const routes=require('./viae.cjs').viae({folder,id,ledger,commit,world,now,
+ const routes=require('./viae.cjs').viae({folder,id,ledger,commit,world,now,getSea,
   online:node=>on()&&(node===id||list().some(n=>n.online&&n.id===node)),
   ports:()=>[local(),...list()].filter(n=>n.online).flatMap(n=>[n.port,...n.islands].filter(Boolean).map(t=>({
-   port:n.id+'/'+t.id,name:t.name,pop:t.pop,opens:t.frontier,layout:t.layout,scene:t.scene,shore:t.shore,visit:t.visit
+   port:n.id+'/'+t.id,flag:t.flag,parent:t.parent?n.id+'/'+t.parent:undefined,name:t.name,pop:t.pop,opens:t.frontier,layout:t.layout,scene:t.scene,shore:t.shore,visit:t.visit
   }))),
   send:async viae=>{
    const hub=config.hub

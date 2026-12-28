@@ -16,7 +16,7 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
  const pair=(a,b)=>[a.id,b.id].sort().join('/')
  const matches=(a,b,x)=>pair(a,b)===x.key
  const signed=(a,b,kind)=>rules.diplomacy&&state.treaties.some(v=>v.kind===kind&&matches(a,b,v))
- const colony=t=>Object.values(colonies).find(c=>c.founder===t.id)
+ const colony=t=>Object.values(colonies).find(c=>!c.reef&&c.founder===t.id)
  function configure(input){
   if(!input||Object.keys(defaults).some(k=>typeof input[k]!=='boolean'))return 'Règles incomplètes.'
   for(const k of Object.keys(defaults))rules[k]=input[k]
@@ -61,7 +61,7 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
  function release(t,b){
   const c=colonies[b.id]
   if(!rules.independence||c?.parent!==t.id)return 'Indépendance indisponible.'
-  c.parent=null;c.request=false
+  c.parent=null;c.request=false;c.auto=false;c.tax=0;c.culture.color=require('./colonia.cjs').color(b.id)
   mundus.adjust(t,b,15);log(t,b,'Indépendance de '+c.culture.name)
  }
  function recruit(t,uid){
@@ -119,13 +119,15 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
   state.treaties.push(talks.splice(i,1)[0])
   mundus.adjust(t,b,12);log(t,b,treaties[kind]+' · signature')
  }
+ const provinces=require('./colonia.cjs').colonia({all,find,territory,colonies,rules,log,release})
  function daily(t){
   const s=t.game.state,day=t.game.day(),c=colonies[t.id]
   for(const p of s.people)if(p.guard&&(p.age>=65||!has(t,'Caserne')))delete p.guard
+  if(c)provinces.daily(t,c)
   if(c?.parent){
    const parent=find(c.parent)
    if(parent?.rate&&rules.colonies){
-    if(rules.independence&&!c.request&&day>=15&&(s.mood<55||s.people.length>=24||day>=35)){
+    if(rules.independence&&!c.request&&day>=15&&(s.mood<55||c.tax===20||s.people.length>=24||day>=35)){
      c.request=true;log(t,parent,'Demande d’indépendance')
     }else if(c.request&&rules.independence&&culture(parent))release(parent,t)
     if(c.parent&&!c.request&&day%3===0&&s.wood>=20){
@@ -183,6 +185,6 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
    ...(t?{plans:buildings.map(([name,pop,day,wood,stone])=>({name,pop,day,wood,stone,built:!!has(t,name)})),
    talks:talks.filter(v=>v.from===t.id||v.to===t.id),power:power(t),settled:!!colony(t)}:{})}
  }
- return {state,configure,culture,colony,order,daily,voyage,describe,report,log}
+ return {provinces,state,configure,culture,colony,order,daily,voyage,describe,report,log}
 }
 module.exports={connect}

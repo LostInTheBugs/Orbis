@@ -86,11 +86,15 @@ const accounts=(()=>{
   }
   function setUser(next,territory){
     const citizen=!!next.citizenOf&&territory?.playable
+    $('compass').hidden=false
+    $('openCivic').hidden=!territory
+    $('openPeople').hidden=citizen
+    for(const id of ['openWorld','openColonies','openLetters'])$(id).hidden=!territory||next.role==='visitor'
     $('resident').hidden=!citizen
     if(citizen){
       const uid=territory.resident
       $('resident').onclick=()=>uid?Persona.play(uid):toast('Aucun habitant disponible pour le moment.')
-      $('resident').textContent='Mon personnage · '+(S.people.find(p=>p.uid===uid)?.name||'Citoyen')
+      $('resident').title='Mon personnage · '+(S.people.find(p=>p.uid===uid)?.name||'Citoyen')
     }
     const mode=next.role+String(territory?.writable)
     const changed=activeRole!==mode

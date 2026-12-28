@@ -4,6 +4,28 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Colonia 0.28.0 · Des avant-postes aux villages
+
+En ligne, la barre de navigation rassemble **Monde**, **Archipel**, **Colonies**, **Civitas**, **Habitants**, **Messages** et **Chat**. Les raccourcis s’adaptent au rôle et au mode de jeu. Sur téléphone, la barre passe au-dessus des outils.
+
+![Navigation de Colonia sur une île de démonstration](Colonia.png)
+
+### Fonder un village
+
+1. Incarnez un adulte et ouvrez **Monde**. Pour un récif libre, emportez deux bois et une pierre. Si vous avez déjà un avant-poste, rejoignez-le directement.
+2. Sur un récif libre, marchez jusqu’au lieu souhaité et fondez votre avant-poste. Seul son fondateur peut choisir **Accueillir huit colons** pendant une escale sur place. Cette transformation est permanente.
+3. Les huit adultes forment quatre couples. Le nouveau village utilise le relief du récif et vit sur le serveur du fondateur, même si le récif se trouve dans une autre région de la fédération. Ses constructions initiales sont placées par le moteur. L’avant-poste conserve sa position sur la carte mondiale. La mise à jour des autres serveurs peut demander plusieurs cycles de synchronisation.
+4. Dans **Colonies**, consultez les familles, les ressources et les finances. Le propriétaire de l’île mère gère la colonie. Un citoyen fondateur peut consulter ses statistiques. La carte montre les couleurs des territoires et les liens de dépendance visibles.
+
+### Gouvernement et économie
+
+- Le gouverneur apporte chaque jour de jeu un bois pour un bûcheron, une pierre pour un mineur ou un vivre pour les autres métiers. Un successeur est choisi automatiquement en cas de départ.
+- Les convois sont désactivés à la création. Si vous les activez et que le village dispose de moins de deux jours de vivres, la capitale en expédie 16 en conservant deux jours de réserves. Ils arrivent le jour de jeu suivant.
+- L’impôt monétaire démarre à 0 %. Les autres choix sont 5, 10 et 20 %. Tous les trois jours, le village conserve au minimum 20 pièces ou deux par habitant si ce montant est supérieur. Sur le prélèvement calculé sur l’excédent, jusqu’à la moitié est distribuée aux adultes ayant moins de cinq pièces, à raison d’une pièce par personne. Le reste rejoint le trésor de la capitale. La contribution en bois d’Imperium est distincte.
+- Un taux de 20 % peut provoquer une demande d’indépendance dès le quinzième jour. Les contributions sont alors suspendues. La reconnaissance de l’indépendance est définitive et interrompt les nouveaux convois automatiques.
+
+Pour une installation manuelle, ajoutez **colonia.cjs** à côté de **imperium.cjs**. Les villages et leurs gouvernements figurent dans **village.json** sur le serveur du fondateur. Le coordinateur conserve les droits de fondation dans **viae.json** et les coordonnées dans **terrarum.json**. Sauvegardez les répertoires de données complets des deux côtés.
+
 ## Terrarum 0.27.0 · Carte du monde
 
 Ouvrez **Chat → Societas → Viae → Ports**. Déplacez la carte avec le doigt ou la souris. Utilisez la molette ou les boutons **−** et **+** pour zoomer. **Mon île** et **Cap** recentrent la vue sur le départ et la destination. **Monde** cadre l’ensemble des territoires connectés.
@@ -15,7 +37,7 @@ Ouvrez **Chat → Societas → Viae → Ports**. Déplacez la carte avec le doig
 - Une traversée dure 8 secondes plus une seconde par tranche de 45 milles, avec un plafond de 60 secondes. Les navires en route sont visibles sur la carte. Gardez Viae ouvert ou rouvrez-le au retour pour retrouver le personnage et sa cargaison.
 - Une fois à terre, touchez le sol pour marcher. Le serveur calcule le trajet sur une grille de 36 × 20 cases issue du relief partagé. Les bâtiments et les habitants proviennent d’un aperçu périodique du village. Le visiteur ne peut pas modifier les constructions du village hôte.
 - Éloignez-vous du point de débarquement pour récolter une unité par escale. Les régions tropicales fournissent des vivres, les régions tempérées du bois et les régions boréales de la pierre. Ce climat régional détermine la récolte de voyage. La météo des villages conserve son propre cycle.
-- Sur un récif libre, emportez deux bois et une pierre. Marchez jusqu’au lieu choisi puis cliquez sur **Fonder un avant-poste**. Le premier établissement est partagé par tous les voyageurs. Il ne dispose pas encore d’une population simulée et ne compte pas comme un village supplémentaire dans Nexus.
+- Sur un récif libre, emportez deux bois et une pierre. Marchez jusqu’au lieu choisi puis cliquez sur **Fonder un avant-poste**. Le premier établissement est partagé par tous les voyageurs. Il compte comme village dans Nexus dès que le fondateur accueille les colons.
 - Le propriétaire peut renommer son île dans Viae. Dans **Administration du monde**, choisissez un territoire puis **Renommer** pour modifier son nom, y compris celui de la capitale. Le rôle d’administration du serveur seul ne donne pas cette autorisation.
 
 Pour un déploiement manuel, incluez **terrarum.cjs**. Le coordinateur stocke les positions et les découvertes dans **terrarum.json** et les avant-postes dans **viae.json**. Sauvegardez le répertoire de données complet. Déployez le coordinateur avant les membres.

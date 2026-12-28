@@ -458,7 +458,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         const s=t.game.state
         if(s.maris.lastDecision!==t.game.day()){
           s.maris.lastDecision=t.game.day()
-          if((t===sea.capital||sea.imperium.culture(t))&&s.people.length>=10){
+          if((t===sea.capital||sea.imperium.culture(t))&&(s.people.length>=10||sea.imperium.state.colonies[t.id])){
             s[s.maris.native]++
             if(t.game.govern())t.revision++
           }
