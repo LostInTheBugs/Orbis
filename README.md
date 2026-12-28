@@ -4,6 +4,31 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Adventura 0.24.0 · Citoyens, contrats et chat
+
+![Le carnet d’un citoyen dans un village de test](Adventura.png)
+
+En mode personnage, ouvre **Carnet**. Le village propose une mission liée à la ressource la moins abondante par rapport à ses besoins. Les commerces disposant de fonds passent aussi des commandes. Accepte un contrat à la fois et utilise **Trouver**, puis **Travailler**. Le bouton **Aller livrer** apparaît lorsque le sac contient assez de marchandises. Entre dans le bâtiment demandé et choisis **Livrer la commande**. Le trésor ou le commerce verse la récompense à la livraison. Une mission bénévole augmente la réputation même si le trésor est vide.
+
+- Chaque journée permet une livraison au village et une livraison à un commerce. La réputation améliore les primes dans la limite des fonds disponibles.
+- Trois actions font progresser une compétence. La hache et la pioche améliorent la récolte. Fabrique-les avec le contenu du sac. La veste achetée en boutique économise de l’énergie.
+- Fabrique une canne avec une unité de bois et choisis **Pêcher** pour rejoindre le rivage. La pêche est limitée à une prise par journée de jeu.
+- Dans les bâtiments, clique sur le plancher ou utilise les flèches pour explorer les meubles. Au port, embarque avec un vivre pour la crique ou le récif. Ces sorties locales de huit secondes rapportent des vivres ou de la pierre, une fois par jour. Reste en mode personnage pendant la traversée.
+
+### Accueillir un citoyen
+
+En ligne sur un serveur avec îles personnelles, un joueur fondateur disposant d’un code personnel peut ouvrir **Coop → Mon profil · Invitations → Accueillir des citoyens sur mon île**. Partage ensuite le code habituel. Le nouvel inscrit choisit **Citoyen** pour rejoindre son parrain ou **Fondateur** pour obtenir sa propre île. L’accueil est fermé par défaut. Les deux inscriptions utilisent la même limite de dix invitations.
+
+Un citoyen incarne un adulte disponible via **Mon personnage**. Le logement et le métier sont ceux de cet habitant. Les commandes de construction et les décisions du village restent réservées au fondateur. Le personnage est réservé à son citoyen même hors connexion. À son décès, un autre adulte disponible peut lui être attribué. Fermer l’accueil bloque les nouvelles arrivées sans exclure les citoyens déjà inscrits.
+
+### Chat en ligne
+
+![Conversation sur le serveur de test](Chat.png)
+
+Le bouton **Chat** reste disponible en mode civilisation et personnage. **Mon île** regroupe les joueurs de l’île d’origine, même pendant une visite. **Monde** rassemble les serveurs Foedus actifs. Hors fédération, ce canal est propre au serveur. Les messages du monde portent les huit premiers caractères de l’identifiant du serveur. Un envoi en transit peut attendre une ou deux synchronisations de dix secondes.
+
+Chaque fil conserve les 50 derniers messages en mémoire. Un redémarrage peut effacer cet historique. Les visiteurs peuvent lire. Les autres joueurs peuvent envoyer cinq messages de 240 caractères au maximum en dix secondes et retirer leurs propres messages. Les modérateurs et administrateurs peuvent retirer ceux de leur serveur, et ceux du coordinateur peuvent modérer le canal fédéré entier. Le chat ne fait pas partie des sauvegardes.
+
 ## Persona 0.23.0 · Incarner un habitant
 
 ![Lison dans sa maison](Persona.png)

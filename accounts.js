@@ -30,6 +30,7 @@ const accounts=(()=>{
     if(location.protocol==='http:'&&location.hostname!=='127.0.0.1'&&location.hostname!=='localhost'){
       $('accessHint').textContent+=' HTTP en clair. Utilise uniquement un réseau de confiance et un mot de passe dédié.'
     }
+    $('originChoice').hidden=!info.personal
     form.hidden=!info.available
     register.hidden=!info.available
     $('signup').classList.toggle('on',!!invite)
@@ -50,7 +51,7 @@ const accounts=(()=>{
       $('authError').textContent='Connexion…'
       $('signin').disabled=register.disabled=true
       try{
-        const result=await send('/auth',{action,name:$('nickname').value,password:$('pass').value,invite:action==='register'?code:''})
+        const result=await send('/auth',{action,citizen:action==='register'&&$('originMode').value==='citizen',name:$('nickname').value,password:$('pass').value,invite:action==='register'?code:''})
         if(result.error){$('authError').textContent=result.error;return}
         remember(result.token)
         user=result.user
@@ -84,6 +85,13 @@ const accounts=(()=>{
     }
   }
   function setUser(next,territory){
+    const citizen=!!next.citizenOf&&territory?.playable
+    $('resident').hidden=!citizen
+    if(citizen){
+      const uid=territory.resident
+      $('resident').onclick=()=>uid?Persona.play(uid):toast('Aucun habitant disponible pour le moment.')
+      $('resident').textContent='Mon personnage · '+(S.people.find(p=>p.uid===uid)?.name||'Citoyen')
+    }
     const mode=next.role+String(territory?.writable)
     const changed=activeRole!==mode
     activeRole=mode
@@ -112,6 +120,19 @@ const accounts=(()=>{
         (i?'<p>Ton code personnel peut servir à dix personnes. Il reste <b>'+i.remaining+' invitation'+(i.remaining>1?'s':'')+'</b>.</p><input readonly id="myCode" aria-label="Mon code personnel"><button id="copyCode">Copier le code</button><button id="copyLink">Copier le lien</button><small id="copied"></small>':
          data.user.role==='admin'?'<p>Crée tes invitations dans l’administration du monde.</p><button onclick="location.href=\'/monde\'">Administrer le monde</button>':'<p>Les invitations sont réservées aux joueurs.</p>'))
       if(!i)return
+      if(typeof data.welcome==='boolean'){
+        const button=document.createElement('button')
+        button.textContent=data.welcome?'Fermer l’accueil des citoyens':'Accueillir des citoyens sur mon île'
+        button.onclick=async()=>{
+          if(!data.welcome&&!confirm('Autoriser les prochains inscrits avec ton code à incarner un adulte de ton île ? Fermer ensuite l’accueil ne retirera pas les citoyens déjà inscrits.'))return
+          try{
+            const r=await send('/account',{action:'welcome',enabled:!data.welcome})
+            if(r.error)return toast(r.error)
+            await profile()
+          }catch(e){toast(e.message)}
+        }
+        $('panel').append(button)
+      }
       $('myCode').value=i.code
       $('myCode').onclick=()=>$('myCode').select()
       for(const id of ['copyCode','copyLink']){
@@ -144,5 +165,5 @@ const accounts=(()=>{
     closePanel()
     login('Session terminée. Reconnecte-toi ou contacte l’hébergeur.')
   }
-  return {init,help,profile,logout,members,expired,setUser,get session(){return session},get user(){return user}}
+  return {chat:body=>send('/account',{...body,action:'chat'}),init,help,profile,logout,members,expired,setUser,get session(){return session},get user(){return user}}
 })()

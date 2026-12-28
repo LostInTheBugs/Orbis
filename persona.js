@@ -17,13 +17,14 @@ const Persona=(()=>{
    c=$('portrait').getContext('2d')
    c.clearRect(0,0,24,24);human(12,21,player().id);c=prev
    resize()
-  }else if(before){({camX,camY,z}=previousView);resize()}
+  }else if(before){$('missions').close();({camX,camY,z}=previousView);resize()}
  }
  function send(op,params={}){
   const a={command:'persona',uid:state?.uid,op,...params}
   if(coop)return online.enqueue(a)
   const error=island.control('solo',a)
-  if(error)toast(error)
+  if(error&&$('missions').open)$('bookStatus').textContent=error
+  else if(error)toast(error)
   update()
  }
  function go(p){
@@ -58,20 +59,86 @@ const Persona=(()=>{
    }
    r(173,59,47,22,dark);r(171,57,51,17,'#e7ab65')
    for(const x of [180,195,210]){oval(x,65,6,3,cream);oval(x,65,3,2,'#b85331')}
-   human(120,86,p.id)
+   human(Math.round(state.room?.x??120),Math.round(state.room?.y??86),p.id)
+  }finally{c=prev}
+ }
+ let bookStamp=''
+ const goods={food:'Vivres',wood:'Bois',stone:'Pierre',fish:'Pêche',sail:'Navigation'}
+ function book(){
+  const p=player(),h=state
+  if(!p||!$('missions').open)return
+  const a=p.adventure
+  const signature=JSON.stringify([h.offers,a,p.bag,p.coins,h.inside])
+  if(signature===bookStamp)return
+  bookStamp=signature
+  const add=(parent,tag,text)=>{
+   const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+  }
+  const action=(parent,text,fn)=>{const b=add(parent,'button',text);b.onclick=fn}
+  $('bookTitle').textContent='Adventura · '+p.name
+  $('reputation').textContent=(a.rep>=20?'Pilier du village':a.rep>=8?'Citoyen estimé':'Apprenti')+' · Réputation '+a.rep+' · '+a.completed+' contrats remplis · '+p.coins+' pièces'
+  $('materials').textContent='Dans le sac · '+p.bag.wood+' bois · '+p.bag.stone+' pierre · '+p.bag.food+' vivres'
+  for(const id of ['kit','contracts','talents'])$(id).replaceChildren()
+  for(const [k,label] of Object.entries(goods)){
+   const box=add($('talents'),'div',label)
+   add(box,'b','Niv. '+(1+Math.floor(a.xp[k]/3)))
+   const bar=add(box,'progress','');bar.max=3;bar.value=a.xp[k]%3
+   bar.title=a.xp[k]+' actions'
+  }
+  for(const j of a.job?[a.job]:h.offers){
+   const el=add($('contracts'),'article','')
+   const text=add(el,'div',(j.group==='town'?'Village':j.place)+' · '+goods[j.key]+' × '+j.qty)
+   add(text,'small','Livrer '+(j.group==='town'?'chez toi':'au commerce')+(j.fee?' · '+j.fee+' pièces':' · bénévolat')+' · +'+(j.group==='town'?3:2)+' réputation')
+   if(a.job){
+    add(text,'small','En cours · '+Math.min(j.qty,p.bag[j.key])+' / '+j.qty+' dans le sac')
+    action(el,'Abandonner',()=>send('cancel'))
+   }else action(el,'Accepter',()=>send('accept',{place:j.place,good:j.key}))
+  }
+  if(!a.job&&!h.offers.length)add($('contracts'),'p','Aucune offre disponible. Reviens demain.')
+  for(const [item,label,cost] of [['axe','Hache','2 bois · 1 pierre'],['pick','Pioche','1 bois · 2 pierres'],['rod','Canne à pêche','1 bois'],['coat','Veste de travail','4 pièces en boutique']]){
+   const el=add($('kit'),'article',''),equipped=a.gear.includes(item)
+   const text=add(el,'div',label)
+   add(text,'small',equipped?item==='rod'?'Pêche au rivage':item==='coat'?'Énergie économisée':'Récolte améliorée':cost)
+   if(equipped)add(el,'b','Équipé')
+   else action(el,item==='coat'?'Acheter':'Fabriquer',()=>send('craft',{item}))
+  }
+  $('bookStatus').textContent=a.job?'Ferme le carnet et choisis Trouver ou Aller livrer.':'Chaque série de trois actions fait progresser une compétence.'
+ }
+ $('openBook').onclick=()=>{bookStamp='';$('missions').showModal();book();$('missions').scrollTop=0}
+ $('closeBook').onclick=()=>$('missions').close()
+ $('inside').onclick=e=>{
+  if(!state?.inside||state.trip)return
+  const box=e.currentTarget.getBoundingClientRect()
+  send('room',{x:Math.round((e.clientX-box.left)*240/box.width),y:Math.round((e.clientY-box.top)*112/box.height)})
+ }
+ function voyage(p,t){
+  const prev=c
+  c=$('inside').getContext('2d')
+  $('roomName').textContent=(t.route==='reef'?'Récif de granit':'Crique aux poissons')+' · '+Math.round(t.progress*100)+' %'
+  try{
+   r(0,0,240,112,'#ffe7a4');oval(155,30,18,18,'#ffb44d')
+   r(0,36,240,76,'#1986a0')
+   for(let i=0;i<42;i++)r((i*37+240-Math.floor(t.progress*120))%240,39+i*17%70,9,1,i%3?'#5acac0':'#bdebe2')
+   oval(218,48,35,13,'#ffe392');oval(223,40,29,12,'#8dc453')
+   if(t.route==='reef'){rock(217,41);rock(205,46)}else tree(217,39)
+   const x=22+Math.round(168*Math.sin(Math.PI*t.progress)),y=78+Math.round(5*Math.sin(20*t.progress))
+   ship(x,y,'#b75126');human(x-7,y-3,p.id)
   }finally{c=prev}
  }
  function update(){
   if(!coop)enter(island.persona('solo'))
   const p=player()
   if(!p)return
-  const h=state,b=p.bag
+  const h=state,b=p.bag,a=p.adventure
+  book()
   $('heroName').textContent=p.name+' · '+p.job
   $('heroLife').textContent='Énergie '+Math.round(p.energy)+' % · Faim '+Math.round(p.hunger)+' % · '+p.coins+' pièces'
   $('heroPack').textContent='Sac '+(b.food+b.wood+b.stone)+'/12 · '+b.food+' vivres · '+b.wood+' bois · '+b.stone+' pierre'
   $('heroNotice').textContent=h.notice
   const o=S.objects.find(v=>v.id===h.site)
-  const key=[h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  if(h.trip)voyage(p,h.trip)
+  else if(h.inside&&o)interior(o,p)
+  const key=[!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
   if(stamp===key)return
   stamp=key
   const row=$('heroActions')
@@ -80,10 +147,15 @@ const Persona=(()=>{
    const el=document.createElement('button')
    el.textContent=label;el.onclick=fn;row.append(el)
   }
-  $('room').hidden=!(h.inside&&o)
+  $('room').hidden=!h.trip&&!(h.inside&&o)
+  if(h.trip)return
   if(h.goal)btn('Arrêter',()=>send('outside'))
   else if(h.inside&&o){
-   interior(o,p)
+   if(a.job&&(a.job.group==='town'?o.id===p.home:a.job.place===o.type))btn('Livrer la commande',()=>send('deliver'))
+   if(o.type==='Port'&&a.sailed!==day()){
+    btn('Crique · 1 vivre',()=>send('sail',{route:'cove'}))
+    btn('Récif · 1 vivre',()=>send('sail',{route:'reef'}))
+   }
    if(o.id===p.home||o.type==='Auberge')btn(o.id===p.home?'Se reposer':'Nuitée · 2 pièces',()=>send('rest'))
    if(o.type==='Marché'){
     for(const [good,label] of Object.entries({food:'Vivres',wood:'Bois',stone:'Pierre'})){
@@ -98,6 +170,21 @@ const Persona=(()=>{
   }else{
    if(o)btn('Travailler',()=>send('work'))
    const closest=list=>list.sort((a,b)=>distance(a,p)-distance(b,p))[0]
+   if(a.job){
+    const j=a.job
+    if(b[j.key]>=j.qty){
+     const dest=S.objects.find(v=>j.group==='town'?v.id===p.home:v.type===j.place)
+     if(dest)btn('Aller livrer',()=>send('walk',{site:dest.id}))
+    }else btn('Trouver · '+goods[j.key],()=>{
+     const site=closest(S.objects.filter(v=>v.type===({food:'Champ',wood:'Forêt',stone:'Rocher'})[j.key]&&v.ready<=S.time&&island.reachable(v)&&!S.people.some(q=>q.target===v.id)))
+     if(site)send('walk',{site:site.id});else toast('Aucun site prêt. Essaie le marché.')
+    })
+   }
+   if(a.gear.includes('rod')&&a.fished!==day())btn('Pêcher',()=>send('fish'))
+   for(const name of ['Port','Boutique']){
+    const site=S.objects.find(v=>v.type===name)
+    if(site)btn(name,()=>send('walk',{site:site.id}))
+   }
    btn('Chez moi',()=>send('walk',{site:p.home}))
    btn('Récolter',()=>{
     const site=closest(S.objects.filter(v=>['Champ','Forêt','Rocher'].includes(v.type)&&v.ready<=S.time&&island.reachable(v)&&!S.people.some(q=>q.target===v.id)))
@@ -119,10 +206,14 @@ const Persona=(()=>{
   if(!p)return
   let x=0,y=0
   for(const key of held){x+=directions[key][0];y+=directions[key][1]}
+  if(state.inside&&state.room){
+   if(!state.trip)send('room',{x:Math.round(state.room.x+Math.sign(x)*26),y:Math.round(state.room.y+Math.sign(y)*10)})
+   return
+  }
   if(x||y)send('walk',{x:Math.round(p.x+Math.sign(x)*10),y:Math.round(p.y+Math.sign(y)*10)})
  }
  window.addEventListener('keydown',e=>{
-  if(!state||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
+  if(e.target.matches('input,textarea,select')||!state||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
   const k=e.key.toLowerCase()
   if(k==='escape'){e.preventDefault();send(state.inside||state.talk?'outside':'leave');return}
   if(!Object.hasOwn(directions,k))return

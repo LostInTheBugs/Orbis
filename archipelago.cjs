@@ -17,7 +17,7 @@ function position(n){
 }
 
 function territory({id='port',owner=null,world,rate=1,slot=0},spec){
-  return {id,owner,slot,rate,revision:0,game:createIsland(world,undefined,spec),...position(slot)}
+  return {id,owner,slot,rate,revision:0,residents:new Set(),game:createIsland(world,undefined,spec),...position(slot)}
 }
 
 function chart(t){
@@ -34,6 +34,10 @@ function archipelago(saved,users,enabled){
   const capital=territory({world:saved?.world,rate:saved?.rate},{layout:'island',seed:randomSeed()})
   const all=[capital,...(saved?.islands||[]).map(row=>territory(row))]
   function provision(user){
+    if(user.citizenOf){
+      if(user.resident)byOwner(user.citizenOf)?.residents.add(user.resident)
+      return false
+    }
     if(!enabled||byOwner(user.id))return false
     const slot=all.length
     const id=randomUUID()

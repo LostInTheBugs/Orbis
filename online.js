@@ -34,7 +34,7 @@ const online = (()=>{
     sync()
   }
   function enqueue(action){
-    if(Ocean.readonly||destination!==here||accounts.user?.role==='visitor')return toast('Observation uniquement')
+    if(Ocean.readonly&&!(accounts.user?.citizenOf&&action.command==='persona')||destination!==here||accounts.user?.role==='visitor')return toast('Observation uniquement')
     if(!connected)return toast('En attente du serveur…')
     if(queue.length>=24)return toast('Patiente un instant…')
     queue.push(action)
@@ -56,6 +56,7 @@ const online = (()=>{
       else closePanel()
     }
     if(error&&$('council').open)$('civicMessage').textContent=error
+    else if(error&&$('missions').open)$('bookStatus').textContent=error
     else if(error)toast(error)
     else if(lastLog && lastLog!==S.logs[0])toast(S.logs[0])
     lastLog=S.logs[0]
@@ -74,7 +75,7 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
+        body:JSON.stringify({actions,version,chat:Chat.query(),mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
@@ -83,6 +84,7 @@ const online = (()=>{
         badge.textContent='Déconnecté'
         Ocean.reset()
         $("harbour").close();$("anima").close();$("council").close()
+        Chat.reset()
         accounts.expired()
         return
       }
@@ -107,6 +109,7 @@ const online = (()=>{
         closePanel()
       }
       accounts.setUser(data.user,data.territory)
+      Chat.receive(data.chat,data.user)
       document.title='Orbis · '+data.name
       Harbour.receive(data)
       clockMode=data.clock||'classic';yearDays=data.years||1

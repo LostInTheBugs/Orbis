@@ -1,6 +1,6 @@
 const fs=require('node:fs')
 const path=require('node:path')
-const {randomBytes}=require('node:crypto')
+const {randomBytes,randomUUID}=require('node:crypto')
 const passage=require('./passage.cjs')
 const {clean:cleanVersion}=require('./custos.cjs')
 const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(s)
@@ -62,7 +62,7 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  function local(){
   const sea=getSea(),c=counts()
   const islands=sea.all.filter(t=>t!==sea.capital).map(coast)
-  return {id,port:coast(sea.capital),market:economy.metrics(sea.all),memory:c.memory,custos:cleanVersion(custos?.advertise()),name:c.name,players:c.players,pop:c.population,accounts:c.accounts,total:sea.all.length,
+  return {id,chat:true,port:coast(sea.capital),market:economy.metrics(sea.all),memory:c.memory,custos:cleanVersion(custos?.advertise()),name:c.name,players:c.players,pop:c.population,accounts:c.accounts,total:sea.all.length,
    tick:c.tick,latency,islands,seen:now(),online:on()}
  }
  function list(){
@@ -186,8 +186,78 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
   const port=n.port?.id==='port'&&label(n.port.name)&&number(n.port.pop)?readCoast(n.port):undefined
   const keys=['coins','savings','turnover','imports','exports']
   const market=keys.every(k=>number(n.market?.[k],1e14))?Object.fromEntries(keys.map(k=>[k,n.market[k]])):undefined
-  return {name,id,port,market,memory:number(n.memory)?n.memory:null,custos:cleanVersion(n.custos),players,pop,accounts,total,latency:number(n.latency,60000)?n.latency:null,tick:number(n.tick,60000)?n.tick:null,
+  return {name,id,chat:n.chat===true,port,market,memory:number(n.memory)?n.memory:null,custos:cleanVersion(n.custos),players,pop,accounts,total,latency:number(n.latency,60000)?n.latency:null,tick:number(n.tick,60000)?n.tick:null,
    islands:n.islands.map(readCoast)}
+ }
+ // Le chat n’entre ni dans les sauvegardes ni dans les journaux de la simulation.
+ const rooms=new Map(),throttle=new Map(),outbox=[]
+ const worldRoom='world'
+ const room=k=>{
+  if(!rooms.has(k))rooms.set(k,{rows:[],rev:0})
+  return rooms.get(k)
+ }
+ const validText=v=>typeof v==='string'&&v.trim().length>0&&v.length<=240&&!/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/.test(v)
+ const validLine=v=>uuid(v?.key)&&uuid(v?.node)&&validText(v.text)&&typeof v.author==='string'&&/^[\p{L}\p{N}_-]{2,24}$/u.test(v.author)&&Number.isSafeInteger(v.at)
+ const canErase=(u,v)=>v.node===id&&u.name===v.author||(['admin','moderator'].includes(u.role)&&(v.node===id||!config.hub))
+ function append(r,v){
+  if(r.rows.some(row=>row.key===v.key&&row.node===v.node))return
+  r.rows.push(v)
+  if(r.rows.length>50)r.rows.shift()
+  r.rev++
+ }
+ function erase(r,node,key){
+  const i=r.rows.findIndex(v=>v.node===node&&v.key===key)
+  if(i>=0){r.rows.splice(i,1);r.rev++}
+ }
+ function chat(user,home,body){
+  if(!home||!['island','world'].includes(body.channel))return {error:'Canal indisponible.'}
+  const global=body.channel===worldRoom,r=room(global?(on()?worldRoom:'standalone'):home.id)
+  if(user.role==='visitor')return {error:'Lecture seule pour les visiteurs.'}
+  if(global&&on()&&config.hub&&(now()-last>=ttl||!peers.get(config.hub.id)?.chat))return {error:'Chat du monde en attente du coordinateur.'}
+  if(global&&on()&&config.hub&&outbox.length>=48)return {error:'Envois en attente. Réessaie bientôt.'}
+  if(body.remove){
+   const line=r.rows.find(v=>v.node===body.node&&v.key===body.remove)
+   if(!line||!canErase(user,line))return {error:'Suppression indisponible.'}
+   erase(r,line.node,line.key)
+   if(global&&on()&&config.hub)outbox.push({remove:line.key})
+   return {ok:true}
+  }
+  if(!validText(body.text))return {error:'Écris entre 1 et 240 caractères sur une ligne.'}
+  const recent=(throttle.get(user.id)||[]).filter(t=>now()-t<10000)
+  if(recent.length>=5)return {error:'Cinq messages en dix secondes. Patiente un instant.'}
+  throttle.set(user.id,[...recent,now()])
+  const line={key:randomUUID(),node:id,author:user.name,text:body.text.trim(),at:now()}
+  if(global&&on()&&config.hub)outbox.push(line)
+  append(r,line)
+  return {ok:true}
+ }
+ function messages(user,home,query){
+  const local=room(home.id),global=room(on()?worldRoom:'standalone')
+  const result={island:local.rev,world:global.rev,shared:on()}
+  if(query?.channel==='world'||query?.channel==='island'){
+   const r=query.channel==='world'?global:local
+   result.channel=query.channel
+   if(query.rev!==r.rev||query.home!==home.id||query.shared!==on())result.rows=r.rows.map(v=>({...v,erase:canErase(user,v),mine:v.node===id&&v.author===user.name,pending:outbox.some(x=>x.key===v.key)}))
+   result.home=home.id
+  }
+  return result
+ }
+ function receiveChat(source,lines){
+  if(!Array.isArray(lines)||lines.length>5)return null
+  const r=room(worldRoom)
+  for(const entry of lines){
+   if(uuid(entry?.remove))erase(r,source,entry.remove)
+   else if(validLine(entry))append(r,{key:entry.key,node:source,author:entry.author,text:entry.text,at:now()})
+  }
+  return {rows:r.rows}
+ }
+ function mirror(lines){
+  if(!Array.isArray(lines)||lines.length>50||!lines.every(validLine))return
+  const r=room(worldRoom)
+  const rows=lines.filter(v=>!outbox.some(x=>x.remove===v.key&&v.node===id))
+  for(const v of outbox)if(v.key&&!rows.some(x=>x.key===v.key&&x.node===id)&&!outbox.some(x=>x.remove===v.key))rows.push(v)
+  const next=rows.slice(-50)
+  if(JSON.stringify(next)!==JSON.stringify(r.rows)){r.rows=next;r.rev++}
  }
  function allowed(node,token){
   const key=uuid(node)&&config.members[node]
@@ -198,6 +268,7 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  function receive(body,token){
   const source=body?.node?.id
   if(!allowed(source,token)||body.world!==id||body.schema!==1)return null
+  if(body.lines)return receiveChat(source,body.lines)
   if(body.part)return custos?.receivePart(source,body.part)
   if(body.answer)return custos?.answer(source,body.answer)?{ok:true}:null
   const node=clean(body.node)
@@ -217,7 +288,7 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
   }else return null
   if(!commit())throw Error('Sauvegarde impossible.')
   const nodes=[local(),...list().filter(p=>p.id!==source&&p.online)]
-  return {schema:1,world:id,nodes,custos:custos?.outgoing(node),packets:nodes.map(n=>({source:n.id,...(n.id===id?
+  return {schema:1,world:id,nodes,chat:node.chat?room(worldRoom).rows:undefined,custos:custos?.outgoing(node),packets:nodes.map(n=>({source:n.id,...(n.id===id?
     {order:ledger.pending[source]?.order,receipt:ledger.received[source]}:relay.get(n.id+'/'+source))}))}
  }
  let turn=0
@@ -258,6 +329,23 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
    for(const v of nodes)if(v.id!==id)peers.set(v.id,{...v,seen:last})
    for(const p of reply.packets)if(p.source!==id&&nodes.some(n=>n.id===p.source&&(!n.custos||n.custos.compatible)))exchange(p.source,p.order,p.receipt)
    if(!commit())throw Error()
+   if(nodes[0].chat){
+    mirror(reply.chat)
+    if(outbox.length){
+     try{
+      const lines=outbox.slice(0,5)
+      const ack=await post(hub.origin+'/foedus',{method:'POST',redirect:'error',signal:AbortSignal.timeout(2500),
+       headers:{Authorization:'Bearer '+hub.token,'Content-Type':'application/json'},
+       body:JSON.stringify({world:hub.id,schema:1,node:{id},lines})})
+      if(ack.ok&&!closed&&on()){
+       const result=await ack.json()
+       if(Array.isArray(result.rows)){
+        outbox.splice(0,lines.length);room(worldRoom).rev++;mirror(result.rows)
+       }
+      }
+     }catch{} // Les envois restent en mémoire jusqu’au prochain passage.
+    }
+   }
    const deadline=AbortSignal.timeout(4500)
    await custos?.sendCopy(reply.custos?.receive===true&&nodes[0].custos?.compatible,async part=>{
     if(closed||!on())throw Error()
@@ -274,6 +362,6 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  }
  const timer=setInterval(()=>pulse(),10000)
  timer.unref()
- return {admin,totals,receive,pulse,ledger,queue,report,close(){closed=true;clearInterval(timer)}}
+ return {chat,messages,admin,totals,receive,pulse,ledger,queue,report,close(){closed=true;clearInterval(timer)}}
 }
 module.exports={federation}

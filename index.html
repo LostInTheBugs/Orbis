@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.23.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.24.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -268,7 +268,7 @@ body #coop{top:88px}
 @media(max-width:670px){#marketFacts,#shopList{grid-template-columns:repeat(2,minmax(0,1fr))}#marketBody{grid-template-columns:1fr}#marketView{padding:11px}}
 
 #panel #incarnate{background:#145e57;color:#fff4d8;width:100%;font-size:15px;justify-content:center}
-body.playing :is(header,footer,#arch,#coop,#climate,#panel,#hint,#villageTools){display:none!important}
+body.playing :is(#resident,header,footer,#arch,#coop,#climate,#panel,#hint,#villageTools){display:none!important}
 #persona{position:fixed;inset:0;pointer-events:none;z-index:3;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(7px,2vh,20px) 7px;gap:6px}
 #persona[hidden],#room[hidden]{display:none}
 #persona .box{pointer-events:auto;max-width:100%;gap:8px;align-items:center;justify-content:center;padding:9px 12px 12px}
@@ -295,10 +295,80 @@ body.playing #toast{top:22%;z-index:5}
  #persona #civilMode{max-width:80px}
 }
 @media(max-height:470px){#persona #room canvas{max-height:25dvh}#room b{font-size:14px}}
+
+#missions{width:min(720px,94vw);max-height:91dvh;background:#fff0c8;color:#482f29;border:3px solid #482f29;border-radius:16px;padding:18px;box-shadow:0 6px #75422c;overflow:auto}
+#missions::backdrop{background:#102e36bb;backdrop-filter:blur(4px)}
+#missions h2{margin:0;color:#155451;font: bold 26px Georgia}
+#missions h3{margin:14px 0 6px;font: bold 18px Georgia}
+#missions p{font-size:14px;margin:6px 0;line-height:1.35}
+#missions button,#persona #openBook{border:1px solid #16463e;background:#18564e;color:#fff4d8;border-radius:7px;padding:8px 11px;font:bold 14px "Trebuchet MS",sans-serif}
+#missions button:hover,#persona #openBook:hover{background:#287b6a}
+#missions #closeBook{float:right;background:#ffd383;color:#482f29;border-color:#945822}
+#contracts article,#kit article{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff9e6;border:1px solid #ddbd77;border-radius:9px;padding:9px 12px;margin:5px 0}
+#missions small{color:#754526;font-weight:normal;display:block;margin-top:3px}
+#kit,#talents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+#kit article{margin:3px 0}
+#talents{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#talents div{border-radius:8px;background:#155451;color:#fff6d8;padding:9px;font-size:13px}
+#talents b{display:block;color:#ffdc81;font-size:17px}
+#talents progress{width:100%;height:8px;accent-color:#ffc956}
+#missions #bookStatus{color:#9e411f}
+#inside{cursor:pointer;touch-action:manipulation}
+#room[hidden]{display:none!important}
+#resident[hidden],#originChoice[hidden]{display:none!important}
+@media(max-width:600px){
+ #kit{grid-template-columns:1fr}
+ #talents{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #missions{padding:10px;font-size:14px}
+ #missions h2{font-size:22px}
+ #persona #openBook{font-size:12px;padding:7px}
+ #portrait{display:none}
+}
+
+#chatButton{position:fixed;right:2%;bottom:121px;z-index:5;gap:7px;padding:8px 13px 10px;background:#17564e;color:#fff4d8;border-color:#153e41;box-shadow:0 3px #153e41}
+#chatButton[hidden]{display:none}
+#chatButton svg{width:20px;height:20px}
+#chatButton.unread::after{content:'';position:absolute;right:-5px;top:-5px;width:11px;height:11px;border:2px solid #fff3cc;border-radius:50%;background:#c64e25}
+#chatWindow{position:fixed;inset:auto 2% 12px auto;width:min(380px,96vw);padding:0;background:#fff2cf;border:3px solid #492e2a;border-radius:14px;box-shadow:0 6px #75422c,0 12px 40px #12282a4d;color:#482f29;z-index:7;margin:0}
+#chatWindow[open]{display:flex;flex-direction:column;max-height:85dvh}
+#chatHead,#chatTabs,#chatForm,#chatMessages article>div{display:flex;align-items:center;gap:7px}
+#chatHead{background:#155451;color:#fff4d8;padding:8px 13px;justify-content:space-between;font:bold 20px Georgia}
+#chatWindow button{padding:7px 12px;border-radius:7px;background:#ffdd91;border:1px solid #976b40;color:#482f29;font-size:14px}
+#chatWindow #closeChat{background:transparent;color:#fff4d8;border:0;font-size:21px;padding:2px 6px}
+#chatTabs{padding:11px 12px 5px}
+#chatTabs button{flex:1}
+#chatTabs button[aria-pressed=true],#chatForm button{background:#17564e;color:#fff6da;border-color:#17564e}
+#chatWindow small{display:block;padding:4px 13px 9px;font:13px/1.35 "Trebuchet MS",sans-serif}
+#chatMessages{background:#f7e3b5;padding:11px;overflow:auto;height:min(340px,43dvh);overscroll-behavior:contain}
+#chatMessages article{border-radius:11px 11px 11px 2px;background:#fff9e6;max-width:92%;width:fit-content;padding:8px 11px;margin:0 0 7px;border:1px solid #dcb771;overflow-wrap:anywhere}
+#chatMessages article.mine{margin-left:auto;background:#d6ecdf;border-radius:11px 11px 2px 11px;border-color:#9dcabe}
+#chatMessages article>div{font-size:12px;color:#186058;flex-wrap:wrap}
+#chatMessages time{font-weight:normal;color:#705238}
+#chatMessages p{font:15px/1.32 "Trebuchet MS",sans-serif;margin:4px 0 0;user-select:text;white-space:pre-wrap}
+#chatMessages button{background:transparent;border:0;padding:0 2px;color:#7b452e;font-size:12px;text-decoration:underline}
+#chatForm{padding:10px 11px 5px}
+#chatForm input{flex:1;min-width:0;background:#fffaf0;border:1px solid #ba925b;border-radius:7px;padding:9px;font-size:16px;color:#482f29;user-select:text}
+#chatFeedback{color:#8e3822}
+body.playing #chatButton{bottom:auto;top:104px}
+@media(max-height:500px){#chatButton,body.playing #chatButton{bottom:auto;top:35dvh}#chatWindow[open]{max-height:95dvh}}
 </style></head>
 <body>
+<dialog id="missions" aria-labelledby="bookTitle">
+<button id="closeBook" aria-label="Fermer le carnet">×</button><h2 id="bookTitle">Adventura</h2>
+<p id="reputation"></p><div id="talents"></div>
+<h3>Contrats du jour</h3><div id="contracts"></div>
+<p id="bookStatus" role="status"></p><h3>Équipement</h3><div id="kit"></div>
+<p id="materials"></p>
+</dialog>
+<button hidden class="box" id="chatButton" aria-label="Ouvrir le chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4H21V17H11L5 21V17H3Z M7 9H17 M7 13H14"/></svg>Chat</button>
+<dialog id="chatWindow" aria-label="Chat des joueurs">
+<div id="chatHead">Chat des joueurs<button id="closeChat" aria-label="Fermer le chat">×</button></div>
+<div id="chatTabs"><button data-channel="island">Mon île</button><button data-channel="world">Monde</button></div>
+<small id="chatScope"></small><div id="chatMessages" role="log" aria-live="polite"></div>
+<form id="chatForm"><input id="chatInput" autocomplete="off" maxlength="240" placeholder="Écris un message…" aria-label="Message" required><button>Envoyer</button></form>
+<small id="chatFeedback" role="status"></small></dialog>
 <section id="persona" hidden aria-label="Mode personnage">
- <div class="box"><canvas id="portrait" width="24" height="24"></canvas><div><div id="heroName"></div><div id="heroLife"></div></div><button id="civilMode">Civilisation</button></div>
+ <div class="box"><canvas id="portrait" width="24" height="24"></canvas><div><div id="heroName"></div><div id="heroLife"></div></div><button id="openBook">Carnet</button><button id="civilMode">Civilisation</button></div>
  <div id="room" class="box" hidden><b id="roomName"></b><canvas id="inside" width="240" height="112"></canvas></div>
  <div id="heroDock" class="box"><div id="heroNotice" role="status"></div><div id="heroActions"></div><div id="heroPack"></div></div>
 </section>
@@ -318,6 +388,7 @@ body.playing #toast{top:22%;z-index:5}
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
 <button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
+<button hidden id="resident" class="box" style="position:fixed;left:2%;bottom:125px;background:#1f6054;color:#fff4d8">Mon personnage</button>
 <button hidden id="arch" class="box">⚑ Archipel</button>
 
 <dialog id="council" aria-labelledby="civicTitle">
@@ -401,6 +472,7 @@ body.playing #toast{top:22%;z-index:5}
 <label>Pseudo<input autocomplete="username" id="nickname" minlength="2" maxlength="24" required></label>
 <label>Mot de passe<input autocomplete="current-password" type="password" id="pass" minlength="12" maxlength="128" required placeholder="12 caractères minimum"></label>
 <label>Code d’invitation <small>Inscription</small><input id="inviteCode" maxlength="256" placeholder="Code ou lien reçu" autocomplete="off" spellcheck="false"></label>
+<label id="originChoice" hidden>Nouvelle partie<select id="originMode" style="width:100%;padding:8px;font:inherit;color:inherit;background:#fff9de;border-radius:6px"><option value="founder">Fondateur · créer mon île</option><option value="citizen">Citoyen · rejoindre mon parrain</option></select></label>
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
@@ -1711,14 +1783,93 @@ function routine(p,phase){
   if(p){p.task='Reprend sa routine';p.path=[];p.wait=0;p.target=null;delete p.phase;delete p.nextShift}
   pilots.delete(seat.uid);seats.delete(owner)
  }
+ // Les offres et tous les prix sont déterminés par le village.
+ const recipes={axe:['Hache',2,1],pick:['Pioche',1,2],rod:['Canne à pêche',1,0],coat:['Veste de travail',0,0,4]}
+ function offers(p){
+  const a=p.adventure,needs={food:Math.max(1,S.people.length*2),wood:24,stone:12}
+  const keys=Object.keys(needs).sort((x,y)=>S[x]/needs[x]-S[y]/needs[y])
+  const jobs=[]
+  function job(place,key,qty,group){
+   const fee=Math.min(8,S.market.prices[key]*qty+1+Math.floor(a.rep/10))
+   const fund=group==='town'?S.civitas.treasury:S.market.till
+   if(group==='shop'&&fund<fee)return
+   jobs.push({place,key,qty,group,fee:Math.min(fee,Math.floor(fund)),day:day()})
+  }
+  if(a.town!==day())job('Maison',keys[0],keys[0]==='stone'?1:2,'town')
+  if(a.shop!==day())for(const [place,key] of [['Boulangerie','food'],['Boutique','wood'],['Taverne','food'],['Marché','stone']]){
+   if(Marine.find(S,place))job(place,key,2,'shop')
+  }
+  return jobs
+ }
+ function improve(p,key){
+  const a=p.adventure
+  a.xp[key]++
+  if(a.xp[key]%3===0)p.skill++
+ }
+ function journey(p,h,a,o){
+  const stats=p.adventure
+  if(a.op==='accept'){
+   const job=offers(p).find(j=>j.place===a.place&&j.key===a.good)
+   if(!job||stats.job)return 'Offre indisponible. Actualise ton carnet.'
+   stats.job=job;h.notice='Mission acceptée · '+job.qty+' '+goods[job.key]+' → '+job.place
+  }else if(a.op==='cancel'){
+   stats.job=null;h.notice='Mission rendue disponible.'
+  }else if(a.op==='deliver'){
+   const j=stats.job
+   if(!j||!o||h.inside!==o.id||(j.group==='town'?o.id!==p.home:o.type!==j.place))return 'Rends-toi sur le lieu de livraison.'
+   if(p.bag[j.key]<j.qty)return 'Le sac ne contient pas encore la quantité demandée.'
+   const fund=j.group==='town'?S.civitas:S.market,k=j.group==='town'?'treasury':'till'
+   if(fund[k]<j.fee)return 'La caisse est insuffisante. Tu peux conserver ou abandonner la mission.'
+   fund[k]-=j.fee;p.coins+=j.fee;p.bag[j.key]-=j.qty;S[j.key]+=j.qty
+   stats[j.group]=day();stats.job=null;stats.rep+=j.group==='town'?3:2
+   stats.completed++
+   h.notice='Livraison accomplie · +'+j.fee+' pièces · réputation '+stats.rep
+   record(p.name+' livre '+j.qty+' '+goods[j.key]+' pour '+(j.group==='town'?'le village':j.place)+'.')
+  }else if(a.op==='craft'){
+   if(typeof a.item!=='string'||!Object.hasOwn(recipes,a.item)||stats.gear.includes(a.item))return 'Équipement indisponible.'
+   const [label,wood,stone,cost=0]=recipes[a.item]
+   if(p.bag.wood<wood||p.bag.stone<stone||p.coins<cost)return 'Matériaux ou pièces insuffisants.'
+   if(cost&&(!o||o.type!=='Boutique'||h.inside!==o.id||S.market.cloth<1))return 'Entre dans une boutique avec des vêtements en stock.'
+   if(cost){S.market.cloth--;S.market.till+=cost;S.market.turnover+=cost;S.market.sold++;p.coins-=cost;p.savings=Math.min(p.savings||0,p.coins)}
+   p.bag.wood-=wood;p.bag.stone-=stone;stats.gear.push(a.item);h.notice=label+' · équipé'
+  }else if(a.op==='fish'){
+   if(!stats.gear.includes('rod'))return 'Fabrique une canne à pêche.'
+   if(stats.fished===day())return 'Pêche terminée pour aujourd’hui.'
+   if(packSize(p)>=12||p.energy<8)return 'Libère le sac et garde 8 points d’énergie.'
+   const spot=fishingSpot(p)
+   if(!spot)return 'Aucun rivage accessible.'
+   if(distance(p,spot)>6){
+    const path=route(p,spot)
+    if(!path.length)return 'Rivage inaccessible.'
+    Object.assign(h,{site:null,inside:null,talk:null,path,notice:'En route vers le rivage…',casting:true});return
+   }
+   const n=Math.min(12-packSize(p),2+Math.min(3,Math.floor(stats.xp.fish/3)))
+   p.bag.food+=n;S.fish+=n;p.energy-=8;stats.fished=day();improve(p,'fish');h.notice='Pêche · +'+n+' vivres'
+  }else if(a.op==='sail'){
+   if(!o||o.type!=='Port'||h.inside!==o.id||!['cove','reef'].includes(a.route))return 'Rejoins le port.'
+   if(stats.sailed===day())return 'Prochaine sortie demain.'
+   if(!p.bag.food)return 'Prévois un vivre pour la traversée.'
+   p.bag.food--;stats.sailed=day()
+   h.trip={route:a.route,progress:0};p.task='En mer';h.notice='En mer · cap sur '+(a.route==='cove'?'la crique':'le récif')
+  }else if(a.op==='room'){
+   if(!h.inside||!Number.isInteger(a.x)||!Number.isInteger(a.y))return 'Entre dans un bâtiment.'
+   h.dest={x:Math.min(228,Math.max(12,a.x)),y:Math.min(100,Math.max(85,a.y))}
+  }
+ }
  function persona(owner){
   const seat=seats.get(owner)
   if(!seat)return null
   const p=S.people.find(v=>v.uid===seat.uid)
   if(!p){release(owner);return null}
-  return {uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
+  return {room:seat.room,trip:seat.trip,offers:offers(p),uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
  }
  function arrive(p,h){
+  if(h.casting){
+   h.casting=false
+   const error=journey(p,h,{op:'fish'})
+   if(error)h.notice=error
+   return
+  }
   const o=S.objects.find(v=>v.id===h.site)
   const friend=S.people.find(v=>v.uid===h.talk)
   p.task='Explore le village'
@@ -1727,11 +1878,29 @@ function routine(p,phase){
    p.task='Discute avec '+friend.name
   }else if(o&&distance(p,o)<=18){
    if(resource(o.type)){h.notice=o.type+' · Prêt à travailler';return}
-   h.inside=o.id;p.task='À l’intérieur · '+o.type;h.notice=o.type
+   h.room={x:120,y:91};h.dest=null;h.inside=o.id;p.task='À l’intérieur · '+o.type;h.notice=o.type
   }else{h.talk=null;h.site=null;h.notice='Choisis un lieu ou un habitant.'}
  }
  function pilotStep(p,h,elapsed){
   if(h.inside&&!S.objects.some(o=>o.id===h.inside)){h.inside=h.site=null;h.notice='Le bâtiment a disparu.'}
+  if(h.trip){
+   h.trip.progress=Math.min(1,h.trip.progress+elapsed/8)
+   if(h.trip.progress===1){
+    const k=h.trip.route==='cove'?'food':'stone',n=Math.min(12-packSize(p),k==='food'?3:2)
+    p.bag[k]+=n;p.adventure.rep++;improve(p,'sail')
+    h.notice='Retour au port · +'+n+' '+goods[k]+' · réputation +1'
+    h.trip=null;p.task='De retour au port'
+   }
+   return
+  }
+  if(h.inside&&h.dest){
+   const d=distance(h.dest,h.room),step=elapsed*85
+   if(d<=step){
+    h.room=h.dest;h.dest=null
+    const site=S.objects.find(o=>o.id===h.inside)
+    h.notice=h.room.x<75?(['Maison','Auberge'].includes(site.type)?'Lit · reprends des forces':'Comptoir · '+site.type):h.room.x>160?'Table · '+packSize(p)+' unités dans le sac':'Cheminée · profite du feu.'
+   }else for(const k of ['x','y'])h.room[k]+=(h.dest[k]-h.room[k])*step/d
+  }
   let step=elapsed*(p.energy<10?18:36)
   while(step>0&&h.path.length){
    const b=h.path[0],d=distance(p,b)
@@ -1753,12 +1922,18 @@ function routine(p,phase){
    release(owner)
    const h={uid:p.uid,path:[],notice:'Clique sur la carte ou déplace-toi avec les flèches ou ZQSD.'}
    seats.set(owner,h);pilots.set(p.uid,h)
+   p.adventure??={xp:{food:0,wood:0,stone:0,fish:0,sail:0},gear:[],rep:0,completed:0}
    p.bag??={food:0,wood:0,stone:0}
    p.path=[];p.target=null;p.wait=0;p.task='Explore le village'
    return
   }
   const h=seats.get(owner),p=S.people.find(v=>v.uid===h?.uid)
   if(!p||a.uid!==p.uid)return 'Sélectionne ton personnage.'
+  if(h.trip)return 'Traversée en cours.'
+  if(['craft','accept','cancel','deliver','room','sail','fish'].includes(a.op)){
+   if(h.path.length)return 'Attends la fin du trajet.'
+   return journey(p,h,a,S.objects.find(v=>v.id===h.site))
+  }
   if(a.op==='walk'){
    const o=a.site!=null&&S.objects.find(v=>v.id===a.site)
    const friend=a.talk!=null&&S.people.find(v=>v.uid===a.talk&&v!==p)
@@ -1767,12 +1942,12 @@ function routine(p,phase){
    if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>=640||y<0||y>=360||!walk(x,y))return 'Choisis un endroit sur la terre ferme.'
    const path=route(p,{x,y})
    if(!path.length)return 'Aucun chemin praticable.'
-   h.path=path;h.attempts=0;h.inside=null;h.site=o?.id;h.talk=friend?.uid
+   h.casting=false;h.path=path;h.attempts=0;h.inside=null;h.site=o?.id;h.talk=friend?.uid
    h.notice='En route'+(o?' · '+o.type:friend?' · '+friend.name:'…');p.task=h.notice
    return
   }
   if(a.op==='outside'){
-   h.site=h.inside=h.talk=null;h.path=[];arrive(p,h);return
+   h.casting=false;h.site=h.inside=h.talk=null;h.path=[];arrive(p,h);return
   }
   if(a.op==='eat'){
    if(!p.bag.food)return 'Pas de vivres dans le sac.'
@@ -1795,13 +1970,15 @@ function routine(p,phase){
   if(!o||distance(p,o)>18)return 'Approche-toi d’abord.'
   const k=resource(o.type)
   if(a.op==='work'&&k){
-   if(p.energy<12)return 'Repose-toi ou mange avant de travailler.'
+   const stats=p.adventure,tool=stats.gear.includes(k==='wood'?'axe':k==='stone'?'pick':'')
+   const cost=12-(tool?4:0)-(stats.gear.includes('coat')?2:0)-Math.min(3,Math.floor(stats.xp[k]/3))
+   if(p.energy<cost)return 'Repose-toi ou mange avant de travailler.'
    if(packSize(p)>=12)return 'Sac plein · dépose tes ressources ou vends-les.'
    if(o.ready>S.time||S.people.some(v=>v.target===o.id))return 'Ressource en repos ou réservée. Choisis Récolter pour en trouver une autre.'
    const before=S[k]
    produce(p,o,Geography.sky(S))
-   const qty=Math.min(2,S[k]-before,12-packSize(p))
-   p.path=[];p.task='Travaille · '+o.type;p.energy-=12
+   const qty=Math.min(2+Number(tool),S[k]-before,12-packSize(p))
+   p.path=[];p.task='Travaille · '+o.type;p.energy-=cost;improve(p,k)
    p.bag[k]+=qty;S[k]-=qty
    h.notice='Sac +'+qty+' '+goods[k]+' · Village +'+(S[k]-before)
    return
@@ -2847,6 +3024,7 @@ const accounts=(()=>{
     if(location.protocol==='http:'&&location.hostname!=='127.0.0.1'&&location.hostname!=='localhost'){
       $('accessHint').textContent+=' HTTP en clair. Utilise uniquement un réseau de confiance et un mot de passe dédié.'
     }
+    $('originChoice').hidden=!info.personal
     form.hidden=!info.available
     register.hidden=!info.available
     $('signup').classList.toggle('on',!!invite)
@@ -2867,7 +3045,7 @@ const accounts=(()=>{
       $('authError').textContent='Connexion…'
       $('signin').disabled=register.disabled=true
       try{
-        const result=await send('/auth',{action,name:$('nickname').value,password:$('pass').value,invite:action==='register'?code:''})
+        const result=await send('/auth',{action,citizen:action==='register'&&$('originMode').value==='citizen',name:$('nickname').value,password:$('pass').value,invite:action==='register'?code:''})
         if(result.error){$('authError').textContent=result.error;return}
         remember(result.token)
         user=result.user
@@ -2901,6 +3079,13 @@ const accounts=(()=>{
     }
   }
   function setUser(next,territory){
+    const citizen=!!next.citizenOf&&territory?.playable
+    $('resident').hidden=!citizen
+    if(citizen){
+      const uid=territory.resident
+      $('resident').onclick=()=>uid?Persona.play(uid):toast('Aucun habitant disponible pour le moment.')
+      $('resident').textContent='Mon personnage · '+(S.people.find(p=>p.uid===uid)?.name||'Citoyen')
+    }
     const mode=next.role+String(territory?.writable)
     const changed=activeRole!==mode
     activeRole=mode
@@ -2929,6 +3114,19 @@ const accounts=(()=>{
         (i?'<p>Ton code personnel peut servir à dix personnes. Il reste <b>'+i.remaining+' invitation'+(i.remaining>1?'s':'')+'</b>.</p><input readonly id="myCode" aria-label="Mon code personnel"><button id="copyCode">Copier le code</button><button id="copyLink">Copier le lien</button><small id="copied"></small>':
          data.user.role==='admin'?'<p>Crée tes invitations dans l’administration du monde.</p><button onclick="location.href=\'/monde\'">Administrer le monde</button>':'<p>Les invitations sont réservées aux joueurs.</p>'))
       if(!i)return
+      if(typeof data.welcome==='boolean'){
+        const button=document.createElement('button')
+        button.textContent=data.welcome?'Fermer l’accueil des citoyens':'Accueillir des citoyens sur mon île'
+        button.onclick=async()=>{
+          if(!data.welcome&&!confirm('Autoriser les prochains inscrits avec ton code à incarner un adulte de ton île ? Fermer ensuite l’accueil ne retirera pas les citoyens déjà inscrits.'))return
+          try{
+            const r=await send('/account',{action:'welcome',enabled:!data.welcome})
+            if(r.error)return toast(r.error)
+            await profile()
+          }catch(e){toast(e.message)}
+        }
+        $('panel').append(button)
+      }
       $('myCode').value=i.code
       $('myCode').onclick=()=>$('myCode').select()
       for(const id of ['copyCode','copyLink']){
@@ -2961,7 +3159,7 @@ const accounts=(()=>{
     closePanel()
     login('Session terminée. Reconnecte-toi ou contacte l’hébergeur.')
   }
-  return {init,help,profile,logout,members,expired,setUser,get session(){return session},get user(){return user}}
+  return {chat:body=>send('/account',{...body,action:'chat'}),init,help,profile,logout,members,expired,setUser,get session(){return session},get user(){return user}}
 })()
 
 </script><script>
@@ -3448,7 +3646,7 @@ const online = (()=>{
     sync()
   }
   function enqueue(action){
-    if(Ocean.readonly||destination!==here||accounts.user?.role==='visitor')return toast('Observation uniquement')
+    if(Ocean.readonly&&!(accounts.user?.citizenOf&&action.command==='persona')||destination!==here||accounts.user?.role==='visitor')return toast('Observation uniquement')
     if(!connected)return toast('En attente du serveur…')
     if(queue.length>=24)return toast('Patiente un instant…')
     queue.push(action)
@@ -3470,6 +3668,7 @@ const online = (()=>{
       else closePanel()
     }
     if(error&&$('council').open)$('civicMessage').textContent=error
+    else if(error&&$('missions').open)$('bookStatus').textContent=error
     else if(error)toast(error)
     else if(lastLog && lastLog!==S.logs[0])toast(S.logs[0])
     lastLog=S.logs[0]
@@ -3488,7 +3687,7 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
+        body:JSON.stringify({actions,version,chat:Chat.query(),mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
@@ -3497,6 +3696,7 @@ const online = (()=>{
         badge.textContent='Déconnecté'
         Ocean.reset()
         $("harbour").close();$("anima").close();$("council").close()
+        Chat.reset()
         accounts.expired()
         return
       }
@@ -3521,6 +3721,7 @@ const online = (()=>{
         closePanel()
       }
       accounts.setUser(data.user,data.territory)
+      Chat.receive(data.chat,data.user)
       document.title='Orbis · '+data.name
       Harbour.receive(data)
       clockMode=data.clock||'classic';yearDays=data.years||1
@@ -4080,6 +4281,91 @@ const MarketView=(()=>{
 })()
 
 </script><script>
+const Chat=(()=>{
+ const box=$('chatWindow'),button=$('chatButton'),field=$('chatInput'),list=$('chatMessages'),tabs=[...$('chatTabs').children]
+ let channel='island',home,rev,latest,seen={},draft={},busy=false
+ const feedback=text=>$('chatFeedback').textContent=text
+ const unread=k=>latest&&seen[k]!=null&&latest[k]!==seen[k]
+ function update(){
+  button.classList.toggle('unread',!!(unread('island')||unread('world')))
+  for(const tab of tabs){
+   const k=tab.dataset.channel
+   tab.setAttribute('aria-pressed',String(k===channel))
+   tab.textContent=(k==='island'?'Mon île':'Monde')+(unread(k)?' •':'')
+  }
+  $('chatScope').textContent=channel==='island'?'Visible sur ton île d’origine uniquement.':latest?.shared?'Partagé entre serveurs · synchronisation toutes les 10 s.':'Visible par les joueurs de ce serveur.'
+ }
+ function select(k){
+  draft[channel]=field.value
+  field.value=draft[k]||''
+  channel=k;rev=undefined
+  feedback('50 derniers messages · 240 caractères maximum.')
+  list.textContent='Chargement…'
+  update()
+  field.focus()
+ }
+ function close(){box.close();button.hidden=false}
+ function reset(){
+  box.close();button.hidden=true;field.value='';list.replaceChildren()
+  channel='island';draft={};seen={};latest=home=rev=undefined
+ }
+ function add(parent,tag,text){
+  const node=document.createElement(tag);node.textContent=text;parent.append(node);return node
+ }
+ function render(rows){
+  const stick=rev==null||list.scrollHeight-list.clientHeight-list.scrollTop<35
+  list.replaceChildren()
+  if(!rows.length)add(list,'p',channel==='island'?'Salue les habitants de ton île !':'Lance la discussion dans le monde !')
+  for(const v of rows){
+   const row=add(list,'article',''),head=add(row,'div','')
+   row.classList.toggle('mine',v.mine)
+   add(head,'b',v.author+(channel==='world'?' · '+v.node.slice(0,8):''))
+   add(head,'time',v.pending?'En transit':new Date(v.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))
+   if(v.erase)add(head,'button','Retirer').onclick=async()=>{
+    if(!confirm('Retirer ce message pour tout le canal ?'))return
+    try{
+     const r=await accounts.chat({channel,remove:v.key,node:v.node})
+     feedback(r.error||'Message retiré.')
+    }catch{feedback('Échec de suppression.')}
+   }
+   add(row,'p',v.text)
+  }
+  if(stick)list.scrollTop=list.scrollHeight
+ }
+ function receive(data,user){
+  if(!data)return
+  button.hidden=box.open
+  field.disabled=$('chatForm').querySelector('button').disabled=user.role==='visitor'||busy
+  if(!latest)seen={world:data.world,island:data.island}
+  latest=data
+  if(box.open&&channel===data.channel){
+   if(data.rows)render(data.rows)
+   home=data.home;rev=seen[channel]=data[channel]
+   if(user.role==='visitor')feedback('Lecture seule pour les visiteurs.')
+  }
+  update()
+ }
+ $('chatForm').onsubmit=async e=>{
+  e.preventDefault()
+  const text=field.value.trim(),sent=channel
+  if(!text||busy)return
+  busy=true
+  try{
+   const r=await accounts.chat({channel:sent,text})
+   if(!r.ok){feedback(r.error);return}
+   draft[sent]=''
+   if(channel===sent){field.value='';feedback('');list.scrollTop=list.scrollHeight}
+  }catch{feedback('Connexion interrompue. Vérifie le fil avant de renvoyer.')}
+  finally{busy=false;field.disabled=false;field.focus()}
+ }
+ button.onclick=()=>{box.show();button.hidden=true;select(channel)}
+ $('closeChat').onclick=close
+ for(const tab of tabs)tab.onclick=()=>select(tab.dataset.channel)
+ box.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close()}}
+ return {receive,reset,query:()=>box.open?{channel,home,rev,shared:latest?.shared}:undefined}
+})()
+
+</script><script>
 const Persona=(()=>{
  const held=new Set(),directions={z:[0,-1],w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],q:[-1,0],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}
  let state=null,stamp='',next=0,previousView
@@ -4099,13 +4385,14 @@ const Persona=(()=>{
    c=$('portrait').getContext('2d')
    c.clearRect(0,0,24,24);human(12,21,player().id);c=prev
    resize()
-  }else if(before){({camX,camY,z}=previousView);resize()}
+  }else if(before){$('missions').close();({camX,camY,z}=previousView);resize()}
  }
  function send(op,params={}){
   const a={command:'persona',uid:state?.uid,op,...params}
   if(coop)return online.enqueue(a)
   const error=island.control('solo',a)
-  if(error)toast(error)
+  if(error&&$('missions').open)$('bookStatus').textContent=error
+  else if(error)toast(error)
   update()
  }
  function go(p){
@@ -4140,20 +4427,86 @@ const Persona=(()=>{
    }
    r(173,59,47,22,dark);r(171,57,51,17,'#e7ab65')
    for(const x of [180,195,210]){oval(x,65,6,3,cream);oval(x,65,3,2,'#b85331')}
-   human(120,86,p.id)
+   human(Math.round(state.room?.x??120),Math.round(state.room?.y??86),p.id)
+  }finally{c=prev}
+ }
+ let bookStamp=''
+ const goods={food:'Vivres',wood:'Bois',stone:'Pierre',fish:'Pêche',sail:'Navigation'}
+ function book(){
+  const p=player(),h=state
+  if(!p||!$('missions').open)return
+  const a=p.adventure
+  const signature=JSON.stringify([h.offers,a,p.bag,p.coins,h.inside])
+  if(signature===bookStamp)return
+  bookStamp=signature
+  const add=(parent,tag,text)=>{
+   const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+  }
+  const action=(parent,text,fn)=>{const b=add(parent,'button',text);b.onclick=fn}
+  $('bookTitle').textContent='Adventura · '+p.name
+  $('reputation').textContent=(a.rep>=20?'Pilier du village':a.rep>=8?'Citoyen estimé':'Apprenti')+' · Réputation '+a.rep+' · '+a.completed+' contrats remplis · '+p.coins+' pièces'
+  $('materials').textContent='Dans le sac · '+p.bag.wood+' bois · '+p.bag.stone+' pierre · '+p.bag.food+' vivres'
+  for(const id of ['kit','contracts','talents'])$(id).replaceChildren()
+  for(const [k,label] of Object.entries(goods)){
+   const box=add($('talents'),'div',label)
+   add(box,'b','Niv. '+(1+Math.floor(a.xp[k]/3)))
+   const bar=add(box,'progress','');bar.max=3;bar.value=a.xp[k]%3
+   bar.title=a.xp[k]+' actions'
+  }
+  for(const j of a.job?[a.job]:h.offers){
+   const el=add($('contracts'),'article','')
+   const text=add(el,'div',(j.group==='town'?'Village':j.place)+' · '+goods[j.key]+' × '+j.qty)
+   add(text,'small','Livrer '+(j.group==='town'?'chez toi':'au commerce')+(j.fee?' · '+j.fee+' pièces':' · bénévolat')+' · +'+(j.group==='town'?3:2)+' réputation')
+   if(a.job){
+    add(text,'small','En cours · '+Math.min(j.qty,p.bag[j.key])+' / '+j.qty+' dans le sac')
+    action(el,'Abandonner',()=>send('cancel'))
+   }else action(el,'Accepter',()=>send('accept',{place:j.place,good:j.key}))
+  }
+  if(!a.job&&!h.offers.length)add($('contracts'),'p','Aucune offre disponible. Reviens demain.')
+  for(const [item,label,cost] of [['axe','Hache','2 bois · 1 pierre'],['pick','Pioche','1 bois · 2 pierres'],['rod','Canne à pêche','1 bois'],['coat','Veste de travail','4 pièces en boutique']]){
+   const el=add($('kit'),'article',''),equipped=a.gear.includes(item)
+   const text=add(el,'div',label)
+   add(text,'small',equipped?item==='rod'?'Pêche au rivage':item==='coat'?'Énergie économisée':'Récolte améliorée':cost)
+   if(equipped)add(el,'b','Équipé')
+   else action(el,item==='coat'?'Acheter':'Fabriquer',()=>send('craft',{item}))
+  }
+  $('bookStatus').textContent=a.job?'Ferme le carnet et choisis Trouver ou Aller livrer.':'Chaque série de trois actions fait progresser une compétence.'
+ }
+ $('openBook').onclick=()=>{bookStamp='';$('missions').showModal();book();$('missions').scrollTop=0}
+ $('closeBook').onclick=()=>$('missions').close()
+ $('inside').onclick=e=>{
+  if(!state?.inside||state.trip)return
+  const box=e.currentTarget.getBoundingClientRect()
+  send('room',{x:Math.round((e.clientX-box.left)*240/box.width),y:Math.round((e.clientY-box.top)*112/box.height)})
+ }
+ function voyage(p,t){
+  const prev=c
+  c=$('inside').getContext('2d')
+  $('roomName').textContent=(t.route==='reef'?'Récif de granit':'Crique aux poissons')+' · '+Math.round(t.progress*100)+' %'
+  try{
+   r(0,0,240,112,'#ffe7a4');oval(155,30,18,18,'#ffb44d')
+   r(0,36,240,76,'#1986a0')
+   for(let i=0;i<42;i++)r((i*37+240-Math.floor(t.progress*120))%240,39+i*17%70,9,1,i%3?'#5acac0':'#bdebe2')
+   oval(218,48,35,13,'#ffe392');oval(223,40,29,12,'#8dc453')
+   if(t.route==='reef'){rock(217,41);rock(205,46)}else tree(217,39)
+   const x=22+Math.round(168*Math.sin(Math.PI*t.progress)),y=78+Math.round(5*Math.sin(20*t.progress))
+   ship(x,y,'#b75126');human(x-7,y-3,p.id)
   }finally{c=prev}
  }
  function update(){
   if(!coop)enter(island.persona('solo'))
   const p=player()
   if(!p)return
-  const h=state,b=p.bag
+  const h=state,b=p.bag,a=p.adventure
+  book()
   $('heroName').textContent=p.name+' · '+p.job
   $('heroLife').textContent='Énergie '+Math.round(p.energy)+' % · Faim '+Math.round(p.hunger)+' % · '+p.coins+' pièces'
   $('heroPack').textContent='Sac '+(b.food+b.wood+b.stone)+'/12 · '+b.food+' vivres · '+b.wood+' bois · '+b.stone+' pierre'
   $('heroNotice').textContent=h.notice
   const o=S.objects.find(v=>v.id===h.site)
-  const key=[h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  if(h.trip)voyage(p,h.trip)
+  else if(h.inside&&o)interior(o,p)
+  const key=[!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
   if(stamp===key)return
   stamp=key
   const row=$('heroActions')
@@ -4162,10 +4515,15 @@ const Persona=(()=>{
    const el=document.createElement('button')
    el.textContent=label;el.onclick=fn;row.append(el)
   }
-  $('room').hidden=!(h.inside&&o)
+  $('room').hidden=!h.trip&&!(h.inside&&o)
+  if(h.trip)return
   if(h.goal)btn('Arrêter',()=>send('outside'))
   else if(h.inside&&o){
-   interior(o,p)
+   if(a.job&&(a.job.group==='town'?o.id===p.home:a.job.place===o.type))btn('Livrer la commande',()=>send('deliver'))
+   if(o.type==='Port'&&a.sailed!==day()){
+    btn('Crique · 1 vivre',()=>send('sail',{route:'cove'}))
+    btn('Récif · 1 vivre',()=>send('sail',{route:'reef'}))
+   }
    if(o.id===p.home||o.type==='Auberge')btn(o.id===p.home?'Se reposer':'Nuitée · 2 pièces',()=>send('rest'))
    if(o.type==='Marché'){
     for(const [good,label] of Object.entries({food:'Vivres',wood:'Bois',stone:'Pierre'})){
@@ -4180,6 +4538,21 @@ const Persona=(()=>{
   }else{
    if(o)btn('Travailler',()=>send('work'))
    const closest=list=>list.sort((a,b)=>distance(a,p)-distance(b,p))[0]
+   if(a.job){
+    const j=a.job
+    if(b[j.key]>=j.qty){
+     const dest=S.objects.find(v=>j.group==='town'?v.id===p.home:v.type===j.place)
+     if(dest)btn('Aller livrer',()=>send('walk',{site:dest.id}))
+    }else btn('Trouver · '+goods[j.key],()=>{
+     const site=closest(S.objects.filter(v=>v.type===({food:'Champ',wood:'Forêt',stone:'Rocher'})[j.key]&&v.ready<=S.time&&island.reachable(v)&&!S.people.some(q=>q.target===v.id)))
+     if(site)send('walk',{site:site.id});else toast('Aucun site prêt. Essaie le marché.')
+    })
+   }
+   if(a.gear.includes('rod')&&a.fished!==day())btn('Pêcher',()=>send('fish'))
+   for(const name of ['Port','Boutique']){
+    const site=S.objects.find(v=>v.type===name)
+    if(site)btn(name,()=>send('walk',{site:site.id}))
+   }
    btn('Chez moi',()=>send('walk',{site:p.home}))
    btn('Récolter',()=>{
     const site=closest(S.objects.filter(v=>['Champ','Forêt','Rocher'].includes(v.type)&&v.ready<=S.time&&island.reachable(v)&&!S.people.some(q=>q.target===v.id)))
@@ -4201,10 +4574,14 @@ const Persona=(()=>{
   if(!p)return
   let x=0,y=0
   for(const key of held){x+=directions[key][0];y+=directions[key][1]}
+  if(state.inside&&state.room){
+   if(!state.trip)send('room',{x:Math.round(state.room.x+Math.sign(x)*26),y:Math.round(state.room.y+Math.sign(y)*10)})
+   return
+  }
   if(x||y)send('walk',{x:Math.round(p.x+Math.sign(x)*10),y:Math.round(p.y+Math.sign(y)*10)})
  }
  window.addEventListener('keydown',e=>{
-  if(!state||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
+  if(e.target.matches('input,textarea,select')||!state||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return
   const k=e.key.toLowerCase()
   if(k==='escape'){e.preventDefault();send(state.inside||state.talk?'outside':'leave');return}
   if(!Object.hasOwn(directions,k))return
@@ -4447,7 +4824,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if(Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('chatWindow').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)

@@ -45,7 +45,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const atlasPage=require('./atlas.cjs').page(web?'online':'node')
   function metadata(){
     return {name:config.name,nodeId:access.nodeId,mode:config.mode,protocol:release.protocol,
-      version:release.version,players:clients.size,capacity:config.capacity,day:sea.capital.game.day(),islands:personal?sea.all.length:undefined,population:sea.all.reduce((n,t)=>n+t.game.state.people.length,0)}
+      version:release.version,personal,players:clients.size,capacity:config.capacity,day:sea.capital.game.day(),islands:personal?sea.all.length:undefined,population:sea.all.reduce((n,t)=>n+t.game.state.people.length,0)}
   }
   let federation
   const metrics=require('./metrics.cjs').monitor(folder,()=>{
@@ -259,11 +259,14 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const {actions,version} = request
     if ( !Array.isArray(actions) || actions.length>24) return null
     if (clients.size>=config.capacity && !clients.has(client)) return {full:true}
-    const home=personal?sea.byOwner(client):sea.capital
+    const home=personal?sea.byOwner(user.citizenOf||client):sea.capital
     const target=personal&&request.isle?(request.isle==='reef'?(sea.imperium.colony(home)?home:sea.discover(home)):sea.find(request.isle)):home
     if(!target||!home)return null
     const island=target.game
-    const writable=target===home&&user.role!=='visitor'
+    const playable=target===home&&user.role!=='visitor'
+    const writable=playable&&!user.citizenOf
+    const resident=playable&&user.citizenOf?access.assign(user,island):null
+    if(resident)home.residents.add(resident)
     let peer=clients.get(client)
     if(!peer){
       const used=new Set([...clients.values()].map(p=>p.slot))
@@ -272,9 +275,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       peer={slot}
       clients.set(client,peer)
     }
-    if(peer.game!==island||!writable)peer.game?.release(client)
+    if(peer.game!==island||!playable)peer.game?.release(client)
     peer.game=island
     peer.isle=target.id
+    peer.livesHere=playable
     peer.last=Date.now()
     const {x,y}=request.pointer||{}
     peer.pointer=Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&x<640&&y>=0&&y<360?{x,y}:null
@@ -282,8 +286,12 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const errors = []
     const applied=new Set()
     for (const action of actions) {
-      if(!writable){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
+      if(!writable&&!(playable&&action?.command==='persona')){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
       if(action?.command==='persona'){
+        if(action.op==='play'){
+          if(user.citizenOf&&(!resident||action.uid!==resident)){errors.push('Choisis ton propre personnage.');continue}
+          if(!user.citizenOf&&users().some(u=>u.citizenOf===client&&u.resident===action.uid)){errors.push('Ce personnage est réservé à un citoyen.');continue}
+        }
         const error=!target.rate&&!['leave','play'].includes(action.op)?'Île en pause.':island.control(client,action)
         if(error)errors.push(error)
         else if(!['walk','outside','leave','play'].includes(action.op))dirty=true
@@ -318,8 +326,8 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     // Les dates de repousse sont incluses dans chaque mise à jour.
     const revision=target.id+'/'+target.revision
     const state = version === revision ? {...dynamic,...(request.mindDay===island.day()?{}:{anima}),ready:objects.map(o=>o.ready)} : island.state
-    return {persona:island.persona(client),user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
-      territory:personal?{id:target.id,home:home.id,writable,name:summary(target).name}:undefined,
+    return {chat:federation.messages(user,home,request.chat),persona:island.persona(client),user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
+      territory:personal?{id:target.id,home:home.id,writable,playable,resident,name:summary(target).name}:undefined,
       maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,
       clock:sea.mundus.state.rules.clock,years:sea.mundus.state.rules.years,
       federation:personal&&request.chart&&federation.ledger.enabled?federation.report(true,home):undefined,
@@ -388,13 +396,14 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       }else if(req.url==='/auth'){
         if(!payload)return reject(400)
         const ip=web&&require('node:net').isIP(req.headers['x-real-ip'])?req.headers['x-real-ip']:remoteAddress
-        result=await access.auth(payload,ip,local)
+        result=await access.auth(payload,ip,local,sea.byOwner)
         if(result.user&&sea.provision(result.user)){dirty=true;save()}
       }else{
         const user=access.resolve(token,local)
         if(!user)return reject(403)
         if(!payload)return reject(400)
-        result=req.url==='/account'?access.account(user,payload):update(payload,user)
+        if(req.url==='/account'&&payload?.action==='chat')result=federation.chat(user,personal?sea.byOwner(user.citizenOf||user.id):sea.capital,payload)
+        else result=req.url==='/account'?access.account(user,payload):update(payload,user)
       }
       if(!result) return reject(400)
       res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(result))
@@ -409,8 +418,9 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const rules=sea.mundus.state.rules,localHour=sea.mundus.localHour()
     for(const [client,peer] of clients) if(Date.now()-peer.last>5000) disconnect(client)
     const active=new Set([...clients.values()].map(p=>p.isle))
+    const residents=new Set([...clients.values()].filter(p=>p.livesHere).map(p=>p.isle))
     for(const t of sea.all){
-      const empty=personal?clients.get(t.owner)?.isle!==t.id:!active.has(t.id)
+      const empty=personal?!residents.has(t.id):!active.has(t.id)
       if(!t.rate||(empty&&!config.persistent))continue
       const before=t.game.state.uid
       const fixed=rules.clock!=='classic'

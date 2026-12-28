@@ -268,7 +268,7 @@ body #coop{top:88px}
 @media(max-width:670px){#marketFacts,#shopList{grid-template-columns:repeat(2,minmax(0,1fr))}#marketBody{grid-template-columns:1fr}#marketView{padding:11px}}
 
 #panel #incarnate{background:#145e57;color:#fff4d8;width:100%;font-size:15px;justify-content:center}
-body.playing :is(header,footer,#arch,#coop,#climate,#panel,#hint,#villageTools){display:none!important}
+body.playing :is(#resident,header,footer,#arch,#coop,#climate,#panel,#hint,#villageTools){display:none!important}
 #persona{position:fixed;inset:0;pointer-events:none;z-index:3;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:clamp(7px,2vh,20px) 7px;gap:6px}
 #persona[hidden],#room[hidden]{display:none}
 #persona .box{pointer-events:auto;max-width:100%;gap:8px;align-items:center;justify-content:center;padding:9px 12px 12px}
@@ -295,10 +295,80 @@ body.playing #toast{top:22%;z-index:5}
  #persona #civilMode{max-width:80px}
 }
 @media(max-height:470px){#persona #room canvas{max-height:25dvh}#room b{font-size:14px}}
+
+#missions{width:min(720px,94vw);max-height:91dvh;background:#fff0c8;color:#482f29;border:3px solid #482f29;border-radius:16px;padding:18px;box-shadow:0 6px #75422c;overflow:auto}
+#missions::backdrop{background:#102e36bb;backdrop-filter:blur(4px)}
+#missions h2{margin:0;color:#155451;font: bold 26px Georgia}
+#missions h3{margin:14px 0 6px;font: bold 18px Georgia}
+#missions p{font-size:14px;margin:6px 0;line-height:1.35}
+#missions button,#persona #openBook{border:1px solid #16463e;background:#18564e;color:#fff4d8;border-radius:7px;padding:8px 11px;font:bold 14px "Trebuchet MS",sans-serif}
+#missions button:hover,#persona #openBook:hover{background:#287b6a}
+#missions #closeBook{float:right;background:#ffd383;color:#482f29;border-color:#945822}
+#contracts article,#kit article{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff9e6;border:1px solid #ddbd77;border-radius:9px;padding:9px 12px;margin:5px 0}
+#missions small{color:#754526;font-weight:normal;display:block;margin-top:3px}
+#kit,#talents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
+#kit article{margin:3px 0}
+#talents{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#talents div{border-radius:8px;background:#155451;color:#fff6d8;padding:9px;font-size:13px}
+#talents b{display:block;color:#ffdc81;font-size:17px}
+#talents progress{width:100%;height:8px;accent-color:#ffc956}
+#missions #bookStatus{color:#9e411f}
+#inside{cursor:pointer;touch-action:manipulation}
+#room[hidden]{display:none!important}
+#resident[hidden],#originChoice[hidden]{display:none!important}
+@media(max-width:600px){
+ #kit{grid-template-columns:1fr}
+ #talents{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #missions{padding:10px;font-size:14px}
+ #missions h2{font-size:22px}
+ #persona #openBook{font-size:12px;padding:7px}
+ #portrait{display:none}
+}
+
+#chatButton{position:fixed;right:2%;bottom:121px;z-index:5;gap:7px;padding:8px 13px 10px;background:#17564e;color:#fff4d8;border-color:#153e41;box-shadow:0 3px #153e41}
+#chatButton[hidden]{display:none}
+#chatButton svg{width:20px;height:20px}
+#chatButton.unread::after{content:'';position:absolute;right:-5px;top:-5px;width:11px;height:11px;border:2px solid #fff3cc;border-radius:50%;background:#c64e25}
+#chatWindow{position:fixed;inset:auto 2% 12px auto;width:min(380px,96vw);padding:0;background:#fff2cf;border:3px solid #492e2a;border-radius:14px;box-shadow:0 6px #75422c,0 12px 40px #12282a4d;color:#482f29;z-index:7;margin:0}
+#chatWindow[open]{display:flex;flex-direction:column;max-height:85dvh}
+#chatHead,#chatTabs,#chatForm,#chatMessages article>div{display:flex;align-items:center;gap:7px}
+#chatHead{background:#155451;color:#fff4d8;padding:8px 13px;justify-content:space-between;font:bold 20px Georgia}
+#chatWindow button{padding:7px 12px;border-radius:7px;background:#ffdd91;border:1px solid #976b40;color:#482f29;font-size:14px}
+#chatWindow #closeChat{background:transparent;color:#fff4d8;border:0;font-size:21px;padding:2px 6px}
+#chatTabs{padding:11px 12px 5px}
+#chatTabs button{flex:1}
+#chatTabs button[aria-pressed=true],#chatForm button{background:#17564e;color:#fff6da;border-color:#17564e}
+#chatWindow small{display:block;padding:4px 13px 9px;font:13px/1.35 "Trebuchet MS",sans-serif}
+#chatMessages{background:#f7e3b5;padding:11px;overflow:auto;height:min(340px,43dvh);overscroll-behavior:contain}
+#chatMessages article{border-radius:11px 11px 11px 2px;background:#fff9e6;max-width:92%;width:fit-content;padding:8px 11px;margin:0 0 7px;border:1px solid #dcb771;overflow-wrap:anywhere}
+#chatMessages article.mine{margin-left:auto;background:#d6ecdf;border-radius:11px 11px 2px 11px;border-color:#9dcabe}
+#chatMessages article>div{font-size:12px;color:#186058;flex-wrap:wrap}
+#chatMessages time{font-weight:normal;color:#705238}
+#chatMessages p{font:15px/1.32 "Trebuchet MS",sans-serif;margin:4px 0 0;user-select:text;white-space:pre-wrap}
+#chatMessages button{background:transparent;border:0;padding:0 2px;color:#7b452e;font-size:12px;text-decoration:underline}
+#chatForm{padding:10px 11px 5px}
+#chatForm input{flex:1;min-width:0;background:#fffaf0;border:1px solid #ba925b;border-radius:7px;padding:9px;font-size:16px;color:#482f29;user-select:text}
+#chatFeedback{color:#8e3822}
+body.playing #chatButton{bottom:auto;top:104px}
+@media(max-height:500px){#chatButton,body.playing #chatButton{bottom:auto;top:35dvh}#chatWindow[open]{max-height:95dvh}}
 </style></head>
 <body>
+<dialog id="missions" aria-labelledby="bookTitle">
+<button id="closeBook" aria-label="Fermer le carnet">×</button><h2 id="bookTitle">Adventura</h2>
+<p id="reputation"></p><div id="talents"></div>
+<h3>Contrats du jour</h3><div id="contracts"></div>
+<p id="bookStatus" role="status"></p><h3>Équipement</h3><div id="kit"></div>
+<p id="materials"></p>
+</dialog>
+<button hidden class="box" id="chatButton" aria-label="Ouvrir le chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4H21V17H11L5 21V17H3Z M7 9H17 M7 13H14"/></svg>Chat</button>
+<dialog id="chatWindow" aria-label="Chat des joueurs">
+<div id="chatHead">Chat des joueurs<button id="closeChat" aria-label="Fermer le chat">×</button></div>
+<div id="chatTabs"><button data-channel="island">Mon île</button><button data-channel="world">Monde</button></div>
+<small id="chatScope"></small><div id="chatMessages" role="log" aria-live="polite"></div>
+<form id="chatForm"><input id="chatInput" autocomplete="off" maxlength="240" placeholder="Écris un message…" aria-label="Message" required><button>Envoyer</button></form>
+<small id="chatFeedback" role="status"></small></dialog>
 <section id="persona" hidden aria-label="Mode personnage">
- <div class="box"><canvas id="portrait" width="24" height="24"></canvas><div><div id="heroName"></div><div id="heroLife"></div></div><button id="civilMode">Civilisation</button></div>
+ <div class="box"><canvas id="portrait" width="24" height="24"></canvas><div><div id="heroName"></div><div id="heroLife"></div></div><button id="openBook">Carnet</button><button id="civilMode">Civilisation</button></div>
  <div id="room" class="box" hidden><b id="roomName"></b><canvas id="inside" width="240" height="112"></canvas></div>
  <div id="heroDock" class="box"><div id="heroNotice" role="status"></div><div id="heroActions"></div><div id="heroPack"></div></div>
 </section>
@@ -318,6 +388,7 @@ body.playing #toast{top:22%;z-index:5}
 <footer><button class="box" id="journal" onclick="logbook()"><i data-icon="book"></i>Journal</button><div class="box" id="bar"></div><div class="box" id="zoom"><button title="Dézoomer" onclick="zoom(.8)">−</button><button title="Recentrer" onclick="center()">⌖</button><button title="Zoomer" onclick="zoom(1.25)">+</button></div></footer>
 <button class="box" id="climate" onclick="Worlds.forecast()"></button>
 <div id="hint" class="box"></div><div id="toast" class="box"></div><section class="box" id="panel"></section>
+<button hidden id="resident" class="box" style="position:fixed;left:2%;bottom:125px;background:#1f6054;color:#fff4d8">Mon personnage</button>
 <button hidden id="arch" class="box">⚑ Archipel</button>
 
 <dialog id="council" aria-labelledby="civicTitle">
@@ -401,7 +472,8 @@ body.playing #toast{top:22%;z-index:5}
 <label>Pseudo<input autocomplete="username" id="nickname" minlength="2" maxlength="24" required></label>
 <label>Mot de passe<input autocomplete="current-password" type="password" id="pass" minlength="12" maxlength="128" required placeholder="12 caractères minimum"></label>
 <label>Code d’invitation <small>Inscription</small><input id="inviteCode" maxlength="256" placeholder="Code ou lien reçu" autocomplete="off" spellcheck="false"></label>
+<label id="originChoice" hidden>Nouvelle partie<select id="originMode" style="width:100%;padding:8px;font:inherit;color:inherit;background:#fff9de;border-radius:6px"><option value="founder">Fondateur · créer mon île</option><option value="citizen">Citoyen · rejoindre mon parrain</option></select></label>
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="persona.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="game.js"></script></body></html>

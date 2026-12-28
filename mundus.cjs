@@ -97,7 +97,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   if(!crisis)return false
   const home=b.game.houses().find(h=>d.people.filter(p=>p.home===h.id).length<b.game.age().beds)
   if(!home)return false
-  const p=s.people.find(v=>!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
+  const p=s.people.find(v=>!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
     !['Berger','Forestier'].includes(v.job)&&!v.migrated&&
     (v.joy<65||v.hunger>=95||s.anima[v.uid].traits.includes('Curiosité'))&&
     !s.people.some(child=>child.age<18&&s.family[child.uid].parents.includes(v.uid)))

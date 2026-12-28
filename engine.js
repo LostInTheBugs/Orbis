@@ -339,14 +339,93 @@ function routine(p,phase){
   if(p){p.task='Reprend sa routine';p.path=[];p.wait=0;p.target=null;delete p.phase;delete p.nextShift}
   pilots.delete(seat.uid);seats.delete(owner)
  }
+ // Les offres et tous les prix sont déterminés par le village.
+ const recipes={axe:['Hache',2,1],pick:['Pioche',1,2],rod:['Canne à pêche',1,0],coat:['Veste de travail',0,0,4]}
+ function offers(p){
+  const a=p.adventure,needs={food:Math.max(1,S.people.length*2),wood:24,stone:12}
+  const keys=Object.keys(needs).sort((x,y)=>S[x]/needs[x]-S[y]/needs[y])
+  const jobs=[]
+  function job(place,key,qty,group){
+   const fee=Math.min(8,S.market.prices[key]*qty+1+Math.floor(a.rep/10))
+   const fund=group==='town'?S.civitas.treasury:S.market.till
+   if(group==='shop'&&fund<fee)return
+   jobs.push({place,key,qty,group,fee:Math.min(fee,Math.floor(fund)),day:day()})
+  }
+  if(a.town!==day())job('Maison',keys[0],keys[0]==='stone'?1:2,'town')
+  if(a.shop!==day())for(const [place,key] of [['Boulangerie','food'],['Boutique','wood'],['Taverne','food'],['Marché','stone']]){
+   if(Marine.find(S,place))job(place,key,2,'shop')
+  }
+  return jobs
+ }
+ function improve(p,key){
+  const a=p.adventure
+  a.xp[key]++
+  if(a.xp[key]%3===0)p.skill++
+ }
+ function journey(p,h,a,o){
+  const stats=p.adventure
+  if(a.op==='accept'){
+   const job=offers(p).find(j=>j.place===a.place&&j.key===a.good)
+   if(!job||stats.job)return 'Offre indisponible. Actualise ton carnet.'
+   stats.job=job;h.notice='Mission acceptée · '+job.qty+' '+goods[job.key]+' → '+job.place
+  }else if(a.op==='cancel'){
+   stats.job=null;h.notice='Mission rendue disponible.'
+  }else if(a.op==='deliver'){
+   const j=stats.job
+   if(!j||!o||h.inside!==o.id||(j.group==='town'?o.id!==p.home:o.type!==j.place))return 'Rends-toi sur le lieu de livraison.'
+   if(p.bag[j.key]<j.qty)return 'Le sac ne contient pas encore la quantité demandée.'
+   const fund=j.group==='town'?S.civitas:S.market,k=j.group==='town'?'treasury':'till'
+   if(fund[k]<j.fee)return 'La caisse est insuffisante. Tu peux conserver ou abandonner la mission.'
+   fund[k]-=j.fee;p.coins+=j.fee;p.bag[j.key]-=j.qty;S[j.key]+=j.qty
+   stats[j.group]=day();stats.job=null;stats.rep+=j.group==='town'?3:2
+   stats.completed++
+   h.notice='Livraison accomplie · +'+j.fee+' pièces · réputation '+stats.rep
+   record(p.name+' livre '+j.qty+' '+goods[j.key]+' pour '+(j.group==='town'?'le village':j.place)+'.')
+  }else if(a.op==='craft'){
+   if(typeof a.item!=='string'||!Object.hasOwn(recipes,a.item)||stats.gear.includes(a.item))return 'Équipement indisponible.'
+   const [label,wood,stone,cost=0]=recipes[a.item]
+   if(p.bag.wood<wood||p.bag.stone<stone||p.coins<cost)return 'Matériaux ou pièces insuffisants.'
+   if(cost&&(!o||o.type!=='Boutique'||h.inside!==o.id||S.market.cloth<1))return 'Entre dans une boutique avec des vêtements en stock.'
+   if(cost){S.market.cloth--;S.market.till+=cost;S.market.turnover+=cost;S.market.sold++;p.coins-=cost;p.savings=Math.min(p.savings||0,p.coins)}
+   p.bag.wood-=wood;p.bag.stone-=stone;stats.gear.push(a.item);h.notice=label+' · équipé'
+  }else if(a.op==='fish'){
+   if(!stats.gear.includes('rod'))return 'Fabrique une canne à pêche.'
+   if(stats.fished===day())return 'Pêche terminée pour aujourd’hui.'
+   if(packSize(p)>=12||p.energy<8)return 'Libère le sac et garde 8 points d’énergie.'
+   const spot=fishingSpot(p)
+   if(!spot)return 'Aucun rivage accessible.'
+   if(distance(p,spot)>6){
+    const path=route(p,spot)
+    if(!path.length)return 'Rivage inaccessible.'
+    Object.assign(h,{site:null,inside:null,talk:null,path,notice:'En route vers le rivage…',casting:true});return
+   }
+   const n=Math.min(12-packSize(p),2+Math.min(3,Math.floor(stats.xp.fish/3)))
+   p.bag.food+=n;S.fish+=n;p.energy-=8;stats.fished=day();improve(p,'fish');h.notice='Pêche · +'+n+' vivres'
+  }else if(a.op==='sail'){
+   if(!o||o.type!=='Port'||h.inside!==o.id||!['cove','reef'].includes(a.route))return 'Rejoins le port.'
+   if(stats.sailed===day())return 'Prochaine sortie demain.'
+   if(!p.bag.food)return 'Prévois un vivre pour la traversée.'
+   p.bag.food--;stats.sailed=day()
+   h.trip={route:a.route,progress:0};p.task='En mer';h.notice='En mer · cap sur '+(a.route==='cove'?'la crique':'le récif')
+  }else if(a.op==='room'){
+   if(!h.inside||!Number.isInteger(a.x)||!Number.isInteger(a.y))return 'Entre dans un bâtiment.'
+   h.dest={x:Math.min(228,Math.max(12,a.x)),y:Math.min(100,Math.max(85,a.y))}
+  }
+ }
  function persona(owner){
   const seat=seats.get(owner)
   if(!seat)return null
   const p=S.people.find(v=>v.uid===seat.uid)
   if(!p){release(owner);return null}
-  return {uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
+  return {room:seat.room,trip:seat.trip,offers:offers(p),uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
  }
  function arrive(p,h){
+  if(h.casting){
+   h.casting=false
+   const error=journey(p,h,{op:'fish'})
+   if(error)h.notice=error
+   return
+  }
   const o=S.objects.find(v=>v.id===h.site)
   const friend=S.people.find(v=>v.uid===h.talk)
   p.task='Explore le village'
@@ -355,11 +434,29 @@ function routine(p,phase){
    p.task='Discute avec '+friend.name
   }else if(o&&distance(p,o)<=18){
    if(resource(o.type)){h.notice=o.type+' · Prêt à travailler';return}
-   h.inside=o.id;p.task='À l’intérieur · '+o.type;h.notice=o.type
+   h.room={x:120,y:91};h.dest=null;h.inside=o.id;p.task='À l’intérieur · '+o.type;h.notice=o.type
   }else{h.talk=null;h.site=null;h.notice='Choisis un lieu ou un habitant.'}
  }
  function pilotStep(p,h,elapsed){
   if(h.inside&&!S.objects.some(o=>o.id===h.inside)){h.inside=h.site=null;h.notice='Le bâtiment a disparu.'}
+  if(h.trip){
+   h.trip.progress=Math.min(1,h.trip.progress+elapsed/8)
+   if(h.trip.progress===1){
+    const k=h.trip.route==='cove'?'food':'stone',n=Math.min(12-packSize(p),k==='food'?3:2)
+    p.bag[k]+=n;p.adventure.rep++;improve(p,'sail')
+    h.notice='Retour au port · +'+n+' '+goods[k]+' · réputation +1'
+    h.trip=null;p.task='De retour au port'
+   }
+   return
+  }
+  if(h.inside&&h.dest){
+   const d=distance(h.dest,h.room),step=elapsed*85
+   if(d<=step){
+    h.room=h.dest;h.dest=null
+    const site=S.objects.find(o=>o.id===h.inside)
+    h.notice=h.room.x<75?(['Maison','Auberge'].includes(site.type)?'Lit · reprends des forces':'Comptoir · '+site.type):h.room.x>160?'Table · '+packSize(p)+' unités dans le sac':'Cheminée · profite du feu.'
+   }else for(const k of ['x','y'])h.room[k]+=(h.dest[k]-h.room[k])*step/d
+  }
   let step=elapsed*(p.energy<10?18:36)
   while(step>0&&h.path.length){
    const b=h.path[0],d=distance(p,b)
@@ -381,12 +478,18 @@ function routine(p,phase){
    release(owner)
    const h={uid:p.uid,path:[],notice:'Clique sur la carte ou déplace-toi avec les flèches ou ZQSD.'}
    seats.set(owner,h);pilots.set(p.uid,h)
+   p.adventure??={xp:{food:0,wood:0,stone:0,fish:0,sail:0},gear:[],rep:0,completed:0}
    p.bag??={food:0,wood:0,stone:0}
    p.path=[];p.target=null;p.wait=0;p.task='Explore le village'
    return
   }
   const h=seats.get(owner),p=S.people.find(v=>v.uid===h?.uid)
   if(!p||a.uid!==p.uid)return 'Sélectionne ton personnage.'
+  if(h.trip)return 'Traversée en cours.'
+  if(['craft','accept','cancel','deliver','room','sail','fish'].includes(a.op)){
+   if(h.path.length)return 'Attends la fin du trajet.'
+   return journey(p,h,a,S.objects.find(v=>v.id===h.site))
+  }
   if(a.op==='walk'){
    const o=a.site!=null&&S.objects.find(v=>v.id===a.site)
    const friend=a.talk!=null&&S.people.find(v=>v.uid===a.talk&&v!==p)
@@ -395,12 +498,12 @@ function routine(p,phase){
    if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>=640||y<0||y>=360||!walk(x,y))return 'Choisis un endroit sur la terre ferme.'
    const path=route(p,{x,y})
    if(!path.length)return 'Aucun chemin praticable.'
-   h.path=path;h.attempts=0;h.inside=null;h.site=o?.id;h.talk=friend?.uid
+   h.casting=false;h.path=path;h.attempts=0;h.inside=null;h.site=o?.id;h.talk=friend?.uid
    h.notice='En route'+(o?' · '+o.type:friend?' · '+friend.name:'…');p.task=h.notice
    return
   }
   if(a.op==='outside'){
-   h.site=h.inside=h.talk=null;h.path=[];arrive(p,h);return
+   h.casting=false;h.site=h.inside=h.talk=null;h.path=[];arrive(p,h);return
   }
   if(a.op==='eat'){
    if(!p.bag.food)return 'Pas de vivres dans le sac.'
@@ -423,13 +526,15 @@ function routine(p,phase){
   if(!o||distance(p,o)>18)return 'Approche-toi d’abord.'
   const k=resource(o.type)
   if(a.op==='work'&&k){
-   if(p.energy<12)return 'Repose-toi ou mange avant de travailler.'
+   const stats=p.adventure,tool=stats.gear.includes(k==='wood'?'axe':k==='stone'?'pick':'')
+   const cost=12-(tool?4:0)-(stats.gear.includes('coat')?2:0)-Math.min(3,Math.floor(stats.xp[k]/3))
+   if(p.energy<cost)return 'Repose-toi ou mange avant de travailler.'
    if(packSize(p)>=12)return 'Sac plein · dépose tes ressources ou vends-les.'
    if(o.ready>S.time||S.people.some(v=>v.target===o.id))return 'Ressource en repos ou réservée. Choisis Récolter pour en trouver une autre.'
    const before=S[k]
    produce(p,o,Geography.sky(S))
-   const qty=Math.min(2,S[k]-before,12-packSize(p))
-   p.path=[];p.task='Travaille · '+o.type;p.energy-=12
+   const qty=Math.min(2+Number(tool),S[k]-before,12-packSize(p))
+   p.path=[];p.task='Travaille · '+o.type;p.energy-=cost;improve(p,k)
    p.bag[k]+=qty;S[k]-=qty
    h.notice='Sac +'+qty+' '+goods[k]+' · Village +'+(S[k]-before)
    return

@@ -30,8 +30,8 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
     const row={time:now(),actor,event}
     commit({...next,log:[row,...next.log].slice(0,200)})
   }
-  function publicUser({id,name,role,allowed,banned}){
-    return {id,name,role,allowed,banned}
+  function publicUser({id,name,role,allowed,banned,citizenOf,resident}){
+    return {id,name,role,allowed,banned,...(citizenOf?{citizenOf,resident}:{})}
   }
   // Les anciennes inscriptions libres deviennent propriétaires de leur île seulement.
   if(personal&&!data.archipelago){
@@ -94,7 +94,18 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
     if(updated.banned||(!updated.allowed&&mode()!=='public'))invalidate(id)
     return {}
   }
-  async function auth(body,ip,local){
+  function assign(user,game,fresh=false){
+    if(!game)return
+    if(user.resident&&game.state.people.some(v=>v.uid===user.resident&&v.age>=18))return user.resident
+    const taken=new Set(data.users.filter(v=>v.citizenOf===user.citizenOf).map(v=>v.resident))
+    const free=game.state.people.filter(p=>p.age>=18&&!taken.has(p.uid)&&!game.controlled(p.uid)&&!p.bag&&p.uid!==game.state.civitas.chief)
+    const p=free.sort((a,b)=>a.age-b.age)[0]
+    if(!p)return
+    user.resident=p.uid
+    if(!fresh)commit(data)
+    return p.uid
+  }
+  async function auth(body,ip,local,lookup){
     if(mode()==='standalone'&&!local)return denied
     const {action,password}=body
     const invite=typeof body.invite==='string'?body.invite.trim():''
@@ -136,6 +147,11 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
       if(!accepted)return invalid
       const {ticket,sponsor}=accepted
       user={id:randomUUID(),name,salt,hash:hash.toString('hex'),role:ticket?.role||'player',allowed:true,banned:false}
+      if(body.citizen===true){
+        if(!personal||!sponsor?.welcome||sponsor.citizenOf)return {error:'Utilise le code personnel d’un fondateur qui accueille des citoyens.'}
+        user.citizenOf=sponsor.id
+        if(!assign(user,lookup?.(sponsor.id)?.game,true))return {error:'Aucun adulte disponible sur cette île. Le code reste valable.'}
+      }
       if(!eligible(user,local))return denied
       const users=data.users.map(u=>u===sponsor?{...u,invited:(u.invited||0)+1}:u)
       log(name,'Création du compte · '+(ticket?ticket.id.slice(0,8):'parrainage de '+sponsor.name),{
@@ -153,9 +169,14 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
       log(actor.name,'Déconnexion')
       return {ok:true}
     }
+    if(body.action==='welcome'){
+      if(!personal||actor.citizenOf||!standard(actor)||typeof body.enabled!=='boolean')return denied
+      log(actor.name,body.enabled?'Accueil des citoyens ouvert':'Accueil des citoyens fermé',{...data,users:data.users.map(u=>u.id===actor.id?{...u,welcome:body.enabled}:u)})
+      return {ok:true}
+    }
     if(body.action==='profile'){
       const current=data.users.find(u=>u.id===actor.id)
-      return {user:publicUser(current),invitation:standard(current)?{code:referral(current),remaining:10-(current.invited||0)}:null}
+      return {user:publicUser(current),welcome:personal&&!current.citizenOf?!!current.welcome:undefined,invitation:standard(current)?{code:referral(current),remaining:10-(current.invited||0)}:null}
     }
     if(!['moderator','admin'].includes(actor.role))return denied
     if(body.action==='change'){
@@ -164,7 +185,7 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
     }else if(body.action!=='members')return denied
     return {users:data.users.map(publicUser)}
   }
-  return {issue,revoke,change,resolve,auth,account,prune,report,log,publicUser,
+  return {assign,issue,revoke,change,resolve,auth,account,prune,report,log,publicUser,
     nodeId:data.nodeId}
 }
 module.exports={access}
