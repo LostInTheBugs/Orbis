@@ -202,6 +202,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       case 'restore': {
         if(clients.size)return {error:'Déconnecte les joueurs et attends cinq secondes avant de restaurer.'}
         const data=store.read(body.id)
+        if(Object.values(federation.ledger.voyages||{}).some(v=>v.active))return {error:'Attends le retour des voyageurs avant de restaurer une archive.'}
         if((data.foedus?.rev||0)!==federation.ledger.rev||Object.keys(federation.ledger.pending).length)return {error:'Cette restauration annulerait des passages entre serveurs. Choisis une archive après les derniers échanges.'}
         // Une archive classique restaure seulement le port. Les nouvelles îles sont conservées.
         const current=snapshot()
@@ -404,7 +405,9 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         const user=access.resolve(token,local)
         if(!user)return reject(403)
         if(!payload)return reject(400)
-        if(req.url==='/account'&&payload?.action==='social'){
+        if(req.url==='/account'&&payload?.action==='viae'&&personal){
+          result=await federation.travel(user,sea.byOwner(user.citizenOf||user.id),payload)
+        }else if(req.url==='/account'&&payload?.action==='social'){
           const home=personal?sea.byOwner(user.citizenOf||user.id):sea.capital
           result=social.act(user,home,payload,federation.roster())
           if(result.changed){dirty=true;save();if(savingError)result.warning='Sauvegarde en attente.'}

@@ -38,6 +38,10 @@ const Societas=(()=>{
   const dest=page==='letters'?target:''
   try{
    const fresh=await accounts.social({op:'view',to:dest})
+   if(next==='viae'&&n===serial){
+    fresh.viae=await accounts.viae({op:'view'})
+    if(fresh.viae.error)fresh.error=fresh.viae.error
+   }
    if(n!==serial||!view.open)return
    if(fresh.error)return result(fresh.error)
    if(quiet&&body.childElementCount&&JSON.stringify(data)===JSON.stringify(fresh))return
@@ -47,6 +51,17 @@ const Societas=(()=>{
    }
    data=fresh;draw()
   }catch{result('Actualisation impossible.')}
+ }
+ async function travel(op,args){
+  if(pending)return
+  pending=true;serial++
+  try{
+   const r=await accounts.viae({op,...args})
+   if(r.ok&&op==='message')Viae.clear()
+   result(r.error||'')
+   await load()
+  }catch{result('Ouvre Viae pour vérifier la liaison.')}
+  finally{pending=false}
  }
  async function act(op,params={},msg='Enregistré.'){
   if(pending)return
@@ -83,7 +98,7 @@ const Societas=(()=>{
    if(!n.players.length)note('Aucun joueur connecté.')
    for(const [name,away] of n.players)row(name,away?'Absent':'En ligne')
   }
-  note('Le statut passe à absent après cinq minutes sans activité. Les amis et les messages privés sont locaux à chaque serveur.')
+  note('Le statut passe à absent après cinq minutes sans activité. Pour écrire à un autre serveur, ouvre Viae puis Courrier.')
  }
  function thread(list){
   const stay=list.scrollTop+list.clientHeight>=list.scrollHeight-20
@@ -192,6 +207,7 @@ const Societas=(()=>{
   for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.page===page))
   if(page==='contacts')return contacts()
   if(page==='letters')return mail()
+  if(page==='viae')return Viae.draw(data,{body,add,title,note,row,btn,input,pick,labels,result})
   const h=data.hero
   if(!h)return note('Incarne un habitant de ton île pour accéder à cette rubrique.')
   row(h.name+' · '+h.coins+' pièces',Object.entries(labels).map(([k,label])=>label+' '+h.bag[k]).join(' · '))
@@ -225,5 +241,5 @@ const Societas=(()=>{
   }
   c.restore()
  }
- return {receive,bubbles,reset(){view.close();talk=[];alertCount=0},get away(){return document.hidden||Date.now()-last>300000}}
+ return {receive,bubbles,travel,reset(){Viae.clear();view.close();talk=[];alertCount=0},get away(){return document.hidden||Date.now()-last>300000}}
 })()

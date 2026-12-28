@@ -474,6 +474,7 @@ function routine(p,phase){
   if(a.op==='play'){
    const p=S.people.find(v=>v.uid===a.uid)
    if(!p||p.age<18)return 'Choisis un habitant adulte.'
+   if(p.voyaging)return 'En voyage. Ouvre Viae pour rentrer.'
    if(controlled(p.uid))return 'Cet habitant est déjà incarné.'
    release(owner)
    const h={uid:p.uid,path:[],notice:'Clique sur la carte ou déplace-toi avec les flèches ou ZQSD.'}
@@ -589,12 +590,13 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  const birthday=S.aging>=1-1e-9
  if(birthday)S.aging=0
  if(birthday)for(const p of S.people){
+   if(p.voyaging)continue
    p.age++
    if(p.age===16){if((p.mentor?.job==='Berger'&&!ofType('Bergerie').length)||(p.mentor?.job==='Forestier'&&!ofType('Pépinière').length))delete p.mentor;p.job=p.mentor?.job||soul.mind(p).wish;p.skill=p.mentor?.skill||0;soul.mind(p).since=day();soul.remember(p,'job',p.job);record(p.name+' commence à travailler · '+p.job)}
  }
  Civil.daily(S)
  lifeDay()
- for(const elder of S.people.filter(p=>p.age>=80)){
+ for(const elder of S.people.filter(p=>!p.voyaging&&p.age>=80)){
  if(S.people.length<=4)break
  if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
  for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
@@ -647,6 +649,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Marine.tick(S,day()!==old,record)
  const snow=sky.weather==='Neige'&&!Civil.has(S,'Murailles')
  for(let p of S.people){
+ if(p.voyaging)continue
  const resting=p.task==='Dort à la maison'||p.task==='Reprend des forces'
  p.energy=clamp(p.energy+dt*(resting?6:p.path.length?-1.35:-.25))
  p.hunger=clamp(p.hunger+dt*1.65)

@@ -13,7 +13,7 @@ const Crowd=(()=>{
  }
  const rank=p=>Math.imul(p.uid,0x9e3779b1)>>>0
  function list(s,selected){
-  const active=s.people.filter(p=>p.task!=='Dort à la maison'||p.uid===selected)
+  const active=s.people.filter(p=>!p.voyaging&&(p.task!=='Dort à la maison'||p.uid===selected))
   if(!limit||active.length<=limit)return active
   const priority=p=>p.uid===selected?-2:p.uid===s.civitas.chief?-1:rank(p)
   return active.sort((a,b)=>priority(a)-priority(b)).slice(0,limit)

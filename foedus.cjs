@@ -286,6 +286,7 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  function receive(body,token){
   const source=body?.node?.id
   if(!allowed(source,token)||body.world!==id||body.schema!==1)return null
+  if(body.viae)return routes.receive(source,body.viae)
   if(body.directory){
    if(!validRoster(body.directory))return null
    visitors.set(source,body.directory)
@@ -397,8 +398,23 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
    return {error:failure}
   }finally{busy=false}
  }
+ const routes=require('./viae.cjs').viae({folder,id,ledger,commit,world,now,
+  online:node=>on()&&(node===id||list().some(n=>n.online&&n.id===node)),
+  ports:()=>[local(),...list()].filter(n=>n.online).flatMap(n=>[n.port,...n.islands].map(t=>({
+   port:n.id+'/'+t.id,name:t.name,pop:t.pop,shore:t.shore,visit:t.visit
+  }))),
+  send:async viae=>{
+   const hub=config.hub
+   if(!hub)return routes.receive(id,viae)
+   const result=await post(hub.origin+'/foedus',{method:'POST',redirect:'error',signal:AbortSignal.timeout(4500),
+    headers:{Authorization:'Bearer '+hub.token,'Content-Type':'application/json'},
+    body:JSON.stringify({world:hub.id,schema:1,node:{id},viae})})
+   if(!result.ok)throw Error()
+   return result.json()
+  }
+ })
  const timer=setInterval(()=>pulse(),10000)
  timer.unref()
- return {chat,messages,roster,bubbles,admin,totals,receive,pulse,ledger,queue,report,close(){closed=true;clearInterval(timer)}}
+ return {travel:routes.act,chat,messages,roster,bubbles,admin,totals,receive,pulse,ledger,queue,report,close(){closed=true;clearInterval(timer)}}
 }
 module.exports={federation}

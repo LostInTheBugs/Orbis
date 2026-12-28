@@ -85,6 +85,15 @@ test('Foedus · deux serveurs HTTP, coupure après livraison, reprise, refus et 
   await north.server.syncFederation()
   const social=await (await cap.post('account',{action:'social',op:'view'},cap.token)).json()
   assert.ok(social.remote.some(r=>r.id===north.id&&r.players.some(([name])=>name==='nord')))
+  const voyage=(n,op,params={})=>n.post('account',{action:'viae',op,...params},n.token).then(r=>r.json())
+  const map=await voyage(north,'view')
+  assert.ok(map.ports.some(p=>p.port===cap.id+'/port'&&p.visit))
+  assert.ok((await voyage(north,'message',{to:cap.id+'/cap',text:'Sur le quai'})).ok)
+  assert.equal((await voyage(cap,'view')).letters[0].text,'Sur le quai')
+  assert.ok((await voyage(cap,'found',{title:'Corsaires'})).ok)
+  const club=(await voyage(north,'view')).clubs[0]
+  assert.ok((await voyage(north,'join',{club:club.id})).ok)
+  assert.equal((await voyage(cap,'view')).clubs[0].members.length,2)
   const received=await thread(cap)
   assert.deepEqual(received.map(v=>v.text),['Bienvenue','Salut depuis le nord'])
   assert.equal(received[1].node,north.id)
@@ -164,6 +173,17 @@ test('Foedus · deux serveurs HTTP, coupure après livraison, reprise, refus et 
   assert.notEqual(renewal.pair,pair)
   assert.ok((await north.server.syncFederation()).error)
   assert.equal((await north.manage('join',{link:renewal.pair})).federation.world,cap.id)
+  const uid=(await north.sync()).state.people.find(p=>p.age>=18).uid
+  const play={command:'persona',op:'play',uid}
+  assert.equal((await north.sync(play)).persona.uid,uid)
+  drop=true
+  assert.ok((await voyage(north,'depart',{uid,coins:0,port:cap.id+'/port'})).error)
+  drop=false
+  await stop(north);await start(north);await north.login()
+  await north.server.syncFederation()
+  assert.equal((await voyage(north,'view')).trip.port,cap.id+'/port')
+  assert.ok((await north.sync(play)).error)
+  assert.ok((await voyage(north,'return')).sailing)
  }finally{for(const n of nodes)if(n.server.listening)await stop(n)}
 })
 test('Relais entre membres · migration volontaire, conservation et détection de panne',async t=>{

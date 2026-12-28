@@ -35,7 +35,7 @@ function embark(sea,t,dest,request,seq){
   return {order}
  }
  if(kind!=='move'||!can.move||!dest.move)return 'Les deux îles doivent autoriser les migrations.'
- const p=s.people.find(v=>!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&!v.migrated&&jobs.includes(v.job)&&
+ const p=s.people.find(v=>!v.voyaging&&!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&!v.migrated&&jobs.includes(v.job)&&
    !s.civitas.council.includes(v.uid)&&v.uid!==s.civitas.chief&&
    (v.joy<65||v.hunger>=95||s.anima[v.uid].traits.includes('Curiosité'))&&
    !s.people.some(child=>child.age<18&&s.family[child.uid].parents.includes(v.uid)))

@@ -1,0 +1,176 @@
+const fs=require('node:fs'),path=require('node:path')
+const {randomUUID}=require('node:crypto')
+const goods=['food','wood','stone']
+const size=b=>goods.reduce((n,k)=>n+b[k],0)
+const int=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
+const fail=error=>({error})
+const valid=s=>typeof s==='string'&&/^[\p{L}\p{N}_-]{2,24}$/u.test(s)
+const refused=fail('Opération indisponible. Actualise Viae.')
+function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
+ const file=path.join(folder,'viae.json')
+ let db=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{trips:{},clubs:[],mail:[],blocks:[]}
+ const busy=new Set()
+ const tickets=ledger.voyages??={}
+ function receive(node,a){
+  if(!valid(a?.name))return refused
+  const key=node+'/'+a.name,stamp=now()
+  const save=(value={ok:true})=>{
+   fs.writeFileSync(file+'.tmp',JSON.stringify(copy),{mode:0o600})
+   fs.renameSync(file+'.tmp',file);db=copy
+   return value
+  }
+  const copy=a.op==='view'?db:structuredClone(db)
+  const {trips,clubs,mail,blocks}=copy
+  const club=clubs.find(c=>c.members.includes(key))
+  const t=trips[key],active=t&&!t.done&&stamp>=t.arrive&&!t.back
+  const present=Object.entries(trips).filter(([,v])=>!v.done&&!v.back&&stamp>=v.arrive)
+  const blocked=(x,y)=>blocks.some(b=>b[0]===x&&b[1]===y)
+  if(a.op==='view'){
+   const letters=mail.filter(m=>m.from===key||m.to===key).slice(-60)
+   const guests=present.map(([who,v])=>({who,port:v.port,hero:v.hero,offer:v.offer,inn:v.inn}))
+   return {ok:true,stamp,letters,guests,clubs,blocked:blocks.filter(b=>b[0]===key).map(b=>b[1]),trip:t&&!t.done?t:null}
+  }
+  if(a.op==='message'||a.op==='block'){
+   const to=a.to
+   if(typeof to!=='string'||to.split('/').length!==2||!valid(to.split('/')[1])||to===key||!online(to.split('/')[0]))return refused
+   if(a.op==='block'){
+    copy.blocks=blocks.filter(b=>b[0]!==key||b[1]!==to)
+    if(a.enabled===true)copy.blocks.push([key,to])
+    return save()
+   }
+   if(blocked(to,key)||blocked(key,to)||typeof a.text!=='string'||!/^[^\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]{1,240}$/u.test(a.text)||!a.text.trim())return refused
+   if(mail.filter(m=>m.from===key&&stamp-m.at<10000).length>=5)return fail('Patiente quelques secondes.')
+   mail.push({from:key,to,text:a.text.trim(),at:stamp})
+   copy.mail=mail.slice(-5000)
+   return save()
+  }
+  if(a.op==='found'){
+   if(club||clubs.length>=64||typeof a.title!=='string'||!/^[\p{L}\p{N} ’-]{3,30}$/u.test(a.title.trim())||clubs.some(c=>c.title.toLowerCase()===a.title.trim().toLowerCase()))return refused
+   clubs.push({id:randomUUID(),title:a.title.trim(),members:[key],missions:0})
+   return save()
+  }
+  if(a.op==='join'){
+   const c=clubs.find(v=>v.id===a.club)
+   if(club||!c||c.members.length>=64)return refused
+   c.members.push(key);return save()
+  }
+  if(a.op==='leave'&&club){
+   club.members=club.members.filter(m=>m!==key)
+   if(!club.members.length)clubs.splice(clubs.indexOf(club),1)
+   return save()
+  }
+  if(a.op==='depart'){
+   const v=a.ticket
+   if(!v||typeof v.port!=='string'||v.port.length>110||!int(v.seq,1e9)||!v.seq)return refused
+   if(t&&v.seq===t.seq)return {ok:true}
+   if(t&&!t.done||v.seq!==(t?.seq||0)+1)return refused
+   if(!int(v.coins,1000)||!goods.every(k=>int(v.bag?.[k],12))||size(v.bag)>12||typeof v.hero!=='string'||v.hero.length>64)return refused
+   const dest=ports().find(p=>p.port===v.port&&p.visit)
+   const trip={seq:v.seq,port:v.port,hero:v.hero,coins:v.coins,bag:Object.fromEntries(goods.map(k=>[k,v.bag[k]])),arrive:stamp+15000}
+   if(dest){
+    const land=Array.from(dest.shore||'',(c,i)=>+c>1?i:-1).filter(i=>i>=0)
+    trip.points=land.length>=3?[.2,.55,.8].map(n=>land[Math.floor(n*land.length)]):[227,378,490]
+    trip.step=0
+   }
+   if(!dest){trip.done=true;trip.cancelled=true}
+   trips[key]=trip
+   return save()
+  }
+  if(!t||a.seq!==t.seq)return refused
+  if(a.op==='return'){
+   if(!t.done&&!t.back){
+    delete t.offer;t.back=stamp+15000
+    return save({ok:true,sailing:true})
+   }
+   if(!t.done&&stamp<t.back)return {ok:true,sailing:true}
+   t.done=true
+   return save({ok:true,receipt:t})
+  }
+  if(!active)return refused
+  if(a.op==='inn'&&!t.inn&&t.coins>=1){t.inn=true;t.coins--;return save()}
+  if(a.op==='mission'&&!t.mission){
+   if(a.kind==='freight'&&t.bag.wood>=2&&!t.offer){t.bag.wood-=2;t.coins+=6}
+   else if(a.kind==='scout'&&t.inn&&a.point===t.points[t.step]){
+    if(++t.step<3)return save()
+    t.coins+=3
+   }
+   else return refused
+   t.mission=a.kind
+   if(club)club.missions++
+   return save()
+  }
+  if(a.op==='offer'&&goods.includes(a.good)&&t.bag[a.good]>0&&int(a.price,100)&&a.price){
+   t.offer={id:randomUUID(),good:a.good,price:a.price}
+   return save()
+  }
+  if(a.op==='withdraw'){delete t.offer;return save()}
+  if(a.op==='buy'){
+   const seller=present.find(([who,v])=>who!==key&&v.port===t.port&&v.offer&&v.offer.id===a.offer)?.[1]
+   if(!seller||size(t.bag)>=12)return refused
+   const {good,price}=seller.offer
+   if(t.coins<price||seller.bag[good]<1||seller.coins+price>1000000)return refused
+   t.coins-=price;seller.coins+=price;seller.bag[good]--;t.bag[good]++
+   delete seller.offer;return save()
+  }
+  return refused
+ }
+ async function act(user,home,a){
+  if(!home||user.role==='visitor'||!online(id)||busy.has(user.id))return fail('Viae nécessite une fédération active. Réessaie dans un instant.')
+  busy.add(user.id)
+  try{
+   const call=body=>send({...body,name:user.name})
+   const s=home.game.state
+   let ticket=tickets[user.id]
+   if(a.op==='depart'){
+    const seat=home.game.persona(user.id),p=s.people.find(v=>v.uid===seat?.uid)
+    if(ticket?.active||!home.rate||!p||seat.trip||p.uid!==a.uid||!int(a.coins,1000)||p.coins<a.coins||!ports().some(v=>v.visit&&v.port===a.port))return refused
+    const bag=Object.fromEntries(goods.map(k=>[k,p.bag[k]]))
+    if(!goods.every(k=>int(bag[k],12))||size(bag)>12)return refused
+    ledger.rev++
+    ticket=tickets[user.id]={active:true,world:world(),seq:(ticket?.seq||0)+1,uid:p.uid,port:a.port,hero:p.name,coins:a.coins,bag}
+    p.coins-=a.coins;p.savings=Math.min(p.savings||0,p.coins)
+    for(const k of goods)p.bag[k]=0
+    home.game.release(user.id);p.voyaging=true;p.task='En voyage'
+   }
+   if(ticket?.active){
+    if(ticket.world!==world())return fail('Reconnecte le monde de départ.')
+    if(!ticket.sent){
+     if(!commit())throw Error()
+     const r=await call({op:'depart',ticket})
+     if(!r.ok)return r
+     ticket.sent=true
+    }
+    const finish=async()=>{
+     const r=await call({op:'return',seq:ticket.seq})
+     if(!r.ok||r.sailing)return r
+     const v=r.receipt,p=s.people.find(v=>v.uid===ticket.uid)
+     if(!p?.voyaging||tickets[user.id]!==ticket||v?.seq!==ticket.seq||!v.done||!int(v.coins,1000010)||!goods.every(k=>int(v.bag?.[k],12))||size(v.bag)>12)return refused
+     for(const k of goods)p.bag[k]=v.bag[k]
+     p.coins+=v.coins;delete p.voyaging;p.task='De retour au village'
+     ledger.rev++
+     tickets[user.id]={seq:ticket.seq}
+     if(!commit())throw Error()
+     return {ok:true,landed:true,cancelled:v.cancelled}
+    }
+    if(a.op==='return')return await finish()
+    if(a.op==='view'){
+     const r=await call({op:'view'})
+     if(!r.ok)return r
+     if(!r.trip||r.trip.back&&r.stamp>=r.trip.back){
+      const landed=await finish()
+      if(!landed.landed)return landed
+      return {...r,...landed,trip:null,ports:ports(),me:id+'/'+user.name}
+     }
+     return {...r,ports:ports(),me:id+'/'+user.name}
+    }
+   }
+   if(a.op==='depart')return {ok:true}
+   if(!ticket?.active&&!['view','message','block','join','found','leave'].includes(a.op))return refused
+   const r=await call({...a,seq:ticket?.seq})
+   return a.op==='view'?{...r,ports:ports(),me:id+'/'+user.name}:r
+  }catch{return fail('Liaison interrompue. Rouvre Viae pour reprendre le voyage.')}
+  finally{busy.delete(user.id)}
+ }
+ return {receive,act}
+}
+module.exports={viae}

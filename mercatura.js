@@ -39,7 +39,7 @@ const Mercatura=(()=>{
   if(!incoming&&has(s,'Comptoir'))m.till+=Math.ceil(qty*m.prices[key]/5)
  }
  function daily(s,day,controlled=()=>false){
-  const m=s.market,n=s.people.length,adults=s.people.filter(p=>p.age>=18)
+  const m=s.market,n=s.people.length,adults=s.people.filter(p=>!p.voyaging&&p.age>=18)
   const built=new Set(s.objects.map(o=>o.type)),b=k=>built.has(k)
   const old=m.prices,bank=b('Banque'),warehouse=b('Entrepôt'),market=b('Marché')
   const shops=['Boulangerie','Boutique','Taverne','Auberge','Banque','Comptoir','Marché'].filter(b)

@@ -361,6 +361,7 @@ body.playing #chatButton{bottom:auto;top:104px}
 #socialView input[type=number]{width:68px}
 #socialView button:disabled{opacity:.55}
 #socialTabs,#socialView article,#socialView form{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#socialBody select{max-width:100%}#socialBody canvas{display:block;width:100%;height:auto;position:static;image-rendering:pixelated;border-radius:10px;margin:6px auto}
 #socialTabs button{flex:auto}
 #socialView article,#socialView form{background:#fffae9;border:1px solid #debe7f;border-radius:9px;margin:6px 0;padding:10px;overflow-wrap:anywhere}
 #socialView article b{margin-right:auto}
@@ -385,7 +386,7 @@ body.playing #chatButton{bottom:auto;top:104px}
 <button hidden class="box" id="chatButton" aria-label="Ouvrir le chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4H21V17H11L5 21V17H3Z M7 9H17 M7 13H14"/></svg>Chat</button>
 <dialog id="socialView" aria-labelledby="socialTitle">
 <button id="socialClose" aria-label="Fermer Societas">×</button><h2 id="socialTitle">Societas</h2>
-<nav id="socialTabs"><button data-page="contacts">Joueurs</button><button data-page="letters">Messages</button><button data-page="trade">Échanges</button><button data-page="town">Cité</button><button data-page="guild">Guildes</button></nav>
+<nav id="socialTabs"><button data-page="contacts">Joueurs</button><button data-page="letters">Messages</button><button data-page="trade">Échanges</button><button data-page="town">Cité</button><button data-page="guild">Guildes</button><button data-page="viae">Viae</button></nav>
 <p id="socialResult" role="status"></p><div id="socialBody"></div></dialog>
 <dialog id="chatWindow" aria-label="Chat des joueurs">
 <div id="chatHead">Chat des joueurs<button id="socialOpen">Societas</button><button id="closeChat" aria-label="Fermer le chat">×</button></div>
@@ -502,4 +503,4 @@ body.playing #chatButton{bottom:auto;top:104px}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="game.js"></script></body></html>

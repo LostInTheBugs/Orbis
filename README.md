@@ -4,6 +4,25 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Viae 0.26.0 · Voyages dans la fédération
+
+Dans une partie en ligne avec Foedus activé, ouvrez **Chat → Societas → Viae**. Choisissez un port sur la carte ou dans la liste. Les premiers caractères de l’identifiant du serveur permettent de distinguer deux ports portant le même nom. Les capitales ouvertes et les îles avec auberge peuvent accueillir les voyageurs si la diplomatie est active.
+
+![Carte des escales sur mobile](Viae.png)
+
+1. Incarnez un adulte et choisissez les pièces à emporter, jusqu’à 1 000. Tout le sac embarque. Le personnage reste rattaché à son île et suspend son activité pendant le voyage.
+2. Chaque traversée dure 15 secondes réelles. Au quai, vendez une unité de marchandise ou achetez celles des autres voyageurs présents au même port. Une seule offre par voyageur est active à la fois.
+3. Accomplissez une mission par escale. Livrez deux bois contre six pièces ou réservez une chambre pour une pièce et relevez les trois balises pour en gagner trois. Le quai et la carte du littoral représentent l’escale. Les rues du village distant ne sont pas encore jouables.
+4. Cliquez sur **Rentrer**. Gardez Viae ouvert ou rouvrez-le après la traversée pour récupérer le personnage, les marchandises et les pièces. En cas de coupure, rétablissez la liaison avec le même coordinateur et rouvrez Viae. Le retour ne requiert pas que le port visité soit encore en ligne.
+
+**Guildes du monde** permet de créer une compagnie maritime réunissant plusieurs serveurs. Chaque mission accomplie par un membre augmente le score commun. Les guildes locales gardent leur trésorerie et leur siège.
+
+**Courrier** permet de commencer une conversation avec un joueur distant connecté, puis de lui écrire même hors ligne si son serveur reste connecté. Le coordinateur conserve en clair les 5 000 derniers courriers de la fédération. Chaque compte voit ses 60 derniers courriers. Le blocage dans Viae est distinct du blocage local.
+
+### Exploitation
+
+Mettez à jour le coordinateur puis ses membres. Le serveur requiert **viae.cjs** à côté de **server.cjs**. Le navigateur embarque **viae.js** dans **index.html**. Sauvegardez le répertoire de données complet. Le coordinateur conserve les escales, marchés, compagnies et courriers dans **viae.json**. Chaque serveur d’origine enregistre les départs et retours dans **village.json**. Les archives de village seules ne couvrent pas le registre du coordinateur. Faites rentrer les voyageurs avant de changer de monde ou de désactiver la fédération.
+
 ## Societas 0.25.0 · Vie sociale
 
 En partie en ligne, ouvrez **Chat → Societas**. Dans **Joueurs**, choisissez **Écrire** pour contacter quelqu’un, même hors ligne. Vous pouvez aussi envoyer une demande d’amitié ou bloquer un contact.
