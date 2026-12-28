@@ -78,7 +78,7 @@ function draw(){
  let {x,y,type,t}=o
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
- if(type=='Maison'){house(x,y,t);for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
+ if(type=='Maison'){house(x,y,t);if(S.society?.guilds.some(g=>g.hall===o.id)){r(x-7,y-42,1,18,dark);r(x-6,y-42,13,9,'#10585b');r(x-2,y-40,4,5,'#ffcd58')}for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-S.time)/16)
  else if(type=='Moulin')mill(x,y,time)
  else if(type=='Forêt'){if(o.ready-S.time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
@@ -112,7 +112,7 @@ function draw(){
   human(round(marker.x),round(marker.y),hero.id,dest?water:0)
  }
  if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
- if(coop)online.drawCursors()
+ if(coop){online.drawCursors();Societas.bubbles()}
  screenCtx.imageSmoothingEnabled=false;screenCtx.drawImage(view,0,0,world.width,world.height)
 }
 

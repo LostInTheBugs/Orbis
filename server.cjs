@@ -34,6 +34,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   }
   const access=require('./access.cjs').access(folder,()=>config.mode,disconnect,Date.now,personal)
   const users=()=>access.report().users
+  const social=require('./social.cjs').social({folder,users,clients})
   let sea=archipelago(saved,users(),personal)
   function summary(t,preview=false){return sea.describe(t,users(),clients,preview)}
   function manifest(preview=false,home){
@@ -68,7 +69,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     counts:()=>({...metadata(),cpu:metrics.latest().cpu,tick:metrics.latest().tick,lowDisk:metrics.lowDisk()})
   })
   federation=require('./foedus.cjs').federation({
-    folder,custos,id:access.nodeId,url:web?.url,getSea:()=>sea,summary,saved:saved?.foedus,
+    folder,custos,presence:social.presence,id:access.nodeId,url:web?.url,getSea:()=>sea,summary,saved:saved?.foedus,
     active:()=>config.mode!=='standalone',
     counts:()=>({...metadata(),accounts:users().length,tick:metrics.latest().tick,memory:metrics.latest().memory}),
     commit:()=>{dirty=true;save();return !savingError}
@@ -280,6 +281,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     peer.isle=target.id
     peer.livesHere=playable
     peer.last=Date.now()
+    peer.away=peer.manualAway||request.away===true
     const {x,y}=request.pointer||{}
     peer.pointer=Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&x<640&&y>=0&&y<360?{x,y}:null
     const peers=[...clients.values()].filter(p=>p!==peer&&p.isle===target.id&&p.pointer).map(p=>({slot:p.slot,...p.pointer}))
@@ -326,7 +328,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     // Les dates de repousse sont incluses dans chaque mise à jour.
     const revision=target.id+'/'+target.revision
     const state = version === revision ? {...dynamic,...(request.mindDay===island.day()?{}:{anima}),ready:objects.map(o=>o.ready)} : island.state
-    return {chat:federation.messages(user,home,request.chat),persona:island.persona(client),user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
+    return {alerts:social.summary(client),bubbles:federation.bubbles(target),chat:federation.messages(user,home,request.chat),persona:island.persona(client),user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
       territory:personal?{id:target.id,home:home.id,writable,playable,resident,name:summary(target).name}:undefined,
       maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,
       clock:sea.mundus.state.rules.clock,years:sea.mundus.state.rules.years,
@@ -402,7 +404,11 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         const user=access.resolve(token,local)
         if(!user)return reject(403)
         if(!payload)return reject(400)
-        if(req.url==='/account'&&payload?.action==='chat')result=federation.chat(user,personal?sea.byOwner(user.citizenOf||user.id):sea.capital,payload)
+        if(req.url==='/account'&&payload?.action==='social'){
+          const home=personal?sea.byOwner(user.citizenOf||user.id):sea.capital
+          result=social.act(user,home,payload,federation.roster())
+          if(result.changed){dirty=true;save();if(savingError)result.warning='Sauvegarde en attente.'}
+        }else if(req.url==='/account'&&payload?.action==='chat')result=federation.chat(user,personal?sea.byOwner(user.citizenOf||user.id):sea.capital,payload)
         else result=req.url==='/account'?access.account(user,payload):update(payload,user)
       }
       if(!result) return reject(400)

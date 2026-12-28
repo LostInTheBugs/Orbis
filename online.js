@@ -75,7 +75,7 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,chat:Chat.query(),mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
+        body:JSON.stringify({actions,version,away:Societas.away,chat:Chat.query(),mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
@@ -84,7 +84,7 @@ const online = (()=>{
         badge.textContent='Déconnecté'
         Ocean.reset()
         $("harbour").close();$("anima").close();$("council").close()
-        Chat.reset()
+        Chat.reset();Societas.reset()
         accounts.expired()
         return
       }
@@ -110,6 +110,7 @@ const online = (()=>{
       }
       accounts.setUser(data.user,data.territory)
       Chat.receive(data.chat,data.user)
+      Societas.receive(data)
       document.title='Orbis · '+data.name
       Harbour.receive(data)
       clockMode=data.clock||'classic';yearDays=data.years||1

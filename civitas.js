@@ -43,10 +43,27 @@ const Civitas=(()=>{
      +(l.id==='care'&&p.health<80?5:0)+(l.id==='rest'&&p.energy<40?4:0)
      +(l.id==='free'&&p.coins<3?2:0)-(l.tax===2&&p.coins<5?1:0)
   }
-  function elect(voters,need){
+  function shortlist(voters){
    const rank=p=>Math.min(p.skill,15)+p.joy/10+6*soul.mind(p).traits.includes('Ambition')+
      4*soul.mind(p).traits.includes('Sociabilité')+Math.min(10,Object.values(p.bonds).filter(n=>n>=8).length)
-   const candidates=voters.map(p=>({p,merit:rank(p)})).sort((a,b)=>b.merit-a.merit||a.p.uid-b.p.uid).slice(0,3)
+   const list=voters.map(p=>({p,merit:rank(p)})).sort((a,b)=>b.merit-a.merit||a.p.uid-b.p.uid)
+   const chosen=(c.slate||[]).map(uid=>list.find(v=>v.p.uid===uid)).filter(Boolean)
+   return [...new Set([...chosen,...list])].slice(0,3)
+  }
+  function candidates(){
+   const list=shortlist(s.people.filter(p=>p.age>=18))
+   return list.length<3?[]:list.map(({p})=>({uid:p.uid,name:p.name,job:p.job}))
+  }
+  function vote(p,uid,account){
+   const list=candidates()
+   if(!list.some(v=>v.uid===uid)||p.age<18)return 'Candidature indisponible.'
+   if(c.choices?.[p.uid]||c.voted?.includes(account))return 'Tu as déjà voté pour cette élection.'
+   c.slate=list.map(v=>v.uid)
+   ;(c.choices??={})[p.uid]=uid
+   ;(c.voted??=[]).push(account)
+  }
+  function elect(voters,need){
+   const candidates=shortlist(voters)
    const platforms=new Set()
    for(const a of candidates){
     a.law=laws.filter(l=>!platforms.has(l.id)).sort((x,y)=>preference(a.p,y,need)-preference(a.p,x,need))[0]
@@ -55,12 +72,15 @@ const Civitas=(()=>{
    for(const voter of voters){
     const score=a=>preference(voter,a.law,need)+soul.affinity(voter,a.p)*.45+
       (voter.bonds[a.p.uid]||0)/8+2*(voter.partner===a.p.uid)+2*(voter.home===a.p.home)+a.merit/12
-    candidates.slice().sort((a,b)=>score(b)-score(a)||a.p.uid-b.p.uid)[0].votes++
+    const explicit=candidates.find(v=>v.p.uid===c.choices?.[voter.uid])
+    const selected=explicit||candidates.slice().sort((a,b)=>score(b)-score(a)||a.p.uid-b.p.uid)[0]
+    selected.votes++
    }
    candidates.sort((a,b)=>b.votes-a.votes||b.merit-a.merit||a.p.uid-b.p.uid)
    const winner=candidates[0]
    c.chief=winner.p.uid;c.council=candidates.slice(1).map(a=>a.p.uid)
    c.election={day:day(),total:voters.length,results:candidates.map(a=>({id:a.p.uid,law:a.law.id,votes:a.votes}))}
+   delete c.slate;delete c.choices;delete c.voted
    c.next=day()+term;c.unrest=0
    soul.remember(winner.p,'elected',winner.law.name)
    log(winner.p.name+' prend la tête du village avec '+winner.votes+' voix sur '+voters.length+'.')
@@ -147,7 +167,7 @@ const Civitas=(()=>{
     }
    }
   }
-  return {daily,propose}
+  return {daily,propose,candidates,vote}
  }
  return {laws,law,term,connect}
 })()

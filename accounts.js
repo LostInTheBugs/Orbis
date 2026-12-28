@@ -165,5 +165,5 @@ const accounts=(()=>{
     closePanel()
     login('Session terminée. Reconnecte-toi ou contacte l’hébergeur.')
   }
-  return {chat:body=>send('/account',{...body,action:'chat'}),init,help,profile,logout,members,expired,setUser,get session(){return session},get user(){return user}}
+  return {social:body=>send('/account',{...body,action:'social'}),chat:body=>send('/account',{...body,action:'chat'}),init,help,profile,logout,members,expired,setUser,get session(){return session},get user(){return user}}
 })()

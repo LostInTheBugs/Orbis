@@ -136,8 +136,8 @@ function settlements(){
    if(distance(home,{x:320,y:180})<125)continue
    const residents=S.people.filter(p=>p.home===home.id)
    if(!S.hamlets[home.id]&&residents.length<=2){
-     const pair=S.people.filter(p=>p.partner&&p.home!==home.id&&!S.hamlets[p.home]&&
-       S.people.some(v=>v.uid===p.partner&&v.home!==home.id&&!S.hamlets[v.home])).sort((a,b)=>soul.pioneer(b)-soul.pioneer(a))[0]
+     const pair=S.people.filter(p=>!(p.lease?.until>day()||p.deed===p.home)&&p.partner&&p.home!==home.id&&!S.hamlets[p.home]&&
+       S.people.some(v=>!(v.lease?.until>day()||v.deed===v.home)&&v.uid===p.partner&&v.home!==home.id&&!S.hamlets[v.home])).sort((a,b)=>soul.pioneer(b)-soul.pioneer(a))[0]
      if(pair){
        const mate=S.people.find(v=>v.uid===pair.partner)
        pair.home=mate.home=home.id
@@ -704,6 +704,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    record('Granit extrait · +3 pierres')
  }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
+ if(o.type==='Maison'&&(S.society?.guilds.some(g=>g.hall===o.id)||S.people.some(v=>v.home===o.id&&(v.lease?.until>day()||v.deed===o.id))))return 'Logement protégé ou siège de guilde.'
  if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length+(S.reserved||0))return ('Ces habitants ont besoin de leur maison.')
  if(o.type==='Caserne')for(const v of S.people)delete v.guard
  nature.remove(o.type)
@@ -794,6 +795,6 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  S.natura.uses??={}
  Economy.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

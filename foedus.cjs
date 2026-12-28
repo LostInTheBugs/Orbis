@@ -7,7 +7,7 @@ const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 const number=(n,max=1e8)=>Number.isFinite(n)&&n>=0&&n<=max
 const label=s=>typeof s==='string'&&s.length>0&&s.length<=64
 const ttl=35000
-function federation({folder,id,url,getSea,summary,counts,commit,saved,active,custos,post=fetch,now=Date.now}){
+function federation({folder,id,url,getSea,summary,counts,commit,saved,active,custos,presence=()=>[],post=fetch,now=Date.now}){
  const file=path.join(folder,'foedus.json')
  let config=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{members:{},hub:null}
  const ledger=saved||{enabled:false,rev:0,pending:{},sent:{},received:{},events:[]}
@@ -190,6 +190,23 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
    islands:n.islands.map(readCoast)}
  }
  // Le chat n’entre ni dans les sauvegardes ni dans les journaux de la simulation.
+ const visitors=new Map()
+ const validRoster=rows=>Array.isArray(rows)&&rows.length<=64&&rows.every(r=>Array.isArray(r)&&r.length===2&&typeof r[0]==='string'&&/^[\p{L}\p{N}_-]{2,24}$/u.test(r[0])&&[0,1].includes(r[1]))
+ function roster(){
+  if(!on())return []
+  return list().filter(n=>n.online&&visitors.has(n.id)).map(n=>({id:n.id,players:visitors.get(n.id)}))
+ }
+ function bubbles(t){
+  const r=rooms.get(t.id)
+  if(!r)return []
+  const result=[],used=new Set()
+  for(let i=r.rows.length-1;i>=0&&result.length<4;i--){
+   const m=r.rows[i]
+   if(now()-m.at>6000)break
+   if(m.uid&&!used.has(m.uid)){used.add(m.uid);result.push({uid:m.uid,text:m.text.slice(0,68)})}
+  }
+  return result
+ }
  const rooms=new Map(),throttle=new Map(),outbox=[]
  const worldRoom='world'
  const room=k=>{
@@ -227,6 +244,7 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
   if(recent.length>=5)return {error:'Cinq messages en dix secondes. Patiente un instant.'}
   throttle.set(user.id,[...recent,now()])
   const line={key:randomUUID(),node:id,author:user.name,text:body.text.trim(),at:now()}
+  if(!global)line.uid=home.game.persona(user.id)?.uid
   if(global&&on()&&config.hub)outbox.push(line)
   append(r,line)
   return {ok:true}
@@ -268,6 +286,11 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  function receive(body,token){
   const source=body?.node?.id
   if(!allowed(source,token)||body.world!==id||body.schema!==1)return null
+  if(body.directory){
+   if(!validRoster(body.directory))return null
+   visitors.set(source,body.directory)
+   return {directory:[{id,players:presence()},...roster().filter(v=>v.id!==source)]}
+  }
   if(body.lines)return receiveChat(source,body.lines)
   if(body.part)return custos?.receivePart(source,body.part)
   if(body.answer)return custos?.answer(source,body.answer)?{ok:true}:null
@@ -288,7 +311,7 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
   }else return null
   if(!commit())throw Error('Sauvegarde impossible.')
   const nodes=[local(),...list().filter(p=>p.id!==source&&p.online)]
-  return {schema:1,world:id,nodes,chat:node.chat?room(worldRoom).rows:undefined,custos:custos?.outgoing(node),packets:nodes.map(n=>({source:n.id,...(n.id===id?
+  return {schema:1,world:id,nodes,directory:true,chat:node.chat?room(worldRoom).rows:undefined,custos:custos?.outgoing(node),packets:nodes.map(n=>({source:n.id,...(n.id===id?
     {order:ledger.pending[source]?.order,receipt:ledger.received[source]}:relay.get(n.id+'/'+source))}))}
  }
  let turn=0
@@ -329,6 +352,20 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
    for(const v of nodes)if(v.id!==id)peers.set(v.id,{...v,seen:last})
    for(const p of reply.packets)if(p.source!==id&&nodes.some(n=>n.id===p.source&&(!n.custos||n.custos.compatible)))exchange(p.source,p.order,p.receipt)
    if(!commit())throw Error()
+   if(reply.directory===true){
+    try{
+     const result=await post(hub.origin+'/foedus',{method:'POST',redirect:'error',signal:AbortSignal.timeout(2500),
+      headers:{Authorization:'Bearer '+hub.token,'Content-Type':'application/json'},
+      body:JSON.stringify({world:hub.id,schema:1,node:{id},directory:presence().slice(0,64)})})
+     if(result.ok&&!closed&&on()){
+      const data=await result.json()
+      if(Array.isArray(data.directory)){
+       visitors.clear()
+       for(const entry of data.directory)if(nodes.some(n=>n.id===entry?.id)&&validRoster(entry.players))visitors.set(entry.id,entry.players)
+      }
+     }
+    }catch{visitors.clear()}
+   }
    if(nodes[0].chat){
     mirror(reply.chat)
     if(outbox.length){
@@ -362,6 +399,6 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  }
  const timer=setInterval(()=>pulse(),10000)
  timer.unref()
- return {chat,messages,admin,totals,receive,pulse,ledger,queue,report,close(){closed=true;clearInterval(timer)}}
+ return {chat,messages,roster,bubbles,admin,totals,receive,pulse,ledger,queue,report,close(){closed=true;clearInterval(timer)}}
 }
 module.exports={federation}

@@ -4,6 +4,22 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Societas 0.25.0 · Vie sociale
+
+En partie en ligne, ouvrez **Chat → Societas**. Dans **Joueurs**, choisissez **Écrire** pour contacter quelqu’un, même hors ligne. Vous pouvez aussi envoyer une demande d’amitié ou bloquer un contact.
+
+![Conversation privée entre deux comptes de démonstration](Societas.png)
+
+La fédération partage le nom et le statut des joueurs connectés, jusqu’à 64 par serveur. Les amitiés et les messages privés restent sur le serveur des comptes. Seuls les deux participants peuvent consulter la conversation dans le jeu. Le serveur conserve les 100 derniers messages de chaque conversation en clair dans le fichier de données **societas.json**, accessible à son administrateur système. Les bulles au-dessus des personnages affichent les paroles publiques de l’île pendant six secondes.
+
+Pour les autres onglets, incarnez un habitant sur votre île.
+
+- **Échanges** permet de donner des pièces ou de proposer des vivres, du bois ou de la pierre à un autre personnage connecté sur place. L’offre expire après deux minutes. Le vendeur conserve les objets jusqu’à l’acceptation. Vous pouvez aussi publier une commande prépayée pour le village.
+- **Cité** permet de louer une maison pour sept jours de jeu (3 pièces), d’acheter un logement (40 pièces) ou de voter publiquement lors du scrutin. Les autres occupants gardent leur place.
+- **Guildes** permet de réunir des joueurs de l’île autour de cinq livraisons. Les membres alimentent une caisse commune. Avec 20 pièces, le responsable peut aménager le siège dans sa maison. Si le dernier membre part, le solde revient à la cité.
+
+Les installateurs incluent **social.cjs**. Si vous déployez manuellement, copiez aussi ce module à côté de **server.cjs** et sauvegardez le répertoire de données complet.
+
 ## Adventura 0.24.0 · Citoyens, contrats et chat
 
 ![Le carnet d’un citoyen dans un village de test](Adventura.png)

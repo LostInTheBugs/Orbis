@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.24.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.25.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -351,6 +351,28 @@ body.playing #toast{top:22%;z-index:5}
 #chatFeedback{color:#8e3822}
 body.playing #chatButton{bottom:auto;top:104px}
 @media(max-height:500px){#chatButton,body.playing #chatButton{bottom:auto;top:35dvh}#chatWindow[open]{max-height:95dvh}}
+#socialView{width:min(710px,96vw);max-height:91dvh;overflow:auto;background:#fff0c8;color:#482f29;border:3px solid #482f29;border-radius:14px;padding:18px;box-shadow:0 6px #75422c}
+#socialView::backdrop{background:#102e36bb;backdrop-filter:blur(4px)}
+#socialView h2{color:#155451;font:700 27px Georgia;margin:0 0 12px}
+#socialView h3{margin:12px 0 7px;font:700 18px Georgia}
+#socialView button,#socialView input,#socialView select{font:600 14px "Trebuchet MS",sans-serif;border:1px solid #aa7342;border-radius:7px;min-width:0;max-width:100%;padding:8px;color:#482f29;background:#ffdd91}
+#socialView button:hover,#socialView button[aria-pressed=true],#socialView .primary{background:#155451;color:#fff4d8}
+#socialView input,#socialView select{background:#fffaf0;user-select:text;font-weight:400}
+#socialView input[type=number]{width:68px}
+#socialView button:disabled{opacity:.55}
+#socialTabs,#socialView article,#socialView form{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#socialTabs button{flex:auto}
+#socialView article,#socialView form{background:#fffae9;border:1px solid #debe7f;border-radius:9px;margin:6px 0;padding:10px;overflow-wrap:anywhere}
+#socialView article b{margin-right:auto}
+#socialView article small{display:block;color:#805233}
+#socialView #socialClose{float:right;padding:4px 10px}
+#socialResult{color:#994322;margin:7px 0}
+#socialView p{font:15px/1.35 "Trebuchet MS",sans-serif;overflow-wrap:anywhere}
+#socialView .me{background:#d6ecdf}
+#socialView .mail{overflow:auto;max-height:35dvh}
+#socialView input[type=text]{flex:1;min-width:140px}
+#chatButton.mail::after{content:'✉';background:#a14224;font-size:16px;position:absolute;top:-12px;right:-10px;color:white;border:2px solid #ffe6aa;border-radius:50%;width:21px;height:21px}
+@media(max-width:550px){#socialView{padding:10px}#socialView button{font-size:13px;padding:7px}}
 </style></head>
 <body>
 <dialog id="missions" aria-labelledby="bookTitle">
@@ -361,8 +383,12 @@ body.playing #chatButton{bottom:auto;top:104px}
 <p id="materials"></p>
 </dialog>
 <button hidden class="box" id="chatButton" aria-label="Ouvrir le chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4H21V17H11L5 21V17H3Z M7 9H17 M7 13H14"/></svg>Chat</button>
+<dialog id="socialView" aria-labelledby="socialTitle">
+<button id="socialClose" aria-label="Fermer Societas">×</button><h2 id="socialTitle">Societas</h2>
+<nav id="socialTabs"><button data-page="contacts">Joueurs</button><button data-page="letters">Messages</button><button data-page="trade">Échanges</button><button data-page="town">Cité</button><button data-page="guild">Guildes</button></nav>
+<p id="socialResult" role="status"></p><div id="socialBody"></div></dialog>
 <dialog id="chatWindow" aria-label="Chat des joueurs">
-<div id="chatHead">Chat des joueurs<button id="closeChat" aria-label="Fermer le chat">×</button></div>
+<div id="chatHead">Chat des joueurs<button id="socialOpen">Societas</button><button id="closeChat" aria-label="Fermer le chat">×</button></div>
 <div id="chatTabs"><button data-channel="island">Mon île</button><button data-channel="world">Monde</button></div>
 <small id="chatScope"></small><div id="chatMessages" role="log" aria-live="polite"></div>
 <form id="chatForm"><input id="chatInput" autocomplete="off" maxlength="240" placeholder="Écris un message…" aria-label="Message" required><button>Envoyer</button></form>
@@ -1116,7 +1142,7 @@ const Anima=(()=>{
        (m.dream===2||has(m,'Curiosité')&&p.joy<65)){
      const mate=byId.get(p.partner)
      const home=places.find(h=>(residents.get(h.id)||0)+(mate?2:1)<=beds)
-     if(home&&(!mate||!s.hamlets[mate.home]&&mate.health>=50)){
+     if(home&&!(p.lease?.until>day()||p.deed===p.home)&&(!mate||!(mate.lease?.until>day()||mate.deed===mate.home)&&!s.hamlets[mate.home]&&mate.health>=50)){
       for(const v of mate?[p,mate]:[p]){
        v.home=home.id
        remember(v,'move',s.hamlets[home.id].name)
@@ -1246,7 +1272,7 @@ const Mercatura=(()=>{
    if(b('Taverne')&&p.coins>=4&&(day+p.uid)%3===0){
     p.coins-=2;m.till+=2;m.turnover+=2;p.joy=Math.min(100,p.joy+4);p.tavern=day
    }
-   if(market&&p.coins>=45&&p.home&&!m.owners[p.home]&&!Object.values(m.owners).includes(p.uid)){
+   if(market&&p.coins>=45&&p.home&&!m.owners[p.home]&&!s.people.some(v=>v.lease?.house===p.home&&v.lease.until>day)&&!Object.values(m.owners).includes(p.uid)){
     m.owners[p.home]=p.uid;p.coins-=40;s.civitas.treasury+=40
     note(s,p.name+' achète son foyer pour 40 pièces.')
    }
@@ -1331,10 +1357,27 @@ const Civitas=(()=>{
      +(l.id==='care'&&p.health<80?5:0)+(l.id==='rest'&&p.energy<40?4:0)
      +(l.id==='free'&&p.coins<3?2:0)-(l.tax===2&&p.coins<5?1:0)
   }
-  function elect(voters,need){
+  function shortlist(voters){
    const rank=p=>Math.min(p.skill,15)+p.joy/10+6*soul.mind(p).traits.includes('Ambition')+
      4*soul.mind(p).traits.includes('Sociabilité')+Math.min(10,Object.values(p.bonds).filter(n=>n>=8).length)
-   const candidates=voters.map(p=>({p,merit:rank(p)})).sort((a,b)=>b.merit-a.merit||a.p.uid-b.p.uid).slice(0,3)
+   const list=voters.map(p=>({p,merit:rank(p)})).sort((a,b)=>b.merit-a.merit||a.p.uid-b.p.uid)
+   const chosen=(c.slate||[]).map(uid=>list.find(v=>v.p.uid===uid)).filter(Boolean)
+   return [...new Set([...chosen,...list])].slice(0,3)
+  }
+  function candidates(){
+   const list=shortlist(s.people.filter(p=>p.age>=18))
+   return list.length<3?[]:list.map(({p})=>({uid:p.uid,name:p.name,job:p.job}))
+  }
+  function vote(p,uid,account){
+   const list=candidates()
+   if(!list.some(v=>v.uid===uid)||p.age<18)return 'Candidature indisponible.'
+   if(c.choices?.[p.uid]||c.voted?.includes(account))return 'Tu as déjà voté pour cette élection.'
+   c.slate=list.map(v=>v.uid)
+   ;(c.choices??={})[p.uid]=uid
+   ;(c.voted??=[]).push(account)
+  }
+  function elect(voters,need){
+   const candidates=shortlist(voters)
    const platforms=new Set()
    for(const a of candidates){
     a.law=laws.filter(l=>!platforms.has(l.id)).sort((x,y)=>preference(a.p,y,need)-preference(a.p,x,need))[0]
@@ -1343,12 +1386,15 @@ const Civitas=(()=>{
    for(const voter of voters){
     const score=a=>preference(voter,a.law,need)+soul.affinity(voter,a.p)*.45+
       (voter.bonds[a.p.uid]||0)/8+2*(voter.partner===a.p.uid)+2*(voter.home===a.p.home)+a.merit/12
-    candidates.slice().sort((a,b)=>score(b)-score(a)||a.p.uid-b.p.uid)[0].votes++
+    const explicit=candidates.find(v=>v.p.uid===c.choices?.[voter.uid])
+    const selected=explicit||candidates.slice().sort((a,b)=>score(b)-score(a)||a.p.uid-b.p.uid)[0]
+    selected.votes++
    }
    candidates.sort((a,b)=>b.votes-a.votes||b.merit-a.merit||a.p.uid-b.p.uid)
    const winner=candidates[0]
    c.chief=winner.p.uid;c.council=candidates.slice(1).map(a=>a.p.uid)
    c.election={day:day(),total:voters.length,results:candidates.map(a=>({id:a.p.uid,law:a.law.id,votes:a.votes}))}
+   delete c.slate;delete c.choices;delete c.voted
    c.next=day()+term;c.unrest=0
    soul.remember(winner.p,'elected',winner.law.name)
    log(winner.p.name+' prend la tête du village avec '+winner.votes+' voix sur '+voters.length+'.')
@@ -1435,7 +1481,7 @@ const Civitas=(()=>{
     }
    }
   }
-  return {daily,propose}
+  return {daily,propose,candidates,vote}
  }
  return {laws,law,term,connect}
 })()
@@ -1580,8 +1626,8 @@ function settlements(){
    if(distance(home,{x:320,y:180})<125)continue
    const residents=S.people.filter(p=>p.home===home.id)
    if(!S.hamlets[home.id]&&residents.length<=2){
-     const pair=S.people.filter(p=>p.partner&&p.home!==home.id&&!S.hamlets[p.home]&&
-       S.people.some(v=>v.uid===p.partner&&v.home!==home.id&&!S.hamlets[v.home])).sort((a,b)=>soul.pioneer(b)-soul.pioneer(a))[0]
+     const pair=S.people.filter(p=>!(p.lease?.until>day()||p.deed===p.home)&&p.partner&&p.home!==home.id&&!S.hamlets[p.home]&&
+       S.people.some(v=>!(v.lease?.until>day()||v.deed===v.home)&&v.uid===p.partner&&v.home!==home.id&&!S.hamlets[v.home])).sort((a,b)=>soul.pioneer(b)-soul.pioneer(a))[0]
      if(pair){
        const mate=S.people.find(v=>v.uid===pair.partner)
        pair.home=mate.home=home.id
@@ -2148,6 +2194,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    record('Granit extrait · +3 pierres')
  }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
+ if(o.type==='Maison'&&(S.society?.guilds.some(g=>g.hall===o.id)||S.people.some(v=>v.home===o.id&&(v.lease?.until>day()||v.deed===o.id))))return 'Logement protégé ou siège de guilde.'
  if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length+(S.reserved||0))return ('Ces habitants ont besoin de leur maison.')
  if(o.type==='Caserne')for(const v of S.people)delete v.guard
  nature.remove(o.type)
@@ -2238,7 +2285,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  S.natura.uses??={}
  Economy.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -2713,7 +2760,7 @@ function draw(){
  let {x,y,type,t}=o
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
- if(type=='Maison'){house(x,y,t);for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
+ if(type=='Maison'){house(x,y,t);if(S.society?.guilds.some(g=>g.hall===o.id)){r(x-7,y-42,1,18,dark);r(x-6,y-42,13,9,'#10585b');r(x-2,y-40,4,5,'#ffcd58')}for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-S.time)/16)
  else if(type=='Moulin')mill(x,y,time)
  else if(type=='Forêt'){if(o.ready-S.time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
@@ -2747,7 +2794,7 @@ function draw(){
   human(round(marker.x),round(marker.y),hero.id,dest?water:0)
  }
  if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
- if(coop)online.drawCursors()
+ if(coop){online.drawCursors();Societas.bubbles()}
  screenCtx.imageSmoothingEnabled=false;screenCtx.drawImage(view,0,0,world.width,world.height)
 }
 
@@ -3159,7 +3206,7 @@ const accounts=(()=>{
     closePanel()
     login('Session terminée. Reconnecte-toi ou contacte l’hébergeur.')
   }
-  return {chat:body=>send('/account',{...body,action:'chat'}),init,help,profile,logout,members,expired,setUser,get session(){return session},get user(){return user}}
+  return {social:body=>send('/account',{...body,action:'social'}),chat:body=>send('/account',{...body,action:'chat'}),init,help,profile,logout,members,expired,setUser,get session(){return session},get user(){return user}}
 })()
 
 </script><script>
@@ -3687,7 +3734,7 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,chat:Chat.query(),mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
+        body:JSON.stringify({actions,version,away:Societas.away,chat:Chat.query(),mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
@@ -3696,7 +3743,7 @@ const online = (()=>{
         badge.textContent='Déconnecté'
         Ocean.reset()
         $("harbour").close();$("anima").close();$("council").close()
-        Chat.reset()
+        Chat.reset();Societas.reset()
         accounts.expired()
         return
       }
@@ -3722,6 +3769,7 @@ const online = (()=>{
       }
       accounts.setUser(data.user,data.territory)
       Chat.receive(data.chat,data.user)
+      Societas.receive(data)
       document.title='Orbis · '+data.name
       Harbour.receive(data)
       clockMode=data.clock||'classic';yearDays=data.years||1
@@ -4281,6 +4329,237 @@ const MarketView=(()=>{
 })()
 
 </script><script>
+const Societas=(()=>{
+ const view=$('socialView'),body=$('socialBody'),tabs=[...$('socialTabs').children]
+ const labels={food:'Vivres',wood:'Bois',stone:'Pierre'}
+ let page='contacts',target='',data,serial=0,pending=false,last=Date.now(),talk=[],alertCount=0
+ const status={online:'En ligne',away:'Absent',offline:'Hors ligne'}
+ const activity=()=>{last=Date.now()}
+ for(const type of ['pointerdown','keydown','pointermove'])window.addEventListener(type,activity)
+ const add=(parent,tag,text='')=>{
+  const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+ }
+ const title=text=>add(body,'h3',text)
+ const note=text=>add(body,'p',text)
+ const row=(text,description)=>{
+  const box=add(body,'article'),b=add(box,'b',text)
+  if(description)add(b,'small',description)
+  return box
+ }
+ const btn=(el,text,fn,primary=false)=>{
+  const b=add(el,'button',text);b.type='button';b.onclick=fn
+  if(primary)b.className='primary'
+  return b
+ }
+ function input(el,label,type='text',limit=240){
+  const v=add(el,'input');v.type=type;v.required=true;v.placeholder=label;v.setAttribute('aria-label',label)
+  if(type==='number'){v.min=1;v.max=limit;v.value=1}else v.maxLength=limit
+  return v
+ }
+ function pick(el,options,label){
+  const sel=add(el,'select');sel.setAttribute('aria-label',label)
+  for(const [key,value] of options)sel.add(new Option(value,key))
+  return sel
+ }
+ const result=text=>$('socialResult').textContent=text
+ async function load(next=page,quiet=false){
+  if(!view.open)return
+  const n=++serial
+  if(next!==page){result('');view.scrollTop=0;page=next;body.replaceChildren()}
+  const dest=page==='letters'?target:''
+  try{
+   const fresh=await accounts.social({op:'view',to:dest})
+   if(n!==serial||!view.open)return
+   if(fresh.error)return result(fresh.error)
+   if(quiet&&body.childElementCount&&JSON.stringify(data)===JSON.stringify(fresh))return
+   if(quiet&&view.querySelector('input:focus,select:focus')&&page!=='letters')return
+   if(quiet&&page==='letters'&&body.querySelector('.mail')){
+    data=fresh;thread(body.querySelector('.mail'));return
+   }
+   data=fresh;draw()
+  }catch{result('Actualisation impossible.')}
+ }
+ async function act(op,params={},msg='Enregistré.'){
+  if(pending)return
+  pending=true;serial++
+  try{
+   const reply=await accounts.social({op,uid:data.hero?.uid,...params})
+   result(reply.error||reply.warning||msg)
+   if(reply.ok)await load()
+  }catch{result('Connexion interrompue. Vérifie le résultat avant de recommencer.')}
+  finally{pending=false}
+ }
+ function contacts(){
+  const local=data.contacts.filter(v=>v.status!=='offline').length+1
+  const total=local+data.remote.reduce((sum,n)=>sum+n.players.length,0)
+  const me=row(accounts.user.name+' · '+(data.away?'Absent':'En ligne'),total+' connecté(s) dans le monde · '+local+' ici')
+  btn(me,data.away?'Je suis de retour':'Passer absent',()=>act('away',{enabled:!data.away}))
+  for(const [group,filter] of [['Mes amis',v=>v.friend==='yes'],['Invitations',v=>['waiting','sent'].includes(v.friend)],['Autres joueurs du serveur',v=>!v.friend]]){
+   const list=data.contacts.filter(filter)
+   if(!list.length)continue
+   title(group)
+   for(const v of list){
+    const box=row(v.name+(v.unread?' · '+v.unread+' non lu(s)':''),status[v.status]+(v.hero?' · '+v.hero:''))
+    const action=(op,label)=>btn(box,label,()=>act(op,{to:v.name}))
+    if(!v.blocked){
+     btn(box,'Écrire',()=>{target=v.name;load('letters')},true)
+     if(!v.friend||v.friend==='waiting')action('friend',v.friend?'Accepter':'Ajouter')
+     if(v.friend)action('remove',v.friend==='yes'?'Retirer':v.friend==='waiting'?'Refuser':'Annuler')
+    }
+    action(v.blocked?'unblock':'block',v.blocked?'Débloquer':'Bloquer')
+   }
+  }
+  for(const n of data.remote){
+   title('Serveur · '+n.id.slice(0,8))
+   if(!n.players.length)note('Aucun joueur connecté.')
+   for(const [name,away] of n.players)row(name,away?'Absent':'En ligne')
+  }
+  note('Le statut passe à absent après cinq minutes sans activité. Les amis et les messages privés sont locaux à chaque serveur.')
+ }
+ function thread(list){
+  const stay=list.scrollTop+list.clientHeight>=list.scrollHeight-20
+  list.replaceChildren()
+  if(!data.letters.length)add(list,'p','Aucun message pour le moment.')
+  for(const l of data.letters){
+   const box=add(list,'article')
+   if(l.mine)box.className='me'
+   add(box,'small',(l.mine?'Moi':target)+' · '+new Date(l.at).toLocaleString('fr-FR'))
+   add(box,'span',l.text)
+  }
+  if(stay)list.scrollTop=list.scrollHeight
+ }
+ function mail(){
+  const available=data.contacts.filter(v=>!v.blocked)
+  if(!available.length)return note('Aucun correspondant disponible sur ce serveur.')
+  const select=pick(body,available.map(v=>[v.name,v.name+(v.unread?' · '+v.unread+' non lu(s)':'')]),'Destinataire')
+  if(!available.some(v=>v.name===target)){target=(available.find(v=>v.unread)||available[0]).name;load();return}
+  select.value=target
+  select.onchange=()=>{target=select.value;body.replaceChildren();load()}
+  const list=add(body,'div');list.className='mail';thread(list)
+  const form=add(body,'form'),text=input(form,'Message privé')
+  add(form,'button','Envoyer').className='primary'
+  form.onsubmit=e=>{e.preventDefault();act('message',{to:target,text:text.value},'Message envoyé.')}
+  note('Les 100 derniers messages de cette conversation restent sur le serveur, y compris hors connexion.')
+ }
+ function exchange(h){
+  title('Échanges directs')
+  const peers=data.contacts.filter(v=>v.uid&&!v.blocked)
+  if(!peers.length)note('Pour échanger, un autre joueur doit incarner un habitant de ton île.')
+  else{
+   const box=add(body,'article')
+   const dest=pick(box,peers.map(v=>[v.name,v.name+' · '+v.hero]),'Partenaire')
+   const good=pick(box,[['coins','Pièces'],...Object.entries(labels)],'Ressource')
+   add(box,'span','Qté')
+   const qty=input(box,'Quantité','number')
+   const label=add(box,'span','Prix total'),price=input(box,'Prix total','number')
+   price.min=0;price.value=0
+   const send=btn(box,'Donner',()=>{
+    const v=peers[dest.selectedIndex],cash=good.value==='coins'
+    if(cash&&!confirm('Donner '+qty.value+' pièces à '+v.name+' ?'))return
+    act(cash?'transfer':'offer',{to:v.name,recipient:v.uid,qty:+qty.value,good:good.value,price:+price.value},cash?'Don effectué.':'Offre valable deux minutes.')
+   },true)
+   good.onchange=()=>{const cash=good.value==='coins';price.hidden=label.hidden=cash;send.textContent=cash?'Donner':'Proposer'}
+   good.onchange()
+  }
+  for(const v of data.trades){
+   const box=row((v.incoming?'De ':'À ')+v.name,labels[v.good]+' × '+v.qty+' · '+v.price+' pièces')
+   if(v.incoming)btn(box,'Accepter',()=>act('accept',{id:v.id}),true)
+   btn(box,v.incoming?'Refuser':'Retirer',()=>act('reject',{id:v.id}))
+  }
+  title('Emplois du village')
+  note('Commande des ressources pour les réserves du village. Le salaire est prélevé dès la publication et remboursé en cas d’annulation.')
+  const box=add(body,'article'),good=pick(box,Object.entries(labels),'Marchandise')
+  add(box,'span','Qté')
+  const qty=input(box,'Quantité à livrer','number',12)
+  add(box,'span','Salaire')
+  const price=input(box,'Salaire','number')
+  btn(box,'Publier',()=>act('post',{good:good.value,qty:+qty.value,price:+price.value}),true)
+  for(const j of h.jobs){
+   const local=j.author===accounts.user.name
+   const box=row(j.author+' · '+labels[j.good]+' × '+j.qty,j.price+' pièces')
+   btn(box,local?'Annuler':'Livrer',()=>act(local?'cancel':'fill',{id:j.id}))
+  }
+ }
+ function town(h){
+  title('Élection · jour '+h.next)
+  note('Vote public. Ton choix remplace la voix automatique du personnage. Une seule voix par compte et par élection.')
+  if(!h.candidates.length)note('Trois adultes sont nécessaires.')
+  for(const v of h.candidates){
+   const box=row(v.name,v.job)
+   if(!h.vote)btn(box,'Voter',()=>{if(confirm('Voter pour '+v.name+' ?'))act('vote',{candidate:v.uid})})
+   else if(h.vote===v.uid)add(box,'b','Ton vote')
+  }
+  title('Logement')
+  note('Location pour sept jours de jeu · 3 pièces. Achat définitif · 40 pièces. Les autres occupants conservent leur place.')
+  for(const v of h.houses){
+   const box=row('Maison '+v.id+(v.id===h.home?' · chez toi':''),v.mine?'Propriétaire':v.owner?'Déjà acquise':h.lease?.house===v.id&&h.lease.until>h.day?'Louée jusqu’au jour '+h.lease.until:'Logement partagé')
+   if(!v.owner&&!h.owner){
+    if(!(h.lease?.until>h.day))btn(box,'Louer',()=>act('rent',{house:v.id}))
+    btn(box,'Acheter',()=>{if(confirm('Acheter cette maison pour 40 pièces ?'))act('buy',{house:v.id})})
+   }
+  }
+ }
+ function guilds(h){
+  const current=h.guilds.find(v=>v.members.includes(accounts.user.name))
+  if(!current){
+   const box=add(body,'form'),name=input(box,'Nom de la guilde', 'text',30)
+   add(box,'button','Fonder').className='primary'
+   box.onsubmit=e=>{e.preventDefault();act('create',{name:name.value})}
+  }
+  for(const g of h.guilds){
+   title(g.name)
+   const box=row(g.members.join(' · '),g.coins+' pièces · '+(g.hall?'Siège dans la maison '+g.hall:'Sans siège'))
+   if(!current)btn(box,'Rejoindre',()=>act('join',{id:g.id}))
+   if(current!==g)continue
+   const qty=input(box,'Contribution','number')
+   btn(box,'Contribuer',()=>act('donate',{qty:+qty.value}))
+   if(g.members[0]===accounts.user.name&&!g.hall)btn(box,'Installer le siège chez moi · 20 pièces',()=>act('hall',{house:h.home}))
+   btn(box,'Quitter',()=>{if(confirm('Quitter la guilde ? Si tu es le dernier membre, la trésorerie revient au village.'))act('leave')})
+   note('Objectif collectif · '+g.progress+' / 5 commandes livrées'+(g.progress>=5?' · Objectif atteint !':''))
+  }
+ }
+ function draw(){
+  body.replaceChildren()
+  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.page===page))
+  if(page==='contacts')return contacts()
+  if(page==='letters')return mail()
+  const h=data.hero
+  if(!h)return note('Incarne un habitant de ton île pour accéder à cette rubrique.')
+  row(h.name+' · '+h.coins+' pièces',Object.entries(labels).map(([k,label])=>label+' '+h.bag[k]).join(' · '))
+  if(page==='trade')exchange(h)
+  else if(page==='town')town(h)
+  else guilds(h)
+ }
+ $('socialOpen').onclick=()=>{$('closeChat').click();view.showModal();result('');load('contacts')}
+ $('socialClose').onclick=()=>view.close()
+ for(const b of tabs)b.onclick=()=>load(b.dataset.page)
+ view.onclose=()=>{serial++;data=null;target='';body.replaceChildren()}
+ setInterval(()=>{if(view.open&&!pending)load(page,true)},3000)
+ function receive(msg){
+  talk=msg.bubbles||[]
+  alertCount=msg.alerts||0
+  $('chatButton').classList.toggle('mail',alertCount>0)
+  $('socialOpen').textContent='Societas'+(alertCount?' · '+alertCount:'')
+ }
+ function bubbles(){
+  if(!talk.length)return
+  c.save()
+  c.font='bold 8px Trebuchet MS';c.textAlign='center'
+  for(const line of talk){
+   const p=S.people.find(v=>v.uid===line.uid)
+   if(!p)continue
+   const text=line.text.length>32?line.text.slice(0,31)+'…':line.text
+   const w=Math.ceil(c.measureText(text).width)+10,x=round(p.x),y=round(p.y)-42
+   r(x-w/2-1,y-1,w+2,15,dark);r(x-w/2,y,w,13,'#fff4d8')
+   for(let i=0;i<4;i++)r(x-3+i,y+13+i,7-2*i,1,'#fff4d8')
+   c.fillStyle=dark;c.fillText(text,x,y+9)
+  }
+  c.restore()
+ }
+ return {receive,bubbles,reset(){view.close();talk=[];alertCount=0},get away(){return document.hidden||Date.now()-last>300000}}
+})()
+
+</script><script>
 const Chat=(()=>{
  const box=$('chatWindow'),button=$('chatButton'),field=$('chatInput'),list=$('chatMessages'),tabs=[...$('chatTabs').children]
  let channel='island',home,rev,latest,seen={},draft={},busy=false
@@ -4824,7 +5103,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if($('chatWindow').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('chatWindow').open||$('socialView').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)

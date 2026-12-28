@@ -227,7 +227,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if($('chatWindow').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('chatWindow').open||$('socialView').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)

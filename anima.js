@@ -115,7 +115,7 @@ const Anima=(()=>{
        (m.dream===2||has(m,'Curiosité')&&p.joy<65)){
      const mate=byId.get(p.partner)
      const home=places.find(h=>(residents.get(h.id)||0)+(mate?2:1)<=beds)
-     if(home&&(!mate||!s.hamlets[mate.home]&&mate.health>=50)){
+     if(home&&!(p.lease?.until>day()||p.deed===p.home)&&(!mate||!(mate.lease?.until>day()||mate.deed===mate.home)&&!s.hamlets[mate.home]&&mate.health>=50)){
       for(const v of mate?[p,mate]:[p]){
        v.home=home.id
        remember(v,'move',s.hamlets[home.id].name)
