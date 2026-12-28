@@ -32,7 +32,7 @@ const Societas=(()=>{
  }
  const result=text=>$('socialResult').textContent=text
  async function load(next=page,quiet=false){
-  if(!view.open)return
+  if(!view.open||quiet&&Terrarum.dragging)return
   const n=++serial
   if(next!==page){result('');view.scrollTop=0;page=next;body.replaceChildren()}
   const dest=page==='letters'?target:''
@@ -44,6 +44,7 @@ const Societas=(()=>{
    }
    if(n!==serial||!view.open)return
    if(fresh.error)return result(fresh.error)
+   if(quiet&&Terrarum.dragging)return
    if(quiet&&body.childElementCount&&JSON.stringify(data)===JSON.stringify(fresh))return
    if(quiet&&view.querySelector('input:focus,select:focus')&&page!=='letters')return
    if(quiet&&page==='letters'&&body.querySelector('.mail')){

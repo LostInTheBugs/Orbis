@@ -173,7 +173,7 @@ footer{padding:0 0 30px}
 <h3>Serveurs et annuaires</h3>
 <div id="nodes" class="nodes"></div><p class="muted" id="nodeNote"></p>
 </section>
-<section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
+<section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="renameIsland">Renommer</button><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
 <section class="worldOnly" style="margin-bottom:20px">
 <details id="realmAdmin"><summary style="cursor:pointer;font-weight:bold">Imperium · Territoires et conflits</summary>
 <form id="realmForm"><div class="row" id="realmSettings"></div>
@@ -504,6 +504,10 @@ function show(data){
     $('islandInfo').textContent=data.islands.length+' îles · '+here.name+' · '+here.players+' sur place · '+here.population+' habitants'
   }
   $('adminRate').value=String(fixed&&data.rate?1:data.rate)
+  $('renameIsland').onclick=()=>{
+    const title=prompt('Nom du territoire ou de la capitale',data.islands?.find(t=>t.id===data.isle)?.name||'')
+    if(title)request('rename',{title})
+  }
   $('adminRate').onchange=()=>request('setRate',{rate:Number($('adminRate').value)})
   $('pauseIsland').textContent=data.rate?'Mettre en pause':'Reprendre'
   $('pauseIsland').onclick=()=>request('setRate',{rate:data.rate?0:1})

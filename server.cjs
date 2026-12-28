@@ -78,7 +78,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const common=['status','issue','revoke','backup']
   const actions={
     '/nexus':new Set([...common,'custos','receiveCopy','replicate','campaign','permit','rotate','block','join','config','atlasAdd','atlasRemove','check']),
-    '/monde':new Set([...common,'federate','imperium','mundus','found','setRate','generate','restore','change'])
+    '/monde':new Set([...common,'federate','imperium','mundus','found','rename','setRate','generate','restore','change'])
   }
   async function manage(body,worldAdmin,actor){
     const issuer=actor?.name||(worldAdmin?'Monde':'Nexus')
@@ -168,6 +168,13 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         if(error)return {error}
         dirty=true;save()
         access.log(issuer,'Fondation d’une civilisation autonome')
+        break
+      }
+      case 'rename': {
+        const error=require('./terrarum.cjs').rename(target,body.title)
+        if(error)return {error}
+        dirty=true;save()
+        access.log(issuer,'Territoire renommé · '+summary(target).name)
         break
       }
       case 'setRate':

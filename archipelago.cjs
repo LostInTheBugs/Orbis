@@ -147,7 +147,7 @@ function archipelago(saved,users,enabled){
     const nation=imperium.culture(t),s=t.game.state
     return {id:t.id,...imperium.describe(t,home),nation,chief:s.family[s.civitas.chief]?.name,age:t.game.age().name,mood:s.mood,
       opinion:home?mundus.opinion(home,t):0,allied:home?mundus.ally(home,t):false,
-      name:nation?nation.name:t.id==='reef'?'Atoll des Brumes':t.owner?prefix+name:'Belle-Rive',
+      name:s.placeName||(nation?nation.name:t.id==='reef'?'Atoll des Brumes':t.owner?prefix+name:'Belle-Rive'),
       x:t.x,y:t.y,population:t.game.state.people.length,day:t.game.day(),rate:t.rate,
       players:[...clients.values()].filter(p=>p.isle===t.id).length,
       ...(preview?{pixels:chart(t)}:{})}

@@ -1,53 +1,6 @@
 const Viae=(()=>{
  let section='Ports',port='',recipient='',draft='',owner=''
  const short=k=>k.split('/')[1]+' · '+k.slice(0,8)
- function chart(canvas,ports,selected,trip,stamp,choose){
-  const g=canvas.getContext('2d'),colors=['','#65d5ca','#ffdf94','#9bc849','#4e973e','#e7ad61','#f7fcff','#788f44','#6e7995']
-  const rows=Math.ceil(ports.length/3)
-  canvas.width=360;canvas.height=rows*79+36
-  const water=g.createLinearGradient(0,0,0,canvas.height)
-  water.addColorStop(0,'#176585');water.addColorStop(1,'#299fa9')
-  g.fillStyle=water;g.fillRect(0,0,360,canvas.height)
-  for(let i=0;i<rows*65;i++){
-   g.fillStyle='#b9ffff44';g.fillRect(i*71%360,i*i*7%canvas.height,3+i%6,1)
-  }
-  g.textAlign='center';g.font='bold 10px Trebuchet MS'
-  for(const [j,p] of ports.entries()){
-   const x=j%3*120+60,y=Math.floor(j/3)*79+30
-   if(p.port===selected){
-    g.strokeStyle='#ffdf86';g.lineWidth=1.5;g.beginPath();g.roundRect(x-56,y-26,112,72,8);g.stroke()
-    g.fillStyle='#ffda65';g.fillRect(x-3,y-19,2,17);g.fillRect(x-1,y-19,10,6)
-   }
-   for(let i=0;i<p.shore.length;i++){
-    const c=colors[+p.shore[i]]
-    if(c){g.fillStyle=c;g.fillRect(x-36+i%36*2,y-20+Math.floor(i/36)*2,2,2)}
-   }
-   g.fillStyle=p.visit?'#fff5ce':'#c6e5ea';g.fillText(p.name,x,y+29,103)
-   g.font='9px Trebuchet MS';g.fillText(p.port.slice(0,6)+' · '+(p.visit?p.pop+' hab.':'fermé'),x,y+40)
-   g.font='bold 10px Trebuchet MS'
-  }
-  canvas.onclick=e=>{
-   const rect=canvas.getBoundingClientRect()
-   const j=Math.floor((e.clientX-rect.left)*3/rect.width)+3*Math.floor((e.clientY-rect.top)*canvas.height/rect.height/79)
-   if(ports[j])choose(ports[j].port)
-  }
-  const y=canvas.height-12
-  g.strokeStyle='#c9f5e1';g.setLineDash([3,5]);g.beginPath();g.moveTo(20,y);g.lineTo(340,y);g.stroke()
-  const start=performance.now()
-  function frame(){
-   if(!canvas.isConnected)return
-   const elapsed=stamp+performance.now()-start
-   const f=trip?Math.max(0,Math.min(1,1-((trip.back||trip.arrive)-elapsed)/15000)):0
-   const x=Math.round(20+320*(trip?.back?1-f:f))
-   g.fillStyle=water;g.fillRect(0,y-21,360,33);g.stroke()
-   g.fillStyle='#633930';g.fillRect(x-10,y,21,3);g.fillRect(x-8,y+3,17,3);g.fillRect(x,y-16,2,16)
-   g.fillStyle='#ffdf86';g.fillRect(x+2,y-16,6,3)
-   g.fillStyle='#fff7da'
-   for(let i=0;i<11;i++)g.fillRect(x-1-i*.65,y-12+i,1+i*.65,1)
-   if(trip&&f<1)requestAnimationFrame(frame)
-  }
-  frame()
- }
  function explore(canvas,t,shore,run){
   canvas.width=288;canvas.height=160
   const g=canvas.getContext('2d')
@@ -125,22 +78,31 @@ const Viae=(()=>{
   if(t)port=t.port
   if(!ports.some(p=>p.port===port))port=(ports.find(p=>p.visit&&!p.port.startsWith(v.me.split('/')[0]+'/'))||ports.find(p=>p.visit)||ports[0]).port
   const dest=ports.find(p=>p.port===port)
-  title(t?t.hero+' · '+(ports.find(p=>p.port===t.port)?.name||'Port hors ligne'):'Carte des escales')
-  const select=pick(body,ports.map(p=>[p.port,p.name+' · '+p.port.slice(0,8)+(p.visit?'':' · fermé')]),'Port')
+  title(t?t.hero+' · '+(ports.find(p=>p.port===t.port)?.name||'Port hors ligne'):'Terrarum · carte du monde')
+  const select=pick(body,ports.map(p=>[p.port,p.name+' · '+p.port.slice(0,8)+' · '+p.seconds+' s'+(p.visit?'':' · fermé')]),'Port')
   select.value=port;select.disabled=!!t
   const choose=k=>{if(!t){port=k;body.replaceChildren();draw(d,ui)}}
   select.onchange=()=>choose(select.value)
-  const start=Math.floor(ports.indexOf(dest)/9)*9
-  chart(add(body,'canvas'),ports.slice(start,start+9),port,t,v.stamp,choose)
+  const canvas=add(body,'canvas'),bar=add(body,'article')
+  Terrarum.chart(canvas,v,ports,dest,choose,bar,btn)
+  if(Number.isFinite(dest.x)){
+   const detail=dest.fog?'Navigue à proximité pour découvrir le territoire.':(Terra.layouts[dest.layout]||'Île')+' · '+dest.climate+' · '+labels[dest.resource]+' · '+dest.pop+' hab.'
+   row(dest.name+' · '+dest.miles+' milles · '+dest.seconds+' s',detail+' · '+Math.abs(dest.x)+(dest.x<0?' O':' E')+' / '+Math.abs(dest.y)+(dest.y>0?' S':' N'))
+  }
+  if(!t&&v.canRename)btn(bar,'Renommer mon île',()=>{
+   const title=prompt('Nom de ton île',ports.find(p=>p.port===v.origin)?.name||'')
+   if(title)run('rename',{title})
+  })
   const cargo=b=>Object.entries(labels).map(([k,name])=>name+' '+b[k]).join(' · ')
   if(!t){
+   if(dest.frontier)note(dest.founder?'Avant-poste fondé par '+short(dest.founder):'Récif libre · embarque 2 bois et 1 pierre pour fonder un avant-poste.')
    if(!h)note('Incarne un habitant pour embarquer. Les ports publics et les îles avec auberge peuvent accueillir les voyageurs.')
    else if(dest.visit){
     const box=row(h.name+' · '+h.coins+' pièces',cargo(h.bag))
     add(box,'span','Pièces à emporter')
     const coins=input(box,'Bourse','number',Math.min(1000,h.coins));coins.min=0;coins.value=Math.min(10,h.coins)
     btn(box,'Embarquer',()=>{if(confirm('Partir pour '+dest.name+' avec tout le sac et '+coins.value+' pièces ?'))run('depart',{uid:h.uid,coins:+coins.value,port})},true)
-    note('Traversée de 15 secondes. Reviens dans Viae pour gérer ton escale et récupérer ton personnage au retour.')
+    note('Traversée de '+dest.seconds+' secondes. Reviens dans Viae pour gérer ton escale et récupérer ton personnage au retour.')
    }else note('Ce port est fermé aux visites.')
    for(const g of v.guests.filter(g=>g.port===port))row(g.hero,short(g.who))
    return
@@ -150,6 +112,19 @@ const Viae=(()=>{
   btn(box,'Rentrer',()=>run('return'))
   if(t.arrive>v.stamp)return note('Traversée · '+Math.ceil((t.arrive-v.stamp)/1000)+' s')
   title('Escale · '+v.guests.filter(g=>g.port===t.port).length+' voyageur(s)')
+  if(dest.frontier){
+   if(dest.founder)note('Avant-poste fondé par '+short(dest.founder))
+   else btn(body,'Fonder un avant-poste · 2 bois et 1 pierre',()=>{
+    const title=prompt('Nom de l’avant-poste')
+    if(title)run('settle',{title})
+   })
+  }
+  if(dest.shore&&dest.visit){
+   note('Touche le sol pour marcher. Ton personnage porte un anneau doré. Éloigne-toi du quai pour récolter une ressource par escale.')
+   Terrarum.village(add(body,'canvas'),dest,t,v,run)
+   if(!t.gathered)btn(body,'Récolter · '+labels[dest.resource],()=>run('gather'))
+   else note('Récolte embarquée · '+labels[t.gathered])
+  }
   if(!t.inn)btn(body,'Auberge · 1 pièce',()=>run('inn'))
   else note('Chambre réservée pour cette escale.')
   if(!t.mission){

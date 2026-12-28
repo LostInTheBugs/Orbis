@@ -7,12 +7,23 @@ const fail=error=>({error})
 const valid=s=>typeof s==='string'&&/^[\p{L}\p{N}_-]{2,24}$/u.test(s)
 const refused=fail('Opération indisponible. Actualise Viae.')
 function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
+ const {geography,locate,route,rename,frontier}=require('./terrarum.cjs')
+ const atlas=geography(folder)
  const file=path.join(folder,'viae.json')
  let db=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{trips:{},clubs:[],mail:[],blocks:[]}
+ function published(){
+  const rows=ports()
+  const extra=rows.filter(p=>p.port.endsWith('/port')&&p.opens&&p.visit).map(p=>{
+   const node=p.port.split('/')[0]
+   return frontier(node,db.claims?.[node+'/reef'])
+  })
+  return rows.concat(extra)
+ }
  const busy=new Set()
  const tickets=ledger.voyages??={}
  function receive(node,a){
   if(!valid(a?.name))return refused
+  const origin=node+'/'+(typeof a.isle==='string'&&a.isle.length<=64?a.isle:'port')
   const key=node+'/'+a.name,stamp=now()
   const save=(value={ok:true})=>{
    fs.writeFileSync(file+'.tmp',JSON.stringify(copy),{mode:0o600})
@@ -27,8 +38,10 @@ function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
   const blocked=(x,y)=>blocks.some(b=>b[0]===x&&b[1]===y)
   if(a.op==='view'){
    const letters=mail.filter(m=>m.from===key||m.to===key).slice(-60)
-   const guests=present.map(([who,v])=>({who,port:v.port,hero:v.hero,offer:v.offer,inn:v.inn}))
-   return {ok:true,stamp,letters,guests,clubs,blocked:blocks.filter(b=>b[0]===key).map(b=>b[1]),trip:t&&!t.done?t:null}
+   const guests=present.map(([who,v])=>({who,port:v.port,hero:v.hero,offer:v.offer,inn:v.inn,walk:v.walk,at:v.at}))
+   const map=atlas(published(),origin,key,active?t.port:null)
+   const ships=Object.values(trips).filter(v=>!v.done&&(v.back||v.arrive)>stamp&&v.origin).map(v=>({from:v.origin,to:v.port,arrive:v.arrive,back:v.back,duration:v.duration}))
+   return {ok:true,stamp,ports:map,origin,ships,letters,guests,clubs,blocked:blocks.filter(b=>b[0]===key).map(b=>b[1]),trip:t&&!t.done?t:null}
   }
   if(a.op==='message'||a.op==='block'){
    const to=a.to
@@ -65,12 +78,17 @@ function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
    if(t&&v.seq===t.seq)return {ok:true}
    if(t&&!t.done||v.seq!==(t?.seq||0)+1)return refused
    if(!int(v.coins,1000)||!goods.every(k=>int(v.bag?.[k],12))||size(v.bag)>12||typeof v.hero!=='string'||v.hero.length>64)return refused
-   const dest=ports().find(p=>p.port===v.port&&p.visit)
-   const trip={seq:v.seq,port:v.port,hero:v.hero,coins:v.coins,bag:Object.fromEntries(goods.map(k=>[k,v.bag[k]])),arrive:stamp+15000}
+   const rows=published()
+   const dest=atlas(rows,origin,key).find(p=>p.port===v.port&&p.visit)
+   const shore=rows.find(p=>p.port===v.port)?.shore||''
+   const duration=(dest?.seconds||15)*1000
+   const trip={origin,duration,seq:v.seq,port:v.port,hero:v.hero,coins:v.coins,bag:Object.fromEntries(goods.map(k=>[k,v.bag[k]])),arrive:stamp+duration}
    if(dest){
-    const land=Array.from(dest.shore||'',(c,i)=>+c>1?i:-1).filter(i=>i>=0)
+    const land=Array.from(shore,(c,i)=>+c>1?i:-1).filter(i=>i>=0)
     trip.points=land.length>=3?[.2,.55,.8].map(n=>land[Math.floor(n*land.length)]):[227,378,490]
     trip.step=0
+    const dock=locate(shore)
+    if(dock>=0){trip.walk=[dock];trip.at=trip.arrive}
    }
    if(!dest){trip.done=true;trip.cancelled=true}
    trips[key]=trip
@@ -79,7 +97,7 @@ function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
   if(!t||a.seq!==t.seq)return refused
   if(a.op==='return'){
    if(!t.done&&!t.back){
-    delete t.offer;t.back=stamp+15000
+    delete t.offer;t.back=stamp+(t.duration||15000)
     return save({ok:true,sailing:true})
    }
    if(!t.done&&stamp<t.back)return {ok:true,sailing:true}
@@ -87,6 +105,34 @@ function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
    return save({ok:true,receipt:t})
   }
   if(!active)return refused
+  if(a.op==='settle'){
+   const dest=published().find(p=>p.port===t.port&&p.frontier)
+   const cell=t.walk?.at(-1)
+   if(!dest||dest.founder||t.offer||!Number.isInteger(cell)||stamp<t.at+(t.walk.length-1)*180||t.bag.wood<2||t.bag.stone<1)return fail('Récif libre, trajet terminé, deux bois et une pierre requis. Retire ton offre avant de fonder.')
+   const place={game:{state:{}}}
+   const error=rename(place,a.title)
+   if(error)return fail(error)
+   copy.claims??={}
+   copy.claims[t.port]={cell,name:place.game.state.placeName,nameBy:key}
+   t.bag.wood-=2;t.bag.stone--
+   return save()
+  }
+  if(a.op==='walk'|| a.op==='gather'){
+   const dest=published().find(p=>p.port===t.port&&p.visit)
+   if(!dest?.shore)return fail('Le village ne reçoit plus de visites.')
+   const from=t.walk?.at(-1)??locate(dest.shore)
+   if(t.walk&&stamp<t.at+(t.walk.length-1)*180)return fail('Attends la fin du trajet.')
+   if(a.op==='walk'){
+    const steps=route(dest.shore,from,a.cell)
+    if(!steps)return fail('Choisis une terre accessible à pied.')
+    t.walk=steps;t.at=stamp
+   }else{
+    if(t.gathered||size(t.bag)>=12||!t.walk||from===locate(dest.shore))return fail('Éloigne-toi du quai et garde une place dans ton sac.')
+    const land=atlas([dest],origin,key,t.port)[0]
+    t.bag[land.resource]++;t.gathered=land.resource
+   }
+   return save()
+  }
   if(a.op==='inn'&&!t.inn&&t.coins>=1){t.inn=true;t.coins--;return save()}
   if(a.op==='mission'&&!t.mission){
    if(a.kind==='freight'&&t.bag.wood>=2&&!t.offer){t.bag.wood-=2;t.coins+=6}
@@ -118,12 +164,18 @@ function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
   if(!home||user.role==='visitor'||!online(id)||busy.has(user.id))return fail('Viae nécessite une fédération active. Réessaie dans un instant.')
   busy.add(user.id)
   try{
-   const call=body=>send({...body,name:user.name})
+   const call=body=>send({...body,isle:home.id,name:user.name})
    const s=home.game.state
+   if(a.op==='rename'){
+    if(home.owner!==user.id)return refused
+    const error=rename(home,a.title)
+    if(error)return fail(error)
+    return commit()?{ok:true}:fail('Sauvegarde en attente.')
+   }
    let ticket=tickets[user.id]
    if(a.op==='depart'){
     const seat=home.game.persona(user.id),p=s.people.find(v=>v.uid===seat?.uid)
-    if(ticket?.active||!home.rate||!p||seat.trip||p.uid!==a.uid||!int(a.coins,1000)||p.coins<a.coins||!ports().some(v=>v.visit&&v.port===a.port))return refused
+    if(ticket?.active||!home.rate||!p||seat.trip||p.uid!==a.uid||!int(a.coins,1000)||p.coins<a.coins||!published().some(v=>v.visit&&v.port===a.port))return refused
     const bag=Object.fromEntries(goods.map(k=>[k,p.bag[k]]))
     if(!goods.every(k=>int(bag[k],12))||size(bag)>12)return refused
     ledger.rev++
@@ -159,15 +211,15 @@ function viae({folder,id,ledger,commit,ports,online,world,send,now=Date.now}){
      if(!r.trip||r.trip.back&&r.stamp>=r.trip.back){
       const landed=await finish()
       if(!landed.landed)return landed
-      return {...r,...landed,trip:null,ports:ports(),me:id+'/'+user.name}
+      return {...r,...landed,trip:null,canRename:home.owner===user.id,me:id+'/'+user.name}
      }
-     return {...r,ports:ports(),me:id+'/'+user.name}
+     return {...r,canRename:home.owner===user.id,me:id+'/'+user.name}
     }
    }
    if(a.op==='depart')return {ok:true}
    if(!ticket?.active&&!['view','message','block','join','found','leave'].includes(a.op))return refused
    const r=await call({...a,seq:ticket?.seq})
-   return a.op==='view'?{...r,ports:ports(),me:id+'/'+user.name}:r
+   return a.op==='view'?{...r,canRename:home.owner===user.id,me:id+'/'+user.name}:r
   }catch{return fail('Liaison interrompue. Rouvre Viae pour reprendre le voyage.')}
   finally{busy.delete(user.id)}
  }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.26.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.27.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -3427,7 +3427,7 @@ const Empire=(()=>{
   }
   element('p',(rules.pirates?'Pirates actifs · 3 points cumulés protègent le convoi.':'Piraterie désactivée.')+' '+(rules.war&&rules.defense?'Raids entre civilisations autonomes.':'Raids désactivés.'))
  }
- return {draw}
+ return {draw,observe}
 })()
 
 </script><script>
@@ -4333,56 +4333,164 @@ const MarketView=(()=>{
 })()
 
 </script><script>
+const Terrarum=(()=>{
+ const colors=['','#68cdc8','#ffe194','#9fcd52','#5fa343','#e9a86b','#fff5dc','#737d40','#7a7a91']
+ let camera,drag
+ function chart(canvas,v,ports,dest,choose,bar,btn){
+  const g=canvas.getContext('2d')
+  canvas.width=660;canvas.height=348;canvas.style.touchAction='none'
+  canvas.style.cursor='grab';canvas.setAttribute('aria-label','Carte du monde · déplace la carte ou sélectionne une île')
+  const rows=ports.filter(p=>Number.isFinite(p.x)),home=rows.find(p=>p.port===v.origin)
+  const clock=performance.now(),index=new Map(rows.map(p=>[p.port,p]))
+  if(!rows.length)return
+  function fit(){
+   const xs=rows.map(p=>p.x),ys=rows.map(p=>p.y)
+   const left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys)
+   camera={id:v.me,x:(left+right)/2,y:(top+bottom)/2,z:Math.min(3,570/(right-left+55),262/(bottom-top+32))}
+  }
+  if(camera?.id!==v.me)fit()
+  const x=p=>330+(p.x-camera.x)*camera.z,y=p=>174+(p.y-camera.y)*camera.z
+  const zoom=f=>{camera.z=Math.max(.025,Math.min(7,camera.z*f));paint()}
+  function center(p){
+   if(!Number.isFinite(p?.x))return
+   camera.x=p.x;camera.y=p.y;camera.z=Math.max(2,camera.z);paint()
+  }
+  btn(bar,'−',()=>zoom(.68));btn(bar,'+',()=>zoom(1.47))
+  btn(bar,'Mon île',()=>center(home));btn(bar,'Cap',()=>center(dest))
+  btn(bar,'Monde',()=>{fit();paint()})
+  const point=e=>{
+   const rect=canvas.getBoundingClientRect()
+   return [(e.clientX-rect.left)*660/rect.width,(e.clientY-rect.top)*348/rect.height]
+  }
+  canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.18:.85)}
+  canvas.onpointerdown=e=>{
+   const [u,w]=point(e)
+   drag={u,w,x:camera.x,y:camera.y};canvas.setPointerCapture(e.pointerId)
+  }
+  canvas.onpointermove=e=>{
+   if(!drag)return
+   const [u,w]=point(e)
+   camera.x=drag.x+(drag.u-u)/camera.z;camera.y=drag.y+(drag.w-w)/camera.z;paint()
+  }
+  canvas.onlostpointercapture=()=>{drag=null}
+  canvas.onpointercancel=()=>{drag=null}
+  canvas.onpointerup=e=>{
+   const [u,w]=point(e),tap=drag&&Math.hypot(u-drag.u,w-drag.w)<7
+   drag=null
+   if(!tap)return
+   const gap=p=>Math.hypot(x(p)-u,y(p)-w)
+   const nearest=rows.reduce((a,b)=>gap(a)<gap(b)?a:b)
+   if(gap(nearest)<Math.max(26,18*camera.z))choose(nearest.port)
+  }
+  const sea=g.createLinearGradient(0,0,180,348)
+  sea.addColorStop(0,'#123b58');sea.addColorStop(.6,'#176585');sea.addColorStop(1,'#23899b')
+  const text=(s,a,b,color,width=160)=>{
+   g.lineWidth=3;g.strokeStyle='#10384f';g.strokeText(s,a,b,width);g.fillStyle=color;g.fillText(s,a,b,width)
+  }
+  function paint(){
+   const z=camera.z
+   g.fillStyle=sea;g.fillRect(0,0,660,348)
+   g.fillStyle='#beffff21'
+   for(let i=0;i<320;i++)g.fillRect((i*73+Math.sin(i)*17+660)%660,i*i*7%347,3+i%6,1)
+   const gap=74*z*Math.max(1,Math.ceil(28/(74*z)))
+   g.fillStyle='#afeaf01c'
+   for(let u=x({x:0})%gap;u<660;u+=gap)g.fillRect(u,0,1,348)
+   for(let w=y({y:0})%gap;w<348;w+=gap)g.fillRect(0,w,660,1)
+   function line(a,b,color){
+    if(!a||!b||!Number.isFinite(b.x))return
+    g.strokeStyle=color;g.lineWidth=2;g.setLineDash([4,5]);g.beginPath();g.moveTo(x(a),y(a));g.lineTo(x(b),y(b));g.stroke();g.setLineDash([])
+   }
+   line(home,dest,'#ffec9e')
+   for(const ship of v.ships)line(index.get(ship.from),index.get(ship.to),'#f8f6cd88')
+   g.textAlign='center';g.font='bold 14px Trebuchet MS'
+   for(const p of rows){
+    const u=Math.round(x(p)),w=Math.round(y(p)),k=Math.max(.36,z)*(p.layout==='continent'?1.5:1.15)
+    if(u< -180||w< -125||u>840||w>473)continue
+    if(p===dest||p===home){
+     g.strokeStyle=p===dest?'#ffcd68':'#a0f4e3';g.lineWidth=2;g.beginPath()
+     g.ellipse(u,w,k*18+5,k*10+5,0,0,7);g.stroke()
+    }
+    if(p.fog){
+     g.fillStyle='#d3e2e288'
+     for(let i=-1;i<=1;i++){g.beginPath();g.arc(u+i*k*6,w+Math.abs(i)*2,6*k,0,7);g.fill()}
+     text('?',u,w+5,'#fff')
+    }else{
+     for(let i=0;i<p.shore.length;i++){
+      const n=+p.shore[i]
+      if(n){g.fillStyle=colors[n];g.fillRect(u+(i%36-18)*k,w+(Math.floor(i/36)-10)*k,k+.6,k+.6)}
+     }
+     if(p.visit){
+      g.fillStyle='#56352a';g.fillRect(u-1,w-15,2,16)
+      g.fillStyle=p===dest?'#ffbf45':'#fff4cf';g.fillRect(u+1,w-15,10,6)
+     }
+    }
+    if(p===dest||p===home||z>1.3&&!p.fog)text(p.name,u,w+k*10+18,p===dest?'#ffe196':'#fff7dd',Math.max(60,70*z))
+   }
+   const stamp=v.stamp+performance.now()-clock
+   for(const ship of v.ships){
+    const a=index.get(ship.from),b=index.get(ship.to)
+    if(!a||!b)continue
+    let f=Math.max(0,Math.min(1,1-((ship.back||ship.arrive)-stamp)/ship.duration))
+    if(ship.back)f=1-f
+    const u=x(a)+(x(b)-x(a))*f,w=y(a)+(y(b)-y(a))*f
+    g.fillStyle='#613e2c';g.fillRect(u-10,w,21,4);g.fillRect(u-7,w+4,15,2);g.fillRect(u,w-16,2,16)
+    g.fillStyle='#fff4d8';for(let j=0;j<12;j++)g.fillRect(u-1-j*.7,w-12+j,1+j*.7,1)
+    g.fillStyle='#ffae52';g.fillRect(u+2,w-16,7,4)
+   }
+   text('N',632,23,'#ffe19b');g.fillStyle='#ffe19b'
+   g.beginPath();g.moveTo(632,27);g.lineTo(639,49);g.lineTo(632,44);g.lineTo(625,49);g.fill()
+   const miles=2**Math.round(Math.log2(82/z))
+   g.fillStyle='#f9ebbf';g.fillRect(15,331,miles*z,2)
+   text(miles+' milles',15+miles*z/2,324,'#fff5cd')
+  }
+  paint()
+  function animate(){
+   if(!canvas.isConnected)return
+   paint();setTimeout(animate,90)
+  }
+  if(v.ships.length)setTimeout(animate,90)
+ }
+ function village(canvas,dest,t,v,run){
+  const layer=document.createElement('canvas')
+  Empire.observe({...dest,scene:dest.scene||''},layer,colors)
+  canvas.width=640;canvas.height=360;canvas.style.cursor='crosshair'
+  const g=canvas.getContext('2d'),start=performance.now()
+  const xy=n=>[(n%36+.5)*640/36,(Math.floor(n/36)+.5)*18]
+  canvas.onclick=e=>{
+   const rect=canvas.getBoundingClientRect()
+   run('walk',{cell:Math.floor((e.clientX-rect.left)*36/rect.width)+36*Math.floor((e.clientY-rect.top)*20/rect.height)})
+  }
+  function draw(){
+   if(!canvas.isConnected)return
+   g.drawImage(layer,0,0)
+   let moving=false
+   for(const guest of v.guests.filter(p=>p.port===t.port)){
+    const mine=guest.who===v.me,steps=guest.walk
+    if(!steps?.length)continue
+    const f=Math.min(steps.length-1,Math.max(0,(v.stamp+performance.now()-start-guest.at)/180))
+    const i=Math.floor(f),[a,b]=xy(steps[i]),[u,w]=xy(steps[Math.ceil(f)])
+    const x=Math.round(a+(u-a)*(f-i)),y=Math.round(b+(w-b)*(f-i))
+    if(f<steps.length-1)moving=true
+    if(mine){
+     g.fillStyle='#fff5bc';for(const n of steps.slice(i+1)){const [px,py]=xy(n);g.fillRect(px-2,py-2,4,4)}
+     g.strokeStyle='#fff9af';g.lineWidth=3;g.beginPath();g.ellipse(x,y,10,5,0,0,7);g.stroke()
+    }
+    const prev=c
+    try{c=g;human(x,y,mine?0:1,f<steps.length-1?performance.now()/1000:0)}finally{c=prev}
+    g.font='bold 14px Trebuchet MS';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#3e3628'
+    g.strokeText(guest.hero,x,y-21);g.fillStyle=mine?'#ffed91':'white';g.fillText(guest.hero,x,y-21)
+   }
+   if(moving)requestAnimationFrame(draw)
+  }
+  draw()
+ }
+ return {chart,village,get dragging(){return !!drag}}
+})()
+
+</script><script>
 const Viae=(()=>{
  let section='Ports',port='',recipient='',draft='',owner=''
  const short=k=>k.split('/')[1]+' · '+k.slice(0,8)
- function chart(canvas,ports,selected,trip,stamp,choose){
-  const g=canvas.getContext('2d'),colors=['','#65d5ca','#ffdf94','#9bc849','#4e973e','#e7ad61','#f7fcff','#788f44','#6e7995']
-  const rows=Math.ceil(ports.length/3)
-  canvas.width=360;canvas.height=rows*79+36
-  const water=g.createLinearGradient(0,0,0,canvas.height)
-  water.addColorStop(0,'#176585');water.addColorStop(1,'#299fa9')
-  g.fillStyle=water;g.fillRect(0,0,360,canvas.height)
-  for(let i=0;i<rows*65;i++){
-   g.fillStyle='#b9ffff44';g.fillRect(i*71%360,i*i*7%canvas.height,3+i%6,1)
-  }
-  g.textAlign='center';g.font='bold 10px Trebuchet MS'
-  for(const [j,p] of ports.entries()){
-   const x=j%3*120+60,y=Math.floor(j/3)*79+30
-   if(p.port===selected){
-    g.strokeStyle='#ffdf86';g.lineWidth=1.5;g.beginPath();g.roundRect(x-56,y-26,112,72,8);g.stroke()
-    g.fillStyle='#ffda65';g.fillRect(x-3,y-19,2,17);g.fillRect(x-1,y-19,10,6)
-   }
-   for(let i=0;i<p.shore.length;i++){
-    const c=colors[+p.shore[i]]
-    if(c){g.fillStyle=c;g.fillRect(x-36+i%36*2,y-20+Math.floor(i/36)*2,2,2)}
-   }
-   g.fillStyle=p.visit?'#fff5ce':'#c6e5ea';g.fillText(p.name,x,y+29,103)
-   g.font='9px Trebuchet MS';g.fillText(p.port.slice(0,6)+' · '+(p.visit?p.pop+' hab.':'fermé'),x,y+40)
-   g.font='bold 10px Trebuchet MS'
-  }
-  canvas.onclick=e=>{
-   const rect=canvas.getBoundingClientRect()
-   const j=Math.floor((e.clientX-rect.left)*3/rect.width)+3*Math.floor((e.clientY-rect.top)*canvas.height/rect.height/79)
-   if(ports[j])choose(ports[j].port)
-  }
-  const y=canvas.height-12
-  g.strokeStyle='#c9f5e1';g.setLineDash([3,5]);g.beginPath();g.moveTo(20,y);g.lineTo(340,y);g.stroke()
-  const start=performance.now()
-  function frame(){
-   if(!canvas.isConnected)return
-   const elapsed=stamp+performance.now()-start
-   const f=trip?Math.max(0,Math.min(1,1-((trip.back||trip.arrive)-elapsed)/15000)):0
-   const x=Math.round(20+320*(trip?.back?1-f:f))
-   g.fillStyle=water;g.fillRect(0,y-21,360,33);g.stroke()
-   g.fillStyle='#633930';g.fillRect(x-10,y,21,3);g.fillRect(x-8,y+3,17,3);g.fillRect(x,y-16,2,16)
-   g.fillStyle='#ffdf86';g.fillRect(x+2,y-16,6,3)
-   g.fillStyle='#fff7da'
-   for(let i=0;i<11;i++)g.fillRect(x-1-i*.65,y-12+i,1+i*.65,1)
-   if(trip&&f<1)requestAnimationFrame(frame)
-  }
-  frame()
- }
  function explore(canvas,t,shore,run){
   canvas.width=288;canvas.height=160
   const g=canvas.getContext('2d')
@@ -4460,22 +4568,31 @@ const Viae=(()=>{
   if(t)port=t.port
   if(!ports.some(p=>p.port===port))port=(ports.find(p=>p.visit&&!p.port.startsWith(v.me.split('/')[0]+'/'))||ports.find(p=>p.visit)||ports[0]).port
   const dest=ports.find(p=>p.port===port)
-  title(t?t.hero+' · '+(ports.find(p=>p.port===t.port)?.name||'Port hors ligne'):'Carte des escales')
-  const select=pick(body,ports.map(p=>[p.port,p.name+' · '+p.port.slice(0,8)+(p.visit?'':' · fermé')]),'Port')
+  title(t?t.hero+' · '+(ports.find(p=>p.port===t.port)?.name||'Port hors ligne'):'Terrarum · carte du monde')
+  const select=pick(body,ports.map(p=>[p.port,p.name+' · '+p.port.slice(0,8)+' · '+p.seconds+' s'+(p.visit?'':' · fermé')]),'Port')
   select.value=port;select.disabled=!!t
   const choose=k=>{if(!t){port=k;body.replaceChildren();draw(d,ui)}}
   select.onchange=()=>choose(select.value)
-  const start=Math.floor(ports.indexOf(dest)/9)*9
-  chart(add(body,'canvas'),ports.slice(start,start+9),port,t,v.stamp,choose)
+  const canvas=add(body,'canvas'),bar=add(body,'article')
+  Terrarum.chart(canvas,v,ports,dest,choose,bar,btn)
+  if(Number.isFinite(dest.x)){
+   const detail=dest.fog?'Navigue à proximité pour découvrir le territoire.':(Terra.layouts[dest.layout]||'Île')+' · '+dest.climate+' · '+labels[dest.resource]+' · '+dest.pop+' hab.'
+   row(dest.name+' · '+dest.miles+' milles · '+dest.seconds+' s',detail+' · '+Math.abs(dest.x)+(dest.x<0?' O':' E')+' / '+Math.abs(dest.y)+(dest.y>0?' S':' N'))
+  }
+  if(!t&&v.canRename)btn(bar,'Renommer mon île',()=>{
+   const title=prompt('Nom de ton île',ports.find(p=>p.port===v.origin)?.name||'')
+   if(title)run('rename',{title})
+  })
   const cargo=b=>Object.entries(labels).map(([k,name])=>name+' '+b[k]).join(' · ')
   if(!t){
+   if(dest.frontier)note(dest.founder?'Avant-poste fondé par '+short(dest.founder):'Récif libre · embarque 2 bois et 1 pierre pour fonder un avant-poste.')
    if(!h)note('Incarne un habitant pour embarquer. Les ports publics et les îles avec auberge peuvent accueillir les voyageurs.')
    else if(dest.visit){
     const box=row(h.name+' · '+h.coins+' pièces',cargo(h.bag))
     add(box,'span','Pièces à emporter')
     const coins=input(box,'Bourse','number',Math.min(1000,h.coins));coins.min=0;coins.value=Math.min(10,h.coins)
     btn(box,'Embarquer',()=>{if(confirm('Partir pour '+dest.name+' avec tout le sac et '+coins.value+' pièces ?'))run('depart',{uid:h.uid,coins:+coins.value,port})},true)
-    note('Traversée de 15 secondes. Reviens dans Viae pour gérer ton escale et récupérer ton personnage au retour.')
+    note('Traversée de '+dest.seconds+' secondes. Reviens dans Viae pour gérer ton escale et récupérer ton personnage au retour.')
    }else note('Ce port est fermé aux visites.')
    for(const g of v.guests.filter(g=>g.port===port))row(g.hero,short(g.who))
    return
@@ -4485,6 +4602,19 @@ const Viae=(()=>{
   btn(box,'Rentrer',()=>run('return'))
   if(t.arrive>v.stamp)return note('Traversée · '+Math.ceil((t.arrive-v.stamp)/1000)+' s')
   title('Escale · '+v.guests.filter(g=>g.port===t.port).length+' voyageur(s)')
+  if(dest.frontier){
+   if(dest.founder)note('Avant-poste fondé par '+short(dest.founder))
+   else btn(body,'Fonder un avant-poste · 2 bois et 1 pierre',()=>{
+    const title=prompt('Nom de l’avant-poste')
+    if(title)run('settle',{title})
+   })
+  }
+  if(dest.shore&&dest.visit){
+   note('Touche le sol pour marcher. Ton personnage porte un anneau doré. Éloigne-toi du quai pour récolter une ressource par escale.')
+   Terrarum.village(add(body,'canvas'),dest,t,v,run)
+   if(!t.gathered)btn(body,'Récolter · '+labels[dest.resource],()=>run('gather'))
+   else note('Récolte embarquée · '+labels[t.gathered])
+  }
   if(!t.inn)btn(body,'Auberge · 1 pièce',()=>run('inn'))
   else note('Chambre réservée pour cette escale.')
   if(!t.mission){
@@ -4548,7 +4678,7 @@ const Societas=(()=>{
  }
  const result=text=>$('socialResult').textContent=text
  async function load(next=page,quiet=false){
-  if(!view.open)return
+  if(!view.open||quiet&&Terrarum.dragging)return
   const n=++serial
   if(next!==page){result('');view.scrollTop=0;page=next;body.replaceChildren()}
   const dest=page==='letters'?target:''
@@ -4560,6 +4690,7 @@ const Societas=(()=>{
    }
    if(n!==serial||!view.open)return
    if(fresh.error)return result(fresh.error)
+   if(quiet&&Terrarum.dragging)return
    if(quiet&&body.childElementCount&&JSON.stringify(data)===JSON.stringify(fresh))return
    if(quiet&&view.querySelector('input:focus,select:focus')&&page!=='letters')return
    if(quiet&&page==='letters'&&body.querySelector('.mail')){

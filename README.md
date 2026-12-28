@@ -4,6 +4,22 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Terrarum 0.27.0 · Carte du monde
+
+Ouvrez **Chat → Societas → Viae → Ports**. Déplacez la carte avec le doigt ou la souris. Utilisez la molette ou les boutons **−** et **+** pour zoomer. **Mon île** et **Cap** recentrent la vue sur le départ et la destination. **Monde** cadre l’ensemble des territoires connectés.
+
+![Carte de démonstration de Terrarum sur téléphone](Terrarum.png)
+
+- Les coordonnées sont exprimées en milles de jeu. Le coordinateur réserve chaque position, même si le serveur quitte temporairement la fédération. Les nouveaux serveurs apportent leurs territoires et un récif si leur capitale accueille les visites et si les colonies sont autorisées.
+- Les capitales servent de repères. Dans Viae, le brouillard masque les autres terres au-delà de 165 milles du port d’origine ou des escales découvertes. Les découvertes sont propres à chaque compte. Les autres cartes de gestion conservent leurs informations.
+- Une traversée dure 8 secondes plus une seconde par tranche de 45 milles, avec un plafond de 60 secondes. Les navires en route sont visibles sur la carte. Gardez Viae ouvert ou rouvrez-le au retour pour retrouver le personnage et sa cargaison.
+- Une fois à terre, touchez le sol pour marcher. Le serveur calcule le trajet sur une grille de 36 × 20 cases issue du relief partagé. Les bâtiments et les habitants proviennent d’un aperçu périodique du village. Le visiteur ne peut pas modifier les constructions du village hôte.
+- Éloignez-vous du point de débarquement pour récolter une unité par escale. Les régions tropicales fournissent des vivres, les régions tempérées du bois et les régions boréales de la pierre. Ce climat régional détermine la récolte de voyage. La météo des villages conserve son propre cycle.
+- Sur un récif libre, emportez deux bois et une pierre. Marchez jusqu’au lieu choisi puis cliquez sur **Fonder un avant-poste**. Le premier établissement est partagé par tous les voyageurs. Il ne dispose pas encore d’une population simulée et ne compte pas comme un village supplémentaire dans Nexus.
+- Le propriétaire peut renommer son île dans Viae. Dans **Administration du monde**, choisissez un territoire puis **Renommer** pour modifier son nom, y compris celui de la capitale. Le rôle d’administration du serveur seul ne donne pas cette autorisation.
+
+Pour un déploiement manuel, incluez **terrarum.cjs**. Le coordinateur stocke les positions et les découvertes dans **terrarum.json** et les avant-postes dans **viae.json**. Sauvegardez le répertoire de données complet. Déployez le coordinateur avant les membres.
+
 ## Viae 0.26.0 · Voyages dans la fédération
 
 Dans une partie en ligne avec Foedus activé, ouvrez **Chat → Societas → Viae**. Choisissez un port sur la carte ou dans la liste. Les premiers caractères de l’identifiant du serveur permettent de distinguer deux ports portant le même nom. Les capitales ouvertes et les îles avec auberge peuvent accueillir les voyageurs si la diplomatie est active.
@@ -11,7 +27,7 @@ Dans une partie en ligne avec Foedus activé, ouvrez **Chat → Societas → Via
 ![Carte des escales sur mobile](Viae.png)
 
 1. Incarnez un adulte et choisissez les pièces à emporter, jusqu’à 1 000. Tout le sac embarque. Le personnage reste rattaché à son île et suspend son activité pendant le voyage.
-2. Chaque traversée dure 15 secondes réelles. Au quai, vendez une unité de marchandise ou achetez celles des autres voyageurs présents au même port. Une seule offre par voyageur est active à la fois.
+2. La durée de la traversée s’affiche avant le départ. Au quai, vendez une unité de marchandise ou achetez celles des autres voyageurs présents au même port. Une seule offre par voyageur est active à la fois.
 3. Accomplissez une mission par escale. Livrez deux bois contre six pièces ou réservez une chambre pour une pièce et relevez les trois balises pour en gagner trois. Le quai et la carte du littoral représentent l’escale. Les rues du village distant ne sont pas encore jouables.
 4. Cliquez sur **Rentrer**. Gardez Viae ouvert ou rouvrez-le après la traversée pour récupérer le personnage, les marchandises et les pièces. En cas de coupure, rétablissez la liaison avec le même coordinateur et rouvrez Viae. Le retour ne requiert pas que le port visité soit encore en ligne.
 

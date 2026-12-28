@@ -211,5 +211,5 @@ const Empire=(()=>{
   }
   element('p',(rules.pirates?'Pirates actifs · 3 points cumulés protègent le convoi.':'Piraterie désactivée.')+' '+(rules.war&&rules.defense?'Raids entre civilisations autonomes.':'Raids désactivés.'))
  }
- return {draw}
+ return {draw,observe}
 })()
