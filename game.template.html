@@ -434,6 +434,7 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <div id="cityGrid"><div><canvas id="cityMap" width="640" height="360" aria-label="Sélectionner un logement sur la carte"></canvas>
 <div id="cityScale"></div><article id="cityLot"></article></div>
 <aside><h3>Services de proximité</h3><div id="cityPlans"></div><small id="cityDaily"></small></aside></div>
+<details id="demography" style="margin:12px 0"><summary style="cursor:pointer">Démographie · 180 derniers jours</summary><canvas id="censusChart" width="900" height="170" style="width:100%;background:#fffaf0;border-radius:10px;margin-top:8px"></canvas><input id="censusDay" type="range" min="0" style="width:100%" aria-label="Jour du recensement"><small id="censusValue"></small><label id="soloCap">Plafond en solo <select id="soloLimit"><option>360</option><option>500</option><option>750</option><option>1000</option></select></label></details>
 <div id="cityPolicy"><div><b>Voirie</b><small id="cityRoads"></small><button id="cityPave">Paver les chemins</button></div><div><b>Nouveaux quartiers</b><small id="cityGrowth"></small><button id="cityAuto"></button></div></div>
 <p id="cityNotice" role="status"></p></dialog>
 <dialog id="missions" aria-labelledby="bookTitle">

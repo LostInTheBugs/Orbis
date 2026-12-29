@@ -1,7 +1,7 @@
 // Toutes les cartes utilisent le même repère. Le relief dépend uniquement
 // de la recette, indépendamment des décisions ultérieures des habitants.
 const Terra = (() => {
-  const layouts = {small:'Petite île', island:'Grande île', archipelago:'Archipel', continent:'Continent'}
+  const layouts = {small:'Petite île', island:'Grande île', archipelago:'Archipel', continent:'Continent',magna:'Magna'}
   const labels = ['Mer','Prairie','Bois','Désert','Neiges','Collines','Montagne','Eau douce']
   const {sin,cos,hypot,min,max,floor,round}=Math
   function hash(text){
@@ -37,9 +37,9 @@ const Terra = (() => {
     const {layout,seed}=recipe(spec)
     const n=hash(seed), w=640*360
     const height=new Int16Array(w), biome=new Uint8Array(w), fertility=new Uint8Array(w)
-    const big=layout==='continent', small=layout==='small', scattered=layout==='archipelago'
-    const rx=big?318:small?169:scattered?179:246
-    const ry=big?162:small?107:scattered?128:139
+    const magna=layout==='magna',big=magna||layout==='continent', small=layout==='small', scattered=layout==='archipelago'
+    const rx=magna?423:big?318:small?169:scattered?179:246
+    const ry=magna?221:big?162:small?107:scattered?128:139
     const a=(n&255)/41,b=((n>>>8)&255)/41,e=((n>>>16)&255)/41
     const side=n&1?1:-1
     const lakeY=142+round(22*sin(a)), riverX=small||scattered?113:145

@@ -4,6 +4,19 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Magna 0.30.0 · Grandes villes
+
+Dans **Aetas**, chaque âge affiche uniquement ses propres projets. Cité, Royaume et Empire ajoutent chacun quatre recherches. Par exemple, après les Comptoirs du Bourg, découvrez la Taille de pierre en Cité, les Routes royales au Royaume puis la Préfabrication à l’Empire. Vous économisez de la pierre, accélérez la marche sur les pavés et réduisez le coût des extensions à 18 bois.
+
+![Les recherches de l’Empire dans une ville de démonstration](Magna.png)
+
+- **Urbanus → Quartiers**. Sélectionnez une maison. Dès le Bourg, 4 bois permettent de changer son affectation. Un adulte présent suffit pour produire 1 pierre par jour en zone industrielle ou verser 1 pièce au trésor en zone commerciale si un marché existe. Les résidents d’une zone industrielle perdent 3 points de bonheur par jour.
+- **Urbanus → Démographie**. Suivez les moins de 16 ans, les 16–59 ans et les 60 ans et plus sur les 180 derniers jours. Déplacez le curseur pour consulter un jour précis. Le relevé commence au prochain changement de jour. En solo, ce panneau règle aussi le plafond.
+- **Administration du monde → Territoire observé**. Réglez le plafond de chaque île de 8 à 1 000, en préservant les habitants et les places réservées aux retours. La valeur initiale reste 360. Les logements restent nécessaires. À l’Empire, il faut 28 maisons pour 1 000 habitants.
+- **Nexus** estime la capacité de simulation à partir de la population et du temps moyen par pas. La projection suppose une charge proportionnelle et un budget de 25 ms. Surveillez aussi les pics, notamment au changement de jour, avant de relever les plafonds.
+
+La commande `node bench-magna.cjs` mesure localement le premier changement de jour, puis 500 pas par ville à 360 et 1 000 habitants synthétiques, ainsi que la taille de l’état brut et compressé. Elle ne simule ni joueurs connectés ni échanges entre serveurs.
+
 ## Urbanus 0.29.0 · Quartiers et services publics
 
 Ouvrez le menu du village en haut à gauche, puis **Urbanus**. Le tableau de bord est disponible en solo et en ligne. En visite, vous pouvez consulter les cartes. Seuls les joueurs ayant les droits de construction peuvent modifier la voirie et les règles de croissance.
@@ -32,7 +45,7 @@ Chaque type d’équipement peut être construit jusqu’à quatre fois. Les eff
 
 Dès le bourg, le pavage coûte une pierre par tranche de 30 tronçons non pavés. Les habitants en déplacement autonome marchent plus vite sur ces voies. Les chemins tracés ensuite peuvent être pavés à leur tour.
 
-L’extension automatique est désactivée par défaut. Tous les trois jours, à partir de 85 % de la capacité et tant que la population est inférieure à 360, un quartier peut ajouter deux maisons et une rue pavée. Il faut une parcelle libre, 40 bois et 4 pierres en stock. Le chantier utilise 24 bois et 4 pierres.
+L’extension automatique est désactivée par défaut. Tous les trois jours, à partir de 85 % de la capacité et tant que la population est inférieure au plafond de l’île, un quartier peut ajouter deux maisons et une rue pavée. Il faut une parcelle libre, 40 bois et 4 pierres en stock. Le chantier utilise 24 bois et 4 pierres.
 
 Le fichier **index.html** reste autonome en solo. Pour une installation manuelle du serveur, ajoutez **urbanus.js** à côté de **engine.js** et actualisez le jeu et les pages d’administration. Les anciennes sauvegardes reçoivent les nouveaux indicateurs à leur chargement.
 
@@ -300,7 +313,7 @@ Clique sur **Natura** en haut à droite pour consulter la saison et les événem
 
 ## Aetas 0.11.0
 
-Ouvre **Aetas** pour consulter les six âges. Les deux conditions sont cumulatives. Une baisse de population ne retire jamais un âge acquis. La capacité de chaque maison augmente automatiquement, dans la limite de 360 habitants par île.
+Ouvre **Aetas** pour consulter les six âges. Les deux conditions sont cumulatives. Une baisse de population ne retire jamais un âge acquis. La capacité de chaque maison augmente automatiquement, dans la limite du plafond de l’île (360 par défaut).
 
 | Âge | Habitants | Jour minimum | Places par maison | Nouveaux plans |
 |---|---:|---:|---:|---|
@@ -382,7 +395,7 @@ Le serveur coopératif s’installe séparément avec Nexus.
 
 ## Orbis Terra 0.6.0
 
-Dans **Terra**, choisissez une petite île, une grande île, un archipel ou un continent. Essayez **Archipel** avec la graine **Opale-3187**. Vous pouvez prévisualiser le monde avant de confirmer. Une même graine avec le même relief et le même générateur reproduit le terrain et les ressources de départ. Les quatre reliefs utilisent une carte de 640 × 360 unités et le même village central.
+Dans **Terra**, choisissez une petite île, une grande île, un archipel, un continent ou Magna pour davantage de terres. Essayez **Archipel** avec la graine **Opale-3187**. Vous pouvez prévisualiser le monde avant de confirmer. Une même graine avec le même relief et le même générateur reproduit le terrain et les ressources de départ. Les cinq reliefs utilisent une carte de 640 × 360 unités et le même village central.
 
 ![Choix du monde et aperçu de l’archipel](Terra.png)
 

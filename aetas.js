@@ -40,7 +40,19 @@ const Aetas=(()=>{
   ['Troc',1,4,'+2 bois par jour'],
   ['Comptoirs',2,14,'+3 pierres par jour avec un marché','Troc'],
   ['Discipline',1,4,'+3 énergie par jour'],
-  ['Intendance',2,14,'+25 vivres par jour avec une caserne','Discipline']
+  ['Intendance',2,14,'+25 vivres par jour avec une caserne','Discipline'],
+  ['Rotation des cultures',3,20,'+3 vivres par champ et par jour','Irrigation'],
+  ['Navigation côtière',3,20,'Trajets de Maris 25 % plus courts','Pêche hauturière'],
+  ['Taille de pierre',3,20,'Pavage de 45 tronçons par pierre au lieu de 30','Comptoirs'],
+  ['Hygiène publique',3,20,'+2 santé par jour avec un puits','Intendance'],
+  ['Sylviculture',4,32,'+6 bois par jour avec une pépinière','Rotation des cultures'],
+  ['Cartographie',4,32,'+3 savoirs par jour avec un phare','Navigation côtière'],
+  ['Routes royales',4,32,'Marche 25 % plus rapide sur les pavés','Taille de pierre'],
+  ['Médecine',4,32,'Les hôpitaux rendent 15 santé au lieu de 9','Hygiène publique'],
+  ['Agronomie',5,48,'+1 vivre par groupe de 5 habitants avec une ferme','Sylviculture'],
+  ['Marine marchande',5,48,'+5 pièces par jour au trésor avec un port et un comptoir','Cartographie'],
+  ['Préfabrication',5,48,'Un quartier automatique coûte 18 bois au lieu de 24','Routes royales'],
+  ['Instruction publique',5,48,'+3 points d’instruction par jour autour des écoles','Médecine']
  ].map(([name,age,cost,use,requires])=>({name,age,cost,use,requires}))
  const has=(s,type)=>s.objects.some(o=>o.type===type)
  const knows=(s,name)=>s.aetas.known.includes(name)
@@ -94,6 +106,12 @@ const Aetas=(()=>{
   if(b('Aqueduc'))s.food+=30*fields
   if(b('Port')&&knows(s,'Pêche hauturière'))s.food+=18
   if(b('Caserne')&&knows(s,'Intendance'))s.food+=25
+  if(knows(s,'Rotation des cultures'))s.food+=fields*3
+  if(knows(s,'Sylviculture')&&b('Pépinière'))s.wood+=6
+  if(knows(s,'Agronomie')&&b('Ferme'))s.food+=Math.floor(s.people.length/5)
+  if(knows(s,'Cartographie')&&b('Phare'))s.aetas.points+=3
+  if(knows(s,'Marine marchande')&&b('Port')&&b('Comptoir'))s.civitas.treasury+=5
+  if(knows(s,'Hygiène publique')&&b('Puits'))for(const p of s.people)p.health=Math.min(100,p.health+2)
   const energy=2*b('Caserne')+3*knows(s,'Discipline')
   for(const p of s.people)p.energy=Math.min(100,p.energy+energy)
  }

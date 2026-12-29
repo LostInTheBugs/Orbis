@@ -60,7 +60,7 @@ const Maris=(()=>{
     const plan=plans.find(p=>p.type===o.type)
     if(plan){s.wood+=Math.floor(plan.wood/2);s.stone+=Math.floor(plan.stone/2)}
   }
-  const duration=s=>find(s,'Phare')?20:40
+  const duration=s=>(find(s,'Phare')?20:40)*(s.aetas?.known.includes('Navigation côtière')?.75:1)
   function explore(s,log){
     if(!find(s,'Chantier naval'))return 'Un chantier naval est nécessaire.'
     if(s.maris.expedition)return 'Une expédition est déjà en mer.'

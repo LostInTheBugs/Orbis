@@ -62,6 +62,11 @@ test('Foedus · deux serveurs HTTP, coupure après livraison, reprise, refus et 
  }
  try{
   const [cap,north]=nodes
+  const ceiling={isle:cap.isle,limit:1000}
+  assert.equal(await cap.manage('populationLimit',ceiling),403)
+  assert.equal((await cap.manage('populationLimit',ceiling,'monde')).world.populationLimit,1000)
+  await cap.manage('populationLimit',{...ceiling,limit:1001},'monde')
+  assert.equal((await cap.manage('status',ceiling,'monde')).world.populationLimit,1000)
   assert.equal((await cap.post('foedus',{},'wrong')).status,403)
   assert.equal(await cap.manage('permit',{node:north.id},'monde'),403)
   const {pair}=await cap.manage('permit',{node:north.id})

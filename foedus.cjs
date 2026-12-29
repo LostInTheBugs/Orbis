@@ -47,7 +47,7 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  }
  function readCoast(t){
   const {id,name,pop,trade,move,visit,embassy,shore,age,day,houses,offer}=t
-  return {id,name,pop,flag:/^#[0-9a-f]{6}$/i.test(t.flag)?t.flag:undefined,parent:label(t.parent)?t.parent:undefined,frontier:t.frontier===true,layout:['small','island','continent','archipelago'].includes(t.layout)?t.layout:'island',trade:trade===true,move:move===true,visit:visit===true,embassy:embassy===true,
+  return {id,name,pop,flag:/^#[0-9a-f]{6}$/i.test(t.flag)?t.flag:undefined,parent:label(t.parent)?t.parent:undefined,frontier:t.frontier===true,layout:['small','island','continent','archipelago','magna'].includes(t.layout)?t.layout:'island',trade:trade===true,move:move===true,visit:visit===true,embassy:embassy===true,
    scene:typeof t.scene==='string'&&/^[a-zA-Z0-9+/]{0,304}$/.test(t.scene)&&t.scene.length%4===0?t.scene:'',
    shore:typeof shore==='string'&&/^[0-8]{720}$/.test(shore)?shore:'',age:label(age)?age:'',
    day:number(day)?day:null,houses:number(houses)?houses:null,

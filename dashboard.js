@@ -100,14 +100,15 @@ const Dashboard=(()=>{
    plots.fed=fed
   }
   plots.forEach(draw=>draw(m))
-  $('pulseNote').textContent='Mesures toutes les 5 s · Historique local sur 24 h · CPU à 100 % pour un cœur.'+(m.failed?' Échec de sauvegarde des mesures.':'')
+  const estimate=(pop,ms)=>pop>0&&ms>=0.1?' · Capacité indicative ≈ '+fmt(Math.floor(pop*25/ms))+' habitants':' · Charge trop faible pour estimer la capacité'
+  $('pulseNote').textContent='Mesures toutes les 5 s · Historique local sur 24 h · CPU à 100 % pour un cœur. Capacité extrapolée à charge proportionnelle pour 25 ms par pas, hors limites de mémoire et de réseau.'+(m.failed?' Échec de sauvegarde des mesures.':'')
   const nodes=$('nodes');nodes.replaceChildren()
   function node(name,detail){
    const box=add(nodes,'div')
    add(box,'b',name);add(box,'span',detail)
   }
-  node(m.name+(f?.active?' · '+f.id.slice(0,8):'')+' · Serveur local',fmt(n.players)+' en ligne · '+fmt(n.tick)+' ms/pas · CPU '+fmt(n.cpu)+' % · '+size(n.memory)+' · Actif depuis '+Math.floor(m.uptime/3600)+' h '+Math.floor(m.uptime%3600/60)+' min')
-  if(f?.active)for(const v of f.nodes)if(v.id!==f.id)node('Foedus · '+v.name+' · '+v.id.slice(0,8),v.online?v.total+' îles · '+v.pop+' habitants · '+v.players+' en ligne · '+fmt(v.tick)+' ms/pas':'Hors connexion')
+  node(m.name+(f?.active?' · '+f.id.slice(0,8):'')+' · Serveur local',fmt(n.players)+' en ligne · '+fmt(n.tick)+' ms/pas · CPU '+fmt(n.cpu)+' % · '+size(n.memory)+' · Actif depuis '+Math.floor(m.uptime/3600)+' h '+Math.floor(m.uptime%3600/60)+' min'+estimate(n.population,n.tick))
+  if(f?.active)for(const v of f.nodes)if(v.id!==f.id)node('Foedus · '+v.name+' · '+v.id.slice(0,8),v.online?v.total+' îles · '+v.pop+' habitants · '+v.players+' en ligne · '+fmt(v.tick)+' ms/pas'+estimate(v.pop,v.tick):'Hors connexion')
   for(const p of m.peers)node('Atlas · '+p.name+' · '+p.url,(p.online?'Actif':'Sans signal')+' · '+p.players+'/'+p.capacity+' en ligne · '+fmt(p.population)+' habitants · '+fmt(p.tickMs)+' ms/pas · '+clock(p.lastSeen))
   for(const a of atlas?.targets||[])node('Annuaire · '+a.origin,a.state+(a.ms==null?'':' · '+a.ms+' ms par annonce'))
   $('nodeNote').textContent=(fed?'Les totaux incluent les serveurs Foedus en ligne. ':'Les compteurs concernent le serveur local. ')+'Atlas référence des mondes distincts. Les courbes Foedus cumulent les serveurs en ligne. Les autres indicateurs économiques et de performance sont locaux.'

@@ -173,7 +173,7 @@ footer{padding:0 0 30px}
 <h3>Serveurs et annuaires</h3>
 <div id="nodes" class="nodes"></div><p class="muted" id="nodeNote"></p>
 </section>
-<section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="renameIsland">Renommer</button><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p></section>
+<section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="renameIsland">Renommer</button><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p><form class="row" id="populationForm"><label>Plafond de population de cette île<input id="populationLimit" type="number" min="8" max="1000" required></label><button>Appliquer à cette île</button></form><small>La croissance nécessite des logements. Au-delà de 360, surveillez la durée des pas dans Nexus.</small></section>
 <section class="worldOnly" style="margin-bottom:20px">
 <details id="realmAdmin"><summary style="cursor:pointer;font-weight:bold">Imperium · Territoires et conflits</summary>
 <form id="realmForm"><div class="row" id="realmSettings"></div>
@@ -502,6 +502,19 @@ function show(data){
     $('islandPicker').value=picked=data.isle
     const here=data.islands.find(t=>t.id===picked)
     $('islandInfo').textContent=data.islands.length+' îles · '+here.name+' · '+here.players+' sur place · '+here.population+' habitants'
+  }
+  if(isWorld){
+  if($('populationLimit').dataset.isle!==data.isle||document.activeElement!==$('populationLimit')&&!$('populationLimit').dataset.edited){
+    $('populationLimit').value=data.world.populationLimit||360
+    $('populationLimit').dataset.isle=data.isle
+    delete $('populationLimit').dataset.edited
+  }
+  $('populationLimit').oninput=()=>{$('populationLimit').dataset.edited='1'}
+  $('populationForm').onsubmit=e=>{
+   e.preventDefault()
+   delete $('populationLimit').dataset.edited
+   request('populationLimit',{limit:+$('populationLimit').value},'Plafond enregistré.')
+  }
   }
   $('adminRate').value=String(fixed&&data.rate?1:data.rate)
   $('renameIsland').onclick=()=>{

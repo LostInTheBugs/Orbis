@@ -1,10 +1,11 @@
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services'}
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
- const tone=h=>!h.people.length?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
+ const palette=['#54b787','#f6bc4f','#b482d9']
+ const tone=h=>layer==='zone'?palette[Object.keys(Urbanus.zones).indexOf(h.zone)]:!h.people.length?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
  let layer='density',chosen,rows=[],last='',pending=0
  const locked=()=>coop&&(Ocean.readonly||accounts.user?.role==='visitor')
  function add(el,tag,text){
@@ -56,10 +57,10 @@ const UrbanView=(()=>{
     r(x-2,y+2,5,6,dark)
    }
   }finally{c=prev}
-  const keys=layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
+  const keys=layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
   $('cityScale').replaceChildren()
-  keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',colors[i]))
-  add($('cityScale'),'span','Vide').style.setProperty('--tone','#b4b8ad')
+  keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',(layer==='zone'?palette:colors)[i]))
+  if(layer!=='zone')add($('cityScale'),'span','Vide').style.setProperty('--tone','#b4b8ad')
   const h=rows.find(h=>h.id===chosen),lot=$('cityLot')
   lot.replaceChildren()
   if(!h)return
@@ -69,11 +70,56 @@ const UrbanView=(()=>{
   const access=Urbanus.services.filter((_,i)=>h.cover[i])
   add(lot,'small',access.length?access.join(' · '):'Aucun service de proximité')
   add(lot,'button','Voir sur l’île').onclick=()=>{dialog.close();following=false;camX=h.x;camY=h.y;z=2;resize()}
+  if(layer==='zone'){
+   add(lot,'small','Affectation dès le bourg · 4 bois. Avec un travailleur, le commerce rapporte 1 pièce par jour avec un marché. L’industrie produit 1 pierre par jour et coûte 3 points de bonheur aux résidents.')
+   for(const [key,name] of Object.entries(Urbanus.zones)){
+    const b=add(lot,'button',name)
+    b.setAttribute('aria-pressed',String(h.zone===key))
+    b.disabled=locked()||Date.now()<pending||h.zone===key||S.aetas.age<2||S.wood<4
+    b.onclick=()=>command({op:'zone',id:h.id,value:key})
+   }
+  }
   for(const b of $('cityLayers').children)b.setAttribute('aria-pressed',String(b.dataset.key===layer))
+ }
+ function demographics(){
+  $('soloCap').hidden=coop
+  if(!coop){
+   $('soloLimit').value=S.populationLimit
+   for(const o of $('soloLimit').options)o.disabled=+o.value<S.people.length+(S.reserved||0)
+  }
+  if(!$('demography').open)return
+  const data=S.urban.census,slider=$('censusDay'),canvas=$('censusChart'),ctx=canvas.getContext('2d')
+  canvas.hidden=slider.hidden=data.length<2
+  if(!data.length){$('censusValue').textContent='Premier recensement à la fin de la journée.';return}
+  const end=data.length-1,peak=Math.max(1,...data.map(d=>d.total))
+  slider.max=end
+  const index=data.findIndex(d=>d.day===+slider.dataset.day)
+  slider.value=index<0?end:index
+  const d=data[+slider.value]
+  $('censusValue').textContent='Jour '+d.day+' · '+d.total+' habitants · 🟢 0–15 ans '+d.children+' · 🔵 16–59 ans '+(d.total-d.children-d.elders)+' · 🟠 60 ans et plus '+d.elders
+  if(!end)return
+  ctx.clearRect(0,0,900,170)
+  for(const [color,get] of [['#e69347',v=>v.total],['#3283ae',v=>v.total-v.elders],['#39986a',v=>v.children]]){
+   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,170)
+   data.forEach((v,i)=>ctx.lineTo(i*900/end,170-get(v)*160/peak))
+   ctx.lineTo(900,170);ctx.fill()
+  }
+  ctx.fillStyle='#253441';ctx.fillRect(+slider.value*898/end,0,2,170)
+ }
+ $('demography').ontoggle=demographics
+ $('censusDay').oninput=e=>{
+  const slider=e.target
+  slider.dataset.day=slider.value===slider.max?'':S.urban.census[slider.value].day
+  demographics()
+ }
+ $('soloLimit').onchange=e=>{
+  const n=+e.target.value
+  if(coop||![360,500,750,1000].includes(n)||n<S.people.length+(S.reserved||0))return
+  S.populationLimit=n;save();update(true)
  }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[S.uid,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[S.populationLimit,S.uid,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
   rows=Urbanus.survey(S)
@@ -84,9 +130,10 @@ const UrbanView=(()=>{
   metrics.replaceChildren()
   const avg=k=>Math.round(S.people.reduce((a,p)=>a+(p[k]||0),0)/Math.max(1,S.people.length))
   const covered=rows.reduce((n,h)=>n+h.people.length*h.cover.filter(Boolean).length,0)
-  for(const [name,v] of [['Population',S.people.length],['Logements',rows.length],['Santé',avg('health')+' %'],['Bonheur',avg('joy')+' %'],['Instruction',avg('education')+' %'],['Services',Math.round(20*covered/Math.max(1,S.people.length))+' %']]){
+  for(const [name,v] of [['Population',S.people.length+' / '+S.populationLimit],['Logements',rows.length],['Santé',avg('health')+' %'],['Bonheur',avg('joy')+' %'],['Instruction',avg('education')+' %'],['Services',Math.round(20*covered/Math.max(1,S.people.length))+' %']]){
    const box=add(metrics,'div',v);add(box,'small',name)
   }
+  demographics()
   renderMap()
   const plans=$('cityPlans')
   plans.replaceChildren()
@@ -97,7 +144,7 @@ const UrbanView=(()=>{
    b.append(el)
    const label=add(b,'span',k+' × '+S.objects.filter(o=>o.type===k).length)
    add(label,'small',error||plan.wood+' bois · '+plan.stone+' pierres')
-   add(label,'small',plan.use)
+   add(label,'small',k==='Hôpital'&&S.aetas.known.includes('Médecine')?'+15 santé par jour aux voisins blessés':plan.use)
    add(b,'em','Rayon '+Urbanus.radius[j])
    b.disabled=!!error||locked()
    b.onclick=()=>{dialog.close();select(10+i)}
@@ -108,7 +155,7 @@ const UrbanView=(()=>{
   $('cityPave').textContent=S.aetas.age<2?'Pavage dès le bourg':count?'Paver · '+stone+' pierre(s)':'Voirie à jour'
   $('cityPave').disabled=locked()||S.aetas.age<2||!count||stone>S.stone||Date.now()<pending
   $('cityPave').onclick=()=>command({op:'pave',price:stone})
-  $('cityGrowth').textContent=S.urban.districts+' quartier(s) · Dès le bourg, à 85 % de capacité, deux maisons et une rue tous les 3 jours si le terrain et les réserves le permettent. Coût de 24 bois et 4 pierres, avec 16 bois de réserve.'
+  $('cityGrowth').textContent=S.urban.districts+' quartier(s) · Dès le bourg, à 85 % de capacité, deux maisons et une rue tous les 3 jours si le terrain et les réserves le permettent. Coût de '+(S.aetas.known.includes('Préfabrication')?18:24)+' bois et 4 pierres, avec 16 bois de réserve.'
   $('cityAuto').textContent=S.urban.auto?'Suspendre l’extension':'Activer l’extension'
   $('cityAuto').disabled=locked()||Date.now()<pending
   $('cityAuto').onclick=()=>command({op:'auto',enabled:!S.urban.auto})

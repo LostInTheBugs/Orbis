@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.29.1"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.30.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -434,6 +434,7 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <div id="cityGrid"><div><canvas id="cityMap" width="640" height="360" aria-label="Sélectionner un logement sur la carte"></canvas>
 <div id="cityScale"></div><article id="cityLot"></article></div>
 <aside><h3>Services de proximité</h3><div id="cityPlans"></div><small id="cityDaily"></small></aside></div>
+<details id="demography" style="margin:12px 0"><summary style="cursor:pointer">Démographie · 180 derniers jours</summary><canvas id="censusChart" width="900" height="170" style="width:100%;background:#fffaf0;border-radius:10px;margin-top:8px"></canvas><input id="censusDay" type="range" min="0" style="width:100%" aria-label="Jour du recensement"><small id="censusValue"></small><label id="soloCap">Plafond en solo <select id="soloLimit"><option>360</option><option>500</option><option>750</option><option>1000</option></select></label></details>
 <div id="cityPolicy"><div><b>Voirie</b><small id="cityRoads"></small><button id="cityPave">Paver les chemins</button></div><div><b>Nouveaux quartiers</b><small id="cityGrowth"></small><button id="cityAuto"></button></div></div>
 <p id="cityNotice" role="status"></p></dialog>
 <dialog id="missions" aria-labelledby="bookTitle">
@@ -575,7 +576,7 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 // Toutes les cartes utilisent le même repère. Le relief dépend uniquement
 // de la recette, indépendamment des décisions ultérieures des habitants.
 const Terra = (() => {
-  const layouts = {small:'Petite île', island:'Grande île', archipelago:'Archipel', continent:'Continent'}
+  const layouts = {small:'Petite île', island:'Grande île', archipelago:'Archipel', continent:'Continent',magna:'Magna'}
   const labels = ['Mer','Prairie','Bois','Désert','Neiges','Collines','Montagne','Eau douce']
   const {sin,cos,hypot,min,max,floor,round}=Math
   function hash(text){
@@ -611,9 +612,9 @@ const Terra = (() => {
     const {layout,seed}=recipe(spec)
     const n=hash(seed), w=640*360
     const height=new Int16Array(w), biome=new Uint8Array(w), fertility=new Uint8Array(w)
-    const big=layout==='continent', small=layout==='small', scattered=layout==='archipelago'
-    const rx=big?318:small?169:scattered?179:246
-    const ry=big?162:small?107:scattered?128:139
+    const magna=layout==='magna',big=magna||layout==='continent', small=layout==='small', scattered=layout==='archipelago'
+    const rx=magna?423:big?318:small?169:scattered?179:246
+    const ry=magna?221:big?162:small?107:scattered?128:139
     const a=(n&255)/41,b=((n>>>8)&255)/41,e=((n>>>16)&255)/41
     const side=n&1?1:-1
     const lakeY=142+round(22*sin(a)), riverX=small||scattered?113:145
@@ -748,7 +749,7 @@ const Maris=(()=>{
     const plan=plans.find(p=>p.type===o.type)
     if(plan){s.wood+=Math.floor(plan.wood/2);s.stone+=Math.floor(plan.stone/2)}
   }
-  const duration=s=>find(s,'Phare')?20:40
+  const duration=s=>(find(s,'Phare')?20:40)*(s.aetas?.known.includes('Navigation côtière')?.75:1)
   function explore(s,log){
     if(!find(s,'Chantier naval'))return 'Un chantier naval est nécessaire.'
     if(s.maris.expedition)return 'Une expédition est déjà en mer.'
@@ -825,7 +826,19 @@ const Aetas=(()=>{
   ['Troc',1,4,'+2 bois par jour'],
   ['Comptoirs',2,14,'+3 pierres par jour avec un marché','Troc'],
   ['Discipline',1,4,'+3 énergie par jour'],
-  ['Intendance',2,14,'+25 vivres par jour avec une caserne','Discipline']
+  ['Intendance',2,14,'+25 vivres par jour avec une caserne','Discipline'],
+  ['Rotation des cultures',3,20,'+3 vivres par champ et par jour','Irrigation'],
+  ['Navigation côtière',3,20,'Trajets de Maris 25 % plus courts','Pêche hauturière'],
+  ['Taille de pierre',3,20,'Pavage de 45 tronçons par pierre au lieu de 30','Comptoirs'],
+  ['Hygiène publique',3,20,'+2 santé par jour avec un puits','Intendance'],
+  ['Sylviculture',4,32,'+6 bois par jour avec une pépinière','Rotation des cultures'],
+  ['Cartographie',4,32,'+3 savoirs par jour avec un phare','Navigation côtière'],
+  ['Routes royales',4,32,'Marche 25 % plus rapide sur les pavés','Taille de pierre'],
+  ['Médecine',4,32,'Les hôpitaux rendent 15 santé au lieu de 9','Hygiène publique'],
+  ['Agronomie',5,48,'+1 vivre par groupe de 5 habitants avec une ferme','Sylviculture'],
+  ['Marine marchande',5,48,'+5 pièces par jour au trésor avec un port et un comptoir','Cartographie'],
+  ['Préfabrication',5,48,'Un quartier automatique coûte 18 bois au lieu de 24','Routes royales'],
+  ['Instruction publique',5,48,'+3 points d’instruction par jour autour des écoles','Médecine']
  ].map(([name,age,cost,use,requires])=>({name,age,cost,use,requires}))
  const has=(s,type)=>s.objects.some(o=>o.type===type)
  const knows=(s,name)=>s.aetas.known.includes(name)
@@ -879,6 +892,12 @@ const Aetas=(()=>{
   if(b('Aqueduc'))s.food+=30*fields
   if(b('Port')&&knows(s,'Pêche hauturière'))s.food+=18
   if(b('Caserne')&&knows(s,'Intendance'))s.food+=25
+  if(knows(s,'Rotation des cultures'))s.food+=fields*3
+  if(knows(s,'Sylviculture')&&b('Pépinière'))s.wood+=6
+  if(knows(s,'Agronomie')&&b('Ferme'))s.food+=Math.floor(s.people.length/5)
+  if(knows(s,'Cartographie')&&b('Phare'))s.aetas.points+=3
+  if(knows(s,'Marine marchande')&&b('Port')&&b('Comptoir'))s.civitas.treasury+=5
+  if(knows(s,'Hygiène publique')&&b('Puits'))for(const p of s.people)p.health=Math.min(100,p.health+2)
   const energy=2*b('Caserne')+3*knows(s,'Discipline')
   for(const p of s.people)p.energy=Math.min(100,p.energy+energy)
  }
@@ -1575,12 +1594,22 @@ const Urbanus=(()=>{
  const services=['École','Hôpital','Poste de secours','Parc','Fontaine']
  const radius=[130,135,150,84,66]
  const names=['Chaumière','Maison de ville','Hôtel particulier','Immeuble']
- const rank=n=>n>=250?'Métropole':n>=120?'Grande ville':n>=60?'Ville':n>=30?'Bourg':'Village'
+ const zones={residential:'Résidentiel',commercial:'Commercial',industrial:'Industriel'}
+ const rank=n=>n>=750?'Mégalopole':n>=250?'Métropole':n>=120?'Grande ville':n>=60?'Ville':n>=30?'Bourg':'Village'
  const near=(a,b,r)=>(a.x-b.x)**2+(a.y-b.y)**2<=r*r
  const mean=(rows,f)=>rows.length?Math.round(rows.reduce((n,x)=>n+f(x),0)/rows.length):0
  function init(s){
   s.urban??={auto:false,districts:0,rescues:0,treated:0,students:0}
+  s.urban.zones??={}
+  s.urban.census??=[]
   for(const p of s.people)p.education??=0
+ }
+ function census(s,day){
+  const rows=s.urban.census
+  if(rows.at(-1)?.day===day)return
+  const children=s.people.filter(p=>p.age<16).length,elders=s.people.filter(p=>p.age>=60).length
+  rows.push({day,total:s.people.length,children,elders})
+  if(rows.length>180)rows.shift()
  }
  function survey(s){
   const groups=new Map(),sites=services.map(k=>s.objects.filter(o=>o.type===k))
@@ -1593,7 +1622,7 @@ const Urbanus=(()=>{
    const people=groups.get(h.id)||[],wealth=mean(people,p=>p.coins||0)
    const cover=sites.map((list,i)=>list.some(o=>near(h,o,radius[i])))
    const tier=!people.length?0:people.length>=14&&s.people.length>=120?3:wealth>=24?2:wealth>=8||people.length>=6?1:0
-   return {id:h.id,x:h.x,y:h.y,people,wealth,tier,cover,health:mean(people,p=>p.health),
+   return {id:h.id,zone:s.urban.zones[h.id]||'residential',x:h.x,y:h.y,people,wealth,tier,cover,health:mean(people,p=>p.health),
     joy:mean(people,p=>p.joy),education:mean(people,p=>p.education||0),
     density:houses.reduce((n,o)=>n+(near(o,h,60)?groups.get(o.id)?.length||0:0),0)}
   })
@@ -1601,17 +1630,22 @@ const Urbanus=(()=>{
  function daily(s){
   const u=s.urban
   u.treated=0;u.students=0
+  const care=s.aetas.known.includes('Médecine')?15:9,bonus=s.aetas.known.includes('Instruction publique')?3:0
   const advanced=s.objects.some(o=>o.type==='Université')
-  for(const {people,cover} of survey(s)){
+  for(const {people,cover,zone} of survey(s)){
+   const staffed=people.some(p=>!p.voyaging&&p.age>=16)
+   if(staffed&&zone==='industrial')s.stone++
+   if(staffed&&zone==='commercial'&&s.objects.some(o=>o.type==='Marché'))s.civitas.treasury++
    const [school,hospital,,park,fountain]=cover
    for(const p of people){
     p.education??=0
     if(p.voyaging)continue
-    if(hospital&&p.health<100){p.health=Math.min(100,p.health+9);u.treated++}
+    if(zone==='industrial')p.joy=Math.max(0,p.joy-3)
+    if(hospital&&p.health<100){p.health=Math.min(100,p.health+care);u.treated++}
     if(park||fountain)p.joy=Math.min(100,p.joy+4*park+2*fountain)
     if(school&&p.education<100){
      const old=p.education
-     p.education=Math.min(100,old+(p.age<16?8:3)+(advanced?2:0));u.students++
+     p.education=Math.min(100,old+bonus+(p.age<16?8:3)+(advanced?2:0));u.students++
      if(p.age>=16&&Math.floor(old/25)<Math.floor(p.education/25))p.skill++
     }
    }
@@ -1619,9 +1653,17 @@ const Urbanus=(()=>{
  }
  function paving(s){
   const count=s.roads.filter(r=>!r.paved).length
-  return {count,stone:Math.ceil(count/30)}
+  return {count,stone:Math.ceil(count/(s.aetas.known.includes('Taille de pierre')?45:30))}
  }
  function order(s,a,record){
+  if(a.op==='zone'){
+   if(s.aetas.age<2||typeof a.value!=='string'||!Object.hasOwn(zones,a.value)||!s.objects.some(o=>o.type==='Maison'&&o.id===a.id))return 'Quartier indisponible.'
+   if((s.urban.zones[a.id]||'residential')===a.value)return 'Cette affectation est déjà en place.'
+   if(s.wood<4)return 'Il faut quatre bois.'
+   s.wood-=4;s.urban.zones[a.id]=a.value
+   record('Nouveau quartier · '+zones[a.value])
+   return
+  }
   if(a.op==='auto'&&typeof a.enabled==='boolean'){
    s.urban.auto=a.enabled
    record('Extension des quartiers '+(a.enabled?'activée':'suspendue'))
@@ -1637,7 +1679,8 @@ const Urbanus=(()=>{
   record('Les chemins sont pavés · '+stone+' pierres')
  }
  function expand(s,{day,capacity,elevation,reachable,soil,add,record}){
-  if(!s.urban.auto||s.aetas.age<2||day%3||s.people.length>=360||s.people.length<.85*capacity||s.wood<40||s.stone<4)return
+  const cost=s.aetas.known.includes('Préfabrication')?18:24
+  if(!s.urban.auto||s.aetas.age<2||day%3||s.people.length>=(s.populationLimit||360)||s.people.length<.85*capacity||s.wood<cost+16||s.stone<4)return
   const free=(x,y)=>x>=35&&x<=605&&y>=48&&y<=324&&elevation(x,y)>=14&&soil(x,y).type!==6&&reachable({x,y})&&
    !s.objects.some(o=>Math.abs(o.x-x)<(o.type==='Forêt'?27:36)&&Math.abs(o.y-y)<25)
   const anchors=s.roads.length?s.roads.filter((p,i)=>i%4===0):s.objects.filter(o=>o.type==='Maison')
@@ -1648,7 +1691,7 @@ const Urbanus=(()=>{
    for(let j=3;j<=offset+9;j+=3)road.push({x,y:Math.round(a.y)+j*d,paved:true})
    for(let j=-18;j<=18;j+=3)if(j)road.push({x:x+j,y:y+9*d,paved:true})
    if(road.some(p=>elevation(p.x,p.y)<1||s.objects.some(o=>o.type!=='Forêt'&&near(p,o,7))))continue
-   s.wood-=24;s.stone-=4
+   s.wood-=cost;s.stone-=4
    for(const dx of [-20,20])add('Maison',x+dx,y)
    s.roads.push(...road)
    s.urban.districts++
@@ -1656,7 +1699,7 @@ const Urbanus=(()=>{
    return true
   }
  }
- return {services,radius,names,rank,near,survey,init,daily,order,paving,expand}
+ return {zones,census,services,radius,names,rank,near,survey,init,daily,order,paving,expand}
 })()
 if(typeof module!=='undefined')module.exports=Urbanus
 
@@ -1758,16 +1801,35 @@ function road(x,y,u,v){let n=Math.ceil(hypot(x-u,y-v)/3)||1;for(let i=0;i<=n;i++
  function record(msg){S.logs.unshift('Jour '+day()+' · '+msg);S.logs.length=Math.min(35,S.logs.length);notify(msg)}
 
  function choose(arr){return arr[Math.floor(random()*arr.length)]}
+let roadList,roadCount
+const nearby=new Map(),detours=new Map()
+function roadAt(p){
+ if(roadList!==S.roads||roadCount!==S.roads.length){
+  roadList=S.roads;roadCount=S.roads.length;nearby.clear()
+  for(const a of S.roads){
+   const cell=Math.floor(a.x/16)+64*Math.floor(a.y/16)
+   for(const k of [cell-65,cell-64,cell-63,cell-1,cell,cell+1,cell+63,cell+64,cell+65]){
+    if(!nearby.has(k))nearby.set(k,[])
+    nearby.get(k).push(a)
+   }
+  }
+ }
+ return nearby.get(Math.floor(p.x/16)+64*Math.floor(p.y/16))?.find(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)
+}
 function route(a,b){
  let path=[],p={x:a.x,y:a.y}
  const steps=Math.ceil(distance(a,b)/2)
  for(let i=1;i<=steps;i++)if(!walk(p.x+(b.x-p.x)*i/steps,p.y+(b.y-p.y)*i/steps)){
  let start=index(a),end=index(b),q=[start],prev=new Map([[start,null]])
+ const key=start*20000+end
+ if(detours.has(key))return [...detours.get(key),{x:b.x,y:b.y}]
  for(let j=0;j<q.length&&!prev.has(end);j++)for(let k of [q[j]-160,q[j]+160,q[j]-1,q[j]+1]){
  if(!prev.has(k)&&walk(k%160*4,Math.floor(k/160)*4)){prev.set(k,q[j]);q.push(k)}
  }
  if(!prev.has(end))return []
  for(let k=end;k!=start;k=prev.get(k))path.unshift({x:k%160*4,y:Math.floor(k/160)*4})
+ if(detours.size>=600)detours.delete(detours.keys().next().value)
+ detours.set(key,path.slice())
  break}
  path.push({x:b.x,y:b.y});return path
 }
@@ -1791,7 +1853,7 @@ function relatives(p){
  return set
 }
 const age=()=>Civil.ages[S.aetas.age]
-const capacity=()=>Math.min(360,houses().length*age().beds)-(S.reserved||0)
+const capacity=()=>Math.min(S.populationLimit||360,houses().length*age().beds)-(S.reserved||0)
 const research=name=>Civil.research(S,name,record)
 function availableHouse(){
  return houses().find(h=>S.people.filter(p=>p.home===h.id).length<age().beds)
@@ -1835,7 +1897,7 @@ function lifeDay(){
    if(fed)S.food--
    p.hunger=fed?0:100
    p.health=clamp(p.health+(fed?5+3*well:-16)-(p.energy<15?6:0))
-   const others=S.people.filter(v=>v!==p&&distance(v,p)<75)
+   const others=S.people.filter(v=>v!==p&&(v.x-p.x)**2+(v.y-p.y)**2<5625)
    if(others.length){
      const friend=choose(others)
      soul.meet(p,friend)
@@ -1846,9 +1908,16 @@ function lifeDay(){
  for(const p of adults){
    if(p.partner)continue
    const kin=kinOf(p)
-   const mate=adults.filter(v=>!v.partner&&v!==p&&(p.bonds[v.uid]||0)>=0&&
-     ![...kinOf(v)].some(id=>kin.has(id)))
-     .sort((a,b)=>(p.bonds[b.uid]||0)-(p.bonds[a.uid]||0)||soul.affinity(p,b)-soul.affinity(p,a)||distance(a,p)-distance(b,p))[0]
+   let mate,bestBond=-1,bestScore=-Infinity,bestDistance=Infinity
+   candidates:for(const v of adults){
+     if(v.partner||v===p)continue
+     const bond=p.bonds[v.uid]||0
+     if(bond<0||bond<bestBond)continue
+     for(const id of kinOf(v))if(kin.has(id))continue candidates
+     const score=soul.affinity(p,v),d=(p.x-v.x)**2+(p.y-v.y)**2
+     if(bond===bestBond&&(score<bestScore||score===bestScore&&d>=bestDistance))continue
+     mate=v;bestBond=bond;bestScore=score;bestDistance=d
+   }
    if(!mate)continue
    p.partner=mate.uid;mate.partner=p.uid
    soul.remember(p,'love',mate.name);soul.remember(mate,'love',p.name)
@@ -1986,7 +2055,7 @@ function routine(p,phase){
   }
  }
  const partner=!working&&p.partner&&S.people.find(v=>v.uid===p.partner)
- const dest=partner&&random()<.3?partner:choose(S.roads.filter(a=>distance(a,p)<55&&reachable(a)))||home
+ const dest=partner&&random()<.3?partner:choose(S.roads.filter(a=>(a.x-p.x)**2+(a.y-p.y)**2<3025&&reachable(a)))||home
  p.path=route(p,dest)
  p.task=working?(p.guard?'Patrouille dans le village':'Prépare son travail'):phase==='play'?'Joue avec les enfants':dest===partner?'Retrouve '+partner.name:'Se promène au village'
  if(!p.path.length)p.wait=4
@@ -2309,11 +2378,13 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(teacher.skill>=4&&S.personId%3!==0)S.people.at(-1).mentor={job:teacher.job,skill:Math.min(10,Math.floor(teacher.skill/4))*(Civil.has(S,'Académie')?2:1)}
  S.food-=4;record('Bienvenue à '+S.people.at(-1).name+' ! Une naissance au village.')
  }
+ Urban.census(S,day())
  Civil.advance(S,record)
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
  Marine.tick(S,day()!==old,record)
+ const pavedSpeed=Civil.knows(S,'Routes royales')?30:24
  const snow=sky.weather==='Neige'&&!Civil.has(S,'Murailles')
  for(let p of S.people){
  if(p.voyaging)continue
@@ -2340,8 +2411,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    continue
  }
  if(p.path.length){
- const lane=S.roads.find(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)
- let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?24:lane?18:11)
+ const lane=roadAt(p)
+ let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?pavedSpeed:lane?18:11)
  if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
@@ -2362,7 +2433,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    if(!(S.stone>0))return 'Extrais de la pierre avec Retirer.'
    S.stone--
  }
- S.fill.push({x,y});raise(p);connections();return}
+ S.fill.push({x,y});raise(p);connections();detours.clear();return}
  if(selected===6){
  let o=hit(p)
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
@@ -2382,7 +2453,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  delete S.natura.uses[o.id]
  S.natura.settled=S.natura.settled.filter(id=>id!==o.id)
  S.objects=S.objects.filter(a=>a!==o)
- if(o.type=='Maison'){S.wood+=6;delete S.hamlets[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
+ if(o.type=='Maison'){S.wood+=6;delete S.hamlets[o.id];delete S.urban.zones[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
  if(o.type=='Champ')S.wood+=3
  return}
  if(h<14)return ('Choisis une zone herbeuse.')
@@ -2413,7 +2484,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    for(const t of [Civil.techs[a.affinity],...Civil.techs]){
      if(!Civil.reason(S,t)){research(t.name);break}
    }
-   const needHome=S.people.length>=capacity()-1&&S.people.length<250
+   const needHome=S.people.length>=capacity()-1&&S.people.length<(S.populationLimit>360?S.populationLimit:250)
    const tool=needHome?1:ofType('Champ').length<4?2:0
    const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22,23,24,25,26].find(i=>!Civil.has(S,Civil.plans[i].type)&&!Civil.reason(S,Civil.plans[i]))
    const choice=tool||(next!==undefined?10+next:0)
@@ -2450,6 +2521,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  S.fill.forEach(raise)
  connections()
  }else initial()
+ S.populationLimit??=360
  S.hamlets??={}
  S.family??={}
  S.tools??=0
@@ -4193,7 +4265,8 @@ const Ages=(()=>{
    const missing=[]
    if(next.pop>S.people.length)missing.push((next.pop-S.people.length)+(next.pop-S.people.length===1?' habitant de plus':' habitants de plus'))
    if(next.day>day())missing.push('attendre le jour '+next.day)
-   if(next.pop>island.capacity()){
+   if(next.pop>S.populationLimit)missing.push('plafond de l’île insuffisant')
+   else if(next.pop>island.capacity()){
      const count=Math.ceil((next.pop-island.capacity())/island.age().beds)
      missing.push('construire '+count+(count===1?' maison':' maisons'))
    }
@@ -4214,7 +4287,7 @@ const Ages=(()=>{
    $('ageBadge').classList.toggle('on',selected>=10)
    if(!dialog.open)return
    const locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
-   const key=JSON.stringify([page,a,locked,S.people.length,day(),S.wood,S.stone,S.uid,S.objects.length])
+   const key=JSON.stringify([page,a,locked,S.populationLimit,S.people.length,day(),S.wood,S.stone,S.uid,S.objects.length])
    if(key===last)return
    last=key
    $('ageStock').textContent='Jour '+day()+' · '+S.people.length+'/'+island.capacity()+' habitants · '+S.wood+' bois · '+S.stone+' pierres'+(locked?' · Observation':'')
@@ -4224,7 +4297,7 @@ const Ages=(()=>{
      b.setAttribute('aria-pressed',i===page)
    }
    const era=Aetas.ages[page]
-   $('agePlans').textContent=era.name+' · '+era.beds+' places par maison'+(page===5?' · 360 habitants maximum':'')
+   $('agePlans').textContent=era.name+' · '+era.beds+' places par maison'+(page===5?' · '+(S.populationLimit||360)+' habitants maximum':'')
    $('blueprints').replaceChildren()
    if(page===0)$('blueprints').textContent='Maisons et champs sont disponibles dans la barre du bas.'
    for(const [i,t] of Aetas.plans.entries()){
@@ -4241,7 +4314,7 @@ const Ages=(()=>{
    }
    const techs=Aetas.techs.filter(t=>t.age===page)
    const affinity=Aetas.techs[a.affinity]
-   $('researchTitle').textContent='Recherches · '+era.name+' · '+a.points+' savoirs'
+   $('researchTitle').textContent='Recherches · '+era.name+' · '+a.points+' savoirs'+(techs.length?' · '+techs.filter(t=>Aetas.knows(S,t.name)).length+'/'+techs.length+' acquis':'')
    $('affinity').textContent=!techs.length?'Aucune recherche pour cet âge.':
      affinity.age===page?'Affinité de l’île · '+affinity.name+' coûte 2 savoirs de moins.':''
    $('branches').replaceChildren()
@@ -4255,6 +4328,12 @@ const Ages=(()=>{
        if(coop)online.enqueue({command:'research',tech:t.name})
        else island.research(t.name)
        update()
+     }
+     const parent=Aetas.techs.find(v=>v.name===t.requires)
+     if(parent&&!Aetas.knows(S,parent.name)){
+       const hint=document.createElement('small')
+       hint.textContent='Prérequis · '+parent.name+' ('+Aetas.ages[parent.age].name+')'
+       b.append(hint)
      }
      $('branches').append(b)
    }
@@ -5503,11 +5582,12 @@ const Persona=(()=>{
 </script><script>
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services'}
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
- const tone=h=>!h.people.length?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
+ const palette=['#54b787','#f6bc4f','#b482d9']
+ const tone=h=>layer==='zone'?palette[Object.keys(Urbanus.zones).indexOf(h.zone)]:!h.people.length?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
  let layer='density',chosen,rows=[],last='',pending=0
  const locked=()=>coop&&(Ocean.readonly||accounts.user?.role==='visitor')
  function add(el,tag,text){
@@ -5559,10 +5639,10 @@ const UrbanView=(()=>{
     r(x-2,y+2,5,6,dark)
    }
   }finally{c=prev}
-  const keys=layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
+  const keys=layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
   $('cityScale').replaceChildren()
-  keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',colors[i]))
-  add($('cityScale'),'span','Vide').style.setProperty('--tone','#b4b8ad')
+  keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',(layer==='zone'?palette:colors)[i]))
+  if(layer!=='zone')add($('cityScale'),'span','Vide').style.setProperty('--tone','#b4b8ad')
   const h=rows.find(h=>h.id===chosen),lot=$('cityLot')
   lot.replaceChildren()
   if(!h)return
@@ -5572,11 +5652,56 @@ const UrbanView=(()=>{
   const access=Urbanus.services.filter((_,i)=>h.cover[i])
   add(lot,'small',access.length?access.join(' · '):'Aucun service de proximité')
   add(lot,'button','Voir sur l’île').onclick=()=>{dialog.close();following=false;camX=h.x;camY=h.y;z=2;resize()}
+  if(layer==='zone'){
+   add(lot,'small','Affectation dès le bourg · 4 bois. Avec un travailleur, le commerce rapporte 1 pièce par jour avec un marché. L’industrie produit 1 pierre par jour et coûte 3 points de bonheur aux résidents.')
+   for(const [key,name] of Object.entries(Urbanus.zones)){
+    const b=add(lot,'button',name)
+    b.setAttribute('aria-pressed',String(h.zone===key))
+    b.disabled=locked()||Date.now()<pending||h.zone===key||S.aetas.age<2||S.wood<4
+    b.onclick=()=>command({op:'zone',id:h.id,value:key})
+   }
+  }
   for(const b of $('cityLayers').children)b.setAttribute('aria-pressed',String(b.dataset.key===layer))
+ }
+ function demographics(){
+  $('soloCap').hidden=coop
+  if(!coop){
+   $('soloLimit').value=S.populationLimit
+   for(const o of $('soloLimit').options)o.disabled=+o.value<S.people.length+(S.reserved||0)
+  }
+  if(!$('demography').open)return
+  const data=S.urban.census,slider=$('censusDay'),canvas=$('censusChart'),ctx=canvas.getContext('2d')
+  canvas.hidden=slider.hidden=data.length<2
+  if(!data.length){$('censusValue').textContent='Premier recensement à la fin de la journée.';return}
+  const end=data.length-1,peak=Math.max(1,...data.map(d=>d.total))
+  slider.max=end
+  const index=data.findIndex(d=>d.day===+slider.dataset.day)
+  slider.value=index<0?end:index
+  const d=data[+slider.value]
+  $('censusValue').textContent='Jour '+d.day+' · '+d.total+' habitants · 🟢 0–15 ans '+d.children+' · 🔵 16–59 ans '+(d.total-d.children-d.elders)+' · 🟠 60 ans et plus '+d.elders
+  if(!end)return
+  ctx.clearRect(0,0,900,170)
+  for(const [color,get] of [['#e69347',v=>v.total],['#3283ae',v=>v.total-v.elders],['#39986a',v=>v.children]]){
+   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,170)
+   data.forEach((v,i)=>ctx.lineTo(i*900/end,170-get(v)*160/peak))
+   ctx.lineTo(900,170);ctx.fill()
+  }
+  ctx.fillStyle='#253441';ctx.fillRect(+slider.value*898/end,0,2,170)
+ }
+ $('demography').ontoggle=demographics
+ $('censusDay').oninput=e=>{
+  const slider=e.target
+  slider.dataset.day=slider.value===slider.max?'':S.urban.census[slider.value].day
+  demographics()
+ }
+ $('soloLimit').onchange=e=>{
+  const n=+e.target.value
+  if(coop||![360,500,750,1000].includes(n)||n<S.people.length+(S.reserved||0))return
+  S.populationLimit=n;save();update(true)
  }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[S.uid,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[S.populationLimit,S.uid,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
   rows=Urbanus.survey(S)
@@ -5587,9 +5712,10 @@ const UrbanView=(()=>{
   metrics.replaceChildren()
   const avg=k=>Math.round(S.people.reduce((a,p)=>a+(p[k]||0),0)/Math.max(1,S.people.length))
   const covered=rows.reduce((n,h)=>n+h.people.length*h.cover.filter(Boolean).length,0)
-  for(const [name,v] of [['Population',S.people.length],['Logements',rows.length],['Santé',avg('health')+' %'],['Bonheur',avg('joy')+' %'],['Instruction',avg('education')+' %'],['Services',Math.round(20*covered/Math.max(1,S.people.length))+' %']]){
+  for(const [name,v] of [['Population',S.people.length+' / '+S.populationLimit],['Logements',rows.length],['Santé',avg('health')+' %'],['Bonheur',avg('joy')+' %'],['Instruction',avg('education')+' %'],['Services',Math.round(20*covered/Math.max(1,S.people.length))+' %']]){
    const box=add(metrics,'div',v);add(box,'small',name)
   }
+  demographics()
   renderMap()
   const plans=$('cityPlans')
   plans.replaceChildren()
@@ -5600,7 +5726,7 @@ const UrbanView=(()=>{
    b.append(el)
    const label=add(b,'span',k+' × '+S.objects.filter(o=>o.type===k).length)
    add(label,'small',error||plan.wood+' bois · '+plan.stone+' pierres')
-   add(label,'small',plan.use)
+   add(label,'small',k==='Hôpital'&&S.aetas.known.includes('Médecine')?'+15 santé par jour aux voisins blessés':plan.use)
    add(b,'em','Rayon '+Urbanus.radius[j])
    b.disabled=!!error||locked()
    b.onclick=()=>{dialog.close();select(10+i)}
@@ -5611,7 +5737,7 @@ const UrbanView=(()=>{
   $('cityPave').textContent=S.aetas.age<2?'Pavage dès le bourg':count?'Paver · '+stone+' pierre(s)':'Voirie à jour'
   $('cityPave').disabled=locked()||S.aetas.age<2||!count||stone>S.stone||Date.now()<pending
   $('cityPave').onclick=()=>command({op:'pave',price:stone})
-  $('cityGrowth').textContent=S.urban.districts+' quartier(s) · Dès le bourg, à 85 % de capacité, deux maisons et une rue tous les 3 jours si le terrain et les réserves le permettent. Coût de 24 bois et 4 pierres, avec 16 bois de réserve.'
+  $('cityGrowth').textContent=S.urban.districts+' quartier(s) · Dès le bourg, à 85 % de capacité, deux maisons et une rue tous les 3 jours si le terrain et les réserves le permettent. Coût de '+(S.aetas.known.includes('Préfabrication')?18:24)+' bois et 4 pierres, avec 16 bois de réserve.'
   $('cityAuto').textContent=S.urban.auto?'Suspendre l’extension':'Activer l’extension'
   $('cityAuto').disabled=locked()||Date.now()<pending
   $('cityAuto').onclick=()=>command({op:'auto',enabled:!S.urban.auto})
@@ -5654,7 +5780,7 @@ function center(){following=false;camX=320;camY=180;z=1;resize()}
 function zoom(f){if(!Persona.active&&coop&&Ocean.enabled&&z*f<.64&&!Worlds.active()){Ocean.open();return}z=Math.max(.65,Math.min(4.5,z*f));resize()}
 function resize(){
  world.width=innerWidth;world.height=innerHeight
- const wide=['archipelago','continent'].includes(S.terra?.layout)
+ const wide=['archipelago','continent','magna'].includes(S.terra?.layout)
  scale=Math.min(innerWidth/(wide?652:590),S.terra?(innerHeight-172)/(wide?352:330):(innerHeight-142)/303)*z
  if(innerWidth<800)scale=Math.max(scale,Math.min(innerWidth/390,innerHeight/300)*z)
  scale=Math.max(.5,scale)

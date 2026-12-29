@@ -7,7 +7,8 @@ const Ages=(()=>{
    const missing=[]
    if(next.pop>S.people.length)missing.push((next.pop-S.people.length)+(next.pop-S.people.length===1?' habitant de plus':' habitants de plus'))
    if(next.day>day())missing.push('attendre le jour '+next.day)
-   if(next.pop>island.capacity()){
+   if(next.pop>S.populationLimit)missing.push('plafond de l’île insuffisant')
+   else if(next.pop>island.capacity()){
      const count=Math.ceil((next.pop-island.capacity())/island.age().beds)
      missing.push('construire '+count+(count===1?' maison':' maisons'))
    }
@@ -28,7 +29,7 @@ const Ages=(()=>{
    $('ageBadge').classList.toggle('on',selected>=10)
    if(!dialog.open)return
    const locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
-   const key=JSON.stringify([page,a,locked,S.people.length,day(),S.wood,S.stone,S.uid,S.objects.length])
+   const key=JSON.stringify([page,a,locked,S.populationLimit,S.people.length,day(),S.wood,S.stone,S.uid,S.objects.length])
    if(key===last)return
    last=key
    $('ageStock').textContent='Jour '+day()+' · '+S.people.length+'/'+island.capacity()+' habitants · '+S.wood+' bois · '+S.stone+' pierres'+(locked?' · Observation':'')
@@ -38,7 +39,7 @@ const Ages=(()=>{
      b.setAttribute('aria-pressed',i===page)
    }
    const era=Aetas.ages[page]
-   $('agePlans').textContent=era.name+' · '+era.beds+' places par maison'+(page===5?' · 360 habitants maximum':'')
+   $('agePlans').textContent=era.name+' · '+era.beds+' places par maison'+(page===5?' · '+(S.populationLimit||360)+' habitants maximum':'')
    $('blueprints').replaceChildren()
    if(page===0)$('blueprints').textContent='Maisons et champs sont disponibles dans la barre du bas.'
    for(const [i,t] of Aetas.plans.entries()){
@@ -55,7 +56,7 @@ const Ages=(()=>{
    }
    const techs=Aetas.techs.filter(t=>t.age===page)
    const affinity=Aetas.techs[a.affinity]
-   $('researchTitle').textContent='Recherches · '+era.name+' · '+a.points+' savoirs'
+   $('researchTitle').textContent='Recherches · '+era.name+' · '+a.points+' savoirs'+(techs.length?' · '+techs.filter(t=>Aetas.knows(S,t.name)).length+'/'+techs.length+' acquis':'')
    $('affinity').textContent=!techs.length?'Aucune recherche pour cet âge.':
      affinity.age===page?'Affinité de l’île · '+affinity.name+' coûte 2 savoirs de moins.':''
    $('branches').replaceChildren()
@@ -69,6 +70,12 @@ const Ages=(()=>{
        if(coop)online.enqueue({command:'research',tech:t.name})
        else island.research(t.name)
        update()
+     }
+     const parent=Aetas.techs.find(v=>v.name===t.requires)
+     if(parent&&!Aetas.knows(S,parent.name)){
+       const hint=document.createElement('small')
+       hint.textContent='Prérequis · '+parent.name+' ('+Aetas.ages[parent.age].name+')'
+       b.append(hint)
      }
      $('branches').append(b)
    }

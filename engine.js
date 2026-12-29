@@ -95,16 +95,35 @@ function road(x,y,u,v){let n=Math.ceil(hypot(x-u,y-v)/3)||1;for(let i=0;i<=n;i++
  function record(msg){S.logs.unshift('Jour '+day()+' · '+msg);S.logs.length=Math.min(35,S.logs.length);notify(msg)}
 
  function choose(arr){return arr[Math.floor(random()*arr.length)]}
+let roadList,roadCount
+const nearby=new Map(),detours=new Map()
+function roadAt(p){
+ if(roadList!==S.roads||roadCount!==S.roads.length){
+  roadList=S.roads;roadCount=S.roads.length;nearby.clear()
+  for(const a of S.roads){
+   const cell=Math.floor(a.x/16)+64*Math.floor(a.y/16)
+   for(const k of [cell-65,cell-64,cell-63,cell-1,cell,cell+1,cell+63,cell+64,cell+65]){
+    if(!nearby.has(k))nearby.set(k,[])
+    nearby.get(k).push(a)
+   }
+  }
+ }
+ return nearby.get(Math.floor(p.x/16)+64*Math.floor(p.y/16))?.find(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)
+}
 function route(a,b){
  let path=[],p={x:a.x,y:a.y}
  const steps=Math.ceil(distance(a,b)/2)
  for(let i=1;i<=steps;i++)if(!walk(p.x+(b.x-p.x)*i/steps,p.y+(b.y-p.y)*i/steps)){
  let start=index(a),end=index(b),q=[start],prev=new Map([[start,null]])
+ const key=start*20000+end
+ if(detours.has(key))return [...detours.get(key),{x:b.x,y:b.y}]
  for(let j=0;j<q.length&&!prev.has(end);j++)for(let k of [q[j]-160,q[j]+160,q[j]-1,q[j]+1]){
  if(!prev.has(k)&&walk(k%160*4,Math.floor(k/160)*4)){prev.set(k,q[j]);q.push(k)}
  }
  if(!prev.has(end))return []
  for(let k=end;k!=start;k=prev.get(k))path.unshift({x:k%160*4,y:Math.floor(k/160)*4})
+ if(detours.size>=600)detours.delete(detours.keys().next().value)
+ detours.set(key,path.slice())
  break}
  path.push({x:b.x,y:b.y});return path
 }
@@ -128,7 +147,7 @@ function relatives(p){
  return set
 }
 const age=()=>Civil.ages[S.aetas.age]
-const capacity=()=>Math.min(360,houses().length*age().beds)-(S.reserved||0)
+const capacity=()=>Math.min(S.populationLimit||360,houses().length*age().beds)-(S.reserved||0)
 const research=name=>Civil.research(S,name,record)
 function availableHouse(){
  return houses().find(h=>S.people.filter(p=>p.home===h.id).length<age().beds)
@@ -172,7 +191,7 @@ function lifeDay(){
    if(fed)S.food--
    p.hunger=fed?0:100
    p.health=clamp(p.health+(fed?5+3*well:-16)-(p.energy<15?6:0))
-   const others=S.people.filter(v=>v!==p&&distance(v,p)<75)
+   const others=S.people.filter(v=>v!==p&&(v.x-p.x)**2+(v.y-p.y)**2<5625)
    if(others.length){
      const friend=choose(others)
      soul.meet(p,friend)
@@ -183,9 +202,16 @@ function lifeDay(){
  for(const p of adults){
    if(p.partner)continue
    const kin=kinOf(p)
-   const mate=adults.filter(v=>!v.partner&&v!==p&&(p.bonds[v.uid]||0)>=0&&
-     ![...kinOf(v)].some(id=>kin.has(id)))
-     .sort((a,b)=>(p.bonds[b.uid]||0)-(p.bonds[a.uid]||0)||soul.affinity(p,b)-soul.affinity(p,a)||distance(a,p)-distance(b,p))[0]
+   let mate,bestBond=-1,bestScore=-Infinity,bestDistance=Infinity
+   candidates:for(const v of adults){
+     if(v.partner||v===p)continue
+     const bond=p.bonds[v.uid]||0
+     if(bond<0||bond<bestBond)continue
+     for(const id of kinOf(v))if(kin.has(id))continue candidates
+     const score=soul.affinity(p,v),d=(p.x-v.x)**2+(p.y-v.y)**2
+     if(bond===bestBond&&(score<bestScore||score===bestScore&&d>=bestDistance))continue
+     mate=v;bestBond=bond;bestScore=score;bestDistance=d
+   }
    if(!mate)continue
    p.partner=mate.uid;mate.partner=p.uid
    soul.remember(p,'love',mate.name);soul.remember(mate,'love',p.name)
@@ -323,7 +349,7 @@ function routine(p,phase){
   }
  }
  const partner=!working&&p.partner&&S.people.find(v=>v.uid===p.partner)
- const dest=partner&&random()<.3?partner:choose(S.roads.filter(a=>distance(a,p)<55&&reachable(a)))||home
+ const dest=partner&&random()<.3?partner:choose(S.roads.filter(a=>(a.x-p.x)**2+(a.y-p.y)**2<3025&&reachable(a)))||home
  p.path=route(p,dest)
  p.task=working?(p.guard?'Patrouille dans le village':'Prépare son travail'):phase==='play'?'Joue avec les enfants':dest===partner?'Retrouve '+partner.name:'Se promène au village'
  if(!p.path.length)p.wait=4
@@ -646,11 +672,13 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(teacher.skill>=4&&S.personId%3!==0)S.people.at(-1).mentor={job:teacher.job,skill:Math.min(10,Math.floor(teacher.skill/4))*(Civil.has(S,'Académie')?2:1)}
  S.food-=4;record('Bienvenue à '+S.people.at(-1).name+' ! Une naissance au village.')
  }
+ Urban.census(S,day())
  Civil.advance(S,record)
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
  Marine.tick(S,day()!==old,record)
+ const pavedSpeed=Civil.knows(S,'Routes royales')?30:24
  const snow=sky.weather==='Neige'&&!Civil.has(S,'Murailles')
  for(let p of S.people){
  if(p.voyaging)continue
@@ -677,8 +705,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    continue
  }
  if(p.path.length){
- const lane=S.roads.find(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)
- let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?24:lane?18:11)
+ const lane=roadAt(p)
+ let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?pavedSpeed:lane?18:11)
  if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
@@ -699,7 +727,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    if(!(S.stone>0))return 'Extrais de la pierre avec Retirer.'
    S.stone--
  }
- S.fill.push({x,y});raise(p);connections();return}
+ S.fill.push({x,y});raise(p);connections();detours.clear();return}
  if(selected===6){
  let o=hit(p)
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
@@ -719,7 +747,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  delete S.natura.uses[o.id]
  S.natura.settled=S.natura.settled.filter(id=>id!==o.id)
  S.objects=S.objects.filter(a=>a!==o)
- if(o.type=='Maison'){S.wood+=6;delete S.hamlets[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
+ if(o.type=='Maison'){S.wood+=6;delete S.hamlets[o.id];delete S.urban.zones[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
  if(o.type=='Champ')S.wood+=3
  return}
  if(h<14)return ('Choisis une zone herbeuse.')
@@ -750,7 +778,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    for(const t of [Civil.techs[a.affinity],...Civil.techs]){
      if(!Civil.reason(S,t)){research(t.name);break}
    }
-   const needHome=S.people.length>=capacity()-1&&S.people.length<250
+   const needHome=S.people.length>=capacity()-1&&S.people.length<(S.populationLimit>360?S.populationLimit:250)
    const tool=needHome?1:ofType('Champ').length<4?2:0
    const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22,23,24,25,26].find(i=>!Civil.has(S,Civil.plans[i].type)&&!Civil.reason(S,Civil.plans[i]))
    const choice=tool||(next!==undefined?10+next:0)
@@ -787,6 +815,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  S.fill.forEach(raise)
  connections()
  }else initial()
+ S.populationLimit??=360
  S.hamlets??={}
  S.family??={}
  S.tools??=0

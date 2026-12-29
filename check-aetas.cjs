@@ -36,13 +36,18 @@ const {pathToFileURL}=require('node:url')
   assert.equal(await p.locator('#branches .owned').count(),1)
   if(process.env.ORBIS_PREVIEW)await p.screenshot({path:'Aetas.png'})
   await p.setViewportSize({width:360,height:720})
-  const expected=[[],['Semis','Filets','Troc','Discipline'],['Irrigation','Pêche hauturière','Comptoirs','Intendance'],[],[],[]]
+  const expected=[[],['Semis','Filets','Troc','Discipline'],['Irrigation','Pêche hauturière','Comptoirs','Intendance'],['Rotation des cultures','Navigation côtière','Taille de pierre','Hygiène publique'],['Sylviculture','Cartographie','Routes royales','Médecine'],['Agronomie','Marine marchande','Préfabrication','Instruction publique']]
   for(const [i,button] of (await p.locator('#eras button').all()).entries()){
     await button.click()
     assert.deepEqual(await p.locator('#branches b').allTextContents(),expected[i])
     if(i===2)assert.equal(await p.locator('#affinity').textContent(),'')
     assert.ok(await p.evaluate(()=>$('ages').scrollWidth<=$('ages').clientWidth))
   }
+  await p.setViewportSize({width:1280,height:940})
+  await p.evaluate(state=>{initial(state);paint();draw();S.aetas.points=500;S.aetas.known=Aetas.techs.filter(t=>t.age<5).map(t=>t.name);hud()},require('./bench-magna.cjs').metropolis(1000).state)
+  await p.locator('#branches button').last().click()
+  assert.equal(await p.locator('#branches .owned').count(),1)
+  if(process.env.ORBIS_MAGNA)await p.screenshot({path:'Magna.png'})
   assert.deepEqual(errors,[])
   console.log('Aetas · recherche, construction, reprise et six âges sur mobile OK')
  }finally{await b.close()}

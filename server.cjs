@@ -78,7 +78,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const common=['status','issue','revoke','backup']
   const actions={
     '/nexus':new Set([...common,'custos','receiveCopy','replicate','campaign','permit','rotate','block','join','config','atlasAdd','atlasRemove','check']),
-    '/monde':new Set([...common,'federate','imperium','mundus','found','rename','setRate','generate','restore','change'])
+    '/monde':new Set([...common,'federate','imperium','mundus','found','rename','populationLimit','setRate','generate','restore','change'])
   }
   async function manage(body,worldAdmin,actor){
     const issuer=actor?.name||(worldAdmin?'Monde':'Nexus')
@@ -177,6 +177,14 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         access.log(issuer,'Territoire renommé · '+summary(target).name)
         break
       }
+      case 'populationLimit': {
+        const s=target.game.state
+        if(!Number.isInteger(body.limit)||body.limit<Math.max(8,s.people.length+(s.reserved||0))||body.limit>1000)return {error:'Choisis de 8 à 1 000 places, sans descendre sous la population et les retours réservés.'}
+        s.populationLimit=body.limit
+        dirty=true;save()
+        access.log(issuer,'Plafond de '+summary(target).name+' · '+body.limit)
+        break
+      }
       case 'setRate':
         if(sea.mundus.state.rules.clock!=='classic'&&body.rate>1)return {error:'Horloge fixe active.'}
         if(![0,1,2,4].includes(body.rate))return {error:'Vitesse inconnue.'}
@@ -194,6 +202,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         const data=snapshot()
         const row=target.owner?data.islands.find(t=>t.id===target.id):data
         for(const k of ['offers','pacts'])if(data[k])data[k]=data[k].filter(o=>o.from!==target.id&&o.to!==target.id)
+        next.state.populationLimit=target.game.state.populationLimit
         row.world=next.state
         row.rate=1
         store.save(data)
@@ -423,7 +432,12 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         else result=req.url==='/account'?access.account(user,payload):update(payload,user)
       }
       if(!result) return reject(400)
-      res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(result))
+      const json=JSON.stringify(result)
+      if(req.url==='/sync'&&json.length>16384&&/(?:^|,)\s*gzip\s*(?:$|,)/i.test(req.headers['accept-encoding']||'')){
+        const compressed=await require('node:util').promisify(require('node:zlib').gzip)(json,{level:1})
+        return res.writeHead(200,{'Content-Type':'application/json','Content-Encoding':'gzip','Vary':'Accept-Encoding'}).end(compressed)
+      }
+      res.writeHead(200,{'Content-Type':'application/json'}).end(json)
     } catch { if(!res.headersSent) reject(400) }
   }
   const server=tls?require('node:https').createServer(tls,handle):http.createServer(handle)
