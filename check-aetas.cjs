@@ -17,6 +17,10 @@ const {pathToFileURL}=require('node:url')
   })
   await p.click('#villageMenu')
   await p.click('#ageBadge')
+  await p.click('#eras button:first-child')
+  assert.equal(await p.locator('#branches button').count(),0)
+  assert.equal(await p.locator('#affinity').textContent(),'Aucune recherche pour cet âge.')
+  await p.click('#eras button:nth-child(2)')
   await p.click('#branches button:first-child')
   await p.click('#blueprints button:first-child')
   assert.equal(await p.evaluate(()=>{
@@ -32,8 +36,11 @@ const {pathToFileURL}=require('node:url')
   assert.equal(await p.locator('#branches .owned').count(),1)
   if(process.env.ORBIS_PREVIEW)await p.screenshot({path:'Aetas.png'})
   await p.setViewportSize({width:360,height:720})
-  for(const button of await p.locator('#eras button').all()){
+  const expected=[[],['Semis','Filets','Troc','Discipline'],['Irrigation','Pêche hauturière','Comptoirs','Intendance'],[],[],[]]
+  for(const [i,button] of (await p.locator('#eras button').all()).entries()){
     await button.click()
+    assert.deepEqual(await p.locator('#branches b').allTextContents(),expected[i])
+    if(i===2)assert.equal(await p.locator('#affinity').textContent(),'')
     assert.ok(await p.evaluate(()=>$('ages').scrollWidth<=$('ages').clientWidth))
   }
   assert.deepEqual(errors,[])

@@ -311,7 +311,7 @@ Ouvre **Aetas** pour consulter les six âges. Les deux conditions sont cumulativ
 | Royaume | 120 | 32 | 28 | Château, ambassade, académie |
 | Empire | 250 | 48 | 36 | Université, aqueduc |
 
-Construis une quatrième maison pour dépasser 12 habitants. À partir du Village, choisis tes recherches avec les points de savoir gagnés chaque jour. Une affinité liée aux cultures, à la carte ou à la spécialité de l’île réduit le coût d’une première découverte. La ferme puis l’irrigation permettent de nourrir une grande population. Les bâtiments civiques sont uniques sur chaque île.
+Construis une quatrième maison pour dépasser 12 habitants. Chaque onglet d’Aetas affiche uniquement les recherches de l’âge sélectionné. Les premières apparaissent au Village. Reviens à cet onglet pour acquérir les prérequis des recherches du Bourg avec tes points de savoir. Une affinité liée aux cultures, à la carte ou à la spécialité de l’île réduit le coût d’une première découverte. La ferme puis l’irrigation permettent de nourrir une grande population.
 
 Les enfants peuvent reprendre à 16 ans le métier et une partie de l’expérience d’un parent. L’académie double cet héritage. Belle-Rive gère ses constructions et ses recherches de manière autonome dans l’archipel public. Chaque joueur garde la main sur ses propres décisions.
 

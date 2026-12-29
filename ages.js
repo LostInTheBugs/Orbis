@@ -53,13 +53,24 @@ const Ages=(()=>{
      b.onclick=()=>{dialog.close();select(10+i)}
      $('blueprints').append(b)
    }
-   $('researchTitle').textContent='Recherches · '+a.points+' savoirs'
-   $('affinity').textContent='Affinité de l’île · '+Aetas.techs[a.affinity].name+' coûte 2 savoirs de moins. Chaque branche se lit de gauche à droite.'
-   for(const [i,t] of Aetas.techs.entries()){
-     const b=$('branches').children[i],reason=Aetas.reason(S,t)
+   const techs=Aetas.techs.filter(t=>t.age===page)
+   const affinity=Aetas.techs[a.affinity]
+   $('researchTitle').textContent='Recherches · '+era.name+' · '+a.points+' savoirs'
+   $('affinity').textContent=!techs.length?'Aucune recherche pour cet âge.':
+     affinity.age===page?'Affinité de l’île · '+affinity.name+' coûte 2 savoirs de moins.':''
+   $('branches').replaceChildren()
+   for(const t of techs){
+     const b=document.createElement('button'),reason=Aetas.reason(S,t)
      b.disabled=!!locked||!!reason
      b.className=Aetas.knows(S,t.name)?'owned':''
+     b.innerHTML='<b>'+t.name+'</b><small>'+t.use+'</small><strong></strong>'
      b.querySelector('strong').textContent=(reason||'Apprendre')+(b.className?'':' · '+Aetas.cost(S,t)+' savoirs')
+     b.onclick=()=>{
+       if(coop)online.enqueue({command:'research',tech:t.name})
+       else island.research(t.name)
+       update()
+     }
+     $('branches').append(b)
    }
  }
  for(const [i,t] of Aetas.ages.entries()){
@@ -67,16 +78,6 @@ const Ages=(()=>{
    b.innerHTML=t.name+'<small>'+t.pop+' hab. · J'+t.day+'</small>'
    b.onclick=()=>{page=i;update()}
    $('eras').append(b)
- }
- for(const t of Aetas.techs){
-   const b=document.createElement('button')
-   b.innerHTML='<b>'+(t.requires?'→ ':'')+t.name+'</b><small>'+t.use+'</small><strong></strong>'
-   b.onclick=()=>{
-     if(coop)online.enqueue({command:'research',tech:t.name})
-     else island.research(t.name)
-     update()
-   }
-   $('branches').append(b)
  }
  $('ageBadge').onclick=()=>open()
  $('ageExit').onclick=()=>dialog.close()
