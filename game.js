@@ -18,7 +18,7 @@ function tick(dt){
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',3200)}
 function save(show=false){if(coop)return;try{localStorage.setItem(key,JSON.stringify(S));if(show)toast('Partie sauvegardée')}catch{toast('Sauvegarde locale indisponible')}}
 function center(){following=false;camX=320;camY=180;z=1;resize()}
-function zoom(f){if(!Persona.active&&coop&&Ocean.enabled&&z*f<.64&&!Worlds.active()){Ocean.open();return}z=Math.max(.65,Math.min(4.5,z*f));resize()}
+function zoom(f){if(!Persona.active&&coop&&Ocean.enabled&&z*f<.64&&!Worlds.active()){Ocean.open();return}z=Math.max(.65,Math.min(7,z*f));resize()}
 function resize(){
  world.width=innerWidth;world.height=innerHeight
  const wide=['archipelago','continent','magna'].includes(S.terra?.layout)
@@ -167,14 +167,29 @@ function inspect(p){
    toast(site.name+(site.fertility?' · Fertilité '+site.fertility+' % · '+site.yield+' vivres par récolte':'')+access)
    return
  }
+ if(o.type==='Chantier'){
+  const job=S.urban.sites[o.id]
+  if(job)return toast('Chantier · '+Math.floor(job.progress*100)+' % · '+(S.family[job.worker]?.name||'En attente d’un adulte disponible'))
+ }
+ if(Urbanus.furniture.includes(o.type))return toast(o.type+' · Aménagement public')
  if(Aetas.plans.some(plan=>plan.type===o.type))return Ages.open(Aetas.plans.find(plan=>plan.type===o.type).age)
  if(Maris.plans.some(plan=>plan.type===o.type))return Harbour.open()
- focus=o;panel(o.type==='Maison'?Urbanus.names[Urbanus.survey(S).find(h=>h.id===o.id).tier]:o.type,{'Maison':(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Natura.crop(S)+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:(o.ready-S.time>42?'Jeune pousse ou parcelle au repos. ':'')+'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:(o.ready-S.time>36?'Gisement au repos. ':'')+'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
+ const lot=o.type==='Maison'&&Urbanus.survey(S).find(h=>h.id===o.id)
+ focus=o;panel(o.type==='Maison'?Urbanus.names[Urbanus.survey(S).find(h=>h.id===o.id).tier]:o.type,{'Maison':(lot?Urbanus.zones[lot.zone]+' · '+lot.ageDays+' j'+(lot.empty?' · Vide depuis '+lot.empty+' j':'')+'<br>':'')+(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Natura.crop(S)+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:(o.ready-S.time>42?'Jeune pousse ou parcelle au repos. ':'')+'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:(o.ready-S.time>36?'Gisement au repos. ':'')+'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
-function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
+let design=null
+function select(i){design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(Persona.active)return Persona.go(p)
+ if(design){
+  const action={command:'urban',op:'build',kind:design,x:p.x,y:p.y}
+  const error=island.preview(action).error
+  if(error)return toast(error)
+  if(coop)online.enqueue(action)
+  else{island.urban(action);paint();save()}
+  select(0);return
+ }
  if(!selected)return inspect(p)
  if(coop)return online.enqueue({tool:selected,x:p.x,y:p.y})
  const error=island.act(selected,p)

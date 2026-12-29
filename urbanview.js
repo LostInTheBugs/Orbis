@@ -48,6 +48,10 @@ const UrbanView=(()=>{
     }
     civic(o)
    }
+   for(const o of S.objects)if(o.type==='Chantier'||Urbanus.furniture.includes(o.type)){
+    if(o.type==='Chantier')scaffold(o.x,o.y,S.urban.sites[o.id]?.progress||0,0)
+    else streetProp(o.type,o.x,o.y)
+   }
    for(const h of rows){
     const {x,y}=h
     if(chosen===h.id){g.strokeStyle='white';g.lineWidth=2;g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.stroke()}
@@ -65,6 +69,7 @@ const UrbanView=(()=>{
   lot.replaceChildren()
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
+  add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
   add(lot,'small','Par habitant · '+h.wealth+' pièces · santé '+h.health+' % · bonheur '+h.joy+' % · instruction '+h.education+' %')
   if(layer==='employment'||layer==='wealth'){
@@ -171,11 +176,49 @@ const UrbanView=(()=>{
   if(coop||![360,500,750,1000].includes(n)||n<S.people.length+(S.reserved||0))return
   S.populationLimit=n;save();update(true)
  }
+ for(const [kind,[name,cost,stone]] of Object.entries(Urbanus.designs)){
+  const b=add($('designs'),'button',''),el=make(44,40),prev=c
+  b.dataset.design=kind
+  c=el.getContext('2d')
+  try{
+   if(kind==='home')scaffold(22,33,.52,0)
+   else if(kind==='street'){c.scale(.54,.54);house(20,49);house(60,49,1);r(0,55,80,10,'#c7ae8b');streetProp('Réverbère',40,60)}
+   else streetProp(name,22,32)
+  }finally{c=prev}
+  b.append(el);add(b,'span',kind==='home'?'Chantier':name);add(b,'small','')
+  b.onclick=()=>{
+   if(locked())return
+   dialog.close();select(0);design=kind
+   $('hint').textContent=(kind==='street'?'Deux maisons et une rue pavée':name)+' · Choisis un emplacement · Observer pour annuler'
+   $('hint').style.display='block';world.style.cursor='crosshair'
+  }
+ }
+ function building(){
+  for(const b of $('designs').children){
+   const kind=b.dataset.design,street=kind==='street'
+   const [,base,stone]=Urbanus.designs[kind]
+   const cost=street&&S.aetas.known.includes('Préfabrication')?18:base
+   b.lastChild.textContent=street&&S.aetas.age<2?'Dès le Bourg':cost+' bois'+(stone?' · '+stone+' p.':'')
+   b.disabled=locked()||S.wood<cost||S.stone<stone||street&&S.aetas.age<2
+  }
+  const sites=Object.entries(S.urban.sites)
+  $('worksTitle').textContent='Architectura · Aménager la ville'+(sites.length?' · '+sites.length+' en chantier':'')
+  $('siteList').replaceChildren()
+  for(const [id,job] of sites){
+   const p=S.people.find(v=>v.uid===job.worker)
+   const b=add($('siteList'),'button',(p?.name||'En attente')+' · '+Math.floor(job.progress*100)+' %')
+   b.onclick=()=>{
+    const site=S.objects.find(o=>o.id===+id)
+    if(site){dialog.close();following=false;camX=site.x;camY=site.y-10;z=2.5;resize()}
+   }
+  }
+ }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[S.populationLimit,S.uid,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
+  building()
   rows=Urbanus.survey(S)
   for(const h of rows){
    const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)

@@ -1,4 +1,91 @@
 const Urbanus=(()=>{
+ const designs={
+  home:['Maison',12,0,18],street:['Rue pavée',24,4,18],square:['Place',3,5,16],
+  garden:['Jardin',4,0,12],bench:['Banc',2,0,6],lamp:['Réverbère',1,1,5]
+ }
+ const furniture=Object.values(designs).slice(2).map(d=>d[0])
+ function plan(s,a,{elevation,reachable,soil}){
+  const {kind,x,y}=a
+  if(typeof kind!=='string'||!Object.hasOwn(designs,kind)||!Number.isInteger(x)||!Number.isInteger(y))return {error:'Plan inconnu.'}
+  const [name,price,stone,radius]=designs[kind]
+  const street=kind==='street',wood=street&&s.aetas.known.includes('Préfabrication')?18:price
+  if(street&&s.aetas.age<2)return {error:'Rue pavée disponible dès le Bourg.'}
+  if(s.wood<wood||s.stone<stone)return {error:'Réserves insuffisantes.'}
+  const plots=street?[{x:x-21,y},{x:x+21,y}]:[{x,y}]
+  for(const p of plots){
+   if(p.x<radius||p.x>=640-radius||p.y<radius||p.y>=350||elevation(p.x,p.y)<14||!reachable(p)||soil(p.x,p.y).type===6)return {error:'Choisis une parcelle accessible sur la terre ferme.'}
+   for(const o of s.objects){
+    const w=designs[o.design]?.[3]||(o.type==='Forêt'?9:16)
+    if(Math.abs(o.x-p.x)<radius+w&&Math.abs(o.y-p.y)<Math.ceil((radius+w)*.72))return {error:'Parcelle occupée.'}
+   }
+  }
+  const road=[]
+  if(street)for(let j=-39;j<=39;j+=3){
+   const p={x:x+j,y:y+11,paved:true}
+   if(p.x<5||p.x>635||p.y>354||elevation(p.x,p.y)<2||!reachable(p)||s.objects.some(o=>near(o,p,7)))return {error:'Laisse un passage libre devant la rue.'}
+   road.push(p)
+  }
+  return {plots,road,wood,stone,name,radius}
+ }
+ function build(s,a,env){
+  const layout=plan(s,a,env)
+  if(layout.error)return layout.error
+  const {plots,road,wood,stone,name}=layout
+  s.wood-=wood;s.stone-=stone
+  for(const p of road){
+   const old=s.roads.find(o=>near(p,o,2))
+   if(old)old.paved=true
+   else s.roads.push(p)
+  }
+  for(const p of plots){
+   const site=['home','street'].includes(a.kind)
+   const o=env.add(site?'Chantier':name,p.x,p.y)
+   o.design=a.kind
+   if(site)s.urban.sites[o.id]={progress:0,worker:null}
+  }
+  env.record(name+(road.length?' · deux chantiers ouverts':' · emplacement aménagé'))
+ }
+ function advance(s,dt,controlled){
+  if(!Object.keys(s.urban.sites).length)return
+  const assigned=new Set()
+  const locations=new Map(s.objects.filter(o=>o.type==='Chantier').map(o=>[o.id,o]))
+  const residents=new Map(s.people.map(p=>[p.uid,p]))
+  for(const [id,job] of Object.entries(s.urban.sites)){
+   const site=locations.get(+id)
+   if(!site){delete s.urban.sites[id];continue}
+   const eligible=p=>!p.voyaging&&!controlled(p.uid)&&p.age>=18&&p.factory==null&&!assigned.has(p.uid)
+   let worker=residents.get(job.worker)
+   if(!worker||!eligible(worker)){
+    worker=null
+    let best=Infinity
+    for(const p of s.people)if(eligible(p)){
+     const d=(p.x-site.x)**2+(p.y-site.y)**2
+     if(d<best){best=d;worker=p}
+    }
+    job.worker=worker?.uid||null
+    if(worker){worker.path=[];worker.target=null;worker.wait=0}
+   }
+   if(!worker)continue
+   assigned.add(worker.uid)
+   worker.builder=+id
+   if((s.realHour==null||worker.phase==='work')&&near(worker,site,7)&&worker.task==='Travaille sur le chantier')job.progress=Math.min(1,job.progress+dt/14)
+   if(job.progress>=1){
+    site.type='Maison';site.born=s.time;s.uid++
+    delete s.urban.sites[id];delete worker.builder
+    worker.task='Maison terminée';worker.wait=1
+   }
+  }
+  for(const v of s.people)if(v.builder&&!assigned.has(v.uid))delete v.builder
+ }
+ function construct(s,p,route){
+  if(!p.builder)return false
+  const site=s.objects.find(o=>o.id===p.builder)
+  if(!site||site.type!=='Chantier'){delete p.builder;return false}
+  if(near(p,site,7)){p.task='Travaille sur le chantier';p.wait=1;return true}
+  p.path=route(p,site)
+  p.task='Rejoint le chantier'
+  return !!p.path.length
+ }
  const services=['École','Hôpital','Poste de secours','Parc','Fontaine']
  const radius=[130,135,150,84,66]
  const names=['Chaumière','Maison de ville','Hôtel particulier','Immeuble']
@@ -10,6 +97,8 @@ const Urbanus=(()=>{
   s.urban??={auto:false,districts:0,rescues:0,treated:0,students:0}
   s.urban.zones??={}
   s.urban.census??=[]
+  s.urban.sites??={}
+  s.urban.vacant??={}
   for(const p of s.people)p.education??=0
  }
  function census(s,day){
@@ -30,7 +119,7 @@ const Urbanus=(()=>{
    const people=groups.get(h.id)||[],wealth=mean(people,p=>p.coins||0)
    const cover=sites.map((list,i)=>list.some(o=>near(h,o,radius[i])))
    const tier=!people.length?0:people.length>=14&&s.people.length>=120?3:wealth>=24?2:wealth>=8||people.length>=6?1:0
-   return {id:h.id,zone:s.urban.zones[h.id]||'residential',x:h.x,y:h.y,people,wealth,tier,cover,health:mean(people,p=>p.health),
+   return {id:h.id,ageDays:Math.max(0,Math.floor((s.time-(h.born||0))/50)),empty:people.length?0:(s.urban.vacant[h.id]||0),zone:s.urban.zones[h.id]||'residential',x:h.x,y:h.y,people,wealth,tier,cover,health:mean(people,p=>p.health),
     joy:mean(people,p=>p.joy),education:mean(people,p=>p.education||0),
     density:houses.reduce((n,o)=>n+(near(o,h,60)?groups.get(o.id)?.length||0:0),0)}
   })
@@ -40,7 +129,9 @@ const Urbanus=(()=>{
   u.treated=0;u.students=0
   const care=s.aetas.known.includes('Médecine')?15:9,bonus=s.aetas.known.includes('Instruction publique')?3:0
   const advanced=s.objects.some(o=>o.type==='Université')
-  for(const {people,cover,zone} of survey(s)){
+  for(const {id,people,cover,zone} of survey(s)){
+   if(people.length)delete u.vacant[id]
+   else u.vacant[id]=(u.vacant[id]||0)+1
    const staffed=people.some(p=>!p.voyaging&&p.age>=16)
    if(staffed&&zone==='industrial')s.stone++
    if(staffed&&zone==='commercial'&&s.objects.some(o=>o.type==='Marché'))s.civitas.treasury++
@@ -107,6 +198,6 @@ const Urbanus=(()=>{
    return true
   }
  }
- return {zones,census,services,radius,names,rank,near,survey,init,daily,order,paving,expand}
+ return {designs,furniture,plan,build,advance,construct,zones,census,services,radius,names,rank,near,survey,init,daily,order,paving,expand}
 })()
 if(typeof module!=='undefined')module.exports=Urbanus

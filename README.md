@@ -4,6 +4,29 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Architectura 0.34.0 · Rues et chantiers
+
+Dans **Village → Urbanus → Architectura**, choisissez un aménagement puis un emplacement sur l’île. Avec la souris, le survol montre un aperçu et les obstacles apparaissent en rouge. Pour annuler, choisissez **Observer** ou appuyez sur Échap. Les joueurs en visite peuvent consulter les chantiers.
+
+![Maisons, commerces, ateliers et ouvriers dans un quartier de démonstration](Architectura.png)
+
+| Aménagement | Bois | Pierres |
+| --- | ---: | ---: |
+| Chantier de maison | 12 | 0 |
+| Rue pavée et deux maisons, dès le Bourg | 24 | 4 |
+| Place avec fontaine | 3 | 5 |
+| Jardin arboré | 4 | 0 |
+| Banc | 2 | 0 |
+| Réverbère | 1 | 1 |
+
+La Préfabrication réduit le coût d’une rue à 18 bois. La voirie est posée dès la commande. Chaque chantier attend un adulte disponible puis progresse lorsque l’ouvrier travaille sur place. Un casque jaune signale les bâtisseurs. Le panneau Architectura affiche leur nom et la progression. Cliquez sur un chantier dans la liste pour centrer la caméra. Les logements deviennent disponibles à la livraison. **Retirer** annule un chantier et rend 6 bois. L’outil **Maison** de la barre principale conserve la construction immédiate.
+
+Les résidences aisées ont des arbustes taillés, les commerces un auvent rayé et les ateliers une toiture en dents de scie. Les logements évoluent avec l’occupation, la fortune et l’ancienneté. Après 5 jours à vide, les fenêtres sont condamnées. Après 12 jours, la végétation gagne la façade. Ces signes disparaissent quand des habitants reviennent. La dégradation et le mobilier sont visuels, sans perte de capacité ni bonus de service.
+
+![Éclairage du même quartier de nuit](Noctis.png)
+
+Des réverbères bordent automatiquement les voies pavées dégagées. Vous pouvez ajouter des points lumineux ailleurs. Utilisez la molette, le pincement ou le bouton **+** pour zoomer jusqu’à ×7.
+
 ## Pecunia 0.33.0 · Banque, crédit et investissement
 
 Ouvrez **Village → Mercatura → Pecunia**. Les courbes économiques sont disponibles dès le premier bilan. Pour accorder un crédit, construisez une banque au Royaume et un marché. La première banque reçoit une dotation unique de 180 pièces, y compris sur une ancienne partie où elle est déjà construite. La démolir et la reconstruire ne renouvelle pas la dotation.

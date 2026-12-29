@@ -457,6 +457,13 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 #labourDay{width:100%;margin:4px 0;accent-color:#17665e}
 #labourGroups div{display:flex;justify-content:space-between;margin-bottom:6px;padding:4px 7px;border-radius:5px;font-size:14px}
 #labourHelp{line-height:1.45}
+#works{margin:10px 0;padding:10px 12px;border:1px solid #d6b77d;border-radius:12px;background:#fff9e8}
+#worksTitle{color:#155451;font-weight:bold;cursor:pointer}
+#designs{margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}
+#city #designs button{flex-direction:column;gap:2px;background:#ffefc9;padding:5px}
+#city #designs button:hover:enabled{background:#17665e}
+#city #designs small{font-size:12px}
+#siteList{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 #cityGrid{display:grid;grid-template-columns:2.1fr 1fr;gap:14px;margin:11px 0}
 #cityMap{width:100%;height:auto;display:block;background:#237f94;border-radius:12px;cursor:crosshair;image-rendering:pixelated}
 #cityScale{justify-content:center;gap:12px;margin:8px 0;font-size:12px}
@@ -490,6 +497,7 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 </div></div>
 <small id="labourHelp"></small>
 </details>
+<details id="works"><summary id="worksTitle">Architectura · Aménager la ville</summary><div id="designs"></div><small>Chantier pour une maison, rue pavée pour deux maisons alignées. Un adulte par logement rejoint le chantier puis bâtit pendant les heures de travail. Les places deviennent disponibles à la livraison. Les bancs, jardins, places et réverbères sont décoratifs. Les prix sont en bois et en pierres.</small><div id="siteList"></div></details>
 <div id="cityGrid"><div><canvas id="cityMap" width="640" height="360" aria-label="Sélectionner un logement sur la carte"></canvas>
 <div id="cityScale"></div><article id="cityLot"></article></div>
 <aside><h3>Services de proximité</h3><div id="cityPlans"></div><small id="cityDaily"></small></aside></div>

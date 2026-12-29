@@ -255,6 +255,8 @@ test('Relais entre membres · migration volontaire, conservation et détection d
  for(let i=0;i<8;i++){g.govern();for(let j=0;j<100;j++)g.tick(.5)}
  const p=s.people.at(-1)
  p.age=20;p.job='Artisan';p.joy=50;p.coins=21
+ // Les autres adultes peuvent aussi être volontaires sur certaines îles.
+ a.home.residents=new Set(s.people.filter(v=>v!==p).map(v=>v.uid))
  const start=s.people.length
  assert.equal(a.f.queue(a.home,{kind:'move',node:b.id,to:b.home.id}),undefined)
  for(let i=0;i<6;i++){await a.f.pulse();await b.f.pulse()}

@@ -686,6 +686,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
 
  }
  Marine.tick(S,day()!==old,record)
+ Urban.advance(S,travel,controlled)
  const pavedSpeed=Civil.knows(S,'Routes royales')?30:24
  const snow=sky.weather==='Neige'&&!Civil.has(S,'Murailles')
  for(let p of S.people){
@@ -719,7 +720,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
+ else{p.target=null;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
  }
  }}
 
@@ -740,6 +741,11 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  let o=hit(p)
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
  if(Factory.chains.some((r,i)=>S.industry.firms[i]&&(o.type==='Marché'||r.sites.includes(o.type)&&o.type!=='Forêt'&&ofType(o.type).length===1)))return 'Ferme d’abord l’entreprise dans Mercatura.'
+ if(o.type==='Chantier'){
+  delete S.urban.sites[o.id]
+  for(const v of S.people)if(v.builder===o.id){delete v.builder;v.path=[];v.wait=0}
+  S.wood+=6
+ }
  if(o.type==='Banque'&&(S.people.some(v=>v.loan)||Object.values(S.industry.firms).some(f=>f.partner)))return 'Crédits ou participations en cours.'
  if(o.type==='Maison'&&S.people.some(v=>v.loan?.chain===-1&&v.loan.asset===o.id))return 'Maison sous hypothèque.'
  const refund=Civil.plans.find(t=>t.type===o.type)
@@ -758,7 +764,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  delete S.natura.uses[o.id]
  S.natura.settled=S.natura.settled.filter(id=>id!==o.id)
  S.objects=S.objects.filter(a=>a!==o)
- if(o.type=='Maison'){S.wood+=6;delete S.hamlets[o.id];delete S.urban.zones[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
+ if(o.type=='Maison'){S.wood+=6;delete S.hamlets[o.id];delete S.urban.zones[o.id];delete S.urban.vacant[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
  if(o.type=='Champ')S.wood+=3
  return}
  if(h<14)return ('Choisis une zone herbeuse.')
@@ -846,6 +852,6 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Economy.init(S)
  Urban.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),urban:a=>Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
