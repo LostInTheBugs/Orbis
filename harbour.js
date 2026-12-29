@@ -89,7 +89,7 @@ const Harbour=(()=>{
    reportKey=key
    const select=$('partner'),old=select.value
    select.replaceChildren()
-   for(const p of reports.partners)select.add(new Option(p.name+' · '+Maris.goods[p.native],p.id))
+   for(const p of reports.partners)select.add(new Option(p.name+' · '+Maris.goods[p.native]+(Industria.chains[p.specialty]?' · '+Industria.chains[p.specialty].name:''),p.id))
    if(reports.partners.some(p=>p.id===old))select.value=old
    $('proposals').replaceChildren()
    for(const o of reports.offers){

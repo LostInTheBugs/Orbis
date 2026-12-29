@@ -1,6 +1,6 @@
 const market=require('./mercatura.js')
 const {lots,find}=require('./maris.js')
-const goods=['food','wood','stone']
+const goods=['food','wood','stone',...require('./industria.js').keys]
 const jobs=['Agriculteur','Bûcheron','Mineur','Pêcheur','Artisan']
 const traits=['Courage','Prudence','Ambition','Nonchalance','Générosité','Solitude','Curiosité','Sociabilité']
 const integer=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max
@@ -15,7 +15,7 @@ function rights(sea,t){
  return {trade:!!(t.rate&&r.trade&&opts.trade&&find(t.game.state,'Chantier naval')),move:!!(t.rate&&r.migration&&opts.migration)}
 }
 function sufficient(s,key){
- return s[key]>=lots[key]+(key==='food'?2*s.people.length:key==='wood'?12:3)
+ return s[key]>=lots[key]+(key==='food'?2*s.people.length:key==='wood'?12:key==='stone'?3:0)
 }
 function embark(sea,t,dest,request,seq){
  const s=t.game.state,can=rights(sea,t)
@@ -35,7 +35,7 @@ function embark(sea,t,dest,request,seq){
   return {order}
  }
  if(kind!=='move'||!can.move||!dest.move)return 'Les deux îles doivent autoriser les migrations.'
- const p=s.people.find(v=>!v.voyaging&&!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&!v.migrated&&jobs.includes(v.job)&&
+ const p=s.people.find(v=>v.factory==null&&!Object.values(s.industry.firms).some(f=>f.owner===v.uid)&&!v.voyaging&&!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&!v.migrated&&jobs.includes(v.job)&&
    !s.civitas.council.includes(v.uid)&&v.uid!==s.civitas.chief&&
    (v.joy<65||v.hunger>=95||s.anima[v.uid].traits.includes('Curiosité'))&&
    !s.people.some(child=>child.age<18&&s.family[child.uid].parents.includes(v.uid)))
@@ -99,7 +99,7 @@ function settle(t,{order,passenger},ok){
   s.reserved--
   const {p,mind}=passenger
   if(ok){
-   if(p.bag)for(const k of goods)s[k]+=p.bag[k]
+   if(p.bag)for(const k of ['food','wood','stone'])s[k]+=p.bag[k]
    for(const v of s.people)delete v.bonds[p.uid]
   }else{
    delete s.family[p.uid].abroad

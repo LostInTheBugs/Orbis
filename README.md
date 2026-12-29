@@ -4,6 +4,31 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Industria 0.32.0 · Entreprises et transport
+
+Ouvrez **Village → Mercatura → Industria**. Chaque île peut accueillir une entreprise par filière. Le marché est indispensable. Les boutons de construction renvoient vers le plan qui manque. Les boulangeries et boutiques existantes gardent leur fonctionnement initial jusqu’à l’ouverture volontaire de leur filière.
+
+| Filière | Bâtiments de production | Transformation | Lot de base | Prix unitaire |
+| --- | --- | --- | --- | --- |
+| Minoterie | Champ, moulin, boulangerie | Blé → farine → pains | 6 | 2 pièces |
+| Ébénisterie | Scierie, menuiserie | Bois → planches → meubles | 2 | 6 pièces |
+| Métallurgie | Mine de fer, forge | Minerai → fer → outils forgés | 3 | 5 pièces |
+| Draperie | Bergerie, filature, boutique | Laine → fil → habits | 4 | 4 pièces |
+
+![Industria dans une ville de démonstration de 324 habitants](Industria.png)
+
+### Ouvrir et gérer une entreprise
+
+Dès le Bourg, le jeu propose un adulte selon son savoir-faire et ses économies. Le bouton **Ouvrir** investit 36 de ses pièces dans la caisse de l’entreprise et lui en laisse au moins 6. Les salariés sont recrutés au prochain changement de jour. Chaque poste coûte 3 pièces par jour, plus 1 pièce d’entretien pour l’entreprise. La transformation est calculée au bilan quotidien. La scierie laisse toujours au village au moins 18 bois.
+
+Un transporteur va chercher le lot à l’atelier et le livre au marché. Cliquez sur **Suivre** pour voir son trajet. Des ateliers proches du marché et des chemins pavés réduisent les délais. Les adultes achètent les produits livrés au prochain bilan selon leurs moyens et leurs besoins. Les pains restaurent de l’énergie, les meubles améliorent le bonheur, les outils augmentent le savoir-faire et les habits protègent du manque de vêtements.
+
+Les recettes au-delà de 36 pièces en caisse reviennent au propriétaire. Une caisse sous 7 pièces en début de journée provoque la faillite. En cas de fermeture, la caisse restante revient au propriétaire et le lot en transit rejoint les stocks locaux. Lors d’une succession, l’entreprise revient au premier enfant présent ou, à défaut, au conjoint. Sans héritier, elle ferme.
+
+### Échanger entre îles
+
+La spécialité ★ de l’île fournit une unité supplémentaire par lot. **Réserver un lot** protège la quantité de base du produit fini des achats locaux. Proposez ensuite un troc dans **Maris** ou avec un partenaire de la fédération. Les matières premières et les produits intermédiaires sont aussi échangeables. Un troc échange des stocks et ne verse pas de pièces à l’entreprise.
+
 ## Societas 0.31.0 · Emploi et niveau de vie
 
 Dans **Village → Urbanus**, ouvrez **Societas · Emploi et niveau de vie**. Le premier écran estime le nombre d’emplois accessibles. Après le premier changement de jour, sélectionnez une barre ou déplacez le curseur pour consulter les 30 derniers bilans. La carte **Emploi** indique la part des adultes ayant un poste dans chaque maison. Sélectionnez un logement pour consulter les salaires, les loyers et les services du quartier.

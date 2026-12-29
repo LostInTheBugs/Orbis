@@ -30,7 +30,11 @@ const Aetas=(()=>{
   ['Hôpital',3,20,8,'+9 santé par jour aux voisins blessés'],
   ['Poste de secours',2,15,5,'Limite les incendies dans un rayon de 150'],
   ['Parc',1,8,1,'+4 bonheur dans les maisons voisines'],
-  ['Fontaine',2,6,6,'+2 bonheur dans les maisons voisines']
+  ['Fontaine',2,6,6,'+2 bonheur dans les maisons voisines'],
+  ['Scierie',2,14,4,'Transforme le bois en planches pour la menuiserie'],
+  ['Menuiserie',3,18,6,'Produit des meubles avec les planches de la scierie'],
+  ['Mine de fer',3,20,7,'Approvisionne la forge en minerai de fer'],
+  ['Filature',3,16,5,'File la laine de la bergerie pour la boutique']
  ].map(([type,age,wood,stone,use])=>({type,age,wood,stone,use}))
  const techs=[
   ['Semis',1,4,'+1 vivre par récolte'],

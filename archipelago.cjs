@@ -67,7 +67,7 @@ function archipelago(saved,users,enabled){
   const yard=t=>!!Maris.find(t.game.state,'Chantier naval')
   function report(t,accounts){
     const labels=all.filter(o=>o!==t).map(o=>({id:o.id,name:describe(o,accounts,new Map()).name,
-      ready:o===capital||yard(o),native:o.game.state.maris.native,allied:pacts.some(p=>between(p,t.id,o.id))}))
+      ready:o===capital||yard(o),native:o.game.state.maris.native,specialty:o.game.state.industry.specialty,allied:pacts.some(p=>between(p,t.id,o.id))}))
     return {partners:labels,offers:offers.filter(o=>connected(o,t.id))}
   }
   function commerce(t,a){

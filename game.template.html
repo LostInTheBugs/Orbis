@@ -242,6 +242,24 @@ body #coop{top:88px}
 @media(max-width:560px){#seaView{height:42dvh}#mundus p{font-size:12px}}
 #marketButton{background:#ffcf80!important}
 #fortune{margin:5px 0;font:14px/1.35 "Trebuchet MS",sans-serif;color:#32584a}
+#industrial{margin:12px 0;padding:12px;border:1px solid #cda56b;border-radius:12px;background:#fff9e7}
+#industryHead{color:#155451;font-size:16px}
+#workshops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:10px 0}
+#workshops article{background:#ffefd0;border-radius:10px;padding:10px;border:1px solid #e6c594;display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}
+#workshops article>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#workshops article>div:first-child b{flex:1;font:700 19px Georgia;color:#155451}
+#workshops small,#businessLog,#factoryGuide{font-size:13px;color:#754728}
+#workshops .stockline span{flex:1;min-width:0;font-size:13px;text-align:center;padding:4px;background:#fffaf0;border-radius:7px}
+#workshops .stockline b{font-size:18px;display:block}
+#workshops .stockline span+span:before{content:'→';float:left;color:#99562b}
+#marketView #workshops .crew button{background:transparent;color:#125951;border:0;text-decoration:underline;padding:0;font-size:13px}
+#workshops .businessActions{margin-top:auto;flex-wrap:wrap}
+#marketView #workshops .businessActions button:last-child{background:#ffefd0;color:#883819;border-color:#c9805c}
+#marketView #workshops button:hover:enabled{background:#124e48}
+#marketView #workshops button{margin-top:auto;background:#17665e;color:#fff4cd;border-color:#155451;cursor:pointer}
+#workshops button:disabled{opacity:.55;cursor:default}
+#workshops .result{font-size:14px}
+#factoryGuide{margin-top:8px}
 #marketView{width:min(812px,96vw);max-height:92dvh;overflow:auto;background:#fff0c8;color:inherit;padding:18px;border:3px solid #482f29;border-radius:16px;box-shadow:0 6px #75422c;font:15px/1.4 "Trebuchet MS",sans-serif}
 #marketView::backdrop{background:#12333cae;backdrop-filter:blur(3px)}
 #marketView h2,#marketView h3{margin:0;font:700 26px Georgia}
@@ -539,6 +557,9 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <dialog id="marketView" aria-labelledby="marketTitle">
 <div class="seaRow"><h2 id="marketTitle">Mercatura</h2><button id="marketClose" aria-label="Fermer Mercatura">×</button></div>
 <p id="marketCaption"></p><div id="marketFacts"></div>
+<details id="industrial"><summary id="industryHead">Industria</summary>
+<div id="factoryGuide">Un adulte investit 36 de ses propres pièces et en garde au moins 6. Chaque jour, il verse 3 pièces par employé et 1 pour l’entretien. La spécialité ★ ajoute une unité par lot. Réserve un lot pour exporter via Maris. Le reste est vendu après livraison au marché. Une caisse sous 7 pièces au prochain bilan entraîne la faillite.</div>
+<div id="workshops"></div><div id="businessLog"></div></details>
 <div id="marketBody"><article><h3>Prix du jour</h3><table><thead><tr><th>Produit</th><th>Stock</th><th>Pièces / unité</th></tr></thead><tbody id="prices"></tbody></table>
 <p id="marketNotice"></p></article>
 <article><h3>Évolution du village</h3>
@@ -594,4 +615,4 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>

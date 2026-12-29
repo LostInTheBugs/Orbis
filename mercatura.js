@@ -1,4 +1,5 @@
 const Mercatura=(()=>{
+ const factory=typeof module==='undefined'?Industria:require('./industria.js')
  const goods=['food','wood','stone']
  const has=(s,type)=>s.objects.some(o=>o.type===type)
  function init(s){
@@ -15,7 +16,7 @@ const Mercatura=(()=>{
  const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6}
  function positions(s,count){
   if(s.aetas.age<2)return count
-  let jobs=Math.ceil(count*.6)
+  let jobs=Math.ceil(count*.6)+2*Object.keys(s.industry.firms).length
   for(const o of s.objects)jobs+=posts[o.type]||0
   for(const zone of Object.values(s.urban.zones))jobs+=zone==='industrial'?6:zone==='commercial'?4:0
   return jobs
@@ -29,12 +30,12 @@ const Mercatura=(()=>{
    if(p.age<18||p.voyaging){delete p.unemployed;p.tax=p.salary=0}
   }
   for(const type of ['Boulangerie','Boutique','Taverne','Auberge','Banque','Comptoir','Marché'].filter(k=>built.has(k))){
-   const p=adults.find(p=>!p.service&&p.job==='Artisan')||adults.find(p=>!p.service)
+   const p=adults.find(p=>p.factory==null&&!p.service&&p.job==='Artisan')||adults.find(p=>p.factory==null&&!p.service)
    if(p)p.service=type
   }
   const jobs=positions(s,adults.length)
   // Les postes de service passent en premier, puis la durée du chômage et le savoir-faire.
-  const priority=p=>Number(!!p.service)*10000+(p.unemployed||0)*100+Math.min(10,Math.floor(p.skill/5))+(p.uid*37+day*19)%53
+  const priority=p=>Number(p.factory!=null)*20000+Number(!!p.service)*10000+(p.unemployed||0)*100+Math.min(10,Math.floor(p.skill/5))+(p.uid*37+day*19)%53
   adults.sort((a,b)=>priority(b)-priority(a)||a.uid-b.uid)
   adults.forEach((p,i)=>{
    p.unemployed=open&&i>=jobs?(p.unemployed||0)+1:0
@@ -105,6 +106,7 @@ const Mercatura=(()=>{
   rows.length=Math.min(30,rows.length)
  }
  function wage(s,p){
+  if(p.factory!=null)return 3
   if(p.unemployed||p.voyaging)return 0
   const demand=p.job==='Mineur'?s.stone<12:p.job==='Bûcheron'||p.job==='Forestier'?s.wood<24:
    p.job==='Artisan'?s.tools<4:s.food<2*s.people.length
@@ -128,10 +130,10 @@ const Mercatura=(()=>{
   return Math.max(1,Math.min(base*4,Math.round(base*(demand+3)/(supply+3))))
  }
  function trade(s,key,qty,incoming){
-  if(!s.market||!goods.includes(key))return
+  if(!s.market||!goods.includes(key)&&!factory.keys.includes(key))return
   const m=s.market
   m[incoming?'imports':'exports']+=qty
-  if(!incoming&&has(s,'Comptoir'))m.till+=Math.ceil(qty*m.prices[key]/5)
+  if(!incoming&&has(s,'Comptoir'))m.till+=Math.ceil(qty*(m.prices[key]||3)/5)
  }
  function daily(s,day,controlled=()=>false,jobs,beds=4){
   jobs??=employ(s,day)
@@ -145,11 +147,11 @@ const Mercatura=(()=>{
   m.visitors+=m.guests||0;m.guests=0
   const capacity=warehouse?2*n:Math.ceil(n/2)
   if(!warehouse){m.bread=Math.floor(m.bread*.75);m.cloth=Math.floor(m.cloth*.95)}
-  if(b('Boulangerie')){
+  if(b('Boulangerie')&&!s.industry.firms[0]){
    const batch=Math.max(0,Math.min(s.food-2*n,Math.ceil(n/4),Math.floor((capacity-m.bread)/2)))
    s.food-=batch;m.bread+=2*batch
   }
-  if(b('Boutique')){
+  if(b('Boutique')&&!s.industry.firms[3]){
    const batch=Math.max(0,Math.min(s.wood-18,Math.ceil(n/12),Math.floor((capacity-m.cloth)/2)))
    s.wood-=batch;m.cloth+=2*batch
   }
@@ -168,10 +170,11 @@ const Mercatura=(()=>{
    p.coins-=cost;m.till+=cost;m.turnover+=cost;m.sold++;m[key]--
    return true
   }
+  factory.sell(s,adults,controlled)
   for(let i=0;i<adults.length;i++){
    const p=adults[(i+day)%adults.length]
    if(controlled(p.uid))continue
-   if(market&&b('Boulangerie')&&((day+p.uid)%2===0||p.hunger>=95)&&buy(p,'bread')){
+   if(p.lastBread!==day&&market&&b('Boulangerie')&&((day+p.uid)%2===0||p.hunger>=95)&&buy(p,'bread')){
     p.energy=Math.min(100,p.energy+6);p.lastBread=day
    }
    if(market&&b('Boutique')&&!(p.clothedUntil>day)&&buy(p,'cloth'))p.clothedUntil=day+6

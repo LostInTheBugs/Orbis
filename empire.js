@@ -128,7 +128,7 @@ const Empire=(()=>{
       const pick=(label,i)=>{
        const sel=element('select',null,box)
        sel.setAttribute('aria-label',label)
-       for(const k of ['food','wood','stone'])sel.add(new Option(label+' '+Maris.lots[k]+' '+Maris.goods[k].toLowerCase(),k))
+       for(const k of ['food','wood','stone',...Industria.keys])sel.add(new Option(label+' '+Maris.lots[k]+' '+Maris.goods[k].toLowerCase(),k))
        sel.value=remembered[i]||(i===1?'wood':'food')
        return sel
       }

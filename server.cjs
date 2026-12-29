@@ -24,7 +24,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const worldKey=web?.worldKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|maris|aetas|natura|anima|mercatura|civitas|urbanus|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|maris|aetas|natura|anima|industria|mercatura|civitas|urbanus|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -318,13 +318,13 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       }
       if(island.persona(client)){errors.push('Reviens au mode civilisation pour gérer le village.');break}
       if(action?.command){
-        const error=action.command==='urban'?island.urban(action):personal&&action.command==='passage'?federation.queue(target,action):
+        const error=action.command==='industry'?island.industry(action):action.command==='urban'?island.urban(action):personal&&action.command==='passage'?federation.queue(target,action):
           personal&&action.command==='imperium'?sea.imperium.order(target,action):
           personal&&action.command==='autonomy'?sea.mundus.policy(target,action):
           personal&&action.command==='gift'?sea.mundus.gift(target,action.to):action.command==='propose'?island.propose(action.law):action.command==='families'?island.policy(action.enabled):action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
         if(error){errors.push(error);continue}
         if(action.command==='urban')target.revision++
-        applied.add(action.command==='urban'?'Urbanisme':action.command==='propose'?'Pétition':action.command==='families'?'Hameaux':action.command==='research'?'Recherche':'Navigation')
+        applied.add(action.command==='industry'?'Industria':action.command==='urban'?'Urbanisme':action.command==='propose'?'Pétition':action.command==='families'?'Hameaux':action.command==='research'?'Recherche':'Navigation')
       }else if (action?.rate!==undefined) {
         errors.push('Seul l’administrateur peut régler le temps dans Nexus.')
         continue

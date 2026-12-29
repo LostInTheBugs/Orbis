@@ -15,7 +15,7 @@ const Crowd=(()=>{
  function list(s,selected){
   const active=s.people.filter(p=>!p.voyaging&&(p.task!=='Dort à la maison'||p.uid===selected))
   if(!limit||active.length<=limit)return active
-  const priority=p=>p.uid===selected?-2:p.uid===s.civitas.chief?-1:rank(p)
+  const priority=p=>p.uid===selected?-2:p.uid===s.civitas.chief?-1:p.haul?0:rank(p)
   return active.sort((a,b)=>priority(a)-priority(b)).slice(0,limit)
  }
  return {list,set,get limit(){return limit}}
@@ -90,7 +90,18 @@ function draw(){
  else if(type=='Rocher'){rock(x,y);if(o.ready-S.time>36)line(x-4,y-7,x+2,y-2,dark,2)}
  else if(type&&Aetas.plans.some(p=>p.type===type))civic(o)
  else if(type)coastal(o,time,S)
- else if(!hero||o.uid!==hero.uid)human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
+ else if(!hero||o.uid!==hero.uid){
+  if(o.haul&&S.industry?.firms[o.factory]?.cargo&&(!o.phase||o.phase==='work')&&o.task!=='Rentre pour la nuit'){
+   const dx=o.path[0]?.x<x?1:-1,u=round(x)+dx*10,v=round(y)
+   oval(u,v,7,2,shade);line(u,v-3,round(x),v-5,wood,2)
+   if(S.industry.firms[o.factory].loaded){
+    r(u-4,v-11,9,7,dark);r(u-3,v-10,7,6,['#f6c458','#c48143','#8193a6','#89cebb'][o.factory]);r(u,v-10,1,6,cream)
+   }
+   r(u-6,v-6,13,5,dark);r(u-5,v-5,11,2,wood)
+   for(const a of [-4,4]){oval(u+a,v-1,2,2,dark);r(u+a,v-1,1,1,cream)}
+  }
+  human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
+ }
  }
  for(let i=0;i<5;i++){
  let x=(time*9+i*13)%820-80,y=88+sin(time*.3+i)*8+i*3,b=round(sin(time*4+i)*2)

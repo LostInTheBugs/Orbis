@@ -25,12 +25,92 @@ const MarketView=(()=>{
   ctx.lineTo(x(rows.length-1),184);ctx.lineTo(84,184);ctx.fillStyle='#258c7530';ctx.fill()
   ctx.fillStyle='#b84826';ctx.beginPath();ctx.arc(x(rows.length-1),y(rows.at(-1)[k]),7,0,Math.PI*2);ctx.fill()
  }
+ function industry(){
+  const state=S.industry,root=$('workshops')
+  const locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
+  const who=id=>S.people.find(p=>p.uid===id)?.name||'—'
+  $('industryHead').textContent='Industria · '+Object.keys(state.firms).length+(Object.keys(state.firms).length===1?' entreprise':' entreprises')+' · Spécialité de l’île · '+Industria.chains[state.specialty].name
+  if(!$('industrial').open)return
+  root.replaceChildren()
+  function order(i,op,owner,enabled){
+   if(locked)return
+   const action={command:'industry',chain:i,op,owner,enabled}
+   if(coop)online.enqueue(action)
+   else{
+    const error=island.industry(action)
+    if(error)toast(error)
+    else save()
+   }
+   stamp=null;update()
+  }
+  for(const [i,r] of Industria.chains.entries()){
+   const f=state.firms[i],special=i===state.specialty
+   const box=add(root,'article','')
+   const header=add(box,'div','')
+   const canvas=make(44,40),prev=c
+   c=canvas.getContext('2d')
+   try{civic({x:22,y:33,type:i===0?'Boulangerie':i===2?'Mine de fer':r.sites[1]})}finally{c=prev}
+   header.append(canvas)
+   add(header,'b',r.name+(special?' ★':''))
+   add(header,'small',r.price+' p. / unité')
+   const stocks=add(box,'div','')
+   stocks.className='stockline'
+   for(const k of [r.raw,r.mid,r.out]){
+    const cell=add(stocks,'span',Maris.goods[k])
+    add(cell,'b',fmt(S[k]))
+   }
+   add(box,'small','Lot de '+(r.batch+Number(special))+' · '+r.sites.join(' → '))
+   if(f){
+    add(box,'strong',who(f.owner)+' · '+f.cash+' pièces en caisse')
+    const crew=add(box,'div','')
+    crew.className='crew'
+    add(crew,'small','Atelier · '+who(f.staff?.[0]))
+    const driver=S.people.find(v=>v.uid===f.staff?.[1])
+    if(driver){
+     const track=add(crew,'button','Suivre · '+driver.name)
+     track.title='Suivre le transporteur'
+     track.onclick=()=>{view.close();profile(driver.uid);locate()}
+    }else add(crew,'small','Transport · —')
+    add(box,'small',f.status+' · '+f.delivered+' livrées au total')
+    const results=add(box,'div','Recettes '+f.sales+' − charges '+f.cost)
+    results.className='result'
+    add(results,'b',(f.profit>0?'+':'')+f.profit+' p.').style.color=f.profit<0?'#ab3826':'#166155'
+    if(f.cash<7)add(box,'strong','Risque de faillite demain').style.color='#ab3826'
+    const actions=add(box,'div','')
+    actions.className='businessActions'
+    const reserve=add(actions,'button',f.reserve?'Libérer le lot':'Réserver un lot')
+    reserve.title='Conserver '+r.batch+' unités pour le commerce maritime'
+    reserve.disabled=locked;reserve.setAttribute('aria-pressed',String(!!f.reserve))
+    reserve.onclick=()=>order(i,'reserve',f.owner,!f.reserve)
+    const b=add(actions,'button','Liquider')
+    b.disabled=locked
+    b.onclick=()=>{if(confirm('Fermer cette entreprise et rendre la caisse à son propriétaire ?'))order(i,'close',f.owner)}
+   }else{
+    const {candidate,missing,error}=Industria.inspect(S,i,island.controlled)
+    add(box,'strong',error||candidate.name+' · '+candidate.coins+' pièces')
+    if(missing.length){
+     const t=Aetas.plans.find(plan=>plan.type===missing[0])
+     const b=add(box,'button',t?'Voir le plan · '+t.type:'Placer un champ')
+     b.disabled=!t&&locked
+     b.onclick=()=>{view.close();if(t)Ages.open(t.age);else select(2)}
+    }else{
+     const b=add(box,'button','Ouvrir · 36 pièces')
+     b.disabled=locked||!!error
+     b.onclick=()=>order(i,'open',candidate.uid)
+    }
+   }
+  }
+  $('businessLog').replaceChildren()
+  for(const [d,msg] of state.events.slice(0,5))add($('businessLog'),'div','J'+d+' · '+msg)
+ }
+ $('industrial').ontoggle=()=>{if(view.open)industry()}
  function update(){
   if(!view.open||!S.market)return
-  const m=S.market,now=[day(),S.uid,S.objects.length,S.food,S.wood,S.stone,m.till,m.imports,m.exports,S.people.length].join('/')
+  const m=S.market,now=[JSON.stringify(S.industry),...Industria.keys.map(k=>S[k]),day(),S.uid,S.objects.length,S.food,S.wood,S.stone,m.till,m.imports,m.exports,S.people.length].join('/')
   if(stamp===now)return
   stamp=now
   $('marketCaption').textContent=$('islandName').textContent+' · Jour '+day()+' · '+S.people.length+' habitants · Trésor public '+fmt(S.civitas.treasury)+' pièces'
+  industry()
   const facts=$('marketFacts')
   facts.replaceChildren()
   const balance=S.people.reduce((s,p)=>s+p.coins,0)

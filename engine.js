@@ -1,3 +1,4 @@
+const Factory=typeof module==='undefined'?Industria:require('./industria.js')
 const Urban=typeof module==='undefined'?Urbanus:require('./urbanus.js')
 const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
 const Politics=typeof module==='undefined'?Civitas:require('./civitas.js')
@@ -628,6 +629,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(S.people.length<=4)break
  if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
  for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
+ Factory.inherit(S,elder)
  Economy.inherit(S,elder)
  S.family[elder.uid].died=day()
  for(const p of S.people){
@@ -643,6 +645,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  settlements()
  soul.daily(houses(),age().beds)
+ Factory.prepare(S,controlled)
  const paidJobs=Economy.employ(S,day())
  assembly.daily()
  Economy.daily(S,day(),controlled,paidJobs,age().beds)
@@ -707,12 +710,12 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  if(p.path.length){
  const lane=roadAt(p)
- let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?pavedSpeed:lane?18:11)
+ let b=p.path[0],d=distance(p,b),step=travel*(p.haul&&S.industry.firms[p.factory]?.cargo&&(!live||p.phase==='work')?1.5:1)*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?pavedSpeed:lane?18:11)
  if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
+ else{p.target=null;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
  }
  }}
 
@@ -732,6 +735,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(selected===6){
  let o=hit(p)
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
+ if(Factory.chains.some((r,i)=>S.industry.firms[i]&&(o.type==='Marché'||r.sites.includes(o.type)&&o.type!=='Forêt'&&ofType(o.type).length===1)))return 'Ferme d’abord l’entreprise dans Mercatura.'
  const refund=Civil.plans.find(t=>t.type===o.type)
  if(refund)S.wood+=Math.floor(refund.wood/2)
  const blocked=Marine.remove(S,o)
@@ -759,7 +763,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    const plan=Civil.plans[selected-10]
    const error=Civil.reason(S,plan)
    if(error)return error
-   if(S.objects.some(a=>Math.abs(a.x-x)<(a.type==='Forêt'?17:28)&&Math.abs(a.y-y)<21))return 'Il manque de la place ici.'
+   if(S.objects.some(a=>Math.abs(a.x-x)<(a.type==='Forêt'?17:selected>=37?26:28)&&Math.abs(a.y-y)<(selected>=37?18:21)))return 'Il manque de la place ici.'
    S.wood-=plan.wood;S.stone-=plan.stone
    add(plan.type,x,y)
    record(plan.type+' · Construction terminée !')
@@ -781,7 +785,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    }
    const needHome=S.people.length>=capacity()-1&&S.people.length<(S.populationLimit>360?S.populationLimit:250)
    const tool=needHome?1:ofType('Champ').length<4?2:0
-   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22,23,24,25,26].find(i=>!Civil.has(S,Civil.plans[i].type)&&!Civil.reason(S,Civil.plans[i]))
+   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30].find(i=>(i<27||Civil.plans.slice(0,27).every(t=>Civil.has(S,t.type)))&&!Civil.has(S,Civil.plans[i].type)&&!Civil.reason(S,Civil.plans[i]))
    const choice=tool||(next!==undefined?10+next:0)
    if(!choice||S.wood<(choice===1?12:6))return false
    for(const step of [6,2])for(let y=72;y<=292;y+=step)for(let x=112;x<=540;x+=step){
@@ -789,15 +793,15 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    }
    // Sur une petite île, le village autonome peut dégager une parcelle boisée.
    const forest=ofType('Forêt'),others=S.objects.filter(o=>o.type!=='Forêt')
-   if(forest.length<6)return false
+   if(forest.length<6&&choice<37)return false
    let site,cut=[]
    search:for(let y=52;y<310;y+=3)for(let x=64;x<580;x+=3){
      const p={x,y}
      if(elevation(x,y)<14||!reachable(p)||soil(x,y).type===6)continue
      const civic=choice>=10
-     if(others.some(o=>Math.abs(o.x-x)<(civic?28:35)&&Math.abs(o.y-y)<(civic?21:24)))continue
+     if(others.some(o=>Math.abs(o.x-x)<(choice>=37?26:civic?28:35)&&Math.abs(o.y-y)<(choice>=37?18:civic?21:24)))continue
      const trees=forest.filter(o=>Math.abs(o.x-x)<(civic?17:27)&&Math.abs(o.y-y)<(civic?21:24))
-     if(trees.length>4||site&&trees.length>=cut.length)continue
+     if(choice>=37&&forest.length-trees.length<5&&trees.length||trees.length>4||site&&trees.length>=cut.length)continue
      site=p;cut=trees
      if(!cut.length)break search
    }
@@ -831,9 +835,10 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
+ Factory.init(S)
  Economy.init(S)
  Urban.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,urban:a=>Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,industry:a=>Factory.order(S,a,controlled),urban:a=>Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
