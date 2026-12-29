@@ -1,4 +1,5 @@
 const Mercatura=(()=>{
+ const banking=typeof module==='undefined'?Pecunia:require('./pecunia.js')
  const factory=typeof module==='undefined'?Industria:require('./industria.js')
  const goods=['food','wood','stone']
  const has=(s,type)=>s.objects.some(o=>o.type===type)
@@ -182,7 +183,7 @@ const Mercatura=(()=>{
    if(b('Taverne')&&p.coins>=4&&(day+p.uid)%3===0){
     p.coins-=2;m.till+=2;m.turnover+=2;p.joy=Math.min(100,p.joy+4);p.tavern=day
    }
-   if(market&&p.coins>=45&&p.home&&!m.owners[p.home]&&!s.people.some(v=>v.lease?.house===p.home&&v.lease.until>day)&&!Object.values(m.owners).includes(p.uid)){
+   if(market&&!p.loan&&p.coins>=45&&p.home&&!m.owners[p.home]&&!s.people.some(v=>v.lease?.house===p.home&&v.lease.until>day)&&!Object.values(m.owners).includes(p.uid)){
     m.owners[p.home]=p.uid;p.coins-=40;s.civitas.treasury+=40
     note(s,p.name+' achète son foyer pour 40 pièces.')
    }
@@ -194,7 +195,7 @@ const Mercatura=(()=>{
   const balance=housing(s,day,beds,controlled)
   for(const p of adults){
    p.savings=bank?Math.floor(Math.max(0,p.coins-6)*.6):0
-   if(p.savings>=10&&m.till>0){m.till--;p.coins++;p.savings++}
+   if(bank)banking.interest(s,p)
   }
   report(s,day,jobs,balance)
   if(m.shortage)note(s,m.shortage+' demandes sans stock au marché.')

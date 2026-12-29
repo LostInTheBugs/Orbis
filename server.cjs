@@ -24,7 +24,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const worldKey=web?.worldKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|maris|aetas|natura|anima|industria|mercatura|civitas|urbanus|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|maris|aetas|natura|anima|industria|pecunia|mercatura|civitas|urbanus|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -78,7 +78,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const common=['status','issue','revoke','backup']
   const actions={
     '/nexus':new Set([...common,'custos','receiveCopy','replicate','campaign','permit','rotate','block','join','config','atlasAdd','atlasRemove','check']),
-    '/monde':new Set([...common,'federate','imperium','mundus','found','rename','populationLimit','setRate','generate','restore','change'])
+    '/monde':new Set([...common,'federate','imperium','mundus','found','rename','bankPolicy','populationLimit','setRate','generate','restore','change'])
   }
   async function manage(body,worldAdmin,actor){
     const issuer=actor?.name||(worldAdmin?'Monde':'Nexus')
@@ -177,6 +177,13 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         access.log(issuer,'Territoire renommé · '+summary(target).name)
         break
       }
+      case 'bankPolicy': {
+        const error=require('./pecunia.js').policy(target.game.state,body)
+        if(error)return {error}
+        dirty=true;save()
+        access.log(issuer,'Politique monétaire · '+summary(target).name)
+        break
+      }
       case 'populationLimit': {
         const s=target.game.state
         if(!Number.isInteger(body.limit)||body.limit<Math.max(8,s.people.length+(s.reserved||0))||body.limit>1000)return {error:'Choisis de 8 à 1 000 places, sans descendre sous la population et les retours réservés.'}
@@ -202,6 +209,8 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         const data=snapshot()
         const row=target.owner?data.islands.find(t=>t.id===target.id):data
         for(const k of ['offers','pacts'])if(data[k])data[k]=data[k].filter(o=>o.from!==target.id&&o.to!==target.id)
+        const {base,saving,enabled}=target.game.state.bank
+        Object.assign(next.state.bank,{base,saving,enabled})
         next.state.populationLimit=target.game.state.populationLimit
         row.world=next.state
         row.rate=1
@@ -318,13 +327,13 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       }
       if(island.persona(client)){errors.push('Reviens au mode civilisation pour gérer le village.');break}
       if(action?.command){
-        const error=action.command==='industry'?island.industry(action):action.command==='urban'?island.urban(action):personal&&action.command==='passage'?federation.queue(target,action):
+        const error=action.command==='bank'?island.bank(action):action.command==='industry'?island.industry(action):action.command==='urban'?island.urban(action):personal&&action.command==='passage'?federation.queue(target,action):
           personal&&action.command==='imperium'?sea.imperium.order(target,action):
           personal&&action.command==='autonomy'?sea.mundus.policy(target,action):
           personal&&action.command==='gift'?sea.mundus.gift(target,action.to):action.command==='propose'?island.propose(action.law):action.command==='families'?island.policy(action.enabled):action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
         if(error){errors.push(error);continue}
         if(action.command==='urban')target.revision++
-        applied.add(action.command==='industry'?'Industria':action.command==='urban'?'Urbanisme':action.command==='propose'?'Pétition':action.command==='families'?'Hameaux':action.command==='research'?'Recherche':'Navigation')
+        applied.add(action.command==='bank'?'Pecunia':action.command==='industry'?'Industria':action.command==='urban'?'Urbanisme':action.command==='propose'?'Pétition':action.command==='families'?'Hameaux':action.command==='research'?'Recherche':'Navigation')
       }else if (action?.rate!==undefined) {
         errors.push('Seul l’administrateur peut régler le temps dans Nexus.')
         continue

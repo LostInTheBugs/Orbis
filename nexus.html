@@ -173,7 +173,11 @@ footer{padding:0 0 30px}
 <h3>Serveurs et annuaires</h3>
 <div id="nodes" class="nodes"></div><p class="muted" id="nodeNote"></p>
 </section>
-<section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="renameIsland">Renommer</button><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p><form class="row" id="populationForm"><label>Plafond de population de cette île<input id="populationLimit" type="number" min="8" max="1000" required></label><button>Appliquer à cette île</button></form><small>La croissance nécessite des logements. Au-delà de 360, surveillez la durée des pas dans Nexus.</small></section>
+<section class="worldOnly" style="margin-bottom:20px"><div class="row"><label id="fleet" hidden>Territoire observé<select id="islandPicker"></select></label><label>Vitesse de simulation<select id="adminRate"><option value="0">Pause</option><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label><button id="renameIsland">Renommer</button><button id="pauseIsland">Pause</button></div><p id="islandInfo"></p><form class="row" id="populationForm"><label>Plafond de population de cette île<input id="populationLimit" type="number" min="8" max="1000" required></label><button>Appliquer à cette île</button></form><small>La croissance nécessite des logements. Au-delà de 360, surveillez la durée des pas dans Nexus.</small>
+<h3>Pecunia · Banque centrale de cette île</h3>
+<form id="monetary" class="row"><label>Taux directeur (%)<input type="number" min="0" max="20" id="baseRate" required></label><label>Livret (%)<input type="number" min="0" max="5" id="depositRate" required></label><label><input id="lend" type="checkbox"> Autoriser les nouveaux prêts</label><button>Appliquer les taux</button></form>
+<small>Taux sur dix jours de jeu. Le crédit coûte 2 points de plus sous 90 pièces de réserve et 4 points de plus sous 45. La suspension laisse les remboursements en cours.</small>
+<p id="bankStats"></p></section>
 <section class="worldOnly" style="margin-bottom:20px">
 <details id="realmAdmin"><summary style="cursor:pointer;font-weight:bold">Imperium · Territoires et conflits</summary>
 <form id="realmForm"><div class="row" id="realmSettings"></div>
@@ -284,7 +288,7 @@ footer{padding:0 0 30px}
 <footer class="muted">Cet espace est confidentiel. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script><script src="network.js"></script>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script><script src="network.js"></script>
 <script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
@@ -504,6 +508,23 @@ function show(data){
     $('islandInfo').textContent=data.islands.length+' îles · '+here.name+' · '+here.players+' sur place · '+here.population+' habitants'
   }
   if(isWorld){
+  const money=data.world.bank,form=$('monetary')
+  if(form.dataset.isle!==data.isle||!form.dataset.edited){
+   $('baseRate').value=money.base
+   $('depositRate').value=money.saving
+   $('lend').checked=money.enabled
+   form.dataset.isle=data.isle
+   delete form.dataset.edited
+  }
+  form.oninput=()=>{form.dataset.edited='1'}
+  form.onsubmit=e=>{
+   e.preventDefault()
+   if(picked!==data.isle)return
+   delete form.dataset.edited
+   request('bankPolicy',{base:+$('baseRate').value,saving:+$('depositRate').value,enabled:$('lend').checked},'Politique monétaire enregistrée.')
+  }
+  const bankStats=Pecunia.metrics(data.world)
+  $('bankStats').textContent=(Pecunia.active(data.world)?money.cash+' pièces de réserve · '+bankStats.rate+' % sur les prêts':'Banque à construire')+' · '+bankStats.count+' crédits · '+bankStats.debt+' pièces dues · '+bankStats.late+' en retard · '+money.defaults+' défauts · Masse monétaire '+bankStats.money+' · PIB estimé '+bankStats.gdp+' · Gini '+bankStats.gini.toLocaleString('fr-FR')
   if($('populationLimit').dataset.isle!==data.isle||document.activeElement!==$('populationLimit')&&!$('populationLimit').dataset.edited){
     $('populationLimit').value=data.world.populationLimit||360
     $('populationLimit').dataset.isle=data.isle

@@ -1,0 +1,37 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+;(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true})
+ try{
+  const p=await b.newPage({viewport:{width:1280,height:1040}})
+  p.setDefaultTimeout(6000)
+  const errors=[]
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  await p.goto(pathToFileURL(process.cwd()+'/index.html').href)
+  await p.evaluate(()=>{
+   speed(0);initial(createIsland(null,undefined,{layout:'small',seed:'Lagon'}).state)
+   for(let i=0;i<56;i++){island.govern();for(let j=0;j<125;j++)tick(.4)}
+   paint();hud()
+  })
+  await p.click('#villageMenu');await p.click('#marketButton');await p.click('#bankHead')
+  await p.getByRole('button',{name:'Financer l’ouverture'}).first().click()
+  assert.equal(await p.evaluate(()=>S.bank.cash),150)
+  await p.getByRole('button',{name:/Associer/}).first().click()
+  assert.ok(await p.evaluate(()=>S.industry.firms[0].partner))
+  await p.selectOption('#bankSeries','gini')
+  await p.selectOption('#bankSeries','money')
+  await p.mouse.move(2,2)
+  await p.evaluate(()=>{$('marketView').scrollTop=0;$('toast').style.display='none'})
+  await p.screenshot({path:'Pecunia.png'})
+  await p.setViewportSize({width:360,height:720})
+  assert.ok(await p.evaluate(()=>$('marketView').scrollWidth<=$('marketView').clientWidth+1))
+  await p.fill('#localBase','8');await p.uncheck('#localLend');await p.click('#localBank button')
+  assert.equal(await p.getByRole('button',{name:'Financer l’ouverture'}).count(),0)
+  await p.reload()
+  await p.evaluate(()=>speed(0))
+  assert.ok(await p.evaluate(()=>S.bank.base===8&&!S.bank.enabled&&S.people.some(v=>v.loan?.due===30)))
+  assert.deepEqual(errors,[])
+  console.log('Pecunia · crédit, actionnaire, graphiques, réglages, mobile et reprise OK')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -63,6 +63,12 @@ test('Foedus · deux serveurs HTTP, coupure après livraison, reprise, refus et 
  try{
   const [cap,north]=nodes
   const ceiling={isle:cap.isle,limit:1000}
+  const policy={isle:cap.isle,base:8,saving:3,enabled:false}
+  assert.equal(await cap.manage('bankPolicy',policy),403)
+  assert.equal((await cap.manage('bankPolicy',policy,'monde')).world.bank.base,8)
+  assert.ok((await cap.manage('bankPolicy',{...policy,base:1},'monde')).error)
+  assert.equal((await cap.manage('status',policy,'monde')).world.bank.enabled,false)
+  assert.equal((await cap.manage('status',{},'monde')).world.bank.base,6)
   assert.equal(await cap.manage('populationLimit',ceiling),403)
   assert.equal((await cap.manage('populationLimit',ceiling,'monde')).world.populationLimit,1000)
   await cap.manage('populationLimit',{...ceiling,limit:1001},'monde')

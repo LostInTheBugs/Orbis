@@ -25,7 +25,7 @@ const Aetas=(()=>{
   ['Taverne',2,14,3,'Rencontres du soir · +4 de joie pour deux pièces'],
   ['Entrepôt',3,18,4,'Quadruple le stockage et évite les pertes'],
   ['Auberge',3,16,5,'Accueille les voyageurs du port et des importations'],
-  ['Banque',4,24,8,'Épargne et intérêts financés par les commerces'],
+  ['Banque',4,24,8,'Pecunia · livrets, investissements et prêts'],
   ['Comptoir',3,18,6,'Recettes sur les exportations maritimes'],
   ['Hôpital',3,20,8,'+9 santé par jour aux voisins blessés'],
   ['Poste de secours',2,15,5,'Limite les incendies dans un rayon de 150'],

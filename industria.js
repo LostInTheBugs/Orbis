@@ -27,6 +27,11 @@ const Industria=(()=>{
  }
  function close(s,i,why){
   const f=s.industry.firms[i],r=chains[i],p=s.people.find(v=>v.uid===f.owner)
+  const investor=s.people.find(v=>v.uid===f.partner)
+  if(investor){
+   const share=Math.floor(f.cash/4)
+   investor.coins+=share;f.cash-=share
+  }
   if(p)p.coins+=f.cash
   else s.civitas.treasury+=f.cash
   s[r.out]+=f.cargo
@@ -39,6 +44,7 @@ const Industria=(()=>{
   if(!Number.isInteger(i)||!chains[i])return 'Filière inconnue.'
   const f=s.industry.firms[i]
   if(a.op==='reserve'&&f&&f.owner===a.owner&&typeof a.enabled==='boolean'){f.reserve=a.enabled;return}
+  if(a.op==='close'&&f&&f.owner===a.owner&&s.people.some(p=>p.uid===f.owner&&p.loan?.chain===i))return 'Rembourse le prêt professionnel avant la liquidation.'
   if(a.op==='close'&&f&&f.owner===a.owner){close(s,i,'liquidation volontaire');return}
   if(a.op!=='open'||f)return 'Opération indisponible.'
   const {error,candidate:p}=inspect(s,i,controlled)
@@ -53,7 +59,7 @@ const Industria=(()=>{
    const f=s.industry.firms[i]
    if(f?.owner!==p.uid)continue
    const heir=s.people.find(v=>v!==p&&!v.voyaging&&s.family[v.uid]?.parents.includes(p.uid))||s.people.find(v=>v.uid===p.partner)
-   if(heir){f.owner=heir.uid;event(s,heir.name+' hérite de '+r.name+' de '+p.name)}
+   if(heir){f.owner=heir.uid;if(f.partner===f.owner)delete f.partner;event(s,heir.name+' hérite de '+r.name+' de '+p.name)}
    else close(s,i,'succession sans héritier')
   }
  }
@@ -127,12 +133,18 @@ const Industria=(()=>{
    if(f){
     f.profit=f.sales-f.cost
     const p=s.people.find(v=>v.uid===f.owner)
-    const dividend=p?Math.max(0,f.cash-capital):0
+    const investor=s.people.find(v=>v.uid===f.partner)
+    const dividend=p?Math.max(0,f.cash-capital-(investor?12:0)):0
     f.cash-=dividend
     if(p)p.coins+=dividend
+    if(investor&&dividend){
+     const total=dividend+(f.shareRemainder||0),share=Math.floor(total/4)
+     f.shareRemainder=total%4
+     p.coins-=share;investor.coins+=share
+    }
    }
   }
  }
- return {chains,keys,capital,init,inspect,order,owner,inherit,prepare,dispatch,sell}
+ return {chains,keys,capital,init,close,inspect,order,owner,inherit,prepare,dispatch,sell}
 })()
 if(typeof module!=='undefined')module.exports=Industria

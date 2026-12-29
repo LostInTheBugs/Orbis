@@ -242,6 +242,25 @@ body #coop{top:88px}
 @media(max-width:560px){#seaView{height:42dvh}#mundus p{font-size:12px}}
 #marketButton{background:#ffcf80!important}
 #fortune{margin:5px 0;font:14px/1.35 "Trebuchet MS",sans-serif;color:#32584a}
+#pecunia{margin:12px 0;padding:12px;border:1px solid #cda56b;border-radius:12px;background:#fff9e7}
+#bankHead{color:#155451;font-size:16px}
+#bankFacts,#financeOffers,#economyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#bankFacts{grid-template-columns:repeat(4,minmax(0,1fr));background:#174e50;color:#fff4cd;border-radius:10px;padding:12px;font-size:13px}
+#bankFacts b{display:block;font:700 21px Georgia;margin-top:3px}
+#pecunia small,#bankTrend{font-size:13px;font-weight:400;color:#76492d;display:block;margin:4px 0}
+#economyGrid section,#financeOffers article{background:#ffefd0;padding:10px;border-radius:9px;min-width:0;overflow-wrap:anywhere}
+#bankSeries,#localBank input{font:inherit;color:#134e4a;background:#fffbef;border:1px solid #cda56b;padding:4px;border-radius:6px;max-width:100%}
+#bankChart{display:block;width:100%;margin-top:5px;image-rendering:auto}
+#financeOffers article{display:flex;flex-direction:column;gap:4px}
+#marketView #financeOffers button{background:#15645a;border-color:#115448;color:#fffbdd;margin-top:auto}
+#marketView #financeOffers button:hover{background:#104d48}
+#marketView #financeOffers button:disabled{opacity:.55}
+#loanList,#bankEvents{max-height:140px;overflow:auto;font-size:13px}
+#loanList div,#bankEvents div{padding:5px 0;border-bottom:1px solid #e6c594}
+#localBank:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#localBank input[type=number]{width:58px}
+#bankMessage{color:#953519}
+@media(max-width:670px){#bankFacts{grid-template-columns:repeat(2,minmax(0,1fr))}#financeOffers,#economyGrid{grid-template-columns:1fr}}
 #industrial{margin:12px 0;padding:12px;border:1px solid #cda56b;border-radius:12px;background:#fff9e7}
 #industryHead{color:#155451;font-size:16px}
 #workshops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:10px 0}
@@ -557,6 +576,18 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <dialog id="marketView" aria-labelledby="marketTitle">
 <div class="seaRow"><h2 id="marketTitle">Mercatura</h2><button id="marketClose" aria-label="Fermer Mercatura">×</button></div>
 <p id="marketCaption"></p><div id="marketFacts"></div>
+<details id="pecunia">
+<summary id="bankHead">Pecunia · Banque et économie</summary>
+<div id="bankFacts"></div>
+<div id="economyGrid"><section><select id="bankSeries" aria-label="Historique économique"><option value="money">Masse monétaire</option><option value="gdp">PIB journalier estimé</option><option value="gini">Inégalités · Gini</option><option value="debt">Crédits en cours</option><option value="deposits">Épargne</option><option value="rate">Taux du crédit</option></select>
+<canvas width="580" height="196" id="bankChart"></canvas><small id="bankTrend"></small></section>
+<section><strong id="bankRate"></strong><p id="bankHealth"></p><small>Les taux portent sur 10 jours de jeu. Le crédit varie avec les réserves. Les livrets sont rémunérés par les recettes disponibles du marché.</small></section></div>
+<div id="financeOffers"></div><div id="loanList"></div>
+<details><summary>Journal et règles de la banque</summary><div id="bankEvents"></div>
+<small>Un prêt verse 30 pièces au projet. Remboursement de 2 pièces par jour en gardant 6 pièces pour vivre. Cinq échéances incomplètes de suite entraînent la liquidation de l’entreprise ou la perte du titre de propriété. Les résidents restent logés. Les participations de 12 pièces donnent droit à un quart des dividendes et de la caisse à la fermeture.</small>
+<small>Le PIB estime les revenus de la journée par les salaires et résultats des entreprises. Le Gini compare les pièces des habitants de 0 (égalité) à 1 (concentration maximale). L’épargne fait partie du solde personnel.</small></details>
+<form id="localBank" hidden><label>Taux directeur % <input id="localBase" type="number" min="0" max="20" required></label> <label>Livret % <input id="localSaving" type="number" min="0" max="5" required></label> <label><input id="localLend" type="checkbox"> Prêts</label><button>Appliquer en solo</button></form>
+<p id="bankMessage" role="status"></p></details>
 <details id="industrial"><summary id="industryHead">Industria</summary>
 <div id="factoryGuide">Un adulte investit 36 de ses propres pièces et en garde au moins 6. Chaque jour, il verse 3 pièces par employé et 1 pour l’entretien. La spécialité ★ ajoute une unité par lot. Réserve un lot pour exporter via Maris. Le reste est vendu après livraison au marché. Une caisse sous 7 pièces au prochain bilan entraîne la faillite.</div>
 <div id="workshops"></div><div id="businessLog"></div></details>
@@ -615,4 +646,4 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>

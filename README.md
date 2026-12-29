@@ -4,6 +4,28 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Pecunia 0.33.0 · Banque, crédit et investissement
+
+Ouvrez **Village → Mercatura → Pecunia**. Les courbes économiques sont disponibles dès le premier bilan. Pour accorder un crédit, construisez une banque au Royaume et un marché. La première banque reçoit une dotation unique de 180 pièces, y compris sur une ancienne partie où elle est déjà construite. La démolir et la reconstruire ne renouvelle pas la dotation.
+
+![Économie d’une île de démonstration de 324 habitants](Pecunia.png)
+
+### Financer une entreprise ou un logement
+
+- **Entreprise**. Construisez les bâtiments indiqués par Industria. Un adulte en emploi qui détient entre 12 et 41 pièces peut investir 6 pièces et emprunter les 30 restantes. Il conserve au moins 6 pièces. L’ouverture sur fonds propres reste possible dans Industria.
+- **Logement**. Un adulte en emploi qui possède entre 16 et 45 pièces et ne possède pas déjà de maison peut verser 10 pièces et emprunter 30 pour acheter son logement collectif libre de bail.
+- **Participation**. Un associé apporte 12 pièces pour un quart des dividendes et de la caisse résiduelle en cas de fermeture. Les dividendes commencent au-delà de 48 pièces de trésorerie pour les entreprises avec associé. Un même habitant peut détenir des participations dans plusieurs entreprises.
+
+Le joueur valide chaque dossier. Un emprunteur ne peut porter qu’un prêt à la fois. Les intérêts s’accumulent au prorata du solde chaque jour, par pièces entières avec report des fractions. Les remboursements de 2 pièces par jour commencent le lendemain et préservent les 6 dernières pièces du portefeuille. Cinq échéances incomplètes de suite déclenchent une liquidation professionnelle ou une reprise du titre immobilier en cas de dette résiduelle. Les occupants restent logés. Les créances sont réglées sur la succession avant le partage des pièces.
+
+### Politique monétaire
+
+Dans **Administration du monde → Territoire observé → Pecunia**, réglez la politique de l’île sélectionnée. En solo, les réglages sont dans Mercatura. Le taux directeur initial est de 6 % et celui du livret de 2 % par période de dix jours de jeu. Le crédit prend deux points supplémentaires sous 90 pièces de réserve et quatre sous 45. La suspension des nouveaux prêts ne suspend pas les remboursements. Les livrets sont rémunérés selon les fonds disponibles dans la caisse du marché.
+
+### Lire les courbes
+
+Sur 30 jours, le PIB journalier estimé additionne les salaires et les résultats des entreprises. L’indice de Gini mesure la concentration des pièces des habitants, de 0 pour l’égalité à 1 pour la concentration maximale. La masse monétaire inclut les portefeuilles et les caisses locales, y compris les sommes bloquées pour les commandes, sans ajouter deux fois les livrets. Les crédits et les taux ont leurs propres séries.
+
 ## Industria 0.32.0 · Entreprises et transport
 
 Ouvrez **Village → Mercatura → Industria**. Chaque île peut accueillir une entreprise par filière. Le marché est indispensable. Les boutons de construction renvoient vers le plan qui manque. Les boulangeries et boutiques existantes gardent leur fonctionnement initial jusqu’à l’ouverture volontaire de leur filière.
@@ -23,7 +45,7 @@ Dès le Bourg, le jeu propose un adulte selon son savoir-faire et ses économies
 
 Un transporteur va chercher le lot à l’atelier et le livre au marché. Cliquez sur **Suivre** pour voir son trajet. Des ateliers proches du marché et des chemins pavés réduisent les délais. Les adultes achètent les produits livrés au prochain bilan selon leurs moyens et leurs besoins. Les pains restaurent de l’énergie, les meubles améliorent le bonheur, les outils augmentent le savoir-faire et les habits protègent du manque de vêtements.
 
-Les recettes au-delà de 36 pièces en caisse reviennent au propriétaire. Une caisse sous 7 pièces en début de journée provoque la faillite. En cas de fermeture, la caisse restante revient au propriétaire et le lot en transit rejoint les stocks locaux. Lors d’une succession, l’entreprise revient au premier enfant présent ou, à défaut, au conjoint. Sans héritier, elle ferme.
+Sans associé, les recettes au-delà de 36 pièces en caisse reviennent au propriétaire. Une caisse sous 7 pièces en début de journée provoque la faillite. En cas de fermeture, la caisse restante revient au propriétaire et le lot en transit rejoint les stocks locaux. Lors d’une succession, l’entreprise revient au premier enfant présent ou, à défaut, au conjoint. Sans héritier, elle ferme.
 
 ### Échanger entre îles
 

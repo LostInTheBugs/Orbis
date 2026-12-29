@@ -1,3 +1,4 @@
+const Bank=typeof module==='undefined'?Pecunia:require('./pecunia.js')
 const Factory=typeof module==='undefined'?Industria:require('./industria.js')
 const Urban=typeof module==='undefined'?Urbanus:require('./urbanus.js')
 const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
@@ -66,7 +67,7 @@ function createIsland(saved, notify=()=>{},options={layout:"island",seed:"Belle-
  }
  const rnd=n=>Math.floor(random()*n)
  const distance=(a,b)=>hypot(a.x-b.x,a.y-b.y)
-function add(type,x,y,t=0){let obj={type,x,y,t,id:++S.uid,born:S.time,ready:0};S.objects.push(obj);return obj}
+function add(type,x,y,t=0){let obj={type,x,y,t,id:++S.uid,born:S.time,ready:0};S.objects.push(obj);if(type==='Banque')Bank.init(S);return obj}
 function person(x,y,kid=false){
  let id=S.people.length
  S.people.push({x,y,id,uid:++S.personId,name:(names.find(n=>!S.people.some(v=>v.name===n))||names[id%names.length])+(id>=names.length?' '+(1+Math.floor(id/names.length)):''),age:kid?0:18+rnd(28),task:'Explore le village',wait:id*.24,path:[],home:houses()[Math.floor(id/4)]?.id})
@@ -629,6 +630,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(S.people.length<=4)break
  if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
  for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
+ Bank.succession(S,elder)
  Factory.inherit(S,elder)
  Economy.inherit(S,elder)
  S.family[elder.uid].died=day()
@@ -648,8 +650,10 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Factory.prepare(S,controlled)
  const paidJobs=Economy.employ(S,day())
  assembly.daily()
+ Bank.collect(S)
  Economy.daily(S,day(),controlled,paidJobs,age().beds)
  Urban.daily(S)
+ Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
@@ -736,6 +740,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  let o=hit(p)
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
  if(Factory.chains.some((r,i)=>S.industry.firms[i]&&(o.type==='Marché'||r.sites.includes(o.type)&&o.type!=='Forêt'&&ofType(o.type).length===1)))return 'Ferme d’abord l’entreprise dans Mercatura.'
+ if(o.type==='Banque'&&(S.people.some(v=>v.loan)||Object.values(S.industry.firms).some(f=>f.partner)))return 'Crédits ou participations en cours.'
+ if(o.type==='Maison'&&S.people.some(v=>v.loan?.chain===-1&&v.loan.asset===o.id))return 'Maison sous hypothèque.'
  const refund=Civil.plans.find(t=>t.type===o.type)
  if(refund)S.wood+=Math.floor(refund.wood/2)
  const blocked=Marine.remove(S,o)
@@ -836,9 +842,10 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
  Factory.init(S)
+ Bank.init(S)
  Economy.init(S)
  Urban.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,industry:a=>Factory.order(S,a,controlled),urban:a=>Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),urban:a=>Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.32.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.33.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -242,6 +242,25 @@ body #coop{top:88px}
 @media(max-width:560px){#seaView{height:42dvh}#mundus p{font-size:12px}}
 #marketButton{background:#ffcf80!important}
 #fortune{margin:5px 0;font:14px/1.35 "Trebuchet MS",sans-serif;color:#32584a}
+#pecunia{margin:12px 0;padding:12px;border:1px solid #cda56b;border-radius:12px;background:#fff9e7}
+#bankHead{color:#155451;font-size:16px}
+#bankFacts,#financeOffers,#economyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#bankFacts{grid-template-columns:repeat(4,minmax(0,1fr));background:#174e50;color:#fff4cd;border-radius:10px;padding:12px;font-size:13px}
+#bankFacts b{display:block;font:700 21px Georgia;margin-top:3px}
+#pecunia small,#bankTrend{font-size:13px;font-weight:400;color:#76492d;display:block;margin:4px 0}
+#economyGrid section,#financeOffers article{background:#ffefd0;padding:10px;border-radius:9px;min-width:0;overflow-wrap:anywhere}
+#bankSeries,#localBank input{font:inherit;color:#134e4a;background:#fffbef;border:1px solid #cda56b;padding:4px;border-radius:6px;max-width:100%}
+#bankChart{display:block;width:100%;margin-top:5px;image-rendering:auto}
+#financeOffers article{display:flex;flex-direction:column;gap:4px}
+#marketView #financeOffers button{background:#15645a;border-color:#115448;color:#fffbdd;margin-top:auto}
+#marketView #financeOffers button:hover{background:#104d48}
+#marketView #financeOffers button:disabled{opacity:.55}
+#loanList,#bankEvents{max-height:140px;overflow:auto;font-size:13px}
+#loanList div,#bankEvents div{padding:5px 0;border-bottom:1px solid #e6c594}
+#localBank:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#localBank input[type=number]{width:58px}
+#bankMessage{color:#953519}
+@media(max-width:670px){#bankFacts{grid-template-columns:repeat(2,minmax(0,1fr))}#financeOffers,#economyGrid{grid-template-columns:1fr}}
 #industrial{margin:12px 0;padding:12px;border:1px solid #cda56b;border-radius:12px;background:#fff9e7}
 #industryHead{color:#155451;font-size:16px}
 #workshops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:10px 0}
@@ -557,6 +576,18 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <dialog id="marketView" aria-labelledby="marketTitle">
 <div class="seaRow"><h2 id="marketTitle">Mercatura</h2><button id="marketClose" aria-label="Fermer Mercatura">×</button></div>
 <p id="marketCaption"></p><div id="marketFacts"></div>
+<details id="pecunia">
+<summary id="bankHead">Pecunia · Banque et économie</summary>
+<div id="bankFacts"></div>
+<div id="economyGrid"><section><select id="bankSeries" aria-label="Historique économique"><option value="money">Masse monétaire</option><option value="gdp">PIB journalier estimé</option><option value="gini">Inégalités · Gini</option><option value="debt">Crédits en cours</option><option value="deposits">Épargne</option><option value="rate">Taux du crédit</option></select>
+<canvas width="580" height="196" id="bankChart"></canvas><small id="bankTrend"></small></section>
+<section><strong id="bankRate"></strong><p id="bankHealth"></p><small>Les taux portent sur 10 jours de jeu. Le crédit varie avec les réserves. Les livrets sont rémunérés par les recettes disponibles du marché.</small></section></div>
+<div id="financeOffers"></div><div id="loanList"></div>
+<details><summary>Journal et règles de la banque</summary><div id="bankEvents"></div>
+<small>Un prêt verse 30 pièces au projet. Remboursement de 2 pièces par jour en gardant 6 pièces pour vivre. Cinq échéances incomplètes de suite entraînent la liquidation de l’entreprise ou la perte du titre de propriété. Les résidents restent logés. Les participations de 12 pièces donnent droit à un quart des dividendes et de la caisse à la fermeture.</small>
+<small>Le PIB estime les revenus de la journée par les salaires et résultats des entreprises. Le Gini compare les pièces des habitants de 0 (égalité) à 1 (concentration maximale). L’épargne fait partie du solde personnel.</small></details>
+<form id="localBank" hidden><label>Taux directeur % <input id="localBase" type="number" min="0" max="20" required></label> <label>Livret % <input id="localSaving" type="number" min="0" max="5" required></label> <label><input id="localLend" type="checkbox"> Prêts</label><button>Appliquer en solo</button></form>
+<p id="bankMessage" role="status"></p></details>
 <details id="industrial"><summary id="industryHead">Industria</summary>
 <div id="factoryGuide">Un adulte investit 36 de ses propres pièces et en garde au moins 6. Chaque jour, il verse 3 pièces par employé et 1 pour l’entretien. La spécialité ★ ajoute une unité par lot. Réserve un lot pour exporter via Maris. Le reste est vendu après livraison au marché. Une caisse sous 7 pièces au prochain bilan entraîne la faillite.</div>
 <div id="workshops"></div><div id="businessLog"></div></details>
@@ -854,7 +885,7 @@ const Aetas=(()=>{
   ['Taverne',2,14,3,'Rencontres du soir · +4 de joie pour deux pièces'],
   ['Entrepôt',3,18,4,'Quadruple le stockage et évite les pertes'],
   ['Auberge',3,16,5,'Accueille les voyageurs du port et des importations'],
-  ['Banque',4,24,8,'Épargne et intérêts financés par les commerces'],
+  ['Banque',4,24,8,'Pecunia · livrets, investissements et prêts'],
   ['Comptoir',3,18,6,'Recettes sur les exportations maritimes'],
   ['Hôpital',3,20,8,'+9 santé par jour aux voisins blessés'],
   ['Poste de secours',2,15,5,'Limite les incendies dans un rayon de 150'],
@@ -1359,6 +1390,11 @@ const Industria=(()=>{
  }
  function close(s,i,why){
   const f=s.industry.firms[i],r=chains[i],p=s.people.find(v=>v.uid===f.owner)
+  const investor=s.people.find(v=>v.uid===f.partner)
+  if(investor){
+   const share=Math.floor(f.cash/4)
+   investor.coins+=share;f.cash-=share
+  }
   if(p)p.coins+=f.cash
   else s.civitas.treasury+=f.cash
   s[r.out]+=f.cargo
@@ -1371,6 +1407,7 @@ const Industria=(()=>{
   if(!Number.isInteger(i)||!chains[i])return 'Filière inconnue.'
   const f=s.industry.firms[i]
   if(a.op==='reserve'&&f&&f.owner===a.owner&&typeof a.enabled==='boolean'){f.reserve=a.enabled;return}
+  if(a.op==='close'&&f&&f.owner===a.owner&&s.people.some(p=>p.uid===f.owner&&p.loan?.chain===i))return 'Rembourse le prêt professionnel avant la liquidation.'
   if(a.op==='close'&&f&&f.owner===a.owner){close(s,i,'liquidation volontaire');return}
   if(a.op!=='open'||f)return 'Opération indisponible.'
   const {error,candidate:p}=inspect(s,i,controlled)
@@ -1385,7 +1422,7 @@ const Industria=(()=>{
    const f=s.industry.firms[i]
    if(f?.owner!==p.uid)continue
    const heir=s.people.find(v=>v!==p&&!v.voyaging&&s.family[v.uid]?.parents.includes(p.uid))||s.people.find(v=>v.uid===p.partner)
-   if(heir){f.owner=heir.uid;event(s,heir.name+' hérite de '+r.name+' de '+p.name)}
+   if(heir){f.owner=heir.uid;if(f.partner===f.owner)delete f.partner;event(s,heir.name+' hérite de '+r.name+' de '+p.name)}
    else close(s,i,'succession sans héritier')
   }
  }
@@ -1459,18 +1496,168 @@ const Industria=(()=>{
    if(f){
     f.profit=f.sales-f.cost
     const p=s.people.find(v=>v.uid===f.owner)
-    const dividend=p?Math.max(0,f.cash-capital):0
+    const investor=s.people.find(v=>v.uid===f.partner)
+    const dividend=p?Math.max(0,f.cash-capital-(investor?12:0)):0
     f.cash-=dividend
     if(p)p.coins+=dividend
+    if(investor&&dividend){
+     const total=dividend+(f.shareRemainder||0),share=Math.floor(total/4)
+     f.shareRemainder=total%4
+     p.coins-=share;investor.coins+=share
+    }
    }
   }
  }
- return {chains,keys,capital,init,inspect,order,owner,inherit,prepare,dispatch,sell}
+ return {chains,keys,capital,init,close,inspect,order,owner,inherit,prepare,dispatch,sell}
 })()
 if(typeof module!=='undefined')module.exports=Industria
 
 </script><script>
+const Pecunia=(()=>{
+ const factory=typeof module==='undefined'?Industria:require('./industria.js')
+ const has=(s,type)=>s.objects.some(o=>o.type===type)
+ const day=s=>1+Math.floor(s.time/50)
+ const active=s=>has(s,'Banque')
+ const firms=s=>Object.values(s.industry.firms)
+ function init(s){
+  s.bank??={base:6,saving:2,enabled:true,cash:0,issued:false,defaults:0,loss:0,history:[],events:[]}
+  if(!s.bank.issued&&active(s)){
+   s.bank.issued=true;s.bank.cash=180
+   event(s,'Dotation initiale de la banque · 180 pièces')
+  }
+ }
+ function event(s,text){
+  const events=s.bank.events
+  events.unshift([day(s),text]);events.length=Math.min(16,events.length)
+ }
+ function policy(s,a){
+  if(!Number.isInteger(a.base)||a.base<0||a.base>20||!Number.isInteger(a.saving)||a.saving<0||a.saving>5||a.saving>a.base||typeof a.enabled!=='boolean')return 'Taux directeur de 0 à 20 %, livret de 0 à 5 % sans dépasser le taux directeur.'
+  Object.assign(s.bank,{base:a.base,saving:a.saving,enabled:a.enabled})
+  event(s,'Politique monétaire · '+a.base+' % · épargne '+a.saving+' % · crédit '+(a.enabled?'ouvert':'suspendu'))
+ }
+ const rate=(s,cash=s.bank.cash)=>s.bank.base+(cash<45?4:cash<90?2:0)
+ const free=(p,controlled)=>p.age>=18&&!p.voyaging&&!controlled(p.uid)&&!p.loan&&!p.unemployed
+ function quote(s,chain,controlled=()=>false){
+  if(!active(s)||!s.bank.enabled)return
+  const housing=chain===-1
+  if(housing){
+   if(!has(s,'Marché'))return
+  }else if(!Number.isInteger(chain)||!factory.chains[chain]||s.industry.firms[chain]||s.aetas.age<2||factory.inspect(s,chain,controlled).missing.length)return
+  const cost=housing?40:factory.capital
+  const owners=new Set(Object.values(s.market.owners))
+  const leased=new Set(s.people.filter(p=>p.lease?.until>day(s)).map(p=>p.lease.house))
+  const candidates=s.people.filter(p=>free(p,controlled)&&p.coins>=(housing?16:12)&&p.coins<cost+6&&
+   (housing?p.home&&!s.market.owners[p.home]&&!owners.has(p.uid)&&!leased.has(p.home):!factory.owner(s,p.uid)))
+  const ranked=candidates.sort((a,b)=>b.coins-a.coins||b.skill-a.skill||a.uid-b.uid)
+  const p=ranked[(chain+1)%Math.max(1,ranked.length)]
+  if(!p)return
+  const amount=30
+  if(amount>s.bank.cash)return
+  return {chain,uid:p.uid,asset:housing?p.home:chain,amount,down:cost-amount,rate:rate(s,s.bank.cash-amount)}
+ }
+ function investor(s,i,controlled=()=>false){
+  const f=s.industry.firms[i]
+  if(!active(s)||!f||f.partner)return
+  return s.people.filter(p=>p.uid!==f.owner&&free(p,controlled)&&p.coins>=18).sort((a,b)=>b.coins-a.coins||a.uid-b.uid)[0]
+ }
+ function order(s,a,controlled=()=>false){
+  const i=a.chain
+  if(!Number.isInteger(i)||i< -1||i>=factory.chains.length)return 'Dossier inconnu.'
+  if(a.op==='invest'){
+   const f=s.industry.firms[i],p=investor(s,i,controlled)
+   if(!p||p.uid!==a.uid||f.owner!==a.owner)return 'Participation indisponible.'
+   p.coins-=12;p.savings=Math.min(p.savings||0,p.coins)
+   f.partner=p.uid;f.cash+=12;f.shareRemainder=0
+   event(s,p.name+' investit 12 pièces · '+factory.chains[i].name)
+   return
+  }
+  if(a.op!=='loan')return 'Décision inconnue.'
+  const q=quote(s,i,controlled)
+  if(!q||['uid','asset','amount','rate'].some(k=>a[k]!==q[k]))return 'Offre expirée ou crédit indisponible.'
+  const p=s.people.find(v=>v.uid===q.uid)
+  if(i===-1){
+   s.market.owners[p.home]=p.uid;s.civitas.treasury+=40
+   p.coins-=q.down;p.deed=p.home
+  }else{
+   p.coins+=q.amount
+   const error=factory.order(s,{op:'open',chain:i,owner:p.uid},v=>v!==p.uid)
+   if(error){p.coins-=q.amount;return error}
+  }
+  p.savings=Math.min(p.savings||0,p.coins)
+  s.bank.cash-=q.amount
+  p.loan={chain:i,asset:q.asset,principal:q.amount,due:q.amount,carry:0,late:0,start:day(s)}
+  event(s,p.name+' emprunte '+q.amount+' pièces · '+label(i))
+ }
+ const label=i=>i===-1?'Logement':factory.chains[i].name
+ function settle(s,p,estate=false){
+  const l=p.loan
+  if(!l)return
+  const pay=Math.min(l.due,Math.max(0,p.coins-(estate?0:6)))
+  p.coins-=pay;s.bank.cash+=pay;l.due-=pay
+  p.savings=Math.min(p.savings||0,p.coins)
+  if(l.due){
+   s.bank.loss+=l.due;s.bank.defaults++
+   if(l.chain===-1&&s.market.owners[l.asset]===p.uid){delete s.market.owners[l.asset];delete p.deed}
+   event(s,p.name+' · défaut de '+l.due+' pièces · '+label(l.chain))
+  }else event(s,p.name+' a soldé son crédit · '+label(l.chain))
+  delete p.loan
+ }
+ function succession(s,p){
+  settle(s,p,true)
+  for(const f of firms(s))if(f.partner===p.uid){
+   const heir=s.people.find(v=>v.uid!==f.owner&&s.family[v.uid]?.parents.includes(p.uid))||s.people.find(v=>v.uid===p.partner&&v.uid!==f.owner)
+   if(heir)f.partner=heir.uid
+   else delete f.partner
+  }
+ }
+ function collect(s){
+  const current=rate(s)
+  for(const p of s.people){
+   const l=p.loan
+   if(!l||l.start>=day(s))continue
+   if(l.chain>=0&&s.industry.firms[l.chain]?.owner!==p.uid){settle(s,p);continue}
+   l.carry+=l.due*current
+   l.due+=Math.floor(l.carry/1000);l.carry%=1000
+   const need=Math.min(2,l.due),paid=Math.min(need,Math.max(0,p.coins-6))
+   p.coins-=paid;s.bank.cash+=paid;l.due-=paid
+   p.savings=Math.min(p.savings||0,p.coins)
+   l.late=paid<need?l.late+1:0
+   if(l.late===1)event(s,p.name+' · échéance incomplète')
+   if(l.late>=5&&l.chain>=0&&s.industry.firms[l.chain]?.owner===p.uid)factory.close(s,l.chain,'liquidation pour impayés')
+   if(!l.due||l.late>=5)settle(s,p)
+  }
+ }
+ function interest(s,p){
+  if(!s.bank.saving||!p.savings)return 0
+  p.yieldCarry=(p.yieldCarry||0)+p.savings*s.bank.saving
+  const earned=Math.min(Math.floor(p.yieldCarry/1000),s.market.till)
+  p.yieldCarry-=earned*1000
+  s.market.till-=earned;p.coins+=earned;p.savings+=earned
+  return earned
+ }
+ function metrics(s){
+  const balances=s.people.map(p=>p.coins).sort((a,b)=>a-b),n=balances.length
+  const wallets=balances.reduce((a,b)=>a+b,0)
+  const gini=wallets?Math.round(1000*balances.reduce((a,v,i)=>a+(2*i+1-n)*v,0)/(n*wallets))/1000:0
+  const companies=firms(s),loans=s.people.filter(p=>p.loan)
+  const guilds=(s.society?.guilds||[]).reduce((n,g)=>n+g.coins,0)
+  const escrow=(s.society?.jobs||[]).reduce((n,j)=>n+j.price,0)
+  return {day:day(s),gini,money:wallets+guilds+escrow+s.bank.cash+s.market.till+s.civitas.treasury+companies.reduce((n,f)=>n+f.cash,0),
+   gdp:s.people.reduce((a,p)=>a+(p.salary||0),0)+companies.reduce((a,f)=>a+f.profit,0),
+   deposits:s.people.reduce((a,p)=>a+(p.savings||0),0),debt:loans.reduce((a,p)=>a+p.loan.due,0),late:loans.filter(p=>p.loan.late).length,
+   rate:rate(s),count:loans.length}
+ }
+ function report(s){
+  const rows=s.bank.history
+  rows.unshift(metrics(s));rows.length=Math.min(30,rows.length)
+ }
+ return {init,active,rate,quote,investor,order,policy,collect,settle,succession,interest,report,metrics,label}
+})()
+if(typeof module!=='undefined')module.exports=Pecunia
+
+</script><script>
 const Mercatura=(()=>{
+ const banking=typeof module==='undefined'?Pecunia:require('./pecunia.js')
  const factory=typeof module==='undefined'?Industria:require('./industria.js')
  const goods=['food','wood','stone']
  const has=(s,type)=>s.objects.some(o=>o.type===type)
@@ -1654,7 +1841,7 @@ const Mercatura=(()=>{
    if(b('Taverne')&&p.coins>=4&&(day+p.uid)%3===0){
     p.coins-=2;m.till+=2;m.turnover+=2;p.joy=Math.min(100,p.joy+4);p.tavern=day
    }
-   if(market&&p.coins>=45&&p.home&&!m.owners[p.home]&&!s.people.some(v=>v.lease?.house===p.home&&v.lease.until>day)&&!Object.values(m.owners).includes(p.uid)){
+   if(market&&!p.loan&&p.coins>=45&&p.home&&!m.owners[p.home]&&!s.people.some(v=>v.lease?.house===p.home&&v.lease.until>day)&&!Object.values(m.owners).includes(p.uid)){
     m.owners[p.home]=p.uid;p.coins-=40;s.civitas.treasury+=40
     note(s,p.name+' achète son foyer pour 40 pièces.')
    }
@@ -1666,7 +1853,7 @@ const Mercatura=(()=>{
   const balance=housing(s,day,beds,controlled)
   for(const p of adults){
    p.savings=bank?Math.floor(Math.max(0,p.coins-6)*.6):0
-   if(p.savings>=10&&m.till>0){m.till--;p.coins++;p.savings++}
+   if(bank)banking.interest(s,p)
   }
   report(s,day,jobs,balance)
   if(m.shortage)note(s,m.shortage+' demandes sans stock au marché.')
@@ -1986,6 +2173,7 @@ const Urbanus=(()=>{
 if(typeof module!=='undefined')module.exports=Urbanus
 
 </script><script>
+const Bank=typeof module==='undefined'?Pecunia:require('./pecunia.js')
 const Factory=typeof module==='undefined'?Industria:require('./industria.js')
 const Urban=typeof module==='undefined'?Urbanus:require('./urbanus.js')
 const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
@@ -2054,7 +2242,7 @@ function createIsland(saved, notify=()=>{},options={layout:"island",seed:"Belle-
  }
  const rnd=n=>Math.floor(random()*n)
  const distance=(a,b)=>hypot(a.x-b.x,a.y-b.y)
-function add(type,x,y,t=0){let obj={type,x,y,t,id:++S.uid,born:S.time,ready:0};S.objects.push(obj);return obj}
+function add(type,x,y,t=0){let obj={type,x,y,t,id:++S.uid,born:S.time,ready:0};S.objects.push(obj);if(type==='Banque')Bank.init(S);return obj}
 function person(x,y,kid=false){
  let id=S.people.length
  S.people.push({x,y,id,uid:++S.personId,name:(names.find(n=>!S.people.some(v=>v.name===n))||names[id%names.length])+(id>=names.length?' '+(1+Math.floor(id/names.length)):''),age:kid?0:18+rnd(28),task:'Explore le village',wait:id*.24,path:[],home:houses()[Math.floor(id/4)]?.id})
@@ -2617,6 +2805,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(S.people.length<=4)break
  if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
  for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
+ Bank.succession(S,elder)
  Factory.inherit(S,elder)
  Economy.inherit(S,elder)
  S.family[elder.uid].died=day()
@@ -2636,8 +2825,10 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Factory.prepare(S,controlled)
  const paidJobs=Economy.employ(S,day())
  assembly.daily()
+ Bank.collect(S)
  Economy.daily(S,day(),controlled,paidJobs,age().beds)
  Urban.daily(S)
+ Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
@@ -2724,6 +2915,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  let o=hit(p)
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
  if(Factory.chains.some((r,i)=>S.industry.firms[i]&&(o.type==='Marché'||r.sites.includes(o.type)&&o.type!=='Forêt'&&ofType(o.type).length===1)))return 'Ferme d’abord l’entreprise dans Mercatura.'
+ if(o.type==='Banque'&&(S.people.some(v=>v.loan)||Object.values(S.industry.firms).some(f=>f.partner)))return 'Crédits ou participations en cours.'
+ if(o.type==='Maison'&&S.people.some(v=>v.loan?.chain===-1&&v.loan.asset===o.id))return 'Maison sous hypothèque.'
  const refund=Civil.plans.find(t=>t.type===o.type)
  if(refund)S.wood+=Math.floor(refund.wood/2)
  const blocked=Marine.remove(S,o)
@@ -2824,10 +3017,11 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
  Factory.init(S)
+ Bank.init(S)
  Economy.init(S)
  Urban.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,industry:a=>Factory.order(S,a,controlled),urban:a=>Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),urban:a=>Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -4930,6 +5124,98 @@ const MarketView=(()=>{
   ctx.lineTo(x(rows.length-1),184);ctx.lineTo(84,184);ctx.fillStyle='#258c7530';ctx.fill()
   ctx.fillStyle='#b84826';ctx.beginPath();ctx.arc(x(rows.length-1),y(rows.at(-1)[k]),7,0,Math.PI*2);ctx.fill()
  }
+ function bankGraph(){
+  const k=$('bankSeries').value,rows=S.bank.history.slice().reverse()
+  const ctx=$('bankChart').getContext('2d')
+  ctx.clearRect(0,0,580,196)
+  const points=rows.map(d=>d[k])
+  $('bankTrend').textContent=rows.length?'J'+rows[0].day+' → J'+rows.at(-1).day+' · '+fmt(points[0])+' → '+fmt(points.at(-1)):'Premier bilan au prochain jour'
+  if(!rows.length)return
+  const low=Math.min(...points),high=Math.max(...points)
+  const x=i=>115+449*i/Math.max(1,rows.length-1)
+  const y=v=>low===high?98:165-135*(v-low)/(high-low)
+  ctx.font='23px Trebuchet MS';ctx.fillStyle='#755134'
+  for(const n of new Set([low,(low+high)/2,high])){
+   ctx.fillText(fmt(n),0,y(n)+7,104);ctx.fillStyle='#d5bc8d';ctx.fillRect(112,y(n),456,2);ctx.fillStyle='#755134'
+  }
+  ctx.beginPath();points.forEach((v,i)=>ctx.lineTo(x(i),y(v)))
+  ctx.strokeStyle='#167367';ctx.lineWidth=5;ctx.stroke()
+  ctx.beginPath();ctx.arc(x(points.length-1),y(points.at(-1)),8,0,Math.PI*2);ctx.fillStyle='#bc532a';ctx.fill()
+ }
+ function banking(){
+  const bank=S.bank,has=Pecunia.active(S)
+  $('bankHead').textContent='Pecunia · '+(has?'Banque et économie · '+bank.cash+' pièces de réserve':'Économie · Banque à construire')
+  if(!$('pecunia').open)return
+  const locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
+  const facts=$('bankFacts'),offers=$('financeOffers'),list=$('loanList'),stats=Pecunia.metrics(S)
+  facts.replaceChildren();offers.replaceChildren();list.replaceChildren()
+  for(const [name,n] of [['Masse monétaire',stats.money],['PIB estimé',stats.gdp],['Gini',stats.gini],['Livrets',stats.deposits]])add(add(facts,'div',name),'b',fmt(n))
+  $('bankRate').textContent='Crédit '+stats.rate+' % · Livret '+bank.saving+' %'
+  $('bankHealth').textContent=stats.count+(stats.count===1?' prêt · ':' prêts · ')+stats.debt+' pièces dues · '+stats.late+' en retard · '+bank.defaults+' défauts · '+bank.loss+' pièces perdues'
+  bankGraph()
+  function action(box,title,data){
+   const b=add(box,'button',title)
+   b.disabled=locked
+   b.onclick=()=>{
+    if(locked)return
+    if(coop)online.enqueue({command:'bank',...data})
+    else{
+     const error=island.bank(data)
+     $('bankMessage').textContent=error||''
+     if(!error)save()
+    }
+    stamp=null;update()
+   }
+  }
+  if(!has){
+   const b=add(offers,'button','Voir le plan · Banque au Royaume')
+   b.onclick=()=>{view.close();Ages.open(4)}
+  }else{
+   if(!bank.enabled)add(offers,'div','Nouveaux prêts suspendus.')
+   else if(bank.cash<30)add(offers,'div','Réserves insuffisantes pour prêter 30 pièces.')
+   for(let i=-1;i<Industria.chains.length;i++){
+    const q=Pecunia.quote(S,i,island.controlled),f=S.industry.firms[i]
+    if(q){
+     const box=add(offers,'article',Pecunia.label(i)+' · '+S.people.find(v=>v.uid===q.uid).name)
+     add(box,'small','Apport '+q.down+' · prêt '+q.amount+' à '+q.rate+' % variable · 2 pièces par jour')
+     action(box,i===-1?'Acheter le logement':'Financer l’ouverture',{op:'loan',...q})
+    }
+    if(!f)continue
+    const investor=Pecunia.investor(S,i,island.controlled)
+    if(investor||f.partner){
+     const box=add(offers,'article',Pecunia.label(i)+' · Capital')
+     if(f.partner)add(box,'small',(S.family[f.partner]?.name||'Associé')+' détient 25 % des parts.')
+     else{
+      add(box,'small',investor.name+' apporte 12 pièces pour 25 % des parts.')
+      action(box,'Associer '+investor.name,{op:'invest',chain:i,owner:f.owner,uid:investor.uid})
+     }
+    }
+   }
+   if(!offers.childElementCount)add(offers,'div','Aucune offre disponible.')
+   add(list,'small','L’emprunteur conserve au moins 6 pièces. Le logement exige un marché et 16 pièces. Pour créer une entreprise, il faut 12 pièces et les bâtiments indiqués dans Industria. Un seul prêt par adulte en emploi.')
+  }
+  for(const p of S.people.filter(v=>v.loan)){
+   const l=p.loan
+   const row=add(list,'div',p.name+' · '+Pecunia.label(l.chain)+' · '+l.due+' pièces restantes'+(l.late?' · '+l.late+'/5 retards':''))
+   if(l.late)row.style.color='#a23b22'
+  }
+  $('bankEvents').replaceChildren()
+  for(const [d,msg] of bank.events)add($('bankEvents'),'div','J'+d+' · '+msg)
+  $('localBank').hidden=coop
+ }
+ $('bankSeries').onchange=bankGraph
+ $('pecunia').ontoggle=()=>{
+  if(!$('pecunia').open)return
+  $('localBase').value=S.bank.base;$('localSaving').value=S.bank.saving;$('localLend').checked=S.bank.enabled
+  banking()
+ }
+ $('localBank').onsubmit=e=>{
+  e.preventDefault()
+  if(coop)return
+  const error=Pecunia.policy(S,{base:+$('localBase').value,saving:+$('localSaving').value,enabled:$('localLend').checked})
+  $('bankMessage').textContent=error||'Taux enregistrés.'
+  if(!error){save();banking()}
+ }
  function industry(){
   const state=S.industry,root=$('workshops')
   const locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
@@ -4980,6 +5266,8 @@ const MarketView=(()=>{
     const results=add(box,'div','Recettes '+f.sales+' − charges '+f.cost)
     results.className='result'
     add(results,'b',(f.profit>0?'+':'')+f.profit+' p.').style.color=f.profit<0?'#ab3826':'#166155'
+    const borrower=S.people.find(p=>p.uid===f.owner&&p.loan?.chain===i)
+    if(borrower)add(box,'small','Crédit professionnel en cours · '+borrower.loan.due+' pièces dues')
     if(f.cash<7)add(box,'strong','Risque de faillite demain').style.color='#ab3826'
     const actions=add(box,'div','')
     actions.className='businessActions'
@@ -4988,11 +5276,15 @@ const MarketView=(()=>{
     reserve.disabled=locked;reserve.setAttribute('aria-pressed',String(!!f.reserve))
     reserve.onclick=()=>order(i,'reserve',f.owner,!f.reserve)
     const b=add(actions,'button','Liquider')
-    b.disabled=locked
+    b.disabled=locked||!!borrower
     b.onclick=()=>{if(confirm('Fermer cette entreprise et rendre la caisse à son propriétaire ?'))order(i,'close',f.owner)}
    }else{
     const {candidate,missing,error}=Industria.inspect(S,i,island.controlled)
     add(box,'strong',error||candidate.name+' · '+candidate.coins+' pièces')
+    if(!locked&&Pecunia.quote(S,i,island.controlled)){
+     const credit=add(box,'button','Voir le prêt · Pecunia')
+     credit.onclick=()=>{$('pecunia').open=true;$('pecunia').scrollIntoView()}
+    }
     if(missing.length){
      const t=Aetas.plans.find(plan=>plan.type===missing[0])
      const b=add(box,'button',t?'Voir le plan · '+t.type:'Placer un champ')
@@ -5011,11 +5303,12 @@ const MarketView=(()=>{
  $('industrial').ontoggle=()=>{if(view.open)industry()}
  function update(){
   if(!view.open||!S.market)return
-  const m=S.market,now=[JSON.stringify(S.industry),...Industria.keys.map(k=>S[k]),day(),S.uid,S.objects.length,S.food,S.wood,S.stone,m.till,m.imports,m.exports,S.people.length].join('/')
+  const m=S.market,now=[S.bank.cash,S.bank.base,S.bank.saving,S.bank.enabled,JSON.stringify(S.industry),...Industria.keys.map(k=>S[k]),day(),S.uid,S.objects.length,S.food,S.wood,S.stone,m.till,m.imports,m.exports,S.people.length].join('/')
   if(stamp===now)return
   stamp=now
   $('marketCaption').textContent=$('islandName').textContent+' · Jour '+day()+' · '+S.people.length+' habitants · Trésor public '+fmt(S.civitas.treasury)+' pièces'
   industry()
+  banking()
   const facts=$('marketFacts')
   facts.replaceChildren()
   const balance=S.people.reduce((s,p)=>s+p.coins,0)
@@ -6316,7 +6609,7 @@ function profile(uid){
    $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
    $('trade').textContent=v.job+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
    const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
-   $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')+(v.factory!=null?' · '+(v.haul?'Transport':'Atelier')+' · '+Industria.chains[v.factory].name:'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.owner===v.uid?' · Propriétaire · '+r.name:'').join('')
+   $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')+(v.loan?' · Crédit '+Pecunia.label(v.loan.chain)+' · reste '+v.loan.due+' pièces'+(v.loan.late?' · retard '+v.loan.late+' j':''):'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.partner===v.uid?' · Investisseur · '+r.name:'').join('')+(v.factory!=null?' · '+(v.haul?'Transport':'Atelier')+' · '+Industria.chains[v.factory].name:'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.owner===v.uid?' · Propriétaire · '+r.name:'').join('')
    $('job').textContent=v.task
    $('routine').textContent=S.realHour==null?'':island.schedule(v,S.realHour).label
    for(const [,key] of fields){
