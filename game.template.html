@@ -395,8 +395,47 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
  #compass button{min-height:32px;min-width:min(13vw,45px)}
  #compass span{display:none}
 }
+#city{width:min(980px,96vw);max-height:94dvh;padding:20px;overflow:auto;background:#fff2cf;color:#432e27;border:3px solid #50342d;border-radius:20px;box-shadow:0 6px #482f29,0 20px 70px #112c3766;font:15px/1.3 "Trebuchet MS",sans-serif}
+#city::backdrop{background:#092c3cc9;backdrop-filter:blur(4px)}
+#city h2,#city h3{margin:0;color:#155451;font:bold 29px Georgia}
+#city h3{font-size:19px;margin:0 0 7px}
+#city small{display:block;color:#805337;font-size:13px;font-weight:400}
+#city button{border:1px solid #c39561;border-radius:9px;background:#ffe1a0;color:#432e27;font:bold 14px "Trebuchet MS",sans-serif;cursor:pointer;padding:7px 12px}
+#city button:disabled{opacity:.62;cursor:default}
+#city button:not(:disabled):hover,#city button[aria-pressed=true]{color:white;background:#17665e;border-color:#17483d}
+#city button:hover:not(:disabled) small{color:#ffebbe}
+.cityHead,#cityLayers,#cityScale,#cityMetrics,#cityPolicy{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cityHead{justify-content:space-between}
+#city #cityClose{font-size:24px;padding:3px 11px}
+#cityMetrics{margin:12px 0;background:#144e50;border-radius:13px;padding:12px 16px;color:#fff4cd}
+#cityMetrics div{flex:1;min-width:84px;font-size:22px;font-weight:bold}
+#cityMetrics small{color:#c3e6da}
+#cityGrid{display:grid;grid-template-columns:2.1fr 1fr;gap:14px;margin:11px 0}
+#cityMap{width:100%;height:auto;display:block;background:#237f94;border-radius:12px;cursor:crosshair;image-rendering:pixelated}
+#cityScale{justify-content:center;gap:12px;margin:8px 0;font-size:12px}
+#cityScale span:before{content:'';display:inline-block;width:11px;height:11px;background:var(--tone);border:1px solid #5b453c;border-radius:3px;margin-right:4px;vertical-align:-2px}
+#cityLot,#cityPolicy>div{background:#fffaf0;border:1px solid #d6b77d;border-radius:12px;padding:11px}
+#cityLot small,#cityPolicy small{margin:4px 0}
+#cityPlans button{width:100%;display:flex;align-items:center;text-align:left;background:#fff9e6;gap:7px;margin:5px 0;padding:5px 7px}
+#cityPlans canvas{width:42px}
+#cityPlans span{flex:1}
+#cityPlans em{font-size:12px;font-style:normal;text-align:right}
+#cityDaily{margin-top:8px}
+#cityPolicy{align-items:stretch}
+#cityPolicy>div{flex:1;min-width:230px}
+#cityNotice{margin:6px 0 0;color:#92411e}
+@media(max-width:740px){#city{padding:10px;font-size:14px}#cityGrid{grid-template-columns:1fr}#cityMetrics{padding:8px}#cityMetrics div{font-size:16px;min-width:29%}#city button{padding:7px;font-size:13px}#city h2{font-size:22px}#cityMap{min-width:0}#cityScale{gap:5px}#city small{font-size:12px}}
 </style></head>
 <body>
+<dialog id="city" aria-labelledby="cityTitle">
+<div class="cityHead"><div><small id="cityDate"></small><h2 id="cityTitle">Urbanus</h2></div><button id="cityClose" aria-label="Fermer Urbanus">×</button></div>
+<div id="cityMetrics"></div>
+<div id="cityLayers" aria-label="Carte thématique"></div>
+<div id="cityGrid"><div><canvas id="cityMap" width="640" height="360" aria-label="Sélectionner un logement sur la carte"></canvas>
+<div id="cityScale"></div><article id="cityLot"></article></div>
+<aside><h3>Services de proximité</h3><div id="cityPlans"></div><small id="cityDaily"></small></aside></div>
+<div id="cityPolicy"><div><b>Voirie</b><small id="cityRoads"></small><button id="cityPave">Paver les chemins</button></div><div><b>Nouveaux quartiers</b><small id="cityGrowth"></small><button id="cityAuto"></button></div></div>
+<p id="cityNotice" role="status"></p></dialog>
 <dialog id="missions" aria-labelledby="bookTitle">
 <button id="closeBook" aria-label="Fermer le carnet">×</button><h2 id="bookTitle">Adventura</h2>
 <p id="reputation"></p><div id="talents"></div>
@@ -437,6 +476,7 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <button id="maris" data-info="Port et commerce" title="Constructions et navigation">Maris</button>
 <button id="civicBadge" data-info="Élections et lois">Civitas</button>
 <button id="marketButton" data-info="Prix, ventes et patrimoine">Mercatura</button>
+<button id="cityButton" data-info="Quartiers et services">Urbanus</button>
 <button id="menuLife" data-info="Familles et carnets" onclick="villagers()">Population</button>
 <button id="menuHelp" data-info="Aide et options" onclick="menu()">Ma partie</button>
 </nav>
@@ -531,4 +571,4 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>

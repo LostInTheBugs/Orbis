@@ -9,7 +9,7 @@ const Aetas=(()=>{
   ['Ferme',1,14,2,'Nourrit 1 habitant sur 5 par champ, jusqu’à 4 champs'],
   ['Forge',2,14,4,'Le moulin fabrique deux fois plus d’outils'],
   ['Marché',2,16,2,'+4 bois par jour'],
-  ['École',2,12,2,'+2 savoirs par jour'],
+  ['École',2,12,2,'+2 savoirs par jour et instruction des voisins'],
   ['Murailles',3,10,6,'Protègent les marcheurs du ralentissement dû à la neige'],
   ['Caserne',3,16,3,'+2 énergie par jour pour tous'],
   ['Bibliothèque',3,20,4,'+3 savoirs par jour'],
@@ -26,7 +26,11 @@ const Aetas=(()=>{
   ['Entrepôt',3,18,4,'Quadruple le stockage et évite les pertes'],
   ['Auberge',3,16,5,'Accueille les voyageurs du port et des importations'],
   ['Banque',4,24,8,'Épargne et intérêts financés par les commerces'],
-  ['Comptoir',3,18,6,'Recettes sur les exportations maritimes']
+  ['Comptoir',3,18,6,'Recettes sur les exportations maritimes'],
+  ['Hôpital',3,20,8,'+9 santé par jour aux voisins blessés'],
+  ['Poste de secours',2,15,5,'Limite les incendies dans un rayon de 150'],
+  ['Parc',1,8,1,'+4 bonheur dans les maisons voisines'],
+  ['Fontaine',2,6,6,'+2 bonheur dans les maisons voisines']
  ].map(([type,age,wood,stone,use])=>({type,age,wood,stone,use}))
  const techs=[
   ['Semis',1,4,'+1 vivre par récolte'],
@@ -63,7 +67,7 @@ const Aetas=(()=>{
   if(!t)return 'Projet inconnu.'
   if(s.aetas.age<t.age)return 'Âge requis · '+ages[t.age].name
   if(t.type){
-   if(has(s,t.type))return 'En service'
+   if(has(s,t.type)&&(!['École','Hôpital','Poste de secours','Parc','Fontaine'].includes(t.type)||s.objects.filter(o=>o.type===t.type).length>=4))return 'En service'
    if(s.wood<t.wood||s.stone<t.stone)return 'Réserves insuffisantes'
   }else{
    if(knows(s,t.name))return 'Acquis'

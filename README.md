@@ -4,6 +4,38 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Urbanus 0.29.0 · Quartiers et services publics
+
+Ouvrez le menu du village en haut à gauche, puis **Urbanus**. Le tableau de bord est disponible en solo et en ligne. En visite, vous pouvez consulter les cartes. Seuls les joueurs ayant les droits de construction peuvent modifier la voirie et les règles de croissance.
+
+![Métropole de démonstration de 360 habitants](Metropole.png)
+
+Les maisons changent de silhouette à partir de six occupants ou de huit pièces par personne. Un foyer qui dispose en moyenne de 24 pièces par habitant peut devenir un hôtel particulier. Dans les villes d’au moins 120 habitants, les logements de 14 personnes ou plus prennent la forme d’immeubles. Ces changements visuels ne modifient pas la capacité des maisons, qui reste déterminée par l’âge de la civilisation.
+
+### Lire la carte
+
+![Couverture des services dans la ville de test](Urbanus.png)
+
+Choisissez **Densité**, **Richesse**, **Santé**, **Bonheur**, **Instruction** ou **Services**, puis touchez une maison. **Voir sur l’île** recentre le jeu sur le logement. La densité compte les personnes domiciliées dans un rayon de 60 unités de carte. La richesse est la moyenne des pièces du foyer, épargne comprise. La couverture globale indique la part des cinq services accessibles, pondérée par le nombre de résidents.
+
+### Placer un équipement
+
+Chaque type d’équipement peut être construit jusqu’à quatre fois. Les effets de deux bâtiments identiques ne se cumulent pas sur un foyer. Les coûts et les prérequis sont affichés dans Urbanus et Aetas.
+
+| Équipement | Âge minimal | Rayon | Effet |
+|---|---|---:|---|
+| Parc | Village | 84 | +4 de bonheur par jour |
+| École | Bourg | 130 | +8 d’instruction pour les enfants, +3 dès 16 ans. L’université ajoute 2 points. Chaque palier de 25 franchi dès 16 ans augmente la compétence professionnelle |
+| Fontaine | Bourg | 66 | +2 de bonheur par jour |
+| Poste de secours | Bourg | 150 | Protège les forêts proches et évite la baisse de bonheur causée par les fumées |
+| Hôpital | Cité | 135 | +9 de santé par jour pour les résidents blessés |
+
+Dès le bourg, le pavage coûte une pierre par tranche de 30 tronçons non pavés. Les habitants en déplacement autonome marchent plus vite sur ces voies. Les chemins tracés ensuite peuvent être pavés à leur tour.
+
+L’extension automatique est désactivée par défaut. Tous les trois jours, à partir de 85 % de la capacité et tant que la population est inférieure à 360, un quartier peut ajouter deux maisons et une rue pavée. Il faut une parcelle libre, 40 bois et 4 pierres en stock. Le chantier utilise 24 bois et 4 pierres.
+
+Le fichier **index.html** reste autonome en solo. Pour une installation manuelle du serveur, ajoutez **urbanus.js** à côté de **engine.js** et actualisez le jeu et les pages d’administration. Les anciennes sauvegardes reçoivent les nouveaux indicateurs à leur chargement.
+
 ## Colonia 0.28.0 · Des avant-postes aux villages
 
 En ligne, la barre de navigation rassemble **Monde**, **Archipel**, **Colonies**, **Civitas**, **Habitants**, **Messages** et **Chat**. Les raccourcis s’adaptent au rôle et au mode de jeu. Sur téléphone, la barre passe au-dessus des outils.

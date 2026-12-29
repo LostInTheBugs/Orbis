@@ -119,9 +119,19 @@ const Natura=(()=>{
    if(name==='Incendie'){
     target=pick(all('Forêt').filter(o=>o.ready<=s.time))
     if(!target)return
+    const help=all('Poste de secours').some(o=>distance(o,target)<=150)
+    if(help){
+     s.urban.rescues++
+     target.ready=s.time+42+10
+     n.event={name,contained:true,detail:'Feu maîtrisé · la forêt est protégée.',x:target.x,y:target.y}
+     report('Incendie maîtrisé par les secours.')
+     return
+    }
+    const exposed=new Set(all('Maison').filter(o=>distance(o,target)<60).map(o=>o.id))
+    for(const p of s.people)if(!p.voyaging&&exposed.has(p.home))p.joy=Math.max(0,p.joy-6)
     const days=find('Puits')?1:4
     target.ready=s.time+days*50+42
-    detail='Une parcelle de bois repousse en '+days+' j.'
+    detail='Repousse en '+days+' j. · '+exposed.size+' logement(s) touché(s) par les fumées.'
    }else if(name==='Inondation'){
     target=all('Champ').sort((a,b)=>a.y-b.y).pop()
     if(!target)return

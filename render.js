@@ -42,9 +42,10 @@ function paintMap(S){
  let h=18-round(hypot(x-p.x,y-p.y));if(h<0||elevation(x,y)>h*2)continue
  heights[y*640+x]=h*2;r(x,y,1,1,h<1?'#e1fff0':h<4?'#ffe39a':h<5?'#84af42':'#a2d24a')
  }}
- for(let j=0;j<2;j++)for(let {x,y} of S.roads)oval(x,y,6-j,5-j,j?'#f5d485':'#d6ac57')
- for(let {x,y} of S.roads)r(x+rnd(7)-3,y+rnd(6)-3,2,1,rnd(2)?'#ffe6a1':'#e5b467')
+ for(let j=0;j<2;j++)for(let {x,y,paved} of S.roads)oval(x,y,6-j,5-j,paved?(j?'#cac5af':'#837e79'):j?'#f5d485':'#d6ac57')
+ for(let {x,y,paved} of S.roads)if(paved){r(x-2,y,4,1,'#918d83');r(x,y-2,3,1,'#eee8cd')}else r(x+rnd(7)-3,y+rnd(6)-3,2,1,rnd(2)?'#ffe6a1':'#e5b467')
 }
+let lotsOf,lotKey,lotsById
 function draw(){
  const hero=typeof Persona!=='undefined'&&Persona.player
  const subject=hero||focus
@@ -70,6 +71,10 @@ function draw(){
  r(x,y-5,21,2,wood);r(x,y-3,21,1,dark)
  for(let j=0;j<=20;j+=10){r(x+j,y-7,3,8,wood);r(x+j,y-7,3,2,'#ffd484')}
  }
+ const cityKey=[S.uid,S.people.length,Math.floor(S.time/4),S.objects.length].join('/')
+ if(lotsOf!==S||cityKey!==lotKey){
+  lotsOf=S;lotKey=cityKey;lotsById=new Map(Urbanus.survey(S).map(row=>[row.id,row]))
+ }
  const active=Crowd.list(S,marker?.uid)
  drawnPeople=coop?active.map(online.position):active
  const visiblePeople=drawnPeople
@@ -78,7 +83,7 @@ function draw(){
  let {x,y,type,t}=o
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
- if(type=='Maison'){house(x,y,t);if(S.society?.guilds.some(g=>g.hall===o.id)){r(x-7,y-42,1,18,dark);r(x-6,y-42,13,9,'#10585b');r(x-2,y-40,4,5,'#ffcd58')}for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
+ if(type=='Maison'){residence(x,y,t,lotsById.get(o.id));if(S.society?.guilds.some(g=>g.hall===o.id)){r(x-7,y-42,1,18,dark);r(x-6,y-42,13,9,'#10585b');r(x-2,y-40,4,5,'#ffcd58')}for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-S.time)/16)
  else if(type=='Moulin')mill(x,y,time)
  else if(type=='Forêt'){if(o.ready-S.time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
@@ -92,7 +97,9 @@ function draw(){
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
  }
  const incident=S.natura.event
- if(incident?.name==='Incendie'){
+ if(incident?.name==='Incendie'&&incident.contained){
+   for(let j=0;j<5;j++)oval(incident.x+j*3-6,incident.y-8-round(sin(time*3+j)*3),2,3,'#b7f1f3a6')
+ }else if(incident?.name==='Incendie'){
    for(let j=0;j<7;j++){
      const h=4+round(4*(1+sin(time*6+j)))
      r(incident.x-6+j*2,incident.y-h,2,h,'#ed4e29')

@@ -1,3 +1,4 @@
+const Urban=typeof module==='undefined'?Urbanus:require('./urbanus.js')
 const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
 const Politics=typeof module==='undefined'?Civitas:require('./civitas.js')
 const Psyche=typeof module==='undefined'?Anima:require('./anima.js')
@@ -110,6 +111,7 @@ function route(a,b){
 const jobs=['Agriculteur','Bûcheron','Agriculteur','Mineur','Pêcheur','Artisan','Agriculteur','Bûcheron']
 const clamp=n=>Math.max(0,Math.min(100,n))
 function identity(p,parents=[]){
+ p.education??=0
  p.coins??=0
  p.job??=p.age<16?'Enfant':jobs[(p.uid-1)%jobs.length]
  p.energy??=95
@@ -617,6 +619,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  soul.daily(houses(),age().beds)
  assembly.daily()
  Economy.daily(S,day(),controlled)
+ Urban.daily(S)
+ Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
  // Un village isolé peut finir par ne compter qu’une seule lignée.
@@ -673,7 +677,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    continue
  }
  if(p.path.length){
- let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(S.roads.some(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)?18:11)
+ const lane=S.roads.find(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)
+ let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?24:lane?18:11)
  if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
@@ -747,7 +752,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    }
    const needHome=S.people.length>=capacity()-1&&S.people.length<250
    const tool=needHome?1:ofType('Champ').length<4?2:0
-   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22].find(i=>!Civil.reason(S,Civil.plans[i]))
+   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22,23,24,25,26].find(i=>!Civil.has(S,Civil.plans[i].type)&&!Civil.reason(S,Civil.plans[i]))
    const choice=tool||(next!==undefined?10+next:0)
    if(!choice||S.wood<(choice===1?12:6))return false
    for(const step of [6,2])for(let y=72;y<=292;y+=step)for(let x=112;x<=540;x+=step){
@@ -797,7 +802,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
  Economy.init(S)
+ Urban.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,urban:a=>Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

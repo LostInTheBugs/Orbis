@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.28.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.29.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -395,8 +395,47 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
  #compass button{min-height:32px;min-width:min(13vw,45px)}
  #compass span{display:none}
 }
+#city{width:min(980px,96vw);max-height:94dvh;padding:20px;overflow:auto;background:#fff2cf;color:#432e27;border:3px solid #50342d;border-radius:20px;box-shadow:0 6px #482f29,0 20px 70px #112c3766;font:15px/1.3 "Trebuchet MS",sans-serif}
+#city::backdrop{background:#092c3cc9;backdrop-filter:blur(4px)}
+#city h2,#city h3{margin:0;color:#155451;font:bold 29px Georgia}
+#city h3{font-size:19px;margin:0 0 7px}
+#city small{display:block;color:#805337;font-size:13px;font-weight:400}
+#city button{border:1px solid #c39561;border-radius:9px;background:#ffe1a0;color:#432e27;font:bold 14px "Trebuchet MS",sans-serif;cursor:pointer;padding:7px 12px}
+#city button:disabled{opacity:.62;cursor:default}
+#city button:not(:disabled):hover,#city button[aria-pressed=true]{color:white;background:#17665e;border-color:#17483d}
+#city button:hover:not(:disabled) small{color:#ffebbe}
+.cityHead,#cityLayers,#cityScale,#cityMetrics,#cityPolicy{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cityHead{justify-content:space-between}
+#city #cityClose{font-size:24px;padding:3px 11px}
+#cityMetrics{margin:12px 0;background:#144e50;border-radius:13px;padding:12px 16px;color:#fff4cd}
+#cityMetrics div{flex:1;min-width:84px;font-size:22px;font-weight:bold}
+#cityMetrics small{color:#c3e6da}
+#cityGrid{display:grid;grid-template-columns:2.1fr 1fr;gap:14px;margin:11px 0}
+#cityMap{width:100%;height:auto;display:block;background:#237f94;border-radius:12px;cursor:crosshair;image-rendering:pixelated}
+#cityScale{justify-content:center;gap:12px;margin:8px 0;font-size:12px}
+#cityScale span:before{content:'';display:inline-block;width:11px;height:11px;background:var(--tone);border:1px solid #5b453c;border-radius:3px;margin-right:4px;vertical-align:-2px}
+#cityLot,#cityPolicy>div{background:#fffaf0;border:1px solid #d6b77d;border-radius:12px;padding:11px}
+#cityLot small,#cityPolicy small{margin:4px 0}
+#cityPlans button{width:100%;display:flex;align-items:center;text-align:left;background:#fff9e6;gap:7px;margin:5px 0;padding:5px 7px}
+#cityPlans canvas{width:42px}
+#cityPlans span{flex:1}
+#cityPlans em{font-size:12px;font-style:normal;text-align:right}
+#cityDaily{margin-top:8px}
+#cityPolicy{align-items:stretch}
+#cityPolicy>div{flex:1;min-width:230px}
+#cityNotice{margin:6px 0 0;color:#92411e}
+@media(max-width:740px){#city{padding:10px;font-size:14px}#cityGrid{grid-template-columns:1fr}#cityMetrics{padding:8px}#cityMetrics div{font-size:16px;min-width:29%}#city button{padding:7px;font-size:13px}#city h2{font-size:22px}#cityMap{min-width:0}#cityScale{gap:5px}#city small{font-size:12px}}
 </style></head>
 <body>
+<dialog id="city" aria-labelledby="cityTitle">
+<div class="cityHead"><div><small id="cityDate"></small><h2 id="cityTitle">Urbanus</h2></div><button id="cityClose" aria-label="Fermer Urbanus">×</button></div>
+<div id="cityMetrics"></div>
+<div id="cityLayers" aria-label="Carte thématique"></div>
+<div id="cityGrid"><div><canvas id="cityMap" width="640" height="360" aria-label="Sélectionner un logement sur la carte"></canvas>
+<div id="cityScale"></div><article id="cityLot"></article></div>
+<aside><h3>Services de proximité</h3><div id="cityPlans"></div><small id="cityDaily"></small></aside></div>
+<div id="cityPolicy"><div><b>Voirie</b><small id="cityRoads"></small><button id="cityPave">Paver les chemins</button></div><div><b>Nouveaux quartiers</b><small id="cityGrowth"></small><button id="cityAuto"></button></div></div>
+<p id="cityNotice" role="status"></p></dialog>
 <dialog id="missions" aria-labelledby="bookTitle">
 <button id="closeBook" aria-label="Fermer le carnet">×</button><h2 id="bookTitle">Adventura</h2>
 <p id="reputation"></p><div id="talents"></div>
@@ -437,6 +476,7 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <button id="maris" data-info="Port et commerce" title="Constructions et navigation">Maris</button>
 <button id="civicBadge" data-info="Élections et lois">Civitas</button>
 <button id="marketButton" data-info="Prix, ventes et patrimoine">Mercatura</button>
+<button id="cityButton" data-info="Quartiers et services">Urbanus</button>
 <button id="menuLife" data-info="Familles et carnets" onclick="villagers()">Population</button>
 <button id="menuHelp" data-info="Aide et options" onclick="menu()">Ma partie</button>
 </nav>
@@ -754,7 +794,7 @@ const Aetas=(()=>{
   ['Ferme',1,14,2,'Nourrit 1 habitant sur 5 par champ, jusqu’à 4 champs'],
   ['Forge',2,14,4,'Le moulin fabrique deux fois plus d’outils'],
   ['Marché',2,16,2,'+4 bois par jour'],
-  ['École',2,12,2,'+2 savoirs par jour'],
+  ['École',2,12,2,'+2 savoirs par jour et instruction des voisins'],
   ['Murailles',3,10,6,'Protègent les marcheurs du ralentissement dû à la neige'],
   ['Caserne',3,16,3,'+2 énergie par jour pour tous'],
   ['Bibliothèque',3,20,4,'+3 savoirs par jour'],
@@ -771,7 +811,11 @@ const Aetas=(()=>{
   ['Entrepôt',3,18,4,'Quadruple le stockage et évite les pertes'],
   ['Auberge',3,16,5,'Accueille les voyageurs du port et des importations'],
   ['Banque',4,24,8,'Épargne et intérêts financés par les commerces'],
-  ['Comptoir',3,18,6,'Recettes sur les exportations maritimes']
+  ['Comptoir',3,18,6,'Recettes sur les exportations maritimes'],
+  ['Hôpital',3,20,8,'+9 santé par jour aux voisins blessés'],
+  ['Poste de secours',2,15,5,'Limite les incendies dans un rayon de 150'],
+  ['Parc',1,8,1,'+4 bonheur dans les maisons voisines'],
+  ['Fontaine',2,6,6,'+2 bonheur dans les maisons voisines']
  ].map(([type,age,wood,stone,use])=>({type,age,wood,stone,use}))
  const techs=[
   ['Semis',1,4,'+1 vivre par récolte'],
@@ -808,7 +852,7 @@ const Aetas=(()=>{
   if(!t)return 'Projet inconnu.'
   if(s.aetas.age<t.age)return 'Âge requis · '+ages[t.age].name
   if(t.type){
-   if(has(s,t.type))return 'En service'
+   if(has(s,t.type)&&(!['École','Hôpital','Poste de secours','Parc','Fontaine'].includes(t.type)||s.objects.filter(o=>o.type===t.type).length>=4))return 'En service'
    if(s.wood<t.wood||s.stone<t.stone)return 'Réserves insuffisantes'
   }else{
    if(knows(s,t.name))return 'Acquis'
@@ -964,9 +1008,19 @@ const Natura=(()=>{
    if(name==='Incendie'){
     target=pick(all('Forêt').filter(o=>o.ready<=s.time))
     if(!target)return
+    const help=all('Poste de secours').some(o=>distance(o,target)<=150)
+    if(help){
+     s.urban.rescues++
+     target.ready=s.time+42+10
+     n.event={name,contained:true,detail:'Feu maîtrisé · la forêt est protégée.',x:target.x,y:target.y}
+     report('Incendie maîtrisé par les secours.')
+     return
+    }
+    const exposed=new Set(all('Maison').filter(o=>distance(o,target)<60).map(o=>o.id))
+    for(const p of s.people)if(!p.voyaging&&exposed.has(p.home))p.joy=Math.max(0,p.joy-6)
     const days=find('Puits')?1:4
     target.ready=s.time+days*50+42
-    detail='Une parcelle de bois repousse en '+days+' j.'
+    detail='Repousse en '+days+' j. · '+exposed.size+' logement(s) touché(s) par les fumées.'
    }else if(name==='Inondation'){
     target=all('Champ').sort((a,b)=>a.y-b.y).pop()
     if(!target)return
@@ -1517,6 +1571,97 @@ const Civitas=(()=>{
 if(typeof module!=='undefined')module.exports=Civitas
 
 </script><script>
+const Urbanus=(()=>{
+ const services=['École','Hôpital','Poste de secours','Parc','Fontaine']
+ const radius=[130,135,150,84,66]
+ const names=['Chaumière','Maison de ville','Hôtel particulier','Immeuble']
+ const rank=n=>n>=250?'Métropole':n>=120?'Grande ville':n>=60?'Ville':n>=30?'Bourg':'Village'
+ const near=(a,b,r)=>(a.x-b.x)**2+(a.y-b.y)**2<=r*r
+ const mean=(rows,f)=>rows.length?Math.round(rows.reduce((n,x)=>n+f(x),0)/rows.length):0
+ function init(s){
+  s.urban??={auto:false,districts:0,rescues:0,treated:0,students:0}
+  for(const p of s.people)p.education??=0
+ }
+ function survey(s){
+  const groups=new Map(),sites=services.map(k=>s.objects.filter(o=>o.type===k))
+  for(const p of s.people){
+   if(!groups.has(p.home))groups.set(p.home,[])
+   groups.get(p.home).push(p)
+  }
+  const houses=s.objects.filter(o=>o.type==='Maison')
+  return houses.map(h=>{
+   const people=groups.get(h.id)||[],wealth=mean(people,p=>p.coins||0)
+   const cover=sites.map((list,i)=>list.some(o=>near(h,o,radius[i])))
+   const tier=!people.length?0:people.length>=14&&s.people.length>=120?3:wealth>=24?2:wealth>=8||people.length>=6?1:0
+   return {id:h.id,x:h.x,y:h.y,people,wealth,tier,cover,health:mean(people,p=>p.health),
+    joy:mean(people,p=>p.joy),education:mean(people,p=>p.education||0),
+    density:houses.reduce((n,o)=>n+(near(o,h,60)?groups.get(o.id)?.length||0:0),0)}
+  })
+ }
+ function daily(s){
+  const u=s.urban
+  u.treated=0;u.students=0
+  const advanced=s.objects.some(o=>o.type==='Université')
+  for(const {people,cover} of survey(s)){
+   const [school,hospital,,park,fountain]=cover
+   for(const p of people){
+    p.education??=0
+    if(p.voyaging)continue
+    if(hospital&&p.health<100){p.health=Math.min(100,p.health+9);u.treated++}
+    if(park||fountain)p.joy=Math.min(100,p.joy+4*park+2*fountain)
+    if(school&&p.education<100){
+     const old=p.education
+     p.education=Math.min(100,old+(p.age<16?8:3)+(advanced?2:0));u.students++
+     if(p.age>=16&&Math.floor(old/25)<Math.floor(p.education/25))p.skill++
+    }
+   }
+  }
+ }
+ function paving(s){
+  const count=s.roads.filter(r=>!r.paved).length
+  return {count,stone:Math.ceil(count/30)}
+ }
+ function order(s,a,record){
+  if(a.op==='auto'&&typeof a.enabled==='boolean'){
+   s.urban.auto=a.enabled
+   record('Extension des quartiers '+(a.enabled?'activée':'suspendue'))
+   return
+  }
+  if(a.op!=='pave')return 'Décision inconnue.'
+  const {count,stone}=paving(s)
+  if(s.aetas.age<2)return 'Le pavage nécessite un bourg.'
+  if(!count)return 'Aucun chemin à paver.'
+  if(a.price!==stone||s.stone<stone)return 'Vérifie le prix et les réserves de pierre.'
+  s.stone-=stone
+  for(const p of s.roads)p.paved=true
+  record('Les chemins sont pavés · '+stone+' pierres')
+ }
+ function expand(s,{day,capacity,elevation,reachable,soil,add,record}){
+  if(!s.urban.auto||s.aetas.age<2||day%3||s.people.length>=360||s.people.length<.85*capacity||s.wood<40||s.stone<4)return
+  const free=(x,y)=>x>=35&&x<=605&&y>=48&&y<=324&&elevation(x,y)>=14&&soil(x,y).type!==6&&reachable({x,y})&&
+   !s.objects.some(o=>Math.abs(o.x-x)<(o.type==='Forêt'?27:36)&&Math.abs(o.y-y)<25)
+  const anchors=s.roads.length?s.roads.filter((p,i)=>i%4===0):s.objects.filter(o=>o.type==='Maison')
+  for(const a of anchors)for(const d of [1,-1])for(const offset of [28,42,56,70]){
+   const x=Math.round(a.x),y=Math.round(a.y+d*offset)
+   if(!free(x-20,y)||!free(x+20,y))continue
+   const road=[]
+   for(let j=3;j<=offset+9;j+=3)road.push({x,y:Math.round(a.y)+j*d,paved:true})
+   for(let j=-18;j<=18;j+=3)if(j)road.push({x:x+j,y:y+9*d,paved:true})
+   if(road.some(p=>elevation(p.x,p.y)<1||s.objects.some(o=>o.type!=='Forêt'&&near(p,o,7))))continue
+   s.wood-=24;s.stone-=4
+   for(const dx of [-20,20])add('Maison',x+dx,y)
+   s.roads.push(...road)
+   s.urban.districts++
+   record('Nouveau quartier · deux maisons et une rue pavée')
+   return true
+  }
+ }
+ return {services,radius,names,rank,near,survey,init,daily,order,paving,expand}
+})()
+if(typeof module!=='undefined')module.exports=Urbanus
+
+</script><script>
+const Urban=typeof module==='undefined'?Urbanus:require('./urbanus.js')
 const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
 const Politics=typeof module==='undefined'?Civitas:require('./civitas.js')
 const Psyche=typeof module==='undefined'?Anima:require('./anima.js')
@@ -1629,6 +1774,7 @@ function route(a,b){
 const jobs=['Agriculteur','Bûcheron','Agriculteur','Mineur','Pêcheur','Artisan','Agriculteur','Bûcheron']
 const clamp=n=>Math.max(0,Math.min(100,n))
 function identity(p,parents=[]){
+ p.education??=0
  p.coins??=0
  p.job??=p.age<16?'Enfant':jobs[(p.uid-1)%jobs.length]
  p.energy??=95
@@ -2136,6 +2282,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  soul.daily(houses(),age().beds)
  assembly.daily()
  Economy.daily(S,day(),controlled)
+ Urban.daily(S)
+ Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
  const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
  // Un village isolé peut finir par ne compter qu’une seule lignée.
@@ -2192,7 +2340,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    continue
  }
  if(p.path.length){
- let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(S.roads.some(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)?18:11)
+ const lane=S.roads.find(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)
+ let b=p.path[0],d=distance(p,b),step=travel*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?24:lane?18:11)
  if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
@@ -2266,7 +2415,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    }
    const needHome=S.people.length>=capacity()-1&&S.people.length<250
    const tool=needHome?1:ofType('Champ').length<4?2:0
-   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22].find(i=>!Civil.reason(S,Civil.plans[i]))
+   const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22,23,24,25,26].find(i=>!Civil.has(S,Civil.plans[i].type)&&!Civil.reason(S,Civil.plans[i]))
    const choice=tool||(next!==undefined?10+next:0)
    if(!choice||S.wood<(choice===1?12:6))return false
    for(const step of [6,2])for(let y=72;y<=292;y+=step)for(let x=112;x<=540;x+=step){
@@ -2316,8 +2465,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  const nature=Ecology.connect(S,{seed:Geography.hash(S.terra?.seed||'Belle-Rive'),day,soil,reachable,walk,add,record,act,distance})
  S.natura.uses??={}
  Economy.init(S)
+ Urban.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,urban:a=>Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -2371,6 +2521,30 @@ function tree(x,y,t=0){
  if(t==3)for(let [a,b] of [[-7,-15],[3,-22],[6,-12],[-3,-21]]){r(x+a,y+b,3,3,'#b53526');r(x+a,y+b,2,2,'#ff6541')}
 }
 function rock(x,y){oval(x,y,9,3,shade);oval(x,y-3,7,5,'#505364');oval(x,y-4,6,4,'#94949a');oval(x-2,y-6,4,2,'#ced0c1');r(x+2,y-4,3,3,'#727581');r(x-8,y-2,4,3,'#717180')}
+function residence(x,y,t,lot){
+ if(!lot?.tier)return house(x,y,t)
+ const tall=lot.tier===3,luxury=lot.wealth>=24,levels=tall?3:2,h=levels*10+2
+ const wall=luxury?'#ffebc1':tall?'#d57c53':'#f3bf80'
+ oval(x,y+1,19,5,shade)
+ r(x-16,y-h,33,h+2,dark);r(x-15,y-h+1,31,h-1,wall)
+ r(x+10,y-h+1,6,h-1,'#6d39464c')
+ for(let j=0;j<levels;j++){
+  const v=y-10*(j+1)
+  r(x-16,v-1,33,2,dark);r(x-15,v,31,1,cream)
+  for(const a of [-12,-4,4,11]){
+   r(x+a-1,v+2,5,7,dark);r(x+a,v+3,3,5,(x+j+a)%3?'#7fbcc2':'#ffce64')
+   r(x+a,v+3,1,2,'#e1fff6');r(x+a-2,v+8,7,1,luxury?gold:cream)
+  }
+  if(j&&luxury){r(x-8,v+6,17,1,dark);for(let a=-8;a<=8;a+=4)r(x+a,v+6,1,3,dark)}
+ }
+ r(x-4,y-8,9,10,dark);r(x-2,y-7,5,8,wood);r(x+1,y-4,1,1,gold)
+ r(x-5,y+1,11,2,'#d7c099')
+ r(x+9,y-h-10,4,10,dark);r(x+10,y-h-9,2,7,'#c68662')
+ roof(x,y-h+1,18,luxury?12:9,luxury||tall&&x%2===0?1:t)
+ for(const a of [-7,6]){r(x+a-2,y-h-5,6,6,dark);r(x+a-1,y-h-4,4,4,cream);r(x+a,y-h-3,2,3,blueGlass)}
+ if(luxury){r(x,y-h-17,1,9,dark);r(x+1,y-h-17,6,4,'#c73c44')}
+}
+const blueGlass='#327b92'
 function house(x,y,t=0){
  oval(x,y,20,5,shade)
  r(x-15,y-20,31,21,dark);r(x-13,y-17,27,15,'#edb971');r(x-12,y-13,21,11,'#ffe6a1')
@@ -2606,6 +2780,32 @@ function civic({x,y,type}){
    r(x+dx-w+1,y-h+1,2,h-1,light)
    r(x+dx+w-3,y-h+1,3,h-1,'#51282f50')
  }
+ if(type==='Hôpital'){
+  block(0,14,16,'#fff2d6');block(0,6,25,'#ede6bb')
+  r(x-7,y-26,15,3,'#267277');r(x-2,y-22,5,9,'#167871');r(x-4,y-20,9,5,'#167871')
+  r(x-3,y-9,7,10,dark);r(x-2,y-8,5,8,blue)
+  for(const dx of [-11,8]){r(x+dx,y-12,4,8,dark);r(x+dx+1,y-11,2,6,'#76c9cc')}
+  return
+ }
+ if(type==='Poste de secours'){
+  block(0,13,14,'#de6140');block(7,5,26,'#d97a4e')
+  roof(x+7,y-24,8,7,1);r(x+4,y-22,7,7,dark);oval(x+7,y-19,2,2,gold)
+  for(const dx of [-11,0]){r(x+dx,y-11,10,12,dark);for(let j=1;j<10;j+=2)r(x+dx+1,y-j,8,1,light)}
+  return
+ }
+ if(type==='Parc'){
+  oval(x,y-3,16,7,green);oval(x,y-4,15,6,'#70ae42')
+  for(const dx of [-9,8]){r(x+dx,y-15,3,13,wood);oval(x+dx,y-16,7,8,green);oval(x+dx-1,y-18,6,6,'#68bd42');oval(x+dx-2,y-20,4,3,'#c4da57')}
+  r(x-5,y-7,10,4,wood);r(x-5,y-6,10,1,light);r(x-4,y-3,1,3,dark);r(x+3,y-3,1,3,dark)
+  for(const dx of [-11,-8,8,12])r(x+dx,y-1,2,2,dx%2?gold:'#f7877b')
+  return
+ }
+ if(type==='Fontaine'){
+  oval(x,y-1,14,6,dark);oval(x,y-3,13,6,'#ddd7b3');oval(x,y-3,11,4,'#359fbe')
+  block(0,3,13,'#c3c4a4');oval(x,y-12,7,3,light);oval(x,y-13,6,2,'#60cde0')
+  for(const dx of [-6,0,6])r(x+dx,y-14-(dx?0:8),1,10,'#b7fcf2')
+  oval(x,y-22,2,2,'#8de6ed');return
+ }
  if(i>=16){
    const color=['#b84727','#326e95','#7e4935','#5f7c55','#9e4957','#59637a','#2e8584'][i-16]
    const h=i===20?21:15
@@ -2756,9 +2956,10 @@ function paintMap(S){
  let h=18-round(hypot(x-p.x,y-p.y));if(h<0||elevation(x,y)>h*2)continue
  heights[y*640+x]=h*2;r(x,y,1,1,h<1?'#e1fff0':h<4?'#ffe39a':h<5?'#84af42':'#a2d24a')
  }}
- for(let j=0;j<2;j++)for(let {x,y} of S.roads)oval(x,y,6-j,5-j,j?'#f5d485':'#d6ac57')
- for(let {x,y} of S.roads)r(x+rnd(7)-3,y+rnd(6)-3,2,1,rnd(2)?'#ffe6a1':'#e5b467')
+ for(let j=0;j<2;j++)for(let {x,y,paved} of S.roads)oval(x,y,6-j,5-j,paved?(j?'#cac5af':'#837e79'):j?'#f5d485':'#d6ac57')
+ for(let {x,y,paved} of S.roads)if(paved){r(x-2,y,4,1,'#918d83');r(x,y-2,3,1,'#eee8cd')}else r(x+rnd(7)-3,y+rnd(6)-3,2,1,rnd(2)?'#ffe6a1':'#e5b467')
 }
+let lotsOf,lotKey,lotsById
 function draw(){
  const hero=typeof Persona!=='undefined'&&Persona.player
  const subject=hero||focus
@@ -2784,6 +2985,10 @@ function draw(){
  r(x,y-5,21,2,wood);r(x,y-3,21,1,dark)
  for(let j=0;j<=20;j+=10){r(x+j,y-7,3,8,wood);r(x+j,y-7,3,2,'#ffd484')}
  }
+ const cityKey=[S.uid,S.people.length,Math.floor(S.time/4),S.objects.length].join('/')
+ if(lotsOf!==S||cityKey!==lotKey){
+  lotsOf=S;lotKey=cityKey;lotsById=new Map(Urbanus.survey(S).map(row=>[row.id,row]))
+ }
  const active=Crowd.list(S,marker?.uid)
  drawnPeople=coop?active.map(online.position):active
  const visiblePeople=drawnPeople
@@ -2792,7 +2997,7 @@ function draw(){
  let {x,y,type,t}=o
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
- if(type=='Maison'){house(x,y,t);if(S.society?.guilds.some(g=>g.hall===o.id)){r(x-7,y-42,1,18,dark);r(x-6,y-42,13,9,'#10585b');r(x-2,y-40,4,5,'#ffcd58')}for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
+ if(type=='Maison'){residence(x,y,t,lotsById.get(o.id));if(S.society?.guilds.some(g=>g.hall===o.id)){r(x-7,y-42,1,18,dark);r(x-6,y-42,13,9,'#10585b');r(x-2,y-40,4,5,'#ffcd58')}for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-S.time)/16)
  else if(type=='Moulin')mill(x,y,time)
  else if(type=='Forêt'){if(o.ready-S.time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
@@ -2806,7 +3011,9 @@ function draw(){
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
  }
  const incident=S.natura.event
- if(incident?.name==='Incendie'){
+ if(incident?.name==='Incendie'&&incident.contained){
+   for(let j=0;j<5;j++)oval(incident.x+j*3-6,incident.y-8-round(sin(time*3+j)*3),2,3,'#b7f1f3a6')
+ }else if(incident?.name==='Incendie'){
    for(let j=0;j<7;j++){
      const h=4+round(4*(1+sin(time*6+j)))
      r(incident.x-6+j*2,incident.y-h,2,h,'#ed4e29')
@@ -3750,7 +3957,8 @@ const online = (()=>{
       if(target)focus=target
       else closePanel()
     }
-    if(error&&$('council').open)$('civicMessage').textContent=error
+    if(error&&$('city').open)$('cityNotice').textContent=error
+    else if(error&&$('council').open)$('civicMessage').textContent=error
     else if(error&&$('missions').open)$('bookStatus').textContent=error
     else if(error)toast(error)
     else if(lastLog && lastLog!==S.logs[0])toast(S.logs[0])
@@ -3778,7 +3986,7 @@ const online = (()=>{
         Persona.receive(null)
         badge.textContent='Déconnecté'
         Ocean.reset()
-        $("harbour").close();$("anima").close();$("council").close()
+        $("harbour").close();$("anima").close();$("council").close();$("city").close()
         Chat.reset();Societas.reset()
         accounts.expired()
         return
@@ -3811,7 +4019,7 @@ const online = (()=>{
       clockMode=data.clock||'classic';yearDays=data.years||1
       apply(data)
       Ocean.update(data)
-      if(selected>=7&&Maris.find(S,(selected>=10?Aetas.plans[selected-10]:Maris.plans[selected-7]).type))select(0)
+      if(selected>=7&&actions.some(a=>a.tool===selected)&&!data.error&&Maris.find(S,(selected>=10?Aetas.plans[selected-10]:Maris.plans[selected-7]).type))select(0)
     }catch{
       // Une requête perdue a pu être appliquée. Ne jamais la rejouer à l’aveugle.
       if(actions.length||queue.length)toast('Connexion perdue. Vérifie tes dernières actions.')
@@ -4342,7 +4550,7 @@ const MarketView=(()=>{
   $('marketNotice').textContent=!m.history.length?'Tarifs de départ · premières ventes au prochain jour de jeu.':!Aetas.has(S,'Marché')?'Construis le marché au Bourg pour ouvrir les ventes.':m.shortage?m.shortage+' demandes sans stock.':m.sold+' articles vendus · '+m.visitors+' voyageurs'
   $('marketSummary').textContent='Ce jour · '+m.imports+' unités importées, '+m.exports+' exportées. '+m.history.length+' jours enregistrés.'
   $('shopList').replaceChildren()
-  for(const t of Aetas.plans.filter((v,i)=>i===4||i>=16)){
+  for(const t of Aetas.plans.filter((v,i)=>i===4||i>=16&&i<=22)){
    const b=add($('shopList'),'button',''),prev=c,canvas=make(44,44)
    c=canvas.getContext('2d')
    try{civic({x:22,y:36,type:t.type})}finally{c=prev}
@@ -5292,6 +5500,136 @@ const Persona=(()=>{
 })()
 
 </script><script>
+const UrbanView=(()=>{
+ const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services'}
+ const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
+ const levels=['0–19','20–39','40–59','60–79','80–100']
+ const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
+ const tone=h=>!h.people.length?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
+ let layer='density',chosen,rows=[],last='',pending=0
+ const locked=()=>coop&&(Ocean.readonly||accounts.user?.role==='visitor')
+ function add(el,tag,text){
+  const node=document.createElement(tag);node.textContent=text;el.append(node);return node
+ }
+ function command(args){
+  if(locked())return
+  $('cityNotice').textContent=''
+  if(coop){
+   online.enqueue({command:'urban',...args})
+   pending=Date.now()+650
+  }else{
+   const error=island.urban(args)
+   if(error)$('cityNotice').textContent=error
+   else{paint();save()}
+  }
+  update(true)
+ }
+ function renderMap(){
+  const prev=c
+  try{
+   c=g;g.clearRect(0,0,640,360);g.fillStyle='#206b85';g.fillRect(0,0,640,360)
+   for(let i=0;i<320;i++)r((i*71)%640,(i*i*11)%360,6,1,'#ffffff27')
+   g.drawImage(land,0,0)
+   g.fillStyle='#123e4e53';g.fillRect(0,0,640,360)
+   for(const o of S.objects){
+    if(o.type==='Maison'||Urbanus.services.includes(o.type))continue
+    g.globalAlpha=.64
+    if(o.type==='Forêt')oval(o.x,o.y,5,4,'#236748')
+    else if(o.type==='Champ')r(o.x-9,o.y-5,18,10,'#dab865')
+    else oval(o.x,o.y,6,5,'#c7c7a6')
+    g.globalAlpha=1
+   }
+   for(const o of S.objects){
+    const i=Urbanus.services.indexOf(o.type)
+    if(i<0)continue
+    if(layer==='cover'||layer==='health'&&i===1||layer==='education'&&i===0||layer==='joy'&&i>=3){
+     g.beginPath();g.arc(o.x,o.y,Urbanus.radius[i],0,Math.PI*2);g.strokeStyle='#e7ffddab';g.lineWidth=1.5
+     g.setLineDash([4,4]);g.stroke();g.setLineDash([])
+    }
+    civic(o)
+   }
+   for(const h of rows){
+    const {x,y}=h
+    if(chosen===h.id){g.strokeStyle='white';g.lineWidth=2;g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.stroke()}
+    oval(x,y+5,12,4,shade)
+    r(x-9,y-4,19,13,dark);r(x-7,y-3,15,10,tone(h))
+    for(let i=0;i<8;i++){r(x-i-3,y-12+i,7+i*2,2,dark);if(i>1)r(x-i-1,y-12+i,3+i*2,1,tone(h))}
+    r(x-2,y+2,5,6,dark)
+   }
+  }finally{c=prev}
+  const keys=layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
+  $('cityScale').replaceChildren()
+  keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',colors[i]))
+  add($('cityScale'),'span','Vide').style.setProperty('--tone','#b4b8ad')
+  const h=rows.find(h=>h.id===chosen),lot=$('cityLot')
+  lot.replaceChildren()
+  if(!h)return
+  add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
+  if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
+  add(lot,'small','Par habitant · '+h.wealth+' pièces · santé '+h.health+' % · bonheur '+h.joy+' % · instruction '+h.education+' %')
+  const access=Urbanus.services.filter((_,i)=>h.cover[i])
+  add(lot,'small',access.length?access.join(' · '):'Aucun service de proximité')
+  add(lot,'button','Voir sur l’île').onclick=()=>{dialog.close();following=false;camX=h.x;camY=h.y;z=2;resize()}
+  for(const b of $('cityLayers').children)b.setAttribute('aria-pressed',String(b.dataset.key===layer))
+ }
+ function update(force=false){
+  if(!dialog.open)return
+  const stamp=[S.uid,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  if(!force&&last===stamp)return
+  last=stamp
+  rows=Urbanus.survey(S)
+  if(!rows.some(h=>h.id===chosen))chosen=rows[0]?.id
+  $('cityTitle').textContent='Urbanus · '+($('islandName').textContent||'Belle-Rive')
+  $('cityDate').textContent=Urbanus.rank(S.people.length)+' · Jour '+day()+' · '+S.wood+' bois · '+S.stone+' pierres'
+  const metrics=$('cityMetrics')
+  metrics.replaceChildren()
+  const avg=k=>Math.round(S.people.reduce((a,p)=>a+(p[k]||0),0)/Math.max(1,S.people.length))
+  const covered=rows.reduce((n,h)=>n+h.people.length*h.cover.filter(Boolean).length,0)
+  for(const [name,v] of [['Population',S.people.length],['Logements',rows.length],['Santé',avg('health')+' %'],['Bonheur',avg('joy')+' %'],['Instruction',avg('education')+' %'],['Services',Math.round(20*covered/Math.max(1,S.people.length))+' %']]){
+   const box=add(metrics,'div',v);add(box,'small',name)
+  }
+  renderMap()
+  const plans=$('cityPlans')
+  plans.replaceChildren()
+  for(const [j,k] of Urbanus.services.entries()){
+   const i=Aetas.plans.findIndex(o=>o.type===k),plan=Aetas.plans[i],error=Aetas.reason(S,plan)
+   const b=add(plans,'button',''),prev=c,el=make(44,40)
+   c=el.getContext('2d');try{civic({x:22,y:33,type:k})}finally{c=prev}
+   b.append(el)
+   const label=add(b,'span',k+' × '+S.objects.filter(o=>o.type===k).length)
+   add(label,'small',error||plan.wood+' bois · '+plan.stone+' pierres')
+   add(label,'small',plan.use)
+   add(b,'em','Rayon '+Urbanus.radius[j])
+   b.disabled=!!error||locked()
+   b.onclick=()=>{dialog.close();select(10+i)}
+  }
+  $('cityDaily').textContent=S.urban.treated+' soins · '+S.urban.students+' élèves au dernier bilan · '+S.urban.rescues+' feux maîtrisés au total'
+  const {count,stone}=Urbanus.paving(S)
+  $('cityRoads').textContent=(S.roads.length-count)+' / '+S.roads.length+' tronçons pavés · les habitants à pied se déplacent plus vite.'
+  $('cityPave').textContent=S.aetas.age<2?'Pavage dès le bourg':count?'Paver · '+stone+' pierre(s)':'Voirie à jour'
+  $('cityPave').disabled=locked()||S.aetas.age<2||!count||stone>S.stone||Date.now()<pending
+  $('cityPave').onclick=()=>command({op:'pave',price:stone})
+  $('cityGrowth').textContent=S.urban.districts+' quartier(s) · Dès le bourg, à 85 % de capacité, deux maisons et une rue tous les 3 jours si le terrain et les réserves le permettent. Coût de 24 bois et 4 pierres, avec 16 bois de réserve.'
+  $('cityAuto').textContent=S.urban.auto?'Suspendre l’extension':'Activer l’extension'
+  $('cityAuto').disabled=locked()||Date.now()<pending
+  $('cityAuto').onclick=()=>command({op:'auto',enabled:!S.urban.auto})
+ }
+ for(const [key,name] of Object.entries(layers)){
+  const b=add($('cityLayers'),'button',name)
+  b.dataset.key=key;b.onclick=()=>{layer=key;renderMap()}
+ }
+ map.onclick=e=>{
+  const bounds=map.getBoundingClientRect()
+  const dist=h=>Math.hypot((e.clientX-bounds.left)*640/bounds.width-h.x,(e.clientY-bounds.top)*360/bounds.height-h.y)
+  chosen=rows.slice().sort((a,b)=>dist(a)-dist(b))[0]?.id;renderMap()
+ }
+ $('cityButton').onclick=()=>{select(0);dialog.showModal();dialog.scrollTop=0;chosen=null;$('cityNotice').textContent='Sélectionne une maison sur la carte pour consulter son quartier.';update(true)}
+ $('cityClose').onclick=()=>dialog.close()
+ return {update}
+})()
+
+</script><script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360), key='bellerive1'
 const tips=['Clique sur un habitant ou un bâtiment pour découvrir son histoire.','Maison · 12 bois · 4 places. Choisis une clairière.','Champ · 6 bois · Produit des vivres.','Plante un arbre sur l’herbe. Il grandira en deux jours.','Clique ou fais glisser sur l’herbe. Les habitants y marchent plus vite.','Clique sur le rivage pour agrandir l’île.','Retire un arbre, un chemin ou un bâtiment. Un bâtiment rend la moitié du bois.']
 let following=false,rate=1,selected=0,focus=null,camX=320,camY=180,z=1,scale,mouse,down,moved,timer,refresh,water=0
@@ -5304,7 +5642,9 @@ function initial(saved){
 }
 const day=()=>island.day(),houses=()=>island.houses(),hit=p=>island.hit(p)
 function tick(dt){
+ const districts=S.urban.districts
  island.tick(dt)
+ if(S.urban.districts!==districts)paint()
  if(focus&&!focus.type&&!S.people.includes(focus))closePanel()
 }
 function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('toast').style.display='none',3200)}
@@ -5390,7 +5730,7 @@ function profile(uid){
  refresh=()=>{
    const v=focus
    $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
-   $('trade').textContent=v.job+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
+   $('trade').textContent=v.job+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
    const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
    $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')
    $('job').textContent=v.task
@@ -5461,7 +5801,7 @@ function inspect(p){
  }
  if(Aetas.plans.some(plan=>plan.type===o.type))return Ages.open(Aetas.plans.find(plan=>plan.type===o.type).age)
  if(Maris.plans.some(plan=>plan.type===o.type))return Harbour.open()
- focus=o;panel(o.type,{'Maison':(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Natura.crop(S)+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:(o.ready-S.time>42?'Jeune pousse ou parcelle au repos. ':'')+'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:(o.ready-S.time>36?'Gisement au repos. ':'')+'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
+ focus=o;panel(o.type==='Maison'?Urbanus.names[Urbanus.survey(S).find(h=>h.id===o.id).tier]:o.type,{'Maison':(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Natura.crop(S)+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:(o.ready-S.time>42?'Jeune pousse ou parcelle au repos. ':'')+'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:(o.ready-S.time>36?'Gisement au repos. ':'')+'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
 function select(i){selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
@@ -5488,7 +5828,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){Persona.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();Diary.update();Council.update()}
+function hud(){Persona.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();UrbanView.update();Diary.update();Council.update()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}
 world.onpointermove=e=>{mouse=point(e);if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];if(hypot(dx,dy)>5)moved=true;if(moved&&selected===4){if(elevation(mouse.x,mouse.y)>=14)clickMap(mouse);return}if(moved){if(following)closePanel();camX=Math.max(0,Math.min(640,down[2]-dx/scale));camY=Math.max(0,Math.min(360,down[3]-dy/scale))}}
@@ -5521,7 +5861,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if($('chatWindow').open||$('socialView').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if($('city').open||$('chatWindow').open||$('socialView').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)

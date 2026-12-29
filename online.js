@@ -55,7 +55,8 @@ const online = (()=>{
       if(target)focus=target
       else closePanel()
     }
-    if(error&&$('council').open)$('civicMessage').textContent=error
+    if(error&&$('city').open)$('cityNotice').textContent=error
+    else if(error&&$('council').open)$('civicMessage').textContent=error
     else if(error&&$('missions').open)$('bookStatus').textContent=error
     else if(error)toast(error)
     else if(lastLog && lastLog!==S.logs[0])toast(S.logs[0])
@@ -83,7 +84,7 @@ const online = (()=>{
         Persona.receive(null)
         badge.textContent='Déconnecté'
         Ocean.reset()
-        $("harbour").close();$("anima").close();$("council").close()
+        $("harbour").close();$("anima").close();$("council").close();$("city").close()
         Chat.reset();Societas.reset()
         accounts.expired()
         return
@@ -116,7 +117,7 @@ const online = (()=>{
       clockMode=data.clock||'classic';yearDays=data.years||1
       apply(data)
       Ocean.update(data)
-      if(selected>=7&&Maris.find(S,(selected>=10?Aetas.plans[selected-10]:Maris.plans[selected-7]).type))select(0)
+      if(selected>=7&&actions.some(a=>a.tool===selected)&&!data.error&&Maris.find(S,(selected>=10?Aetas.plans[selected-10]:Maris.plans[selected-7]).type))select(0)
     }catch{
       // Une requête perdue a pu être appliquée. Ne jamais la rejouer à l’aveugle.
       if(actions.length||queue.length)toast('Connexion perdue. Vérifie tes dernières actions.')

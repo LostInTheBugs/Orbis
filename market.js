@@ -43,7 +43,7 @@ const MarketView=(()=>{
   $('marketNotice').textContent=!m.history.length?'Tarifs de départ · premières ventes au prochain jour de jeu.':!Aetas.has(S,'Marché')?'Construis le marché au Bourg pour ouvrir les ventes.':m.shortage?m.shortage+' demandes sans stock.':m.sold+' articles vendus · '+m.visitors+' voyageurs'
   $('marketSummary').textContent='Ce jour · '+m.imports+' unités importées, '+m.exports+' exportées. '+m.history.length+' jours enregistrés.'
   $('shopList').replaceChildren()
-  for(const t of Aetas.plans.filter((v,i)=>i===4||i>=16)){
+  for(const t of Aetas.plans.filter((v,i)=>i===4||i>=16&&i<=22)){
    const b=add($('shopList'),'button',''),prev=c,canvas=make(44,44)
    c=canvas.getContext('2d')
    try{civic({x:22,y:36,type:t.type})}finally{c=prev}
