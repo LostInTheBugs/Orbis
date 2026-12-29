@@ -93,7 +93,7 @@ const MarketView=(()=>{
     }
    }
    if(!offers.childElementCount)add(offers,'div','Aucune offre disponible.')
-   add(list,'small','L’emprunteur conserve au moins 6 pièces. Le logement exige un marché et 16 pièces. Pour créer une entreprise, il faut 12 pièces et les bâtiments indiqués dans Industria. Un seul prêt par adulte en emploi.')
+   add(list,'small','L’emprunteur conserve au moins 6 pièces. Le logement exige un marché et un apport variable selon le quartier. Pour créer une entreprise, il faut 12 pièces et les bâtiments indiqués dans Industria. Un seul prêt par adulte en emploi.')
   }
   for(const p of S.people.filter(v=>v.loan)){
    const l=p.loan

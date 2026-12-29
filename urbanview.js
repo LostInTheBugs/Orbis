@@ -1,11 +1,11 @@
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi'}
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
  const palette=['#54b787','#f6bc4f','#b482d9']
- const tone=h=>layer==='zone'?palette[Object.keys(Urbanus.zones).indexOf(h.zone)]:(!h.people.length||layer==='employment'&&h.employment==null)?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
+ const tone=h=>layer==='zone'?palette[Object.keys(Urbanus.zones).indexOf(h.zone)]:(h[layer]==null||!h.people.length||layer==='employment'&&h.employment==null)?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
  let layer='density',chosen,rows=[],last='',pending=0
  const locked=()=>coop&&(Ocean.readonly||accounts.user?.role==='visitor')
  function add(el,tag,text){
@@ -52,7 +52,11 @@ const UrbanView=(()=>{
     if(o.type==='Chantier')scaffold(o.x,o.y,S.urban.sites[o.id]?.progress||0,0)
     else streetProp(o.type,o.x,o.y)
    }
-   for(const h of rows){
+   if(inks[layer]){
+   if(layer!=='air')waterOverlay(data,layer)
+   for(const {o} of data.nodes)if(Aqua.types.includes(o.type))waterBuilding(o.type,o.x,o.y);else civic(o)
+  }
+  for(const h of rows){
     const {x,y}=h
     if(chosen===h.id){g.strokeStyle='white';g.lineWidth=2;g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.stroke()}
     oval(x,y+5,12,4,shade)
@@ -70,6 +74,7 @@ const UrbanView=(()=>{
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
   add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
+  if(inks[layer])add(lot,'small',layers[layer]+' · '+(h[layer]??0)+' % · Valeur du logement '+Aqua.price(S,h.id)+' pièces')
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
   add(lot,'small','Par habitant · '+h.wealth+' pièces · santé '+h.health+' % · bonheur '+h.joy+' % · instruction '+h.education+' %')
   if(layer==='employment'||layer==='wealth'){
@@ -213,17 +218,64 @@ const UrbanView=(()=>{
    }
   }
  }
+ let data
+ const inks={water:'#319adb',sewer:'#a377d9',waste:'#ee9946',air:'#51b178'}
+ function utilities(){
+  $('aquaTitle').textContent='Aqua · Réseaux et environnement'+(S.aetas.age>=2&&data.grace?' · '+data.grace+' j de transition':'')
+  const stats=$('waterStats'),tools=$('waterTools')
+  stats.replaceChildren()
+  const ctx=$('waterChart').getContext('2d')
+  ctx.clearRect(0,0,520,96)
+  const history=S.aqua.history
+  $('waterChart').hidden=!history.length
+  for(const [k,ink] of Object.entries(inks)){
+   const box=add(stats,'div',''),v=data.stats[k]
+   box.style.setProperty('--ink',ink)
+   const ready=k==='air'?S.aetas.age>=3:!!v
+   const pct=v?v.demand?Math.round(v.served*100/v.demand):100:data.quality
+   add(box,'b',ready?pct+' %':'—')
+   add(box,'span',layers[k])
+   add(box,'small',!ready?k==='water'?'Dès le Bourg':'Dès la Cité':v?v.served+' / '+v.demand+' unités · capacité '+v.capacity:'Moyenne des résidents')
+   if(!ready)continue
+   ctx.beginPath();ctx.strokeStyle=ink;ctx.lineWidth=4
+   history.forEach((v,i)=>{if(v[k]!=null)ctx.lineTo(6+i*508/Math.max(1,history.length-1),90-v[k]*.84)})
+   ctx.stroke()
+  }
+  $('waterBill').textContent='Entretien prévu · '+data.paid+' / '+data.cost+' pièces par jour · Trésor '+S.civitas.treasury
+  $('waterGrace').textContent=(S.aetas.age<2?'Réseaux au Bourg.':data.grace?'Transition · '+data.grace+' j sans frais ni effet sur les habitants.':data.paid<data.cost?'Budget insuffisant, capacité réduite.':'Bilan quotidien actif.')+' Historique sur 30 jours · '+S.aqua.pipes.length+' tronçons.'
+  tools.replaceChildren()
+  for(const type of ['Puits','Aqueduc']){
+   const i=Aetas.plans.findIndex(p=>p.type===type),plan=Aetas.plans[i],error=Aetas.reason(S,plan)
+   const b=add(tools,'button',type)
+   add(b,'small',error||plan.wood+' bois · '+plan.stone+' pierres')
+   b.disabled=locked()||!!error;b.onclick=()=>{dialog.close();select(10+i)}
+  }
+  for(const [kind,[name,age,w,p,key,cap]] of Object.entries({...Aqua.plans,pipe:['Canalisation',2,0,1],cut:['Retirer',2,0,0]})){
+   const b=add(tools,'button',name)
+   b.dataset.water=kind
+   add(b,'small',S.aetas.age<age?'Dès '+(age===2?'le Bourg':'la Cité'):cap?'+'+cap+' · '+w+' bois · '+p+' pierres':p?'1 pierre / 20 unités':'Un tronçon')
+   b.disabled=locked()||S.aetas.age<age||S.wood<w||S.stone<p||kind==='cut'&&!S.aqua.pipes.length
+   b.onclick=()=>{
+    if(locked())return
+    dialog.close();select(0);waterTool=kind;waterData=data;waterLayer=key||(layer==='sewer'?'sewer':'water')
+    $('hint').textContent=name+' · '+(kind==='pipe'?'Choisis le départ puis l’arrivée':kind==='cut'?'Vise le tronçon à retirer':'Choisis une clairière')+' · Observer pour annuler'
+    $('hint').style.display='block';world.style.cursor='crosshair'
+   }
+  }
+ }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
   building()
-  rows=Urbanus.survey(S)
+  data=Aqua.analyse(S);utilities()
+  rows=Urbanus.survey(S).map(h=>({...h,...data.lots[h.id]}))
   for(const h of rows){
    const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)
    h.employment=adults.length?Math.round(100*adults.filter(p=>!p.unemployed).length/adults.length):null
   }
+  for(const b of $('cityLayers').children)b.disabled=!!inks[b.dataset.key]&&S.aetas.age<(b.dataset.key==='water'?2:3)
   labour()
   if(!rows.some(h=>h.id===chosen))chosen=rows[0]?.id
   $('cityTitle').textContent='Urbanus · '+($('islandName').textContent||'Belle-Rive')

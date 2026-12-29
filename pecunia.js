@@ -1,4 +1,5 @@
 const Pecunia=(()=>{
+ const Water=typeof module==='undefined'?Aqua:require('./aqua.js')
  const factory=typeof module==='undefined'?Industria:require('./industria.js')
  const has=(s,type)=>s.objects.some(o=>o.type===type)
  const day=s=>1+Math.floor(s.time/50)
@@ -28,17 +29,17 @@ const Pecunia=(()=>{
   if(housing){
    if(!has(s,'Marché'))return
   }else if(!Number.isInteger(chain)||!factory.chains[chain]||s.industry.firms[chain]||s.aetas.age<2||factory.inspect(s,chain,controlled).missing.length)return
-  const cost=housing?40:factory.capital
+  const cost=p=>housing?Water.price(s,p.home):factory.capital
   const owners=new Set(Object.values(s.market.owners))
   const leased=new Set(s.people.filter(p=>p.lease?.until>day(s)).map(p=>p.lease.house))
-  const candidates=s.people.filter(p=>free(p,controlled)&&p.coins>=(housing?16:12)&&p.coins<cost+6&&
+  const candidates=s.people.filter(p=>free(p,controlled)&&p.coins>=(housing?cost(p)-24:12)&&p.coins<cost(p)+6&&
    (housing?p.home&&!s.market.owners[p.home]&&!owners.has(p.uid)&&!leased.has(p.home):!factory.owner(s,p.uid)))
   const ranked=candidates.sort((a,b)=>b.coins-a.coins||b.skill-a.skill||a.uid-b.uid)
   const p=ranked[(chain+1)%Math.max(1,ranked.length)]
   if(!p)return
   const amount=30
   if(amount>s.bank.cash)return
-  return {chain,uid:p.uid,asset:housing?p.home:chain,amount,down:cost-amount,rate:rate(s,s.bank.cash-amount)}
+  return {chain,uid:p.uid,asset:housing?p.home:chain,amount,down:cost(p)-amount,rate:rate(s,s.bank.cash-amount)}
  }
  function investor(s,i,controlled=()=>false){
   const f=s.industry.firms[i]
@@ -58,10 +59,10 @@ const Pecunia=(()=>{
   }
   if(a.op!=='loan')return 'Décision inconnue.'
   const q=quote(s,i,controlled)
-  if(!q||['uid','asset','amount','rate'].some(k=>a[k]!==q[k]))return 'Offre expirée ou crédit indisponible.'
+  if(!q||['uid','asset','amount','down','rate'].some(k=>a[k]!==q[k]))return 'Offre expirée ou crédit indisponible.'
   const p=s.people.find(v=>v.uid===q.uid)
   if(i===-1){
-   s.market.owners[p.home]=p.uid;s.civitas.treasury+=40
+   s.market.owners[p.home]=p.uid;s.civitas.treasury+=q.down+q.amount
    p.coins-=q.down;p.deed=p.home
   }else{
    p.coins+=q.amount

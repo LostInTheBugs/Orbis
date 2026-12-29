@@ -4,6 +4,28 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Aqua 0.35.0 · Eau et environnement
+
+Ouvrez **Village → Urbanus → Aqua**. Les cartes **Eau potable**, **Épuration**, **Déchets** et **Air** indiquent la situation de chaque foyer du rouge au vert. Sélectionnez une maison pour consulter son taux et sa valeur. Le graphique reprend les couleurs des quatre indicateurs sur les 30 derniers jours.
+
+![Réseaux de Belle-Rive dans une partie de démonstration](Aqua.png)
+
+1. Construisez un puits au Village. Au Bourg, posez une **Canalisation** en cliquant sur ses deux extrémités, sur terre ferme. Chaque tranche de 20 unités coûte une pierre. Un tronçon mesure de 6 à 120 unités. Les croisements font jonction. **Retirer** supprime un tronçon sans remboursement.
+2. Faites passer la conduite à 20 unités au plus d’un ouvrage et à 30 des maisons. Les traits bleus sont alimentés pour le service sélectionné. Les traits beige clair sont déconnectés. Le château d’eau augmente la capacité dans le rayon d’une source ou sur un réseau alimenté.
+3. À la Cité, raccordez une station d’épuration sur le même tracé et placez les déchèteries à proximité des logements. Les déchets sont collectés directement. Éloignez les forges, mines de fer, industries et déchèteries des habitations. Plantez des jardins et aménagez des parcs pour améliorer l’air.
+
+| Ouvrage | Capacité quotidienne | Rayon direct | Entretien quotidien |
+| --- | ---: | ---: | ---: |
+| Puits | 140 | 72 | 0 |
+| Château d’eau | +160 | 96 | 1 |
+| Station d’épuration | 260 | 84 | 2 |
+| Déchèterie | 200 | 115 | 1 |
+| Aqueduc (Empire) | 360 | 112 | 0 |
+
+Chaque résident présent consomme une unité de chaque service actif, deux pour l’eau et l’épuration en quartier industriel. Chaque réseau partage sa capacité entre les foyers desservis. Comptez une pièce supplémentaire par groupe de six conduites entamé. Si la trésorerie est insuffisante, le rendement peut descendre à 75 %.
+
+Les îles disposent de **12 jours de jeu** à partir du Bourg, ou à partir de la migration si elles ont déjà atteint cet âge. Durant ce délai, les travaux consomment les matériaux habituels, mais l’entretien est gratuit et les habitants ne subissent aucun effet. Ensuite, le bilan quotidien agit sur la santé, le bonheur, les déménagements et la valeur d’achat des maisons (35 à 45 pièces). Les logements déjà acquis restent aux propriétaires actuels.
+
 ## Architectura 0.34.0 · Rues et chantiers
 
 Dans **Village → Urbanus → Architectura**, choisissez un aménagement puis un emplacement sur l’île. Avec la souris, le survol montre un aperçu et les obstacles apparaissent en rouge. Pour annuler, choisissez **Observer** ou appuyez sur Échap. Les joueurs en visite peuvent consulter les chantiers.

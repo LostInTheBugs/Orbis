@@ -551,3 +551,42 @@ function fauna(a,time){
  r(7,h+1,1,1,'#190f12');r(8,h+3,2,1,dark)
  c.restore()
 }
+
+function waterBuilding(type,x,y){
+ oval(x,y+3,16,5,shade)
+ if(type===Aqua.types[0]){
+  for(const a of [-7,5]){
+   r(x+a,y-17,4,22,dark);r(x+a+1,y-16,2,20,cream)
+   line(x+a,y-2,x-a,y-14,wood,2)
+  }
+  r(x-11,y-26,23,13,dark);r(x-9,y-25,19,10,'#3084a4')
+  r(x-7,y-25,5,10,'#84d8e6');r(x-10,y-18,21,2,cream)
+  for(let i=0;i<7;i++)r(x-2*i,y-32+i,4*i+1,2,i===6?dark:'#c55b36')
+  r(x-2,y-35,5,4,dark)
+ }else if(type===Aqua.types[1]){
+  r(x-13,y-14,26,14,dark);r(x-12,y-13,24,7,cream)
+  for(const a of [-7,7]){
+   oval(x+a,y,8,6,dark);oval(x+a,y-2,7,5,'#c7d4ca');oval(x+a,y-2,6,3,a<0?'#597765':'#35bdd0')
+   line(x+a-5,y-3,x+a+4,y-1,cream)
+  }
+ }else{
+  r(x-14,y-14,28,18,dark);r(x-12,y-12,24,14,'#dcac64')
+  r(x-16,y-16,32,5,'#307661')
+  for(const a of [-8,0,8]){r(x+a-3,y-6,7,10,dark);r(x+a-2,y-4,5,7,a?'#55a782':gold);r(x+a-3,y-6,7,1,cream)}
+ }
+}
+function waterOverlay(data,key){
+ c.save()
+ for(const n of data.nodes)if(n.spec[4]===key){
+  const {x,y}=n.o
+  c.beginPath();c.arc(x,y,n.spec[6],0,Math.PI*2)
+  c.fillStyle='#73edfe25';c.fill();c.strokeStyle=n.active?'#b9ffff':'#ff9157';c.lineWidth=1;c.setLineDash([4,3]);c.stroke()
+ }
+ for(const p of data.pipes)if(key!=='waste'){
+  const [a,b]=p.pair
+  line(a.x-1,a.y-1,b.x-1,b.y-1,dark,5)
+  line(a.x,a.y,b.x,b.y,p[key]?'#65f2ff':'#c6af96',3)
+  for(const v of p.pair)oval(v.x,v.y,2,2,cream)
+ }
+ c.restore()
+}

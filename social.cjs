@@ -1,3 +1,4 @@
+const Aqua=require('./aqua.js')
 const fs=require('node:fs')
 const path=require('node:path')
 const {randomUUID}=require('node:crypto')
@@ -94,7 +95,7 @@ function social({folder,users,clients,now=Date.now}){
   return {contacts,letters,trades,remote,away:!!clients.get(me)?.manualAway,
    hero:p&&{uid:p.uid,name:p.name,coins:p.coins,bag:p.bag,home:p.home,lease:p.lease,
     houses:t.game.houses().filter(h=>h.id===p.home||s.people.filter(v=>v.home===h.id).length<t.game.age().beds)
-     .map(h=>({id:h.id,owner:s.market.owners[h.id],mine:s.market.owners[h.id]===p.uid})),
+     .map(h=>({id:h.id,price:Aqua.price(s,h.id),owner:s.market.owners[h.id],mine:s.market.owners[h.id]===p.uid})),
     owner:Object.values(s.market.owners).includes(p.uid),day:t.game.day(),next:s.civitas.next,
     candidates:t.game.candidates(),vote:s.civitas.choices?.[p.uid]||s.civitas.voted?.includes(u.name),jobs:s.society?.jobs||[],guilds:s.society?.guilds||[]}}
  }
@@ -152,7 +153,8 @@ function social({folder,users,clients,now=Date.now}){
    const recipient=a.op==='cancel'?s.people.find(v=>v.uid===j.payer)||p:p
    recipient.coins+=j.price;board.jobs.splice(board.jobs.indexOf(j),1)
   }else if(a.op==='buy'||a.op==='rent'){
-   const h=house(),buy=a.op==='buy',cost=buy?40:3
+   const h=house(),buy=a.op==='buy',cost=buy?Aqua.price(s,h?.id):3
+   if(buy&&a.price!=null&&a.price!==cost)return fail('Le prix a changé. Consulte la nouvelle estimation.')
    if(!h||p.coins<cost||p.deed===p.home||s.market.owners[h.id]||buy&&Object.values(s.market.owners).includes(p.uid))return fail('Logement ou fonds indisponibles.')
    if(h.id!==p.home&&s.people.filter(v=>v.home===h.id).length>=g.age().beds)return fail('Ce logement est complet.')
    if(!buy&&p.lease?.until>g.day())return fail('Bail encore actif.')

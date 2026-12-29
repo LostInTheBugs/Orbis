@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.34.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.35.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -457,6 +457,14 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 #labourDay{width:100%;margin:4px 0;accent-color:#17665e}
 #labourGroups div{display:flex;justify-content:space-between;margin-bottom:6px;padding:4px 7px;border-radius:5px;font-size:14px}
 #labourHelp{line-height:1.45}
+#aqua{margin:10px 0;padding:10px 12px;border:1px solid #78b9b1;border-radius:12px;background:#edf8ee;color:#164e50}
+#aquaTitle{cursor:pointer;font-weight:bold}
+#waterStats,#waterTools,#waterRow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:stretch}
+#waterStats>div{flex:1 1 124px;padding:7px;background:#fffdf3;border-radius:8px;border-top:4px solid var(--ink)}
+#waterStats b{float:right}
+#waterTools button{flex:auto}
+#waterChart{width:min(100%,260px);background:#193e4c;border-radius:7px}
+#waterRow>div{flex:1 1 180px;align-self:center}
 #works{margin:10px 0;padding:10px 12px;border:1px solid #d6b77d;border-radius:12px;background:#fff9e8}
 #worksTitle{color:#155451;font-weight:bold;cursor:pointer}
 #designs{margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}
@@ -497,7 +505,12 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 </div></div>
 <small id="labourHelp"></small>
 </details>
-<details id="works"><summary id="worksTitle">Architectura · Aménager la ville</summary><div id="designs"></div><small>Chantier pour une maison, rue pavée pour deux maisons alignées. Un adulte par logement rejoint le chantier puis bâtit pendant les heures de travail. Les places deviennent disponibles à la livraison. Les bancs, jardins, places et réverbères sont décoratifs. Les prix sont en bois et en pierres.</small><div id="siteList"></div></details>
+<details id="aqua"><summary id="aquaTitle">Aqua · Réseaux et environnement</summary>
+<div id="waterStats"></div>
+<div id="waterRow"><canvas id="waterChart" width="520" height="96" aria-label="Historique de la couverture et de la qualité de l’air sur trente jours"></canvas><div><b id="waterBill"></b><small id="waterGrace"></small></div></div>
+<div id="waterTools"></div>
+<small>Relie les ouvrages à moins de 20 unités du tuyau. Les conduites se croisent et desservent les maisons à 30 unités. Le château d’eau doit recevoir l’eau d’une source. La collecte est indépendante. Les jardins et les parcs améliorent l’air.</small></details>
+<details id="works"><summary id="worksTitle">Architectura · Aménager la ville</summary><div id="designs"></div><small>Chantier pour une maison, rue pavée pour deux maisons alignées. Un adulte par logement rejoint le chantier puis bâtit pendant les heures de travail. Les places deviennent disponibles à la livraison. Les jardins améliorent l’air. Les bancs, places et réverbères sont décoratifs. Les prix sont en bois et en pierres.</small><div id="siteList"></div></details>
 <div id="cityGrid"><div><canvas id="cityMap" width="640" height="360" aria-label="Sélectionner un logement sur la carte"></canvas>
 <div id="cityScale"></div><article id="cityLot"></article></div>
 <aside><h3>Services de proximité</h3><div id="cityPlans"></div><small id="cityDaily"></small></aside></div>
@@ -1521,7 +1534,161 @@ const Industria=(()=>{
 if(typeof module!=='undefined')module.exports=Industria
 
 </script><script>
+const Aqua=(()=>{
+ // Nom, âge, bois, pierre, service, capacité, rayon
+ const plans={
+  tank:['Château d’eau',2,10,6,'water',160,96],
+  plant:['Station d’épuration',3,14,8,'sewer',260,84],
+  depot:['Déchèterie',3,10,4,'waste',200,115]
+ }
+ const sources={Puits:['Puits',1,0,0,'water',140,72],Aqueduc:['Aqueduc',5,0,0,'water',360,112]}
+ const types=Object.values(plans).map(p=>p[0])
+ const day=s=>1+Math.floor(s.time/50)
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+ const price=(s,id)=>40+(s.aqua?.rating[id]||0)
+ function init(s){
+  s.aqua??={start:null,pipes:[],history:[],rating:{}}
+  if(s.aetas.age>=2)s.aqua.start??=day(s)
+ }
+ function samples(a,b){
+  const n=Math.max(1,Math.ceil(dist(a,b)/4))
+  return Array.from({length:n+1},(_,i)=>({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n}))
+ }
+ function plan(s,a,env){
+  const {kind,x,y}=a
+  const valid=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&x<640&&y>=0&&y<360
+  if(!valid(x,y)||typeof kind!=='string'||s.aetas.age<2)return {error:'Réseaux disponibles au Bourg sur la terre ferme.'}
+  const pipes=s.aqua.pipes
+  if(kind==='cut'){
+   const index=pipes.findIndex(v=>samples(...v).some(p=>dist(p,a)<=7))
+   return index<0?{error:'Vise une canalisation.'}:{index,stone:0,wood:0}
+  }
+  if(kind==='pipe'){
+   const b={x:a.x2,y:a.y2},length=dist(a,b)
+   if(!valid(b.x,b.y)||length<6||length>120||pipes.length>=128)return {error:'De 6 à 120 unités par tronçon, 128 tronçons maximum.'}
+   if(pipes.some(([u,v])=>dist(u,a)+dist(v,b)<3||dist(v,a)+dist(u,b)<3))return {error:'Tronçon déjà posé.'}
+   const stone=Math.ceil(length/20)
+   if(s.stone<stone)return {error:'Pierres insuffisantes.'}
+   if(samples(a,b).some(p=>env.elevation(Math.round(p.x),Math.round(p.y))<2||!env.reachable(p)))return {error:'Le tracé doit rester sur la terre ferme accessible.'}
+   return {pipe:[{x,y},b],stone,wood:0}
+  }
+  if(!Object.hasOwn(plans,kind))return {error:'Équipement inconnu.'}
+  const [name,age,wood,stone]=plans[kind]
+  if(s.aetas.age<age||s.wood<wood||s.stone<stone)return {error:'Âge ou réserves insuffisants.'}
+  if(x<16||x>623||y<20||y>349||env.elevation(x,y)<14||!env.reachable(a)||env.soil(x,y).type===6||s.objects.some(o=>Math.abs(x-o.x)<32&&Math.abs(y-o.y)<23))return {error:'Choisis une clairière accessible.'}
+  return {name,stone,wood}
+ }
+ function build(s,a,env){
+  const p=plan(s,a,env)
+  if(p.error)return p.error
+  s.stone-=p.stone;s.wood-=p.wood
+  if(p.pipe)s.aqua.pipes.push(p.pipe)
+  else if(p.name)env.add(p.name,a.x,a.y)
+  else s.aqua.pipes.splice(p.index,1)
+  env.record(p.name|| (p.pipe?'Canalisation posée':'Canalisation retirée'))
+ }
+ function analyse(s){
+  const age=s.aetas.age,services=age>=3?['water','sewer','waste']:age>=2?['water']:[]
+  const grace=Math.max(0,12-day(s)+(s.aqua.start??day(s)))
+  const pipes=s.aqua.pipes.map(pair=>({pair,points:samples(...pair)}))
+  const nodes=[],homes=[],air=[],counts={}
+  for(const p of s.people)if(!p.voyaging)counts[p.home]=(counts[p.home]||0)+1
+  for(const o of s.objects){
+   const spec=sources[o.type]||Object.values(plans).find(v=>v[0]===o.type)
+   if(spec)nodes.push({o,spec})
+   const industrial=o.type==='Maison'&&s.urban.zones[o.id]==='industrial'
+   if(o.type==='Maison')homes.push({o,count:counts[o.id]||0,industrial})
+   const power=industrial?34:({Forge:38,'Mine de fer':46,'Déchèterie':26,Parc:-32,Jardin:-15,'Forêt':-3})[o.type]
+   if(power)air.push({o,power})
+  }
+  // Les deux conduites suivent la même tranchée. Les croisements font jonction.
+  const groups=[...pipes,...nodes]
+  const root=v=>v.parent?(v.parent=root(v.parent)):v
+  const join=(a,b)=>{if(root(a)!==root(b))root(a).parent=root(b)}
+  const grid=new Map()
+  for(const pipe of pipes)for(const p of pipe.points){
+   const k=Math.floor(p.x/6)+128*Math.floor(p.y/6)
+   for(const offset of [-129,-128,-127,-1,0,1,127,128,129])
+    for(const v of grid.get(k+offset)||[])if(v.pipe!==pipe&&dist(v.p,p)<=6)join(pipe,v.pipe)
+   if(!grid.has(k))grid.set(k,[])
+   grid.get(k).push({p,pipe})
+  }
+  for(const n of nodes)if(n.spec[4]!=='waste'){
+   for(const p of pipes)if(p.points.some(v=>dist(n.o,v)<=20))join(n,p)
+   for(const m of nodes)if(sources[m.o.type]&&n.spec[0]===types[0]&&dist(m.o,n.o)<=m.spec[6])join(n,m)
+  }
+  for(const v of groups)root(v).net??={water:0,sewer:0,waste:0,load:{water:0,sewer:0,waste:0}}
+  for(const n of nodes)if(sources[n.o.type])root(n).net.source=true
+  let cost=age<2?0:Math.ceil(pipes.length/6)
+  for(const n of nodes){
+   const net=root(n).net
+   n.active=!!(n.spec[0]!==types[0]||net.source)
+   if(n.active)net[n.spec[4]]+=n.spec[5]
+   if(types.includes(n.o.type))cost+=n.spec[4]==='sewer'?2:1
+  }
+  const paid=grace?0:Math.min(cost,s.civitas.treasury),factor=grace||!cost?1:.75+.25*paid/cost
+  const stats={},lots={}
+  for(const k of services){
+   const nets=new Set(groups.map(v=>root(v).net))
+   let capacity=0,demand=0,served=0
+   for(const net of nets)capacity+=net[k]=Math.floor(net[k]*factor)
+   for(const p of pipes)p[k]=k!=='waste'&&root(p).net[k]>0
+   for(const h of homes){
+    let best=Infinity
+    function offer(v,d,r){
+     const net=root(v).net
+     if(net[k]&&d<=r&&d<best){best=d;h[k]=net}
+    }
+    for(const n of nodes)if(n.spec[4]===k)offer(n,dist(n.o,h.o),n.spec[6])
+    if(k!=='waste')for(const p of pipes)if(p[k])for(const point of p.points)offer(p,dist(point,h.o),30)
+    const need=h.count*(h.industrial&&k!=='waste'?2:1)
+    demand+=need
+    if(h[k])h[k].load[k]+=need
+   }
+   for(const net of nets)served+=Math.min(net[k],net.load[k])
+   stats[k]={capacity,demand,served}
+  }
+  let total=0,quality=0
+  for(const h of homes){
+   const lot=lots[h.o.id]={}
+   for(const k of services)lot[k]=h[k]?Math.min(100,Math.round(100*h[k][k]/Math.max(1,h[k].load[k]))):0
+   const pollution=air.reduce((sum,v)=>sum+v.power*Math.max(0,1-dist(h.o,v.o)/85),0)
+   lot.air=Math.max(0,Math.min(100,Math.round(100-pollution-(100-(lot.waste??100))*.15)))
+   total+=h.count;quality+=h.count*lot.air
+  }
+  return {grace,cost,paid,stats,lots,nodes,pipes,quality:total?Math.round(quality/total):100}
+ }
+ function daily(s){
+  init(s)
+  if(s.aetas.age<2)return
+  const a=s.aqua,d=day(s)
+  if(a.history.at(-1)?.day===d)return
+  const {stats,lots,grace,paid,quality}=analyse(s)
+  s.civitas.treasury-=paid;s.civitas.spent+=paid
+  const entry={day:d,paid,air:quality}
+  for(const [k,v] of Object.entries(stats))entry[k]=v.demand?Math.round(100*v.served/v.demand):100
+  a.history.push(entry)
+  if(a.history.length>30)a.history.shift()
+  a.rating={}
+  if(grace)return
+  for(const [id,v] of Object.entries(lots)){
+   const score=s.aetas.age<3?v.water:(v.water+v.sewer+v.waste+v.air)/4
+   a.rating[id]=Math.round((score-50)/10)
+  }
+  for(const p of s.people)if(!p.voyaging&&lots[p.home]){
+   const v=lots[p.home],bonus=a.rating[p.home]
+   p.joy=Math.max(0,Math.min(100,p.joy+Math.sign(bonus)))
+   const bad=v.water<50||v.sewer<50||v.air<55||v.waste<50
+   p.health=Math.max(0,Math.min(100,p.health+(bad?-1:bonus>=3?1:0)))
+  }
+ }
+ return {init,plans,types,analyse,plan,build,daily,price}
+})()
+if(typeof module!=='undefined')module.exports=Aqua
+
+</script><script>
 const Pecunia=(()=>{
+ const Water=typeof module==='undefined'?Aqua:require('./aqua.js')
  const factory=typeof module==='undefined'?Industria:require('./industria.js')
  const has=(s,type)=>s.objects.some(o=>o.type===type)
  const day=s=>1+Math.floor(s.time/50)
@@ -1551,17 +1718,17 @@ const Pecunia=(()=>{
   if(housing){
    if(!has(s,'Marché'))return
   }else if(!Number.isInteger(chain)||!factory.chains[chain]||s.industry.firms[chain]||s.aetas.age<2||factory.inspect(s,chain,controlled).missing.length)return
-  const cost=housing?40:factory.capital
+  const cost=p=>housing?Water.price(s,p.home):factory.capital
   const owners=new Set(Object.values(s.market.owners))
   const leased=new Set(s.people.filter(p=>p.lease?.until>day(s)).map(p=>p.lease.house))
-  const candidates=s.people.filter(p=>free(p,controlled)&&p.coins>=(housing?16:12)&&p.coins<cost+6&&
+  const candidates=s.people.filter(p=>free(p,controlled)&&p.coins>=(housing?cost(p)-24:12)&&p.coins<cost(p)+6&&
    (housing?p.home&&!s.market.owners[p.home]&&!owners.has(p.uid)&&!leased.has(p.home):!factory.owner(s,p.uid)))
   const ranked=candidates.sort((a,b)=>b.coins-a.coins||b.skill-a.skill||a.uid-b.uid)
   const p=ranked[(chain+1)%Math.max(1,ranked.length)]
   if(!p)return
   const amount=30
   if(amount>s.bank.cash)return
-  return {chain,uid:p.uid,asset:housing?p.home:chain,amount,down:cost-amount,rate:rate(s,s.bank.cash-amount)}
+  return {chain,uid:p.uid,asset:housing?p.home:chain,amount,down:cost(p)-amount,rate:rate(s,s.bank.cash-amount)}
  }
  function investor(s,i,controlled=()=>false){
   const f=s.industry.firms[i]
@@ -1581,10 +1748,10 @@ const Pecunia=(()=>{
   }
   if(a.op!=='loan')return 'Décision inconnue.'
   const q=quote(s,i,controlled)
-  if(!q||['uid','asset','amount','rate'].some(k=>a[k]!==q[k]))return 'Offre expirée ou crédit indisponible.'
+  if(!q||['uid','asset','amount','down','rate'].some(k=>a[k]!==q[k]))return 'Offre expirée ou crédit indisponible.'
   const p=s.people.find(v=>v.uid===q.uid)
   if(i===-1){
-   s.market.owners[p.home]=p.uid;s.civitas.treasury+=40
+   s.market.owners[p.home]=p.uid;s.civitas.treasury+=q.down+q.amount
    p.coins-=q.down;p.deed=p.home
   }else{
    p.coins+=q.amount
@@ -1665,6 +1832,7 @@ if(typeof module!=='undefined')module.exports=Pecunia
 
 </script><script>
 const Mercatura=(()=>{
+ const Water=typeof module==='undefined'?Aqua:require('./aqua.js')
  const banking=typeof module==='undefined'?Pecunia:require('./pecunia.js')
  const factory=typeof module==='undefined'?Industria:require('./industria.js')
  const goods=['food','wood','stone']
@@ -1747,7 +1915,7 @@ const Mercatura=(()=>{
     }
     const current=homes.get(p.home)
     const budget=family.some(v=>v.unemployed||v.coins<12)
-    const score=h=>Math.min(4,h.services)*2-(h.factory?3:0)-price(h)*(budget?4:1)
+    const score=h=>(Water.price(s,h.id)-40)*.6+Math.min(4,h.services)*2-(h.factory?3:0)-price(h)*(budget?4:1)
     let best=current
     for(const h of homes.values()){
      if(h.count+family.length>beds||s.hamlets[h.id])continue
@@ -1849,9 +2017,9 @@ const Mercatura=(()=>{
    if(b('Taverne')&&p.coins>=4&&(day+p.uid)%3===0){
     p.coins-=2;m.till+=2;m.turnover+=2;p.joy=Math.min(100,p.joy+4);p.tavern=day
    }
-   if(market&&!p.loan&&p.coins>=45&&p.home&&!m.owners[p.home]&&!s.people.some(v=>v.lease?.house===p.home&&v.lease.until>day)&&!Object.values(m.owners).includes(p.uid)){
-    m.owners[p.home]=p.uid;p.coins-=40;s.civitas.treasury+=40
-    note(s,p.name+' achète son foyer pour 40 pièces.')
+   if(market&&!p.loan&&p.coins>=Water.price(s,p.home)+5&&p.home&&!m.owners[p.home]&&!s.people.some(v=>v.lease?.house===p.home&&v.lease.until>day)&&!Object.values(m.owners).includes(p.uid)){
+    m.owners[p.home]=p.uid;const cost=Water.price(s,p.home);p.coins-=cost;s.civitas.treasury+=cost
+    note(s,p.name+' achète son foyer pour '+cost+' pièces.')
    }
   }
   if(staff.length){
@@ -2274,6 +2442,7 @@ if(typeof module!=='undefined')module.exports=Urbanus
 </script><script>
 const Bank=typeof module==='undefined'?Pecunia:require('./pecunia.js')
 const Factory=typeof module==='undefined'?Industria:require('./industria.js')
+const Water=typeof module==='undefined'?Aqua:require('./aqua.js')
 const Urban=typeof module==='undefined'?Urbanus:require('./urbanus.js')
 const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
 const Politics=typeof module==='undefined'?Civitas:require('./civitas.js')
@@ -2927,6 +3096,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Bank.collect(S)
  Economy.daily(S,day(),controlled,paidJobs,age().beds)
  Urban.daily(S)
+ Water.daily(S)
  Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
@@ -3125,8 +3295,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Bank.init(S)
  Economy.init(S)
  Urban.init(S)
+ Water.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -3685,6 +3856,45 @@ function fauna(a,time){
  c.restore()
 }
 
+function waterBuilding(type,x,y){
+ oval(x,y+3,16,5,shade)
+ if(type===Aqua.types[0]){
+  for(const a of [-7,5]){
+   r(x+a,y-17,4,22,dark);r(x+a+1,y-16,2,20,cream)
+   line(x+a,y-2,x-a,y-14,wood,2)
+  }
+  r(x-11,y-26,23,13,dark);r(x-9,y-25,19,10,'#3084a4')
+  r(x-7,y-25,5,10,'#84d8e6');r(x-10,y-18,21,2,cream)
+  for(let i=0;i<7;i++)r(x-2*i,y-32+i,4*i+1,2,i===6?dark:'#c55b36')
+  r(x-2,y-35,5,4,dark)
+ }else if(type===Aqua.types[1]){
+  r(x-13,y-14,26,14,dark);r(x-12,y-13,24,7,cream)
+  for(const a of [-7,7]){
+   oval(x+a,y,8,6,dark);oval(x+a,y-2,7,5,'#c7d4ca');oval(x+a,y-2,6,3,a<0?'#597765':'#35bdd0')
+   line(x+a-5,y-3,x+a+4,y-1,cream)
+  }
+ }else{
+  r(x-14,y-14,28,18,dark);r(x-12,y-12,24,14,'#dcac64')
+  r(x-16,y-16,32,5,'#307661')
+  for(const a of [-8,0,8]){r(x+a-3,y-6,7,10,dark);r(x+a-2,y-4,5,7,a?'#55a782':gold);r(x+a-3,y-6,7,1,cream)}
+ }
+}
+function waterOverlay(data,key){
+ c.save()
+ for(const n of data.nodes)if(n.spec[4]===key){
+  const {x,y}=n.o
+  c.beginPath();c.arc(x,y,n.spec[6],0,Math.PI*2)
+  c.fillStyle='#73edfe25';c.fill();c.strokeStyle=n.active?'#b9ffff':'#ff9157';c.lineWidth=1;c.setLineDash([4,3]);c.stroke()
+ }
+ for(const p of data.pipes)if(key!=='waste'){
+  const [a,b]=p.pair
+  line(a.x-1,a.y-1,b.x-1,b.y-1,dark,5)
+  line(a.x,a.y,b.x,b.y,p[key]?'#65f2ff':'#c6af96',3)
+  for(const v of p.pair)oval(v.x,v.y,2,2,cream)
+ }
+ c.restore()
+}
+
 </script><script>
 // La limite ne concerne que le rendu. Le classement reste stable pendant les déplacements.
 const Crowd=(()=>{
@@ -3806,6 +4016,7 @@ function draw(){
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
+ if(type&&Aqua.types.includes(type)){waterBuilding(type,x,y);continue}
  if(type&&Urbanus.furniture.includes(type)){streetProp(type,x,y);continue}
  if(type=='Maison'){const lot=lotsById.get(o.id);residence(x,y,t,lot);frontage(x,y,lot,time);if(S.society?.guilds.some(g=>g.hall===o.id)){r(x-7,y-42,1,18,dark);r(x-6,y-42,13,9,'#10585b');r(x-2,y-40,4,5,'#ffcd58')}if(lot?.people.length&&lot.zone!=='industrial')for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-S.time)/16)
@@ -3847,6 +4058,17 @@ function draw(){
  }
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
+ if(typeof waterTool!=='undefined'&&waterTool){
+  waterOverlay(waterData,waterLayer)
+  if(mouse&&!down){
+   const {x,y}=mouse
+   const plan=island.waterPreview({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
+   const color=plan.error&&!(waterTool==='pipe'&&!pipeStart)?'#ff6747':'#98ffae'
+   if(pipeStart)line(pipeStart.x,pipeStart.y,x,y,color,3)
+   oval(x,y,6,4,color)
+   if(plan.name)waterBuilding(plan.name,x,y)
+  }
+ }
  if(mouse&&!down&&typeof design!=='undefined'&&design){
   const layout=island.preview({kind:design,...mouse})
   const {x,y}=mouse
@@ -5457,7 +5679,7 @@ const MarketView=(()=>{
     }
    }
    if(!offers.childElementCount)add(offers,'div','Aucune offre disponible.')
-   add(list,'small','L’emprunteur conserve au moins 6 pièces. Le logement exige un marché et 16 pièces. Pour créer une entreprise, il faut 12 pièces et les bâtiments indiqués dans Industria. Un seul prêt par adulte en emploi.')
+   add(list,'small','L’emprunteur conserve au moins 6 pièces. Le logement exige un marché et un apport variable selon le quartier. Pour créer une entreprise, il faut 12 pièces et les bâtiments indiqués dans Industria. Un seul prêt par adulte en emploi.')
   }
   for(const p of S.people.filter(v=>v.loan)){
    const l=p.loan
@@ -6141,12 +6363,12 @@ const Societas=(()=>{
    else if(h.vote===v.uid)add(box,'b','Ton vote')
   }
   title('Logement')
-  note('Location pour sept jours de jeu · 3 pièces. Achat définitif · 40 pièces. Les autres occupants conservent leur place.')
+  note('Location pour sept jours de jeu · 3 pièces. Achat définitif au prix du quartier. Les autres occupants conservent leur place.')
   for(const v of h.houses){
    const box=row('Maison '+v.id+(v.id===h.home?' · chez toi':''),v.mine?'Propriétaire':v.owner?'Déjà acquise':h.lease?.house===v.id&&h.lease.until>h.day?'Louée jusqu’au jour '+h.lease.until:'Logement partagé')
    if(!v.owner&&!h.owner){
     if(!(h.lease?.until>h.day))btn(box,'Louer',()=>act('rent',{house:v.id}))
-    btn(box,'Acheter',()=>{if(confirm('Acheter cette maison pour 40 pièces ?'))act('buy',{house:v.id})})
+    btn(box,'Acheter · '+v.price+' pièces',()=>{if(confirm('Acheter cette maison pour '+v.price+' pièces ?'))act('buy',{house:v.id,price:v.price})})
    }
   }
  }
@@ -6538,12 +6760,12 @@ const Persona=(()=>{
 </script><script>
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi'}
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
  const palette=['#54b787','#f6bc4f','#b482d9']
- const tone=h=>layer==='zone'?palette[Object.keys(Urbanus.zones).indexOf(h.zone)]:(!h.people.length||layer==='employment'&&h.employment==null)?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
+ const tone=h=>layer==='zone'?palette[Object.keys(Urbanus.zones).indexOf(h.zone)]:(h[layer]==null||!h.people.length||layer==='employment'&&h.employment==null)?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
  let layer='density',chosen,rows=[],last='',pending=0
  const locked=()=>coop&&(Ocean.readonly||accounts.user?.role==='visitor')
  function add(el,tag,text){
@@ -6590,7 +6812,11 @@ const UrbanView=(()=>{
     if(o.type==='Chantier')scaffold(o.x,o.y,S.urban.sites[o.id]?.progress||0,0)
     else streetProp(o.type,o.x,o.y)
    }
-   for(const h of rows){
+   if(inks[layer]){
+   if(layer!=='air')waterOverlay(data,layer)
+   for(const {o} of data.nodes)if(Aqua.types.includes(o.type))waterBuilding(o.type,o.x,o.y);else civic(o)
+  }
+  for(const h of rows){
     const {x,y}=h
     if(chosen===h.id){g.strokeStyle='white';g.lineWidth=2;g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.stroke()}
     oval(x,y+5,12,4,shade)
@@ -6608,6 +6834,7 @@ const UrbanView=(()=>{
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
   add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
+  if(inks[layer])add(lot,'small',layers[layer]+' · '+(h[layer]??0)+' % · Valeur du logement '+Aqua.price(S,h.id)+' pièces')
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
   add(lot,'small','Par habitant · '+h.wealth+' pièces · santé '+h.health+' % · bonheur '+h.joy+' % · instruction '+h.education+' %')
   if(layer==='employment'||layer==='wealth'){
@@ -6751,17 +6978,64 @@ const UrbanView=(()=>{
    }
   }
  }
+ let data
+ const inks={water:'#319adb',sewer:'#a377d9',waste:'#ee9946',air:'#51b178'}
+ function utilities(){
+  $('aquaTitle').textContent='Aqua · Réseaux et environnement'+(S.aetas.age>=2&&data.grace?' · '+data.grace+' j de transition':'')
+  const stats=$('waterStats'),tools=$('waterTools')
+  stats.replaceChildren()
+  const ctx=$('waterChart').getContext('2d')
+  ctx.clearRect(0,0,520,96)
+  const history=S.aqua.history
+  $('waterChart').hidden=!history.length
+  for(const [k,ink] of Object.entries(inks)){
+   const box=add(stats,'div',''),v=data.stats[k]
+   box.style.setProperty('--ink',ink)
+   const ready=k==='air'?S.aetas.age>=3:!!v
+   const pct=v?v.demand?Math.round(v.served*100/v.demand):100:data.quality
+   add(box,'b',ready?pct+' %':'—')
+   add(box,'span',layers[k])
+   add(box,'small',!ready?k==='water'?'Dès le Bourg':'Dès la Cité':v?v.served+' / '+v.demand+' unités · capacité '+v.capacity:'Moyenne des résidents')
+   if(!ready)continue
+   ctx.beginPath();ctx.strokeStyle=ink;ctx.lineWidth=4
+   history.forEach((v,i)=>{if(v[k]!=null)ctx.lineTo(6+i*508/Math.max(1,history.length-1),90-v[k]*.84)})
+   ctx.stroke()
+  }
+  $('waterBill').textContent='Entretien prévu · '+data.paid+' / '+data.cost+' pièces par jour · Trésor '+S.civitas.treasury
+  $('waterGrace').textContent=(S.aetas.age<2?'Réseaux au Bourg.':data.grace?'Transition · '+data.grace+' j sans frais ni effet sur les habitants.':data.paid<data.cost?'Budget insuffisant, capacité réduite.':'Bilan quotidien actif.')+' Historique sur 30 jours · '+S.aqua.pipes.length+' tronçons.'
+  tools.replaceChildren()
+  for(const type of ['Puits','Aqueduc']){
+   const i=Aetas.plans.findIndex(p=>p.type===type),plan=Aetas.plans[i],error=Aetas.reason(S,plan)
+   const b=add(tools,'button',type)
+   add(b,'small',error||plan.wood+' bois · '+plan.stone+' pierres')
+   b.disabled=locked()||!!error;b.onclick=()=>{dialog.close();select(10+i)}
+  }
+  for(const [kind,[name,age,w,p,key,cap]] of Object.entries({...Aqua.plans,pipe:['Canalisation',2,0,1],cut:['Retirer',2,0,0]})){
+   const b=add(tools,'button',name)
+   b.dataset.water=kind
+   add(b,'small',S.aetas.age<age?'Dès '+(age===2?'le Bourg':'la Cité'):cap?'+'+cap+' · '+w+' bois · '+p+' pierres':p?'1 pierre / 20 unités':'Un tronçon')
+   b.disabled=locked()||S.aetas.age<age||S.wood<w||S.stone<p||kind==='cut'&&!S.aqua.pipes.length
+   b.onclick=()=>{
+    if(locked())return
+    dialog.close();select(0);waterTool=kind;waterData=data;waterLayer=key||(layer==='sewer'?'sewer':'water')
+    $('hint').textContent=name+' · '+(kind==='pipe'?'Choisis le départ puis l’arrivée':kind==='cut'?'Vise le tronçon à retirer':'Choisis une clairière')+' · Observer pour annuler'
+    $('hint').style.display='block';world.style.cursor='crosshair'
+   }
+  }
+ }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
   building()
-  rows=Urbanus.survey(S)
+  data=Aqua.analyse(S);utilities()
+  rows=Urbanus.survey(S).map(h=>({...h,...data.lots[h.id]}))
   for(const h of rows){
    const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)
    h.employment=adults.length?Math.round(100*adults.filter(p=>!p.unemployed).length/adults.length):null
   }
+  for(const b of $('cityLayers').children)b.disabled=!!inks[b.dataset.key]&&S.aetas.age<(b.dataset.key==='water'?2:3)
   labour()
   if(!rows.some(h=>h.id===chosen))chosen=rows[0]?.id
   $('cityTitle').textContent='Urbanus · '+($('islandName').textContent||'Belle-Rive')
@@ -6995,10 +7269,21 @@ function inspect(p){
  focus=o;panel(o.type==='Maison'?Urbanus.names[Urbanus.survey(S).find(h=>h.id===o.id).tier]:o.type,{'Maison':(lot?Urbanus.zones[lot.zone]+' · '+lot.ageDays+' j'+(lot.empty?' · Vide depuis '+lot.empty+' j':'')+'<br>':'')+(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Natura.crop(S)+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:(o.ready-S.time>42?'Jeune pousse ou parcelle au repos. ':'')+'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:(o.ready-S.time>36?'Gisement au repos. ':'')+'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
-let design=null
-function select(i){design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
+let design=null,waterTool=null,pipeStart=null,waterData,waterLayer
+function select(i){waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(Persona.active)return Persona.go(p)
+ if(waterTool){
+  if(waterTool==='pipe'&&!pipeStart){
+   pipeStart={x:p.x,y:p.y};$('hint').textContent='Choisis l’arrivée à 120 unités maximum · Observer pour annuler';return
+  }
+  const action={command:'urban',op:'aqua',kind:waterTool,...(pipeStart||p),x2:p.x,y2:p.y}
+  const error=island.waterPreview(action).error
+  if(error)return toast(error)
+  if(coop)online.enqueue(action)
+  else{island.urban(action);paint();save()}
+  select(0);return
+ }
  if(design){
   const action={command:'urban',op:'build',kind:design,x:p.x,y:p.y}
   const error=island.preview(action).error

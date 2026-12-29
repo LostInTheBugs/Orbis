@@ -1,5 +1,6 @@
 const Bank=typeof module==='undefined'?Pecunia:require('./pecunia.js')
 const Factory=typeof module==='undefined'?Industria:require('./industria.js')
+const Water=typeof module==='undefined'?Aqua:require('./aqua.js')
 const Urban=typeof module==='undefined'?Urbanus:require('./urbanus.js')
 const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
 const Politics=typeof module==='undefined'?Civitas:require('./civitas.js')
@@ -653,6 +654,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Bank.collect(S)
  Economy.daily(S,day(),controlled,paidJobs,age().beds)
  Urban.daily(S)
+ Water.daily(S)
  Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
@@ -851,7 +853,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Bank.init(S)
  Economy.init(S)
  Urban.init(S)
+ Water.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

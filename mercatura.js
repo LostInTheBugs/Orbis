@@ -1,4 +1,5 @@
 const Mercatura=(()=>{
+ const Water=typeof module==='undefined'?Aqua:require('./aqua.js')
  const banking=typeof module==='undefined'?Pecunia:require('./pecunia.js')
  const factory=typeof module==='undefined'?Industria:require('./industria.js')
  const goods=['food','wood','stone']
@@ -81,7 +82,7 @@ const Mercatura=(()=>{
     }
     const current=homes.get(p.home)
     const budget=family.some(v=>v.unemployed||v.coins<12)
-    const score=h=>Math.min(4,h.services)*2-(h.factory?3:0)-price(h)*(budget?4:1)
+    const score=h=>(Water.price(s,h.id)-40)*.6+Math.min(4,h.services)*2-(h.factory?3:0)-price(h)*(budget?4:1)
     let best=current
     for(const h of homes.values()){
      if(h.count+family.length>beds||s.hamlets[h.id])continue
@@ -183,9 +184,9 @@ const Mercatura=(()=>{
    if(b('Taverne')&&p.coins>=4&&(day+p.uid)%3===0){
     p.coins-=2;m.till+=2;m.turnover+=2;p.joy=Math.min(100,p.joy+4);p.tavern=day
    }
-   if(market&&!p.loan&&p.coins>=45&&p.home&&!m.owners[p.home]&&!s.people.some(v=>v.lease?.house===p.home&&v.lease.until>day)&&!Object.values(m.owners).includes(p.uid)){
-    m.owners[p.home]=p.uid;p.coins-=40;s.civitas.treasury+=40
-    note(s,p.name+' achète son foyer pour 40 pièces.')
+   if(market&&!p.loan&&p.coins>=Water.price(s,p.home)+5&&p.home&&!m.owners[p.home]&&!s.people.some(v=>v.lease?.house===p.home&&v.lease.until>day)&&!Object.values(m.owners).includes(p.uid)){
+    m.owners[p.home]=p.uid;const cost=Water.price(s,p.home);p.coins-=cost;s.civitas.treasury+=cost
+    note(s,p.name+' achète son foyer pour '+cost+' pièces.')
    }
   }
   if(staff.length){

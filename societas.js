@@ -175,12 +175,12 @@ const Societas=(()=>{
    else if(h.vote===v.uid)add(box,'b','Ton vote')
   }
   title('Logement')
-  note('Location pour sept jours de jeu · 3 pièces. Achat définitif · 40 pièces. Les autres occupants conservent leur place.')
+  note('Location pour sept jours de jeu · 3 pièces. Achat définitif au prix du quartier. Les autres occupants conservent leur place.')
   for(const v of h.houses){
    const box=row('Maison '+v.id+(v.id===h.home?' · chez toi':''),v.mine?'Propriétaire':v.owner?'Déjà acquise':h.lease?.house===v.id&&h.lease.until>h.day?'Louée jusqu’au jour '+h.lease.until:'Logement partagé')
    if(!v.owner&&!h.owner){
     if(!(h.lease?.until>h.day))btn(box,'Louer',()=>act('rent',{house:v.id}))
-    btn(box,'Acheter',()=>{if(confirm('Acheter cette maison pour 40 pièces ?'))act('buy',{house:v.id})})
+    btn(box,'Acheter · '+v.price+' pièces',()=>{if(confirm('Acheter cette maison pour '+v.price+' pièces ?'))act('buy',{house:v.id,price:v.price})})
    }
   }
  }
