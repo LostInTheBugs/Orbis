@@ -4,6 +4,24 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Societas 0.31.0 · Emploi et niveau de vie
+
+Dans **Village → Urbanus**, ouvrez **Societas · Emploi et niveau de vie**. Le premier écran estime le nombre d’emplois accessibles. Après le premier changement de jour, sélectionnez une barre ou déplacez le curseur pour consulter les 30 derniers bilans. La carte **Emploi** indique la part des adultes ayant un poste dans chaque maison. Sélectionnez un logement pour consulter les salaires, les loyers et les services du quartier.
+
+![Bilan social de démonstration dans Urbanus](Societas31.png)
+
+### Créer des emplois
+
+À partir du Bourg, 60 % des adultes présents ont une place rémunérée de base, arrondie au supérieur. Les constructions ajoutent des postes. Un champ en crée 3, une maison commerciale 4, une maison industrielle 6 et une ferme 6. Les salariés des commerces occupent leurs postes en priorité. Puis les habitants restés sans poste passent avant les autres. Le savoir-faire et un roulement quotidien départagent les candidats.
+
+Les adultes sans emploi aident encore le village. Ils perdent deux points de bonheur par jour et ne touchent ni salaire ni prime de service. Ils sont exonérés d’impôt sur le salaire et de loyer automatique. La fiche de chaque adulte indique son niveau de vie selon les pièces qu’il possède, épargne comprise une seule fois. Les seuils sont 6, 25 et 75 pièces. Les mineurs et les voyageurs sont exclus du bilan.
+
+### Habiter et déménager
+
+Dès le Bourg, chaque adulte salarié dans une maison privée verse au propriétaire une pièce par jour, ou deux quand au moins deux services couvrent la maison. Le prélèvement s’arrête à six pièces de réserve. Le propriétaire occupant, les personnages pilotés et les titulaires d’un bail actif sont exemptés. Les logements collectifs restent gratuits.
+
+Des personnes seules ou des couples cohabitants peuvent changer de logement pour réduire leurs dépenses, quitter une zone industrielle ou se rapprocher des services. Ce mécanisme reste local à l’île et respecte les places disponibles. Il exclut les parents d’enfants mineurs, les personnages pilotés, les baux actifs et les propriétaires occupants. Chaque foyer déplacé attend au moins sept jours avant un autre déménagement économique.
+
 ## Magna 0.30.0 · Grandes villes
 
 Dans **Aetas**, chaque âge affiche uniquement ses propres projets. Cité, Royaume et Empire ajoutent chacun quatre recherches. Par exemple, après les Comptoirs du Bourg, découvrez la Taille de pierre en Cité, les Routes royales au Royaume puis la Préfabrication à l’Empire. Vous économisez de la pierre, accélérez la marche sur les pavés et réduisez le coût des extensions à 18 bois.

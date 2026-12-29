@@ -1,11 +1,11 @@
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers'}
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
  const palette=['#54b787','#f6bc4f','#b482d9']
- const tone=h=>layer==='zone'?palette[Object.keys(Urbanus.zones).indexOf(h.zone)]:!h.people.length?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
+ const tone=h=>layer==='zone'?palette[Object.keys(Urbanus.zones).indexOf(h.zone)]:(!h.people.length||layer==='employment'&&h.employment==null)?'#b4b8ad':colors[Math.min(4,Math.floor(measure(h)/(layer==='wealth'?10:layer==='cover'?1:20)))]
  let layer='density',chosen,rows=[],last='',pending=0
  const locked=()=>coop&&(Ocean.readonly||accounts.user?.role==='visitor')
  function add(el,tag,text){
@@ -60,13 +60,20 @@ const UrbanView=(()=>{
   const keys=layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
   $('cityScale').replaceChildren()
   keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',(layer==='zone'?palette:colors)[i]))
-  if(layer!=='zone')add($('cityScale'),'span','Vide').style.setProperty('--tone','#b4b8ad')
+  if(layer!=='zone')add($('cityScale'),'span',layer==='employment'?'Sans bilan':'Vide').style.setProperty('--tone','#b4b8ad')
   const h=rows.find(h=>h.id===chosen),lot=$('cityLot')
   lot.replaceChildren()
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
   add(lot,'small','Par habitant · '+h.wealth+' pièces · santé '+h.health+' % · bonheur '+h.joy+' % · instruction '+h.education+' %')
+  if(layer==='employment'||layer==='wealth'){
+   const adults=h.people.filter(p=>p.age>=18&&!p.voyaging)
+   add(lot,'small',h.employment==null?'Aucun bilan pour ce logement':h.employment+' % en emploi · '+adults.filter(p=>p.unemployed).length+' sans emploi')
+   const owner=S.market.owners[h.id]
+   if(S.aetas.age>=2)add(lot,'small',owner?'Propriétaire · '+(S.family[owner]?.name||'Habitant')+' · Loyer de base '+(h.cover.filter(Boolean).length>=2?'2 pièces':'1 pièce'):'Logement collectif gratuit')
+   add(lot,'small','Dernier bilan · '+adults.reduce((n,p)=>n+(p.salary||0),0)+' pièces de salaires · '+adults.reduce((n,p)=>n+(p.rent||0),0)+' de loyers versés')
+  }
   const access=Urbanus.services.filter((_,i)=>h.cover[i])
   add(lot,'small',access.length?access.join(' · '):'Aucun service de proximité')
   add(lot,'button','Voir sur l’île').onclick=()=>{dialog.close();following=false;camX=h.x;camY=h.y;z=2;resize()}
@@ -81,6 +88,53 @@ const UrbanView=(()=>{
   }
   for(const b of $('cityLayers').children)b.setAttribute('aria-pressed',String(b.dataset.key===layer))
  }
+ const slider=$('labourDay')
+ function labour(){
+  const history=S.market.labour||[],now=history[0]
+  const rate=d=>Math.round(100*d.idle/Math.max(1,d.workers+d.idle))
+  $('labourBadge').textContent=now?rate(now)+' % de chômage · '+now.mean.toLocaleString('fr-FR')+' pièces par emploi':'Estimation avant le premier bilan'
+  $('labourBody').hidden=false
+  $('labourHelp').textContent=S.aetas.age<2?'Dès le Bourg, les employeurs proposent des postes rémunérés et les propriétaires perçoivent des loyers.':'Besoin d’emplois ? Un champ crée 3 postes, un quartier commercial 4 et un quartier industriel 6. Les adultes sans poste continuent à aider le village, sans salaire ni impôt. Le loyer privé passe de 1 à 2 pièces à partir de deux services. Il laisse au moins 6 pièces au locataire.'
+  if(!$('labour').open)return
+  const days=history.slice().reverse()
+  if(!now){
+   const adults=S.people.filter(p=>p.age>=18&&!p.voyaging)
+   const jobs=Mercatura.positions(S,adults.length),groups=[0,0,0,0]
+   for(const p of adults)groups[Mercatura.standing(p)]++
+   days.push({day:day(),jobs,workers:Math.min(adults.length,jobs),idle:Math.max(0,adults.length-jobs),groups})
+  }
+  slider.hidden=$('labourAxis').hidden=!now
+  $('labourBars').style.display=now?'flex':'none'
+  slider.max=days.length-1
+  const row=history.find(d=>d.day===+slider.dataset.day)||days.at(-1)
+  slider.value=days.indexOf(row)
+  slider.disabled=days.length===1
+  $('labourTitle').textContent=(now?'Jour '+row.day:'Estimation')+' · '+rate(row)+' % de chômage'
+  $('labourNumbers').textContent=row.workers+' en poste sur '+row.jobs+' emplois · '+row.idle+' sans emploi'
+  const bars=$('labourBars')
+  bars.replaceChildren()
+  for(const d of days){
+   const bar=add(bars,'span','')
+   bar.style.height=rate(d)+'%'
+   bar.title='Jour '+d.day+' · '+rate(d)+' %'
+   if(d===row)bar.className='current'
+   bar.onclick=()=>{slider.value=days.indexOf(d);slider.oninput()}
+  }
+  const groups=$('labourGroups')
+  groups.replaceChildren()
+  row.groups.forEach((count,i)=>{
+   const share=Math.round(count*100/Math.max(1,row.workers+row.idle))
+   const line=add(groups,'div',Mercatura.classes[i]+' · '+['0–5','6–24','25–74','75+'][i]+' pièces')
+   add(line,'b',count+' · '+share+' %')
+   line.style.background='linear-gradient(to right,'+['#f5c2a8','#fbd995','#c6dfa7','#9edacf'][i]+' '+share+'%,#f6ead1 '+share+'%)'
+  })
+  $('labourFlows').textContent=!now?'Salaires, loyers et déménagements seront comptabilisés au prochain changement de jour.':'Salaire brut moyen de '+row.mean.toLocaleString('fr-FR')+' pièces · '+row.rents+' pièces de loyers · '+row.moves+' foyer(s) relogé(s)'
+ }
+ slider.oninput=()=>{
+  slider.dataset.day=slider.value===slider.max?'':S.market.labour[slider.max-slider.value].day
+  labour()
+ }
+ $('labour').ontoggle=labour
  function demographics(){
   $('soloCap').hidden=coop
   if(!coop){
@@ -123,6 +177,11 @@ const UrbanView=(()=>{
   if(!force&&last===stamp)return
   last=stamp
   rows=Urbanus.survey(S)
+  for(const h of rows){
+   const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)
+   h.employment=adults.length?Math.round(100*adults.filter(p=>!p.unemployed).length/adults.length):null
+  }
+  labour()
   if(!rows.some(h=>h.id===chosen))chosen=rows[0]?.id
   $('cityTitle').textContent='Urbanus · '+($('islandName').textContent||'Belle-Rive')
   $('cityDate').textContent=Urbanus.rank(S.people.length)+' · Jour '+day()+' · '+S.wood+' bois · '+S.stone+' pierres'

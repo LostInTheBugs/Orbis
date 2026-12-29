@@ -100,7 +100,7 @@ function profile(uid){
    $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
    $('trade').textContent=v.job+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
    const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
-   $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')
+   $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')
    $('job').textContent=v.task
    $('routine').textContent=S.realHour==null?'':island.schedule(v,S.realHour).label
    for(const [,key] of fields){

@@ -643,8 +643,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  settlements()
  soul.daily(houses(),age().beds)
+ const paidJobs=Economy.employ(S,day())
  assembly.daily()
- Economy.daily(S,day(),controlled)
+ Economy.daily(S,day(),controlled,paidJobs,age().beds)
  Urban.daily(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)

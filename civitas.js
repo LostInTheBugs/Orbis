@@ -108,9 +108,9 @@ const Civitas=(()=>{
   function budget(voters){
    const l=law(c.active)
    c.income=0;c.spent=0
-   const taxpayers=voters.filter(p=>!s.hamlets[p.home]?.autonomous)
+   const taxpayers=voters.filter(p=>!p.unemployed&&!p.voyaging&&!s.hamlets[p.home]?.autonomous)
    for(const p of voters){
-    const tax=s.hamlets[p.home]?.autonomous?0:l?.tax||0
+    const tax=p.unemployed||p.voyaging||s.hamlets[p.home]?.autonomous?0:l?.tax||0
     p.salary=Wages.wage(s,p);p.tax=tax
     p.coins=(p.coins||0)+p.salary-tax
     c.income+=tax

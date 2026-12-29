@@ -10,7 +10,102 @@ const Mercatura=(()=>{
   events.unshift([1+Math.floor(s.time/50),text])
   events.length=Math.min(14,events.length)
  }
+ const classes=['Précaire','Modeste','À l’aise','Fortuné']
+ const standing=p=>p.coins<6?0:p.coins<25?1:p.coins<75?2:3
+ const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6}
+ function positions(s,count){
+  if(s.aetas.age<2)return count
+  let jobs=Math.ceil(count*.6)
+  for(const o of s.objects)jobs+=posts[o.type]||0
+  for(const zone of Object.values(s.urban.zones))jobs+=zone==='industrial'?6:zone==='commercial'?4:0
+  return jobs
+ }
+ function employ(s,day){
+  const adults=s.people.filter(p=>p.age>=18&&!p.voyaging)
+  const open=s.aetas.age>=2
+  const built=new Set(s.objects.map(o=>o.type))
+  for(const p of s.people){
+   delete p.service
+   if(p.age<18||p.voyaging){delete p.unemployed;p.tax=p.salary=0}
+  }
+  for(const type of ['Boulangerie','Boutique','Taverne','Auberge','Banque','Comptoir','Marché'].filter(k=>built.has(k))){
+   const p=adults.find(p=>!p.service&&p.job==='Artisan')||adults.find(p=>!p.service)
+   if(p)p.service=type
+  }
+  const jobs=positions(s,adults.length)
+  // Les postes de service passent en premier, puis la durée du chômage et le savoir-faire.
+  const priority=p=>Number(!!p.service)*10000+(p.unemployed||0)*100+Math.min(10,Math.floor(p.skill/5))+(p.uid*37+day*19)%53
+  adults.sort((a,b)=>priority(b)-priority(a)||a.uid-b.uid)
+  adults.forEach((p,i)=>{
+   p.unemployed=open&&i>=jobs?(p.unemployed||0)+1:0
+   if(p.unemployed)p.joy=Math.max(0,p.joy-2)
+  })
+  return open?jobs:adults.length
+ }
+ function housing(s,day,beds,controlled){
+  const adults=s.people.filter(p=>p.age>=18&&!p.voyaging)
+  const byId=new Map(s.people.map(p=>[p.uid,p]))
+  const city=typeof module==='undefined'?Urbanus:require('./urbanus.js')
+  const homes=new Map(city.survey(s).map(o=>[o.id,{id:o.id,count:0,owner:byId.get(s.market.owners[o.id]),
+   services:o.cover.filter(Boolean).length,
+   factory:s.urban.zones[o.id]==='industrial'}]))
+  const parents=new Set()
+  for(const p of s.people){
+   p.rent=0;p.received=0
+   const h=homes.get(p.home)
+   if(h)h.count++
+   if(p.age<18)for(const id of s.family[p.uid]?.parents||[])parents.add(id)
+  }
+  let rents=0,moves=0
+  const active=p=>p.lease?.until>day||controlled(p.uid)
+  const price=h=>h.owner?1+Number(h.services>=2):0
+  if(s.aetas.age>=2){
+   for(const p of adults){
+    const h=homes.get(p.home),owner=h?.owner
+    if(!owner||owner===p||active(p)||p.unemployed)continue
+    p.rent=Math.min(price(h),Math.max(0,p.coins-6))
+    p.coins-=p.rent;owner.coins+=p.rent;owner.received+=p.rent;rents+=p.rent
+   }
+   const mobile=p=>p&&p.age>=18&&!p.voyaging&&!active(p)&&!parents.has(p.uid)&&!s.hamlets[p.home]&&
+    p.deed!==p.home&&homes.has(p.home)&&homes.get(p.home).owner!==p&&(p.moved==null||p.moved+7<=day)
+   for(const p of adults){
+    if(moves>=Math.ceil(adults.length/50))break
+    if(!mobile(p))continue
+    const family=[p]
+    if(p.partner){
+     const mate=byId.get(p.partner)
+     if(!mobile(mate)||mate.home!==p.home||mate.uid<p.uid)continue
+     family.push(mate)
+    }
+    const current=homes.get(p.home)
+    const budget=family.some(v=>v.unemployed||v.coins<12)
+    const score=h=>Math.min(4,h.services)*2-(h.factory?3:0)-price(h)*(budget?4:1)
+    let best=current
+    for(const h of homes.values()){
+     if(h.count+family.length>beds||s.hamlets[h.id])continue
+     if(score(h)>score(best))best=h
+    }
+    if(score(best)-score(current)<3)continue
+    best.count+=family.length;current.count-=family.length
+    for(const v of family){v.home=best.id;v.moved=day;v.joy=Math.min(100,v.joy+3)}
+    moves++
+    if(moves<=2)note(s,family.map(v=>v.name).join(' et ')+' déménage'+(family.length>1?'nt':'')+' · '+(price(best)<price(current)?'loyer réduit':current.factory&&!best.factory?'quartier plus calme':'services de proximité'))
+   }
+  }
+  return {rents,moves}
+ }
+ function report(s,day,jobs,housing){
+  const adults=s.people.filter(p=>p.age>=18&&!p.voyaging)
+  const groups=[0,0,0,0]
+  let wages=0,idle=0
+  for(const p of adults){groups[standing(p)]++;wages+=p.salary||0;if(p.unemployed)idle++}
+  const workers=adults.length-idle
+  const rows=s.market.labour??=[]
+  rows.unshift({day,jobs,workers,idle,groups,mean:workers?Math.round(wages*10/workers)/10:0,...housing})
+  rows.length=Math.min(30,rows.length)
+ }
  function wage(s,p){
+  if(p.unemployed||p.voyaging)return 0
   const demand=p.job==='Mineur'?s.stone<12:p.job==='Bûcheron'||p.job==='Forestier'?s.wood<24:
    p.job==='Artisan'?s.tools<4:s.food<2*s.people.length
   return 3+Number(demand)+Math.min(3,Math.floor(p.skill/10))+Number(!!p.service)
@@ -38,17 +133,12 @@ const Mercatura=(()=>{
   m[incoming?'imports':'exports']+=qty
   if(!incoming&&has(s,'Comptoir'))m.till+=Math.ceil(qty*m.prices[key]/5)
  }
- function daily(s,day,controlled=()=>false){
+ function daily(s,day,controlled=()=>false,jobs,beds=4){
+  jobs??=employ(s,day)
   const m=s.market,n=s.people.length,adults=s.people.filter(p=>!p.voyaging&&p.age>=18)
   const built=new Set(s.objects.map(o=>o.type)),b=k=>built.has(k)
   const old=m.prices,bank=b('Banque'),warehouse=b('Entrepôt'),market=b('Marché')
-  const shops=['Boulangerie','Boutique','Taverne','Auberge','Banque','Comptoir','Marché'].filter(b)
-  const staff=[]
-  for(const p of s.people)delete p.service
-  for(const type of shops){
-   const p=adults.find(p=>!p.service&&p.job==='Artisan')||adults.find(p=>!p.service)
-   if(p){p.service=type;staff.push(p)}
-  }
+  const staff=adults.filter(p=>p.service)
   m.turnover=0;m.sold=0;m.shortage=0
   m.visitors=b('Auberge')?Math.min(10,Math.floor(m.imports/3)+Number(b('Port'))):0
   if(m.visitors){m.till+=m.visitors*3;m.turnover+=m.visitors*3}
@@ -98,10 +188,12 @@ const Mercatura=(()=>{
    const bonus=Math.min(5,Math.floor(m.till/staff.length))
    for(const p of staff){p.coins+=bonus;m.till-=bonus}
   }
+  const balance=housing(s,day,beds,controlled)
   for(const p of adults){
    p.savings=bank?Math.floor(Math.max(0,p.coins-6)*.6):0
    if(p.savings>=10&&m.till>0){m.till--;p.coins++;p.savings++}
   }
+  report(s,day,jobs,balance)
   if(m.shortage)note(s,m.shortage+' demandes sans stock au marché.')
   const row={day,price:m.prices.bread,turnover:m.turnover,inflation:m.inflation,imports:m.imports,exports:m.exports,
    savings:adults.reduce((a,p)=>a+p.savings,0),poor:adults.filter(p=>p.coins<3).length}
@@ -124,6 +216,6 @@ const Mercatura=(()=>{
   }
   return {coins,savings,turnover,poor,breadPrice:Math.round(price*100/islands.length)/100,inflation:Math.round(inflation/islands.length),imports,exports}
  }
- return {init,daily,wage,trade,inherit,destination,metrics,price}
+ return {classes,standing,positions,employ,housing,init,daily,wage,trade,inherit,destination,metrics,price}
 })()
 if(typeof module!=='undefined')module.exports=Mercatura
