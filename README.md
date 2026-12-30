@@ -4,6 +4,28 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Energia 0.36.0 · Électricité et délestage
+
+Ouvrez **Village → Urbanus → Energia**. Dès la Cité, installez une centrale au bois près des premières maisons. Cliquez sur **Ligne**, puis sur ses deux extrémités. Sélectionnez **Électricité** pour voir les réseaux et la prévision par logement. Une ligne jaune est alimentée. Une maison rouge ne recevra pas assez d’électricité au prochain bilan.
+
+![Prévision et réseau électrique d’une ville de démonstration](Energia.png)
+
+| Âge | Équipement | Fonction quotidienne |
+| --- | --- | --- |
+| Cité | Centrale au bois | 85 unités pour 4 bois, avec 12 bois de réserve |
+| Cité | Transformateur | Étend la desserte à 85 unités de distance |
+| Royaume | Mine de charbon | 3 charbons, réserve limitée à 60 |
+| Royaume | Centrale au charbon | 180 unités pour 2 charbons |
+| Royaume | Éolienne | 35 à 90 unités, arrêt en tempête |
+| Royaume | Barrage | Sur la rive, 145 unités ou 45 en sécheresse |
+| Empire | Panneaux solaires | 25 à 80 unités selon la météo du jour |
+| Empire | Batterie | Stocke jusqu’à 120 unités et couvre les déficits du réseau local |
+
+- **Raccordement.** Chaque centrale dessert les bâtiments à 65 unités, une batterie à 40. Les ouvrages distants de 40 unités au plus sont reliés. Un tronçon coûte 1 pierre par tranche de 20 unités et mesure de 6 à 120 unités. Les lignes se connectent aux ouvrages à 20 unités et desservent les consommateurs à 24 unités. Les croisements font jonction.
+- **Répartition.** Chaque résident présent demande une unité, deux en quartier industriel. Les réverbères placés à la main consomment une unité, chaque entreprise 24. Les foyers sont prioritaires par défaut. Chaque bâtiment doit être alimenté en totalité. Une île peut donc avoir un surplus et des coupures sur un autre réseau. Les batteries conservent les reliquats.
+- **Transition.** Les 12 premiers jours de jeu après le passage à la Cité ou la migration protègent des coupures. Les centrales consomment déjà leur combustible et les batteries se chargent. Ensuite, l’éclairage suit le dernier bilan quotidien, les habitants sans courant perdent un point de bonheur et les entreprises délestées divisent par deux la taille des nouveaux lots, arrondie au supérieur. Les centrales thermiques et les mines dégradent l’air dans Aqua.
+- **Commerce.** Choisissez **Vers le fret** pour retirer 30 unités des batteries et les proposer au troc dans Maris ou à un partenaire de la fédération compatible. À réception, utilisez **Recharger** dans Energia avec 30 places libres en batterie. Le fret est séparé du réseau. Les échanges ne constituent pas une liaison électrique permanente.
+
 ## Aqua 0.35.0 · Eau et environnement
 
 Ouvrez **Village → Urbanus → Aqua**. Les cartes **Eau potable**, **Épuration**, **Déchets** et **Air** indiquent la situation de chaque foyer du rouge au vert. Sélectionnez une maison pour consulter son taux et sa valeur. Le graphique reprend les couleurs des quatre indicateurs sur les 30 derniers jours.

@@ -93,8 +93,9 @@ const Industria=(()=>{
    }
    if(s[r.mid]<2){f.status='Matières insuffisantes';continue}
    s[r.mid]-=2
-   f.cargo=r.batch+Number(s.industry.specialty===i)
-   f.loaded=false;f.status='À charger'
+   const outage=s.energy?.outages?.includes(i)
+   f.cargo=Math.ceil((r.batch+Number(s.industry.specialty===i))/(outage?2:1))
+   f.loaded=false;f.status=outage?'Délestage · demi-production':'À charger'
   }
  }
  function dispatch(s,p,route){

@@ -51,6 +51,19 @@ const Aqua=(()=>{
   else s.aqua.pipes.splice(p.index,1)
   env.record(p.name|| (p.pipe?'Canalisation posée':'Canalisation retirée'))
  }
+ function junctions(pipes){
+  const root=v=>v.parent?(v.parent=root(v.parent)):v
+  const join=(a,b)=>{if(root(a)!==root(b))root(a).parent=root(b)}
+  const grid=new Map()
+  for(const pipe of pipes)for(const p of pipe.points){
+   const k=Math.floor(p.x/6)+128*Math.floor(p.y/6)
+   for(const offset of [-129,-128,-127,-1,0,1,127,128,129])
+    for(const v of grid.get(k+offset)||[])if(v.pipe!==pipe&&dist(v.p,p)<=6)join(pipe,v.pipe)
+   if(!grid.has(k))grid.set(k,[])
+   grid.get(k).push({p,pipe})
+  }
+  return {root,join}
+ }
  function analyse(s){
   const age=s.aetas.age,services=age>=3?['water','sewer','waste']:age>=2?['water']:[]
   const grace=Math.max(0,12-day(s)+(s.aqua.start??day(s)))
@@ -62,21 +75,12 @@ const Aqua=(()=>{
    if(spec)nodes.push({o,spec})
    const industrial=o.type==='Maison'&&s.urban.zones[o.id]==='industrial'
    if(o.type==='Maison')homes.push({o,count:counts[o.id]||0,industrial})
-   const power=industrial?34:({Forge:38,'Mine de fer':46,'Déchèterie':26,Parc:-32,Jardin:-15,'Forêt':-3})[o.type]
+   const power=industrial?34:({'Centrale au bois':25,'Centrale au charbon':58,'Mine de charbon':32,Forge:38,'Mine de fer':46,'Déchèterie':26,Parc:-32,Jardin:-15,'Forêt':-3})[o.type]
    if(power)air.push({o,power})
   }
   // Les deux conduites suivent la même tranchée. Les croisements font jonction.
   const groups=[...pipes,...nodes]
-  const root=v=>v.parent?(v.parent=root(v.parent)):v
-  const join=(a,b)=>{if(root(a)!==root(b))root(a).parent=root(b)}
-  const grid=new Map()
-  for(const pipe of pipes)for(const p of pipe.points){
-   const k=Math.floor(p.x/6)+128*Math.floor(p.y/6)
-   for(const offset of [-129,-128,-127,-1,0,1,127,128,129])
-    for(const v of grid.get(k+offset)||[])if(v.pipe!==pipe&&dist(v.p,p)<=6)join(pipe,v.pipe)
-   if(!grid.has(k))grid.set(k,[])
-   grid.get(k).push({p,pipe})
-  }
+  const {root,join}=junctions(pipes)
   for(const n of nodes)if(n.spec[4]!=='waste'){
    for(const p of pipes)if(p.points.some(v=>dist(n.o,v)<=20))join(n,p)
    for(const m of nodes)if(sources[m.o.type]&&n.spec[0]===types[0]&&dist(m.o,n.o)<=m.spec[6])join(n,m)
@@ -146,6 +150,6 @@ const Aqua=(()=>{
    p.health=Math.max(0,Math.min(100,p.health+(bad?-1:bonus>=3?1:0)))
   }
  }
- return {init,plans,types,analyse,plan,build,daily,price}
+ return {samples,junctions,init,plans,types,analyse,plan,build,daily,price}
 })()
 if(typeof module!=='undefined')module.exports=Aqua

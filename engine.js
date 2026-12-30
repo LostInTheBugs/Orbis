@@ -1,5 +1,6 @@
 const Bank=typeof module==='undefined'?Pecunia:require('./pecunia.js')
 const Factory=typeof module==='undefined'?Industria:require('./industria.js')
+const Power=typeof module==='undefined'?Energia:require('./energia.js')
 const Water=typeof module==='undefined'?Aqua:require('./aqua.js')
 const Urban=typeof module==='undefined'?Urbanus:require('./urbanus.js')
 const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
@@ -648,6 +649,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  settlements()
  soul.daily(houses(),age().beds)
+ Power.daily(S)
  Factory.prepare(S,controlled)
  const paidJobs=Economy.employ(S,day())
  assembly.daily()
@@ -854,7 +856,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Economy.init(S)
  Urban.init(S)
  Water.init(S)
+ Power.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

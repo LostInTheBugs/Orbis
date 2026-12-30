@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.35.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.36.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -457,6 +457,19 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 #labourDay{width:100%;margin:4px 0;accent-color:#17665e}
 #labourGroups div{display:flex;justify-content:space-between;margin-bottom:6px;padding:4px 7px;border-radius:5px;font-size:14px}
 #labourHelp{line-height:1.45}
+#energyPanel{padding:10px 12px;border:1px solid #c89b56;background:#fff8e4;border-radius:12px;margin:10px 0}
+#energyTitle{font-weight:bold;cursor:pointer;color:#75421e}
+#powerBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;background:#193b45;color:#fff4d2;padding:12px;border-radius:10px;margin:10px 0}
+#powerStats,#gridTools,#gridActions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#powerStats>div{flex:auto;font-weight:bold;font-size:19px}
+#powerBoard #powerStats small,#powerBoard #powerFuel,#powerBoard #powerLast{color:#f3e7c7}
+#powerBoard>div{min-width:0}
+#powerChart{width:100%;min-width:0;display:block}
+#gridTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#city #gridTools button{display:block;min-width:0;overflow-wrap:anywhere;padding:6px;font-size:13px;background:#fff2cb}
+#city #gridTools button:hover:not(:disabled){background:#17665e}
+#gridTools canvas{float:left;image-rendering:pixelated}
+@media(max-width:680px){#powerBoard{grid-template-columns:1fr}#gridTools{grid-template-columns:1fr 1fr}#gridTools canvas{float:none;display:block;margin:auto}}
 #aqua{margin:10px 0;padding:10px 12px;border:1px solid #78b9b1;border-radius:12px;background:#edf8ee;color:#164e50}
 #aquaTitle{cursor:pointer;font-weight:bold}
 #waterStats,#waterTools,#waterRow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:stretch}
@@ -505,6 +518,11 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 </div></div>
 <small id="labourHelp"></small>
 </details>
+<details id="energyPanel"><summary id="energyTitle">Energia · Électricité</summary>
+<div id="powerBoard"><div><b id="powerStatus"></b><div id="powerStats"></div><small id="powerFuel"></small></div>
+<div><canvas id="powerChart" width="640" height="130" aria-label="Production, demande et consommation des trente derniers jours"></canvas><small id="powerLast"></small></div></div>
+<div id="gridActions"></div><div id="gridTools"></div>
+<small id="powerInfo">Les lignes desservent les maisons à 24 unités et les équipements à 20. Les croisements font jonction. Le transformateur étend la portée à 85 unités. Les traits jaunes indiquent une ligne alimentée. Après la transition, les logements privés de courant perdront un point de bonheur et les nouvelles productions délestées seront réduites de moitié.</small></details>
 <details id="aqua"><summary id="aquaTitle">Aqua · Réseaux et environnement</summary>
 <div id="waterStats"></div>
 <div id="waterRow"><canvas id="waterChart" width="520" height="96" aria-label="Historique de la couverture et de la qualité de l’air sur trente jours"></canvas><div><b id="waterBill"></b><small id="waterGrace"></small></div></div>
@@ -788,9 +806,9 @@ const Maris=(()=>{
     {type:'Chantier naval',pop:12,day:5,wood:20,stone:3,requires:'Port',use:'Lance des expéditions et arme un navire marchand. À placer près du port.'},
     {type:'Phare',pop:16,day:9,wood:18,stone:6,requires:'Chantier naval',use:'Réduit de moitié les traversées et double la récolte de spécialités.'}
   ]
-  const goods={food:'Vivres',wood:'Bois',stone:'Pierres',amber:'Ambre',pearl:'Perles',coral:'Corail',wheat:'Blé',flour:'Farine',loaves:'Pains',boards:'Planches',furniture:'Meubles',ore:'Minerai',iron:'Fer',hardware:'Outils forgés',wool:'Laine',yarn:'Fil',garments:'Habits'}
+  const goods={food:'Vivres',wood:'Bois',stone:'Pierres',amber:'Ambre',pearl:'Perles',coral:'Corail',wheat:'Blé',flour:'Farine',loaves:'Pains',boards:'Planches',furniture:'Meubles',ore:'Minerai',iron:'Fer',hardware:'Outils forgés',wool:'Laine',yarn:'Fil',garments:'Habits',charge:'Unités électriques'}
   const rare=['amber','pearl','coral']
-  const lots={food:8,wood:6,stone:3,amber:1,pearl:1,coral:1,wheat:4,flour:3,loaves:6,boards:3,furniture:2,ore:4,iron:3,hardware:3,wool:4,yarn:3,garments:4}
+  const lots={food:8,wood:6,stone:3,amber:1,pearl:1,coral:1,wheat:4,flour:3,loaves:6,boards:3,furniture:2,ore:4,iron:3,hardware:3,wool:4,yarn:3,garments:4,charge:30}
   const find=(s,type)=>s.objects.find(o=>o.type===type)
   const day=s=>1+Math.floor(s.time/50)
   function unlock(s,log){
@@ -805,7 +823,7 @@ const Maris=(()=>{
   function init(s,hash){
     s.maris??={plans:[],native:rare[hash%3],routes:0,expedition:null,cargo:[]}
     for(const k of rare)s[k]??=0
-    s.stone??=0
+    s.stone??=0;s.charge??=0
     unlock(s)
   }
   function reason(s,plan){
@@ -1477,8 +1495,9 @@ const Industria=(()=>{
    }
    if(s[r.mid]<2){f.status='Matières insuffisantes';continue}
    s[r.mid]-=2
-   f.cargo=r.batch+Number(s.industry.specialty===i)
-   f.loaded=false;f.status='À charger'
+   const outage=s.energy?.outages?.includes(i)
+   f.cargo=Math.ceil((r.batch+Number(s.industry.specialty===i))/(outage?2:1))
+   f.loaded=false;f.status=outage?'Délestage · demi-production':'À charger'
   }
  }
  function dispatch(s,p,route){
@@ -1587,6 +1606,19 @@ const Aqua=(()=>{
   else s.aqua.pipes.splice(p.index,1)
   env.record(p.name|| (p.pipe?'Canalisation posée':'Canalisation retirée'))
  }
+ function junctions(pipes){
+  const root=v=>v.parent?(v.parent=root(v.parent)):v
+  const join=(a,b)=>{if(root(a)!==root(b))root(a).parent=root(b)}
+  const grid=new Map()
+  for(const pipe of pipes)for(const p of pipe.points){
+   const k=Math.floor(p.x/6)+128*Math.floor(p.y/6)
+   for(const offset of [-129,-128,-127,-1,0,1,127,128,129])
+    for(const v of grid.get(k+offset)||[])if(v.pipe!==pipe&&dist(v.p,p)<=6)join(pipe,v.pipe)
+   if(!grid.has(k))grid.set(k,[])
+   grid.get(k).push({p,pipe})
+  }
+  return {root,join}
+ }
  function analyse(s){
   const age=s.aetas.age,services=age>=3?['water','sewer','waste']:age>=2?['water']:[]
   const grace=Math.max(0,12-day(s)+(s.aqua.start??day(s)))
@@ -1598,21 +1630,12 @@ const Aqua=(()=>{
    if(spec)nodes.push({o,spec})
    const industrial=o.type==='Maison'&&s.urban.zones[o.id]==='industrial'
    if(o.type==='Maison')homes.push({o,count:counts[o.id]||0,industrial})
-   const power=industrial?34:({Forge:38,'Mine de fer':46,'Déchèterie':26,Parc:-32,Jardin:-15,'Forêt':-3})[o.type]
+   const power=industrial?34:({'Centrale au bois':25,'Centrale au charbon':58,'Mine de charbon':32,Forge:38,'Mine de fer':46,'Déchèterie':26,Parc:-32,Jardin:-15,'Forêt':-3})[o.type]
    if(power)air.push({o,power})
   }
   // Les deux conduites suivent la même tranchée. Les croisements font jonction.
   const groups=[...pipes,...nodes]
-  const root=v=>v.parent?(v.parent=root(v.parent)):v
-  const join=(a,b)=>{if(root(a)!==root(b))root(a).parent=root(b)}
-  const grid=new Map()
-  for(const pipe of pipes)for(const p of pipe.points){
-   const k=Math.floor(p.x/6)+128*Math.floor(p.y/6)
-   for(const offset of [-129,-128,-127,-1,0,1,127,128,129])
-    for(const v of grid.get(k+offset)||[])if(v.pipe!==pipe&&dist(v.p,p)<=6)join(pipe,v.pipe)
-   if(!grid.has(k))grid.set(k,[])
-   grid.get(k).push({p,pipe})
-  }
+  const {root,join}=junctions(pipes)
   for(const n of nodes)if(n.spec[4]!=='waste'){
    for(const p of pipes)if(p.points.some(v=>dist(n.o,v)<=20))join(n,p)
    for(const m of nodes)if(sources[m.o.type]&&n.spec[0]===types[0]&&dist(m.o,n.o)<=m.spec[6])join(n,m)
@@ -1682,9 +1705,170 @@ const Aqua=(()=>{
    p.health=Math.max(0,Math.min(100,p.health+(bad?-1:bonus>=3?1:0)))
   }
  }
- return {init,plans,types,analyse,plan,build,daily,price}
+ return {samples,junctions,init,plans,types,analyse,plan,build,daily,price}
 })()
 if(typeof module!=='undefined')module.exports=Aqua
+
+</script><script>
+const Energia=(()=>{
+ const grid=typeof module==='undefined'?Aqua:require('./aqua.js')
+ const terrain=typeof module==='undefined'?Terra:require('./terra.js')
+ // Nom, âge, bois, pierre, capacité, portée
+ const plans={
+  biomass:['Centrale au bois',3,12,5,85,65],
+  relay:['Transformateur',3,5,3,0,85],
+  mine:['Mine de charbon',4,12,6,0,0],
+  coal:['Centrale au charbon',4,16,8,180,65],
+  dam:['Barrage',4,20,12,145,65],
+  wind:['Éolienne',4,10,5,90,65],
+  solar:['Panneaux solaires',5,8,6,80,65],
+  battery:['Batterie',5,8,8,120,40]
+ }
+ const kinds=Object.fromEntries(Object.entries(plans).map(([k,p])=>[p[0],k]))
+ const types=Object.keys(kinds)
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+ const day=s=>1+Math.floor(s.time/50)
+ const remaining=s=>Math.max(0,12+(s.energy.start??day(s))-day(s))
+ function init(s){
+  s.energy??={start:null,lines:[],history:[],storage:{},coal:0,priority:'homes',outages:[],off:[]}
+  if(s.aetas.age>=3)s.energy.start??=day(s)
+ }
+ function plan(s,a,env){
+  const {kind,x,y}=a
+  if(s.aetas.age<3)return {error:'Électricité à partir de la Cité.'}
+  if(kind==='line'||kind==='remove'){
+   const v=grid.plan({...s,aqua:{pipes:s.energy.lines}},{...a,kind:kind==='line'?'pipe':'cut'},env)
+   if(v.error)return {error:v.error.replace('canalisation','ligne électrique')}
+   return v
+  }
+  if(typeof kind!=='string'||!Object.hasOwn(plans,kind)||!Number.isInteger(x)||!Number.isInteger(y))return {error:'Plan électrique inconnu.'}
+  const [name,age,wood,stone]=plans[kind]
+  if(age>s.aetas.age||s.wood<wood||s.stone<stone)return {error:'Âge ou réserves insuffisants.'}
+  const shore=kind==='dam'
+  if(x<16||x>623||y<21||y>349||env.elevation(x,y)<(shore?2:14)||!env.reachable({x,y})||env.soil(x,y).type===6||s.objects.some(o=>Math.abs(o.x-x)<30&&Math.abs(o.y-y)<22))return {error:'Choisis un terrain accessible et dégagé.'}
+  if(shore&&![[18,0],[-18,0],[0,18],[0,-18]].some(([u,v])=>env.elevation(x+u,y+v)<0))return {error:'Le barrage doit longer l’eau.'}
+  return {name,wood,stone}
+ }
+ function build(s,a,env){
+  const e=s.energy
+  if(a.kind==='priority'&&s.aetas.age>=3&&['homes','industry'].includes(a.value)){e.priority=a.value;return}
+  if(a.kind==='pack'||a.kind==='unpack'){
+   const pack=a.kind==='pack',cells=s.objects.filter(o=>o.type===plans.battery[0])
+   const available=o=>pack?(e.storage[o.id]||0):120-(e.storage[o.id]||0)
+   if(s.aetas.age<5||(!pack&&s.charge<30)||cells.reduce((v,o)=>v+available(o),0)<30)return 'Il faut 30 unités disponibles et une batterie adaptée.'
+   let left=30
+   for(const o of cells){
+    const qty=Math.min(available(o),left)
+    e.storage[o.id]=(e.storage[o.id]||0)+(pack?-qty:qty);left-=qty
+   }
+   s.charge+=pack?30:-30
+   return
+  }
+  const p=plan(s,a,env)
+  if(p.error)return p.error
+  s.wood-=p.wood;s.stone-=p.stone
+  if(p.pipe)e.lines.push(p.pipe)
+  else if(p.name)env.add(p.name,a.x,a.y)
+  else e.lines.splice(p.index,1)
+  env.record(p.name||(p.pipe?'Ligne électrique posée':'Ligne électrique retirée'))
+ }
+ function analyse(s){
+  const e=s.energy,weather=terrain.sky(s).weather
+  const lines=e.lines.map(pair=>({pair,points:grid.samples(...pair)}))
+  const {root,join}=grid.junctions(lines)
+  const nodes=s.objects.filter(o=>types.includes(o.type)).map(o=>{
+   const kind=kinds[o.type],spec=plans[kind]
+   return {o,kind,radius:spec[5],output:0}
+  })
+  const stations=nodes.filter(n=>n.radius)
+  for(const n of stations){
+   for(const l of lines)if(l.points.some(p=>dist(p,n.o)<=20))join(n,l)
+   for(const m of stations)if(m!==n&&dist(n.o,m.o)<=40)join(n,m)
+  }
+  const networks=new Set()
+  const network=n=>root(n).net
+  for(const v of [...lines,...stations]){
+   root(v).net??={supply:0,stored:0,loads:[],cells:[]}
+   networks.add(network(v))
+  }
+  let coal=Math.min(60,e.coal+nodes.filter(n=>n.kind==='mine').length*3),wood=0
+  for(const n of stations){
+   const net=network(n),k=n.kind
+   if(k==='battery'){net.stored+=e.storage[n.o.id]||0;net.cells.push(n.o);continue}
+   let out=plans[k][4]
+   if(k==='biomass'){if(s.wood-wood>=16)wood+=4;else out=0}
+   if(k==='coal'){if(coal>=2)coal-=2;else out=0}
+   if(k==='dam'&&s.natura.event?.name==='Sécheresse')out=45
+   if(k==='solar'&&weather!=='Soleil')out=weather==='Brume'?45:25
+   if(k==='wind')out=s.natura.event?.name==='Tempête'?0:weather==='Pluie'?90:35+day(s)*17%46
+   net.supply+=n.output=out
+  }
+  const counts={},loads=[],lots={},off=[],outages=[],storage={}
+  for(const p of s.people)if(!p.voyaging)counts[p.home]=(counts[p.home]||0)+1
+  function load(o,need,industrial,firm){
+   const item={o,need,industrial,firm,ok:false}
+   loads.push(item)
+   let nearest=Infinity,target
+   function offer(n,d,limit){
+    const net=network(n)
+    if(d<=limit&&d<nearest&&net.supply+net.stored){nearest=d;target=net}
+   }
+   for(const n of stations)offer(n,dist(n.o,o),n.radius)
+   for(const line of lines)for(const p of line.points)offer(line,dist(o,p),24)
+   if(target)target.loads.push(item)
+   else item.isolated=true
+  }
+  for(const o of s.objects){
+   if(o.type==='Maison'){
+    const industrial=s.urban.zones[o.id]==='industrial'
+    load(o,(counts[o.id]||0)*(industrial?2:1),industrial)
+   }else if(o.type==='Réverbère')load(o,1,false)
+  }
+  for(const i of Object.keys(s.industry.firms)){
+   const site=s.objects.find(o=>o.type===['Boulangerie','Menuiserie','Forge','Boutique'][i])
+   if(site)load(site,24,true,+i)
+  }
+  let produced=0,stored=0,capacity=0,spill=0,reserve=0
+  for(const net of networks){
+   produced+=net.supply;reserve+=net.stored
+   let left=net.supply+net.stored
+   const rank=v=>Number(v.industrial===(e.priority==='industry'))
+   net.loads.sort((a,b)=>rank(b)-rank(a)||a.o.id-b.o.id)
+   for(const item of net.loads)if(left>=item.need){item.ok=true;left-=item.need}
+   for(const o of net.cells){
+    const qty=Math.min(120,left)
+    capacity+=120;stored+=qty;storage[o.id]=qty;left-=qty
+   }
+   spill+=left
+  }
+  let demand=0,served=0,isolated=0
+  for(const v of loads){
+   if(v.isolated)isolated+=v.need
+   demand+=v.need
+   if(v.ok)served+=v.need
+   else if(v.need){
+    if(v.firm!=null)outages.push(v.firm)
+    else off.push(v.o.id)
+   }
+   if(v.o.type==='Maison')lots[v.o.id]=v.ok?100:0
+  }
+  for(const n of [...lines,...stations])n.live=network(n).supply+network(n).stored>0
+  return {isolated,nodes,lines,lots,off,outages,storage,stored,capacity,reserve,produced,demand,served,spill,wood,coal,weather,grace:remaining(s)}
+ }
+ function daily(s){
+  init(s)
+  const e=s.energy,d=day(s)
+  if(s.aetas.age<3||e.history.at(-1)?.day===d)return
+  const v=analyse(s)
+  s.wood-=v.wood;e.coal=v.coal;e.storage=v.storage
+  e.off=v.grace?[]:v.off;e.outages=v.grace?[]:v.outages
+  for(const p of s.people)if(!p.voyaging&&e.off.includes(p.home))p.joy=Math.max(0,p.joy-1)
+  e.history.push({day:d,produced:v.produced,demand:v.demand,served:v.served,stored:v.stored})
+  if(e.history.length>30)e.history.shift()
+ }
+ return {init,plans,types,kinds,plan,build,analyse,daily}
+})()
+if(typeof module!=='undefined')module.exports=Energia
 
 </script><script>
 const Pecunia=(()=>{
@@ -2442,6 +2626,7 @@ if(typeof module!=='undefined')module.exports=Urbanus
 </script><script>
 const Bank=typeof module==='undefined'?Pecunia:require('./pecunia.js')
 const Factory=typeof module==='undefined'?Industria:require('./industria.js')
+const Power=typeof module==='undefined'?Energia:require('./energia.js')
 const Water=typeof module==='undefined'?Aqua:require('./aqua.js')
 const Urban=typeof module==='undefined'?Urbanus:require('./urbanus.js')
 const Economy=typeof module==='undefined'?Mercatura:require('./mercatura.js')
@@ -3090,6 +3275,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  settlements()
  soul.daily(houses(),age().beds)
+ Power.daily(S)
  Factory.prepare(S,controlled)
  const paidJobs=Economy.employ(S,day())
  assembly.daily()
@@ -3296,8 +3482,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Economy.init(S)
  Urban.init(S)
  Water.init(S)
+ Power.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -3894,6 +4081,66 @@ function waterOverlay(data,key){
  }
  c.restore()
 }
+function powerPlant(type,x,y,t=0){
+ const k=Energia.kinds[type],metal='#335369',ivory='#fff4cd'
+ oval(x,y+3,16,5,shade)
+ if(k==='wind'){
+  r(x-2,y-26,5,30,metal);r(x-1,y-25,2,28,ivory)
+  for(let i=0;i<3;i++){
+   const a=t*1.6+i*Math.PI*2/3
+   line(x,y-25,x+15*cos(a),y-25+15*sin(a),metal,3)
+   line(x,y-26,x+15*cos(a),y-26+15*sin(a),ivory,2)
+  }
+  oval(x,y-25,3,3,gold)
+ }else if(k==='solar'){
+  for(const u of [-9,7])r(x+u,y-12,3,17,dark)
+  for(let i=0;i<15;i++){
+   const u=x-12-Math.floor(i/3)
+   r(u,y-15+i,29,1,metal)
+   for(let j=0;j<4;j++)r(u+1+j*7,y-15+i,6,1,i%7?'#2262a1':'#a6efff')
+  }
+ }else if(k==='dam'){
+  r(x-16,y-14,32,19,metal);r(x-17,y-15,34,4,'#a9b5b6')
+  for(let i=-12;i<=12;i+=8){
+   r(x+i-3,y-10,6,16,'#3db5d3')
+   r(x+i-1,y-10,2,17,ivory);oval(x+i,y+6,4,2,'#b3f6f7')
+  }
+ }else if(k==='relay'){
+  for(const u of [-1,1]){
+   line(x+u*10,y+3,x,y-27,metal,3)
+   line(x+u*7,y+1,x-u*4,y-15,dark,2)
+   r(x-12,y-19,25,2,dark);r(x+u*10,y-23,3,4,gold)
+  }
+ }else if(k==='battery'){
+  for(const u of [-8,1]){
+   r(x+u+2,y-19,4,4,dark);r(x+u,y-16,9,20,metal)
+   for(let j=0;j<4;j++)r(x+u+1,y-j*4,7,3,'#78ea95')
+  }
+ }else{
+  if(k!=='mine'){
+   r(x+4,y-29,7,26,dark);r(x+5,y-28,4,20,'#d96040')
+   for(const v of [-26,-20])r(x+4,y+v,7,3,ivory)
+  }
+  r(x-13,y-12,26,17,dark);r(x-12,y-10,24,13,k==='biomass'?wood:metal)
+  r(x-14,y-14,28,4,k==='mine'?'#6c7377':'#ce7440')
+  for(const u of [-10,-4,2])r(x+u,y-8,4,5,gold)
+  if(k==='mine')for(let j=0;j<5;j++)oval(x-6+j*4,y+1-j%2*4,4,4,'#293948')
+ }
+}
+function powerMap(v){
+ c.save()
+ for(const n of v.nodes)if(n.radius){
+  c.beginPath();c.arc(n.o.x,n.o.y,n.radius,0,Math.PI*2)
+  c.strokeStyle=n.live?'#ffe77d':'#ff967d';c.lineWidth=1;c.setLineDash([3,3]);c.stroke()
+  c.fillStyle='#ffcc331f';c.fill()
+ }
+ for(const l of v.lines){
+  const [a,b]=l.pair
+  line(a.x-1,a.y-1,b.x-1,b.y-1,dark,4);line(a.x,a.y,b.x,b.y,l.live?'#ffde47':'#b4ab96',2)
+  for(const p of [a,b])oval(p.x,p.y,3,3,cream)
+ }
+ c.restore()
+}
 
 </script><script>
 // La limite ne concerne que le rendu. Le classement reste stable pendant les déplacements.
@@ -4016,6 +4263,7 @@ function draw(){
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
+ if(type&&Energia.types.includes(type)){powerPlant(type,x,y,S.natura.event?.name==='Tempête'?0:time);continue}
  if(type&&Aqua.types.includes(type)){waterBuilding(type,x,y);continue}
  if(type&&Urbanus.furniture.includes(type)){streetProp(type,x,y);continue}
  if(type=='Maison'){const lot=lotsById.get(o.id);residence(x,y,t,lot);frontage(x,y,lot,time);if(S.society?.guilds.some(g=>g.hall===o.id)){r(x-7,y-42,1,18,dark);r(x-6,y-42,13,9,'#10585b');r(x-2,y-40,4,5,'#ffcd58')}if(lot?.people.length&&lot.zone!=='industrial')for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
@@ -4059,14 +4307,14 @@ function draw(){
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
  if(typeof waterTool!=='undefined'&&waterTool){
-  waterOverlay(waterData,waterLayer)
+  if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
   if(mouse&&!down){
    const {x,y}=mouse
-   const plan=island.waterPreview({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
-   const color=plan.error&&!(waterTool==='pipe'&&!pipeStart)?'#ff6747':'#98ffae'
+   const plan=(electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
+   const color=plan.error&&!((waterTool==='pipe'||waterTool==='line')&&!pipeStart)?'#ff6747':'#98ffae'
    if(pipeStart)line(pipeStart.x,pipeStart.y,x,y,color,3)
    oval(x,y,6,4,color)
-   if(plan.name)waterBuilding(plan.name,x,y)
+   if(plan.name)(electric?powerPlant:waterBuilding)(plan.name,x,y)
   }
  }
  if(mouse&&!down&&typeof design!=='undefined'&&design){
@@ -4112,8 +4360,14 @@ function atmosphere(state,X,Y){
  if(night){
    tint('#111c4d',night*.67)
    c.globalAlpha=night
+   const outage=new Set(state.energy?.off||[])
+   const lit=outage.size?Array.from(lotsById.values()).filter(h=>h.people.length&&!outage.has(h.id)):[]
    for(const lamp of [...streetLights,...state.objects]){
      const {x,y,type}=lamp
+     if(outage.size&&(outage.has(lamp.id)||lamp.id==null&&!lit.some(h=>hypot(h.x-x,h.y-y)<65))){
+      if(type==='Réverbère')r(x-2,y-16,5,4,'#254056')
+      continue
+     }
      if(type==='Réverbère'){
       c.drawImage(lanternGlow,x-23,y-34)
       r(x-2,y-16,5,4,'#ffe182');r(x-1,y-16,2,3,'#fffada')
@@ -4654,7 +4908,7 @@ const Empire=(()=>{
       const pick=(label,i)=>{
        const sel=element('select',null,box)
        sel.setAttribute('aria-label',label)
-       for(const k of ['food','wood','stone',...Industria.keys])sel.add(new Option(label+' '+Maris.lots[k]+' '+Maris.goods[k].toLowerCase(),k))
+       for(const k of ['food','wood','stone','charge',...Industria.keys])sel.add(new Option(label+' '+Maris.lots[k]+' '+Maris.goods[k].toLowerCase(),k))
        sel.value=remembered[i]||(i===1?'wood':'food')
        return sel
       }
@@ -6760,7 +7014,7 @@ const Persona=(()=>{
 </script><script>
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air'}
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
@@ -6812,7 +7066,8 @@ const UrbanView=(()=>{
     if(o.type==='Chantier')scaffold(o.x,o.y,S.urban.sites[o.id]?.progress||0,0)
     else streetProp(o.type,o.x,o.y)
    }
-   if(inks[layer]){
+   if(layer==='electricity'){powerMap(power);for(const n of power.nodes)powerPlant(n.o.type,n.o.x,n.o.y)}
+  if(inks[layer]){
    if(layer!=='air')waterOverlay(data,layer)
    for(const {o} of data.nodes)if(Aqua.types.includes(o.type))waterBuilding(o.type,o.x,o.y);else civic(o)
   }
@@ -6834,6 +7089,7 @@ const UrbanView=(()=>{
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
   add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
+  if(layer==='electricity')add(lot,'small',h.electricity?'Prévision · Alimenté':'Prévision · Sans courant')
   if(inks[layer])add(lot,'small',layers[layer]+' · '+(h[layer]??0)+' % · Valeur du logement '+Aqua.price(S,h.id)+' pièces')
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
   add(lot,'small','Par habitant · '+h.wealth+' pièces · santé '+h.health+' % · bonheur '+h.joy+' % · instruction '+h.education+' %')
@@ -7023,19 +7279,82 @@ const UrbanView=(()=>{
    }
   }
  }
+ let power
+ const powerNames={produced:['Production','#ffd152'],demand:['Demande','#ff9378'],served:['Distribué','#66dfc2']}
+ function electricity(){
+  const e=S.energy,v=power,ready=S.aetas.age>=3
+  $('energyTitle').textContent='⚡ Energia · Électricité · '+(!ready?'Dès la Cité':v.grace?v.grace+' j de transition':v.served+' / '+v.demand+' unités')
+  if(!$('energyPanel').open)return
+  $('powerStatus').textContent='Prévision · '+v.weather+' · '+(v.served<v.demand?(v.demand-v.served)+' non servies'+(v.isolated?' dont '+v.isolated+' hors réseau alimenté':''):'Demande couverte')
+  const stats=$('powerStats'),chart=$('powerChart').getContext('2d')
+  stats.replaceChildren()
+  chart.clearRect(0,0,640,130)
+  const rows=e.history,peak=Math.max(1,...rows.map(v=>Math.max(v.produced,v.demand)))
+  chart.strokeStyle='#ffffff2a';chart.lineWidth=1
+  for(let y=10;y<=120;y+=27){chart.beginPath();chart.moveTo(0,y);chart.lineTo(640,y);chart.stroke()}
+  for(const [key,[name,col]] of Object.entries(powerNames)){
+   const box=add(stats,'div',v[key]);box.style.color=col;add(box,'small',name)
+   chart.strokeStyle=col;chart.lineWidth=4;chart.beginPath()
+   rows.forEach((v,i)=>chart.lineTo(4+632*i/Math.max(1,rows.length-1),119-110*v[key]/peak))
+   chart.stroke()
+  }
+  add(add(stats,'div',v.reserve+' / '+v.capacity),'small','Batteries')
+  $('powerLast').textContent=rows.length?'Historique · J'+rows[0].day+' à J'+rows.at(-1).day+' · Échelle 0–'+peak:'Historique sur 30 jours dès le premier bilan'
+  $('powerFuel').textContent='Charbon '+e.coal+' · Bois utilisé '+v.wood+' / j · Stock prévu '+v.stored+' · Surplus perdu '+v.spill+' · Fret '+S.charge
+  const actions=$('gridActions')
+  actions.replaceChildren()
+  for(const [value,name] of [['homes','Priorité aux foyers'],['industry','Priorité aux industries']]){
+   const b=add(actions,'button',name)
+   b.disabled=!ready||locked();b.setAttribute('aria-pressed',String(value===e.priority))
+   b.onclick=()=>command({op:'energia',kind:'priority',value})
+  }
+  for(const [kind,name,limit] of [['pack','Vers le fret · 30',v.reserve<30],['unpack','Recharger · 30',S.charge<30||v.capacity-v.reserve<30]]){
+   const b=add(actions,'button',name)
+   b.disabled=locked()||limit||S.aetas.age<5;b.onclick=()=>command({op:'energia',kind})
+  }
+  for(const b of $('gridTools').children){
+   const kind=b.dataset.power
+   const [,age,w,p]=Energia.plans[kind]||['',3,0,kind==='line'?1:0]
+   b.disabled=locked()||age>S.aetas.age||S.wood<w||S.stone<p||kind==='remove'&&!e.lines.length
+   b.lastChild.textContent=age>S.aetas.age?Aetas.ages[age].name:w?w+' bois · '+p+' pierres':p?'1 pierre / 20 unités':'Un tronçon'
+  }
+ }
+ for(const [kind,[name,age,w,p,qty]] of Object.entries({...Energia.plans,line:['Ligne'],remove:['Retirer']})){
+  const b=add($('gridTools'),'button','')
+  b.dataset.power=kind
+  if(w){
+   const el=make(38,45),prev=c;c=el.getContext('2d')
+   try{powerPlant(name,19,38)}finally{c=prev}
+   b.append(el)
+  }
+  add(b,'span',name)
+  add(b,'small',({biomass:'85 / 4 bois',coal:'180 / 2 charbons',mine:'+3 charbons / j',relay:'Rayon 85',battery:'Stockage 120',dam:'Rive · 45 à 145',line:'Deux extrémités',remove:'Ligne électrique'})[kind]||'Jusqu’à '+qty)
+  add(b,'small','')
+  b.onclick=()=>{
+   if(locked())return
+   dialog.close();select(0);electric=true;waterTool=kind;waterData=power
+   $('hint').textContent=name+' · '+(kind==='line'?'Choisis les deux extrémités':kind==='remove'?'Vise le tronçon':kind==='dam'?'Choisis la rive':'Choisis une clairière')+' · Observer pour annuler'
+   $('hint').style.display='block';world.style.cursor='crosshair'
+  }
+ }
+ $('energyPanel').ontoggle=()=>{
+  if($('energyPanel').open&&S.aetas.age>=3)layer='electricity'
+  update(true)
+ }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
   building()
+  power=Energia.analyse(S);electricity()
   data=Aqua.analyse(S);utilities()
-  rows=Urbanus.survey(S).map(h=>({...h,...data.lots[h.id]}))
+  rows=Urbanus.survey(S).map(h=>({...h,electricity:power.lots[h.id],...data.lots[h.id]}))
   for(const h of rows){
    const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)
    h.employment=adults.length?Math.round(100*adults.filter(p=>!p.unemployed).length/adults.length):null
   }
-  for(const b of $('cityLayers').children)b.disabled=!!inks[b.dataset.key]&&S.aetas.age<(b.dataset.key==='water'?2:3)
+  for(const b of $('cityLayers').children)b.disabled=(!!inks[b.dataset.key]||b.dataset.key==='electricity')&&S.aetas.age<(b.dataset.key==='water'?2:3)
   labour()
   if(!rows.some(h=>h.id===chosen))chosen=rows[0]?.id
   $('cityTitle').textContent='Urbanus · '+($('islandName').textContent||'Belle-Rive')
@@ -7269,16 +7588,16 @@ function inspect(p){
  focus=o;panel(o.type==='Maison'?Urbanus.names[Urbanus.survey(S).find(h=>h.id===o.id).tier]:o.type,{'Maison':(lot?Urbanus.zones[lot.zone]+' · '+lot.ageDays+' j'+(lot.empty?' · Vide depuis '+lot.empty+' j':'')+'<br>':'')+(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Natura.crop(S)+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:(o.ready-S.time>42?'Jeune pousse ou parcelle au repos. ':'')+'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:(o.ready-S.time>36?'Gisement au repos. ':'')+'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
-let design=null,waterTool=null,pipeStart=null,waterData,waterLayer
-function select(i){waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
+let electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
+function select(i){electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(Persona.active)return Persona.go(p)
  if(waterTool){
-  if(waterTool==='pipe'&&!pipeStart){
+  if((waterTool==='pipe'||waterTool==='line')&&!pipeStart){
    pipeStart={x:p.x,y:p.y};$('hint').textContent='Choisis l’arrivée à 120 unités maximum · Observer pour annuler';return
   }
-  const action={command:'urban',op:'aqua',kind:waterTool,...(pipeStart||p),x2:p.x,y2:p.y}
-  const error=island.waterPreview(action).error
+  const action={command:'urban',op:electric?'energia':'aqua',kind:waterTool,...(pipeStart||p),x2:p.x,y2:p.y}
+  const error=(electric?island.powerPreview:island.waterPreview)(action).error
   if(error)return toast(error)
   if(coop)online.enqueue(action)
   else{island.urban(action);paint();save()}

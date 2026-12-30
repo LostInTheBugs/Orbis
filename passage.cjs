@@ -1,6 +1,6 @@
 const market=require('./mercatura.js')
 const {lots,find}=require('./maris.js')
-const goods=['food','wood','stone',...require('./industria.js').keys]
+const goods=['food','wood','stone','charge',...require('./industria.js').keys]
 const jobs=['Agriculteur','Bûcheron','Mineur','Pêcheur','Artisan']
 const traits=['Courage','Prudence','Ambition','Nonchalance','Générosité','Solitude','Curiosité','Sociabilité']
 const integer=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max

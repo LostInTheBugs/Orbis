@@ -457,6 +457,19 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 #labourDay{width:100%;margin:4px 0;accent-color:#17665e}
 #labourGroups div{display:flex;justify-content:space-between;margin-bottom:6px;padding:4px 7px;border-radius:5px;font-size:14px}
 #labourHelp{line-height:1.45}
+#energyPanel{padding:10px 12px;border:1px solid #c89b56;background:#fff8e4;border-radius:12px;margin:10px 0}
+#energyTitle{font-weight:bold;cursor:pointer;color:#75421e}
+#powerBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;background:#193b45;color:#fff4d2;padding:12px;border-radius:10px;margin:10px 0}
+#powerStats,#gridTools,#gridActions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#powerStats>div{flex:auto;font-weight:bold;font-size:19px}
+#powerBoard #powerStats small,#powerBoard #powerFuel,#powerBoard #powerLast{color:#f3e7c7}
+#powerBoard>div{min-width:0}
+#powerChart{width:100%;min-width:0;display:block}
+#gridTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+#city #gridTools button{display:block;min-width:0;overflow-wrap:anywhere;padding:6px;font-size:13px;background:#fff2cb}
+#city #gridTools button:hover:not(:disabled){background:#17665e}
+#gridTools canvas{float:left;image-rendering:pixelated}
+@media(max-width:680px){#powerBoard{grid-template-columns:1fr}#gridTools{grid-template-columns:1fr 1fr}#gridTools canvas{float:none;display:block;margin:auto}}
 #aqua{margin:10px 0;padding:10px 12px;border:1px solid #78b9b1;border-radius:12px;background:#edf8ee;color:#164e50}
 #aquaTitle{cursor:pointer;font-weight:bold}
 #waterStats,#waterTools,#waterRow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:stretch}
@@ -505,6 +518,11 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 </div></div>
 <small id="labourHelp"></small>
 </details>
+<details id="energyPanel"><summary id="energyTitle">Energia · Électricité</summary>
+<div id="powerBoard"><div><b id="powerStatus"></b><div id="powerStats"></div><small id="powerFuel"></small></div>
+<div><canvas id="powerChart" width="640" height="130" aria-label="Production, demande et consommation des trente derniers jours"></canvas><small id="powerLast"></small></div></div>
+<div id="gridActions"></div><div id="gridTools"></div>
+<small id="powerInfo">Les lignes desservent les maisons à 24 unités et les équipements à 20. Les croisements font jonction. Le transformateur étend la portée à 85 unités. Les traits jaunes indiquent une ligne alimentée. Après la transition, les logements privés de courant perdront un point de bonheur et les nouvelles productions délestées seront réduites de moitié.</small></details>
 <details id="aqua"><summary id="aquaTitle">Aqua · Réseaux et environnement</summary>
 <div id="waterStats"></div>
 <div id="waterRow"><canvas id="waterChart" width="520" height="96" aria-label="Historique de la couverture et de la qualité de l’air sur trente jours"></canvas><div><b id="waterBill"></b><small id="waterGrace"></small></div></div>
@@ -667,4 +685,4 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="aqua.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>

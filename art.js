@@ -590,3 +590,63 @@ function waterOverlay(data,key){
  }
  c.restore()
 }
+function powerPlant(type,x,y,t=0){
+ const k=Energia.kinds[type],metal='#335369',ivory='#fff4cd'
+ oval(x,y+3,16,5,shade)
+ if(k==='wind'){
+  r(x-2,y-26,5,30,metal);r(x-1,y-25,2,28,ivory)
+  for(let i=0;i<3;i++){
+   const a=t*1.6+i*Math.PI*2/3
+   line(x,y-25,x+15*cos(a),y-25+15*sin(a),metal,3)
+   line(x,y-26,x+15*cos(a),y-26+15*sin(a),ivory,2)
+  }
+  oval(x,y-25,3,3,gold)
+ }else if(k==='solar'){
+  for(const u of [-9,7])r(x+u,y-12,3,17,dark)
+  for(let i=0;i<15;i++){
+   const u=x-12-Math.floor(i/3)
+   r(u,y-15+i,29,1,metal)
+   for(let j=0;j<4;j++)r(u+1+j*7,y-15+i,6,1,i%7?'#2262a1':'#a6efff')
+  }
+ }else if(k==='dam'){
+  r(x-16,y-14,32,19,metal);r(x-17,y-15,34,4,'#a9b5b6')
+  for(let i=-12;i<=12;i+=8){
+   r(x+i-3,y-10,6,16,'#3db5d3')
+   r(x+i-1,y-10,2,17,ivory);oval(x+i,y+6,4,2,'#b3f6f7')
+  }
+ }else if(k==='relay'){
+  for(const u of [-1,1]){
+   line(x+u*10,y+3,x,y-27,metal,3)
+   line(x+u*7,y+1,x-u*4,y-15,dark,2)
+   r(x-12,y-19,25,2,dark);r(x+u*10,y-23,3,4,gold)
+  }
+ }else if(k==='battery'){
+  for(const u of [-8,1]){
+   r(x+u+2,y-19,4,4,dark);r(x+u,y-16,9,20,metal)
+   for(let j=0;j<4;j++)r(x+u+1,y-j*4,7,3,'#78ea95')
+  }
+ }else{
+  if(k!=='mine'){
+   r(x+4,y-29,7,26,dark);r(x+5,y-28,4,20,'#d96040')
+   for(const v of [-26,-20])r(x+4,y+v,7,3,ivory)
+  }
+  r(x-13,y-12,26,17,dark);r(x-12,y-10,24,13,k==='biomass'?wood:metal)
+  r(x-14,y-14,28,4,k==='mine'?'#6c7377':'#ce7440')
+  for(const u of [-10,-4,2])r(x+u,y-8,4,5,gold)
+  if(k==='mine')for(let j=0;j<5;j++)oval(x-6+j*4,y+1-j%2*4,4,4,'#293948')
+ }
+}
+function powerMap(v){
+ c.save()
+ for(const n of v.nodes)if(n.radius){
+  c.beginPath();c.arc(n.o.x,n.o.y,n.radius,0,Math.PI*2)
+  c.strokeStyle=n.live?'#ffe77d':'#ff967d';c.lineWidth=1;c.setLineDash([3,3]);c.stroke()
+  c.fillStyle='#ffcc331f';c.fill()
+ }
+ for(const l of v.lines){
+  const [a,b]=l.pair
+  line(a.x-1,a.y-1,b.x-1,b.y-1,dark,4);line(a.x,a.y,b.x,b.y,l.live?'#ffde47':'#b4ab96',2)
+  for(const p of [a,b])oval(p.x,p.y,3,3,cream)
+ }
+ c.restore()
+}

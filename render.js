@@ -118,6 +118,7 @@ function draw(){
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
+ if(type&&Energia.types.includes(type)){powerPlant(type,x,y,S.natura.event?.name==='Tempête'?0:time);continue}
  if(type&&Aqua.types.includes(type)){waterBuilding(type,x,y);continue}
  if(type&&Urbanus.furniture.includes(type)){streetProp(type,x,y);continue}
  if(type=='Maison'){const lot=lotsById.get(o.id);residence(x,y,t,lot);frontage(x,y,lot,time);if(S.society?.guilds.some(g=>g.hall===o.id)){r(x-7,y-42,1,18,dark);r(x-6,y-42,13,9,'#10585b');r(x-2,y-40,4,5,'#ffcd58')}if(lot?.people.length&&lot.zone!=='industrial')for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
@@ -161,14 +162,14 @@ function draw(){
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
  if(typeof waterTool!=='undefined'&&waterTool){
-  waterOverlay(waterData,waterLayer)
+  if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
   if(mouse&&!down){
    const {x,y}=mouse
-   const plan=island.waterPreview({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
-   const color=plan.error&&!(waterTool==='pipe'&&!pipeStart)?'#ff6747':'#98ffae'
+   const plan=(electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
+   const color=plan.error&&!((waterTool==='pipe'||waterTool==='line')&&!pipeStart)?'#ff6747':'#98ffae'
    if(pipeStart)line(pipeStart.x,pipeStart.y,x,y,color,3)
    oval(x,y,6,4,color)
-   if(plan.name)waterBuilding(plan.name,x,y)
+   if(plan.name)(electric?powerPlant:waterBuilding)(plan.name,x,y)
   }
  }
  if(mouse&&!down&&typeof design!=='undefined'&&design){
@@ -214,8 +215,14 @@ function atmosphere(state,X,Y){
  if(night){
    tint('#111c4d',night*.67)
    c.globalAlpha=night
+   const outage=new Set(state.energy?.off||[])
+   const lit=outage.size?Array.from(lotsById.values()).filter(h=>h.people.length&&!outage.has(h.id)):[]
    for(const lamp of [...streetLights,...state.objects]){
      const {x,y,type}=lamp
+     if(outage.size&&(outage.has(lamp.id)||lamp.id==null&&!lit.some(h=>hypot(h.x-x,h.y-y)<65))){
+      if(type==='Réverbère')r(x-2,y-16,5,4,'#254056')
+      continue
+     }
      if(type==='Réverbère'){
       c.drawImage(lanternGlow,x-23,y-34)
       r(x-2,y-16,5,4,'#ffe182');r(x-1,y-16,2,3,'#fffada')

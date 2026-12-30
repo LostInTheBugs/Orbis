@@ -1,6 +1,6 @@
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air'}
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
@@ -52,7 +52,8 @@ const UrbanView=(()=>{
     if(o.type==='Chantier')scaffold(o.x,o.y,S.urban.sites[o.id]?.progress||0,0)
     else streetProp(o.type,o.x,o.y)
    }
-   if(inks[layer]){
+   if(layer==='electricity'){powerMap(power);for(const n of power.nodes)powerPlant(n.o.type,n.o.x,n.o.y)}
+  if(inks[layer]){
    if(layer!=='air')waterOverlay(data,layer)
    for(const {o} of data.nodes)if(Aqua.types.includes(o.type))waterBuilding(o.type,o.x,o.y);else civic(o)
   }
@@ -74,6 +75,7 @@ const UrbanView=(()=>{
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
   add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
+  if(layer==='electricity')add(lot,'small',h.electricity?'Prévision · Alimenté':'Prévision · Sans courant')
   if(inks[layer])add(lot,'small',layers[layer]+' · '+(h[layer]??0)+' % · Valeur du logement '+Aqua.price(S,h.id)+' pièces')
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
   add(lot,'small','Par habitant · '+h.wealth+' pièces · santé '+h.health+' % · bonheur '+h.joy+' % · instruction '+h.education+' %')
@@ -263,19 +265,82 @@ const UrbanView=(()=>{
    }
   }
  }
+ let power
+ const powerNames={produced:['Production','#ffd152'],demand:['Demande','#ff9378'],served:['Distribué','#66dfc2']}
+ function electricity(){
+  const e=S.energy,v=power,ready=S.aetas.age>=3
+  $('energyTitle').textContent='⚡ Energia · Électricité · '+(!ready?'Dès la Cité':v.grace?v.grace+' j de transition':v.served+' / '+v.demand+' unités')
+  if(!$('energyPanel').open)return
+  $('powerStatus').textContent='Prévision · '+v.weather+' · '+(v.served<v.demand?(v.demand-v.served)+' non servies'+(v.isolated?' dont '+v.isolated+' hors réseau alimenté':''):'Demande couverte')
+  const stats=$('powerStats'),chart=$('powerChart').getContext('2d')
+  stats.replaceChildren()
+  chart.clearRect(0,0,640,130)
+  const rows=e.history,peak=Math.max(1,...rows.map(v=>Math.max(v.produced,v.demand)))
+  chart.strokeStyle='#ffffff2a';chart.lineWidth=1
+  for(let y=10;y<=120;y+=27){chart.beginPath();chart.moveTo(0,y);chart.lineTo(640,y);chart.stroke()}
+  for(const [key,[name,col]] of Object.entries(powerNames)){
+   const box=add(stats,'div',v[key]);box.style.color=col;add(box,'small',name)
+   chart.strokeStyle=col;chart.lineWidth=4;chart.beginPath()
+   rows.forEach((v,i)=>chart.lineTo(4+632*i/Math.max(1,rows.length-1),119-110*v[key]/peak))
+   chart.stroke()
+  }
+  add(add(stats,'div',v.reserve+' / '+v.capacity),'small','Batteries')
+  $('powerLast').textContent=rows.length?'Historique · J'+rows[0].day+' à J'+rows.at(-1).day+' · Échelle 0–'+peak:'Historique sur 30 jours dès le premier bilan'
+  $('powerFuel').textContent='Charbon '+e.coal+' · Bois utilisé '+v.wood+' / j · Stock prévu '+v.stored+' · Surplus perdu '+v.spill+' · Fret '+S.charge
+  const actions=$('gridActions')
+  actions.replaceChildren()
+  for(const [value,name] of [['homes','Priorité aux foyers'],['industry','Priorité aux industries']]){
+   const b=add(actions,'button',name)
+   b.disabled=!ready||locked();b.setAttribute('aria-pressed',String(value===e.priority))
+   b.onclick=()=>command({op:'energia',kind:'priority',value})
+  }
+  for(const [kind,name,limit] of [['pack','Vers le fret · 30',v.reserve<30],['unpack','Recharger · 30',S.charge<30||v.capacity-v.reserve<30]]){
+   const b=add(actions,'button',name)
+   b.disabled=locked()||limit||S.aetas.age<5;b.onclick=()=>command({op:'energia',kind})
+  }
+  for(const b of $('gridTools').children){
+   const kind=b.dataset.power
+   const [,age,w,p]=Energia.plans[kind]||['',3,0,kind==='line'?1:0]
+   b.disabled=locked()||age>S.aetas.age||S.wood<w||S.stone<p||kind==='remove'&&!e.lines.length
+   b.lastChild.textContent=age>S.aetas.age?Aetas.ages[age].name:w?w+' bois · '+p+' pierres':p?'1 pierre / 20 unités':'Un tronçon'
+  }
+ }
+ for(const [kind,[name,age,w,p,qty]] of Object.entries({...Energia.plans,line:['Ligne'],remove:['Retirer']})){
+  const b=add($('gridTools'),'button','')
+  b.dataset.power=kind
+  if(w){
+   const el=make(38,45),prev=c;c=el.getContext('2d')
+   try{powerPlant(name,19,38)}finally{c=prev}
+   b.append(el)
+  }
+  add(b,'span',name)
+  add(b,'small',({biomass:'85 / 4 bois',coal:'180 / 2 charbons',mine:'+3 charbons / j',relay:'Rayon 85',battery:'Stockage 120',dam:'Rive · 45 à 145',line:'Deux extrémités',remove:'Ligne électrique'})[kind]||'Jusqu’à '+qty)
+  add(b,'small','')
+  b.onclick=()=>{
+   if(locked())return
+   dialog.close();select(0);electric=true;waterTool=kind;waterData=power
+   $('hint').textContent=name+' · '+(kind==='line'?'Choisis les deux extrémités':kind==='remove'?'Vise le tronçon':kind==='dam'?'Choisis la rive':'Choisis une clairière')+' · Observer pour annuler'
+   $('hint').style.display='block';world.style.cursor='crosshair'
+  }
+ }
+ $('energyPanel').ontoggle=()=>{
+  if($('energyPanel').open&&S.aetas.age>=3)layer='electricity'
+  update(true)
+ }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
   building()
+  power=Energia.analyse(S);electricity()
   data=Aqua.analyse(S);utilities()
-  rows=Urbanus.survey(S).map(h=>({...h,...data.lots[h.id]}))
+  rows=Urbanus.survey(S).map(h=>({...h,electricity:power.lots[h.id],...data.lots[h.id]}))
   for(const h of rows){
    const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)
    h.employment=adults.length?Math.round(100*adults.filter(p=>!p.unemployed).length/adults.length):null
   }
-  for(const b of $('cityLayers').children)b.disabled=!!inks[b.dataset.key]&&S.aetas.age<(b.dataset.key==='water'?2:3)
+  for(const b of $('cityLayers').children)b.disabled=(!!inks[b.dataset.key]||b.dataset.key==='electricity')&&S.aetas.age<(b.dataset.key==='water'?2:3)
   labour()
   if(!rows.some(h=>h.id===chosen))chosen=rows[0]?.id
   $('cityTitle').textContent='Urbanus · '+($('islandName').textContent||'Belle-Rive')

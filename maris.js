@@ -4,9 +4,9 @@ const Maris=(()=>{
     {type:'Chantier naval',pop:12,day:5,wood:20,stone:3,requires:'Port',use:'Lance des expéditions et arme un navire marchand. À placer près du port.'},
     {type:'Phare',pop:16,day:9,wood:18,stone:6,requires:'Chantier naval',use:'Réduit de moitié les traversées et double la récolte de spécialités.'}
   ]
-  const goods={food:'Vivres',wood:'Bois',stone:'Pierres',amber:'Ambre',pearl:'Perles',coral:'Corail',wheat:'Blé',flour:'Farine',loaves:'Pains',boards:'Planches',furniture:'Meubles',ore:'Minerai',iron:'Fer',hardware:'Outils forgés',wool:'Laine',yarn:'Fil',garments:'Habits'}
+  const goods={food:'Vivres',wood:'Bois',stone:'Pierres',amber:'Ambre',pearl:'Perles',coral:'Corail',wheat:'Blé',flour:'Farine',loaves:'Pains',boards:'Planches',furniture:'Meubles',ore:'Minerai',iron:'Fer',hardware:'Outils forgés',wool:'Laine',yarn:'Fil',garments:'Habits',charge:'Unités électriques'}
   const rare=['amber','pearl','coral']
-  const lots={food:8,wood:6,stone:3,amber:1,pearl:1,coral:1,wheat:4,flour:3,loaves:6,boards:3,furniture:2,ore:4,iron:3,hardware:3,wool:4,yarn:3,garments:4}
+  const lots={food:8,wood:6,stone:3,amber:1,pearl:1,coral:1,wheat:4,flour:3,loaves:6,boards:3,furniture:2,ore:4,iron:3,hardware:3,wool:4,yarn:3,garments:4,charge:30}
   const find=(s,type)=>s.objects.find(o=>o.type===type)
   const day=s=>1+Math.floor(s.time/50)
   function unlock(s,log){
@@ -21,7 +21,7 @@ const Maris=(()=>{
   function init(s,hash){
     s.maris??={plans:[],native:rare[hash%3],routes:0,expedition:null,cargo:[]}
     for(const k of rare)s[k]??=0
-    s.stone??=0
+    s.stone??=0;s.charge??=0
     unlock(s)
   }
   function reason(s,plan){
