@@ -51,7 +51,7 @@ const Persona=(()=>{
    r(101,28,38,25,dark);oval(120,46,12,6,'#e7652d');oval(119,44,5,6,gold)
    r(88,10,64,5,wood)
    r(84,69,72,29,'#67352b');r(86,70,68,26,'#bc5130');r(89,72,62,22,'#ecc273');r(91,74,58,18,'#206864')
-   if(['Maison','Auberge'].includes(o.type)){
+   if(['Maison','Auberge','Hôtel'].includes(o.type)){
     r(15,57,51,27,dark);r(17,55,47,24,cream);r(30,55,34,24,'#398695');r(19,58,8,17,'#fff7dd')
    }else{
     human(45,63,3);r(14,62,60,17,dark);r(16,65,56,11,wood);r(12,59,64,6,'#df9f55')
@@ -156,7 +156,7 @@ const Persona=(()=>{
     btn('Crique · 1 vivre',()=>send('sail',{route:'cove'}))
     btn('Récif · 1 vivre',()=>send('sail',{route:'reef'}))
    }
-   if(o.id===p.home||o.type==='Auberge')btn(o.id===p.home?'Se reposer':'Nuitée · 2 pièces',()=>send('rest'))
+   if(o.id===p.home||o.type==='Auberge'||o.type==='Hôtel')btn(o.id===p.home?'Se reposer':'Nuitée · 2 pièces',()=>send('rest'))
    if(o.type==='Marché'){
     for(const [good,label] of Object.entries({food:'Vivres',wood:'Bois',stone:'Pierre'})){
      for(const op of ['sell','buy'])btn((op==='sell'?'Vendre ':'Acheter ')+label+' · '+S.market.prices[good]+' p.',()=>send(op,{good}))

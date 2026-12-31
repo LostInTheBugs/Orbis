@@ -42,7 +42,7 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
   const flag=parent?require('./colonia.cjs').color(parent):info.nation?.color||require('./colonia.cjs').color(t.id==='port'?id:t.id)
   return {id:t.id,name:info.name,flag,parent,pop:s.people.length,frontier:t===getSea().capital&&getSea().imperium.state.rules.colonies,layout:s.terra?.layout,scene:scenery(s),shore,day:t.game.day(),age:t.game.age().name,
    houses:t.game.houses().length,embassy:embassy(t),offer:embassy(t)?pacts[t.id]:undefined,
-   visit:!!(t.rate&&getSea().imperium.state.rules.diplomacy&&(t===getSea().capital||colony?.reef||t.owner&&s.objects.some(o=>o.type==='Auberge'))),
+   visit:!!(t.rate&&getSea().imperium.state.rules.diplomacy&&(t===getSea().capital||colony?.reef||t.owner&&s.objects.some(o=>o.type==='Auberge'||o.type==='Hôtel'))),
    ...(t.owner?passage.rights(getSea(),t):{})}
  }
  function readCoast(t){

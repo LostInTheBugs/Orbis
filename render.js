@@ -119,6 +119,7 @@ function draw(){
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
+ if(type&&Object.hasOwn(Cultura.venues,type)){cultureBuilding(type,x,y,time);continue}
  if(type==='Laboratoire'){laboratory(x,y);continue}
  if(type&&Sanitas.types.includes(type)){healthBuilding(type,x,y);continue}
  if(type==='Feu de circulation'){transitVehicle('signal',x,y,false,time);continue}
@@ -167,17 +168,20 @@ function draw(){
    oval(incident.x,incident.y-4,19,7,'#3aabc6bc')
    for(let i=0;i<4;i++)r(incident.x-15+i*8,incident.y-5+sin(time*3+i)*3,5,1,'#b5f9ec')
  }
+ const party=S.culture?.history.at(-1)
+ if(party?.event&&party.day===1+Math.floor(S.time/50)){const host=S.objects.find(o=>o.id===party.host);if(host)festival(host,time)}
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
  if(typeof waterTool!=='undefined'&&waterTool){
-  if(studyTool)campusMap(S);else if(medical)rescueMap(S,waterTool);else if(transport)transportMap(S,true);else if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
+  if(cultureTool)cultureMap(S);else if(studyTool)campusMap(S);else if(medical)rescueMap(S,waterTool);else if(transport)transportMap(S,true);else if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
   if(mouse&&!down){
    const {x,y}=mouse
-   const plan=(studyTool?island.studyPreview:medical?island.healthPreview:transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
+   const plan=(cultureTool?island.culturePreview:studyTool?island.studyPreview:medical?island.healthPreview:transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
    const color=plan.error&&!(['pipe','line','bus','rail'].includes(waterTool)&&!pipeStart)?'#ff6747':'#98ffae'
    if(pipeStart)line(pipeStart.x,pipeStart.y,x,y,color,3)
    oval(x,y,6,4,color)
-   if(studyTool&&plan.name)laboratory(x,y)
+   if(cultureTool&&plan.name)cultureBuilding(plan.name,x,y,time)
+   else if(studyTool&&plan.name)laboratory(x,y)
    else if(medical&&plan.name)healthBuilding(plan.name,x,y)
    else if(transport&&!plan.error&&plan.name)transitVehicle(waterTool,x,y,false,time)
    else if(plan.name)(electric?powerPlant:waterBuilding)(plan.name,x,y)
@@ -206,7 +210,7 @@ function draw(){
   human(round(marker.x),round(marker.y),hero.id,dest?water:0)
  }
  if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
- if(coop){online.drawCursors();Societas.bubbles()}
+ if(coop&&!document.body.classList.contains("photo")){online.drawCursors();Societas.bubbles()}
  screenCtx.imageSmoothingEnabled=false;screenCtx.drawImage(view,0,0,world.width,world.height)
 }
 

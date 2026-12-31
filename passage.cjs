@@ -60,7 +60,7 @@ function land(sea,order){
  if(!validOrder(order))return false
  const t=sea.find(order.to)
  if(order.kind==='visit'){
-  if(!t?.rate||!sea.imperium.state.rules.diplomacy||t!==sea.capital&&(!t.owner||!find(t.game.state,'Auberge')))return false
+  if(!t?.rate||!sea.imperium.state.rules.diplomacy||t!==sea.capital&&(!t.owner||!find(t.game.state,'Auberge')&&!find(t.game.state,'Hôtel')))return false
   const s=t.game.state
   s.civitas.treasury+=3
   s.market.guests=(s.market.guests||0)+1

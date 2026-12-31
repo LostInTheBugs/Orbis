@@ -41,7 +41,7 @@ const Sanitas=(()=>{
   list.unshift('J'+day(s)+' · '+text);list.length=Math.min(8,list.length)
  }
  function hospitals(s,controlled=()=>false){
-  const pool=residents(s).filter(p=>p.age>=18&&p.age<65&&p.health>=55&&(!p.post||p.post==='medicine')&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard)
+  const pool=residents(s).filter(p=>p.age>=18&&p.age<65&&p.health>=55&&(!p.post||p.post==='medicine')&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard&&!p.artist)
    .sort((a,b)=>Number(b.post==='medicine')-Number(a.post==='medicine')||(b.education||0)-(a.education||0)||a.uid-b.uid)
   const list=sites(s,'Hôpital').map(o=>({o,team:[],beds:0,used:0,powered:online(s,o)}))
   for(const p of pool.slice(0,list.length*4)){

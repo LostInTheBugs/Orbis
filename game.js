@@ -73,7 +73,7 @@ function villagers(){
  $('crowd').onchange=()=>Crowd.set(Number($('crowd').value))
  for(const p of S.people){
    const b=document.createElement('button')
-   b.textContent=p.name+' · '+(Scientia.roles[p.post]||p.job)+(p.guard?' · Garde':'')+(p.uid===S.civitas.chief?' · Chef du village':'')
+   b.textContent=p.name+' · '+(p.artist||Scientia.roles[p.post]||p.job)+(p.guard?' · Garde':'')+(p.uid===S.civitas.chief?' · Chef du village':'')
    b.onclick=()=>profile(p.uid)
    $('roster').append(b)
  }
@@ -98,7 +98,7 @@ function profile(uid){
  refresh=()=>{
    const v=focus
    $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
-   $('trade').textContent=(Scientia.roles[v.post]||v.job)+(Scientia.label(v)?' · '+Scientia.label(v):'')+(v.onCall?' · Garde médicale':'')+(v.retiredCare?' · Accompagnement senior':'')+(v.ill?' · Brumite':'')+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
+   $('trade').textContent=(v.artist||Scientia.roles[v.post]||v.job)+(Scientia.label(v)?' · '+Scientia.label(v):'')+(v.onCall?' · Garde médicale':'')+(v.retiredCare?' · Accompagnement senior':'')+(v.ill?' · Brumite':'')+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
    const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
    $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')+(v.loan?' · Crédit '+Pecunia.label(v.loan.chain)+' · reste '+v.loan.due+' pièces'+(v.loan.late?' · retard '+v.loan.late+' j':''):'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.partner===v.uid?' · Investisseur · '+r.name:'').join('')+(v.factory!=null?' · '+(v.haul?'Transport':'Atelier')+' · '+Industria.chains[v.factory].name:'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.owner===v.uid?' · Propriétaire · '+r.name:'').join('')
    $('job').textContent=v.task+(v.transit?' · '+({bus:'En bus',rail:'En train',car:'En voiture',truck:'En camion',horse:'À cheval',cart:'En charrette',wait:'À l’arrêt'})[v.transit]:'')
@@ -171,6 +171,11 @@ function inspect(p){
   const job=S.urban.sites[o.id]
   if(job)return toast('Chantier · '+Math.floor(job.progress*100)+' % · '+(S.family[job.worker]?.name||'En attente d’un adulte disponible'))
  }
+ if(Object.hasOwn(Cultura.venues,o.type)){
+  const v=Cultura.venues[o.type],worker=S.people.find(p=>p.venue===o.id),row=S.culture.history.at(-1)
+  const status=S.energy.off.includes(o.id)?'Hors tension':v.role?worker?worker.name+' · '+v.role:'En attente de personnel':'Fondé au jour '+(1+Math.floor(o.born/50))
+  return toast(o.type+' · '+status+' · '+(v.theme?((row?.day===day()&&row.entries[o.id])||0)+' / '+v.capacity+' sorties':v.capacity+' lits'))
+ }
  if(o.type==='Laboratoire')return toast('Laboratoire · '+S.people.filter(p=>p.workplace===o.id).length+' / 2 chercheurs · '+(S.energy.off.includes(o.id)?1:4)+' savoirs par chercheur et par jour')
  if(Sanitas.types.includes(o.type))return toast(o.type+' · '+({fire:'Intervention à 240 unités',police:'Patrouille à 180 unités',pharmacy:(S.energy.off.includes(o.id)?2:6)+' remèdes par jour',seniors:'12 places à 110 unités'})[Sanitas.kinds[o.type]])
  if(Urbanus.furniture.includes(o.type))return toast(o.type+' · Aménagement public')
@@ -180,16 +185,16 @@ function inspect(p){
  focus=o;panel(o.type==='Maison'?Urbanus.names[Urbanus.survey(S).find(h=>h.id===o.id).tier]:o.type,{'Maison':(lot?Urbanus.zones[lot.zone]+' · '+lot.ageDays+' j'+(lot.empty?' · Vide depuis '+lot.empty+' j':'')+'<br>':'')+(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Natura.crop(S)+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:(o.ready-S.time>42?'Jeune pousse ou parcelle au repos. ':'')+'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:(o.ready-S.time>36?'Gisement au repos. ':'')+'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
-let studyTool=false,medical=false,transport=false,electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
-function select(i){studyTool=medical=transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
+let cultureTool=false,studyTool=false,medical=false,transport=false,electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
+function select(i){cultureTool=studyTool=medical=transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(Persona.active)return Persona.go(p)
  if(waterTool){
   if(['pipe','line','bus','rail'].includes(waterTool)&&!pipeStart){
    pipeStart={x:p.x,y:p.y};$('hint').textContent=transport?'Choisis le second arrêt à 40–240 unités · Observer pour annuler':'Choisis l’arrivée à 120 unités maximum · Observer pour annuler';return
   }
-  const action={command:'urban',op:studyTool?'scientia':medical?'sanitas':transport?'mobilitas':electric?'energia':'aqua',kind:waterTool,...(pipeStart||p),x2:p.x,y2:p.y}
-  const error=(studyTool?island.studyPreview:medical?island.healthPreview:transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)(action).error
+  const action={command:'urban',op:cultureTool?'cultura':studyTool?'scientia':medical?'sanitas':transport?'mobilitas':electric?'energia':'aqua',kind:waterTool,...(pipeStart||p),x2:p.x,y2:p.y}
+  const error=(cultureTool?island.culturePreview:studyTool?island.studyPreview:medical?island.healthPreview:transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)(action).error
   if(error)return toast(error)
   if(coop)online.enqueue(action)
   else{island.urban(action);paint();save()}
@@ -226,9 +231,21 @@ labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
 function hud(){Persona.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();UrbanView.update();Diary.update();Council.update()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
+const photoMode=on=>{
+ select(0);toggleVillage(false);document.body.classList.toggle('photo',on)
+ $('photoControls').hidden=!on
+}
+$('photoMode').onclick=()=>photoMode(true)
+$('photoExit').onclick=()=>photoMode(false)
+$('photoHide').onclick=()=>$('photoControls').hidden=true
+$('photoSave').onclick=()=>{
+ draw()
+ const a=document.createElement('a')
+ a.download='Orbis-J'+day()+'.png';a.href=world.toDataURL('image/png');a.click()
+}
 world.onpointerdown=e=>{if(e.button)return;world.setPointerCapture(e.pointerId);down=[e.clientX,e.clientY,camX,camY];moved=false}
 world.onpointermove=e=>{mouse=point(e);if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];if(hypot(dx,dy)>5)moved=true;if(moved&&selected===4){if(elevation(mouse.x,mouse.y)>=14)clickMap(mouse);return}if(moved){if(following)closePanel();camX=Math.max(0,Math.min(640,down[2]-dx/scale));camY=Math.max(0,Math.min(360,down[3]-dy/scale))}}
-world.onpointerup=e=>{if(down&&!moved){clickMap(point(e));hud()}down=null}
+world.onpointerup=e=>{if(down&&!moved){if(document.body.classList.contains('photo'))$('photoControls').hidden=!$('photoControls').hidden;else{clickMap(point(e));hud()}}down=null}
 world.onpointerleave=()=>mouse=null
 world.onpointercancel=()=>down=null
 world.oncontextmenu=e=>{e.preventDefault();select(0)}
@@ -257,7 +274,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if($('city').open||$('chatWindow').open||$('socialView').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if(document.body.classList.contains('photo')){if(e.key==='Escape')photoMode(false);return}if($('city').open||$('chatWindow').open||$('socialView').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)

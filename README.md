@@ -4,6 +4,19 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Cultura 0.40.0 · Loisirs et tourisme
+
+Dans **Village → Urbanus → Cultura**, choisissez un bâtiment puis une clairière. Sur la carte **Loisirs**, chaque lieu de sortie ouvert à moins de 90 unités d’un logement ajoute 25 points à sa couverture, jusqu’à 100. Le graphique retrace la fréquentation des 30 derniers jours.
+
+![Tableau de bord Cultura sur une île de démonstration](Cultura.png)
+
+- **Bourg** — Le restaurant sert jusqu’à 16 repas par jour. Il garde une ration par habitant en réserve. La fête des lanternes coûte 8 pièces au village.
+- **Cité** — Le théâtre accueille 36 spectateurs et permet de lancer le festival des masques. Le monument gagne en prestige tous les dix jours, jusqu’à quatre bonus.
+- **Royaume** — Le stade accueille la coupe des îles entre les Aigles et les Dauphins. Le musée organise des nocturnes. L’hôtel propose 12 lits et permet de se reposer en mode Persona.
+- **Vie locale** — Les établissements recrutent chaque matin. Les traits influencent les sorties du soir. Seule une arrivée effective compte dans la fréquentation. La municipalité peut financer une fête par jour. Les visites, les bâtiments et les fêtes façonnent la spécialité de l’île parmi les arts, le patrimoine, le sport et les saveurs.
+- **Tourisme** — Sur le même serveur, deux îles actives de l’archipel avec port, commerce autorisé et relations au moins égales à −20 peuvent échanger des groupes de visiteurs simulés. L’île d’accueil a besoin d’un hôtel avec personnel et d’un lieu de sortie. Chaque visiteur rapporte trois pièces au trésor. Les habitants de l’île de départ conservent leur logement et leurs pièces. Les voyages individuels entre serveurs restent gérés par Viae.
+- **Photo** — Ouvrez **Village → Mode photo**. Déplacez la carte, zoomez à la molette et enregistrez le cadrage en PNG. Après **Masquer**, touchez la carte pour retrouver les commandes. Échap ferme le mode photo.
+
 ## Scientia 0.39.0 · Éducation et recherche
 
 Ouvrez **Village → Urbanus → Scientia**. La carte **Instruction** montre les quartiers desservis par les écoles. Cliquez sur un logement pour voir combien de résidents suivent des cours ou ont obtenu un diplôme. Cliquez sur un nom parmi les derniers diplômés pour consulter sa fiche et son carnet de vie.

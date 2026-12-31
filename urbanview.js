@@ -1,6 +1,6 @@
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité',traffic:'Circulation',medic:'Ambulances',fire:'Incendies',police:'Sécurité'}
+ const layers={culture:'Loisirs',density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité',traffic:'Circulation',medic:'Ambulances',fire:'Incendies',police:'Sécurité'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
@@ -60,6 +60,7 @@ const UrbanView=(()=>{
     else streetProp(o.type,o.x,o.y)
    }
    if(layer==='education')campusMap(S)
+   if(layer==='culture')cultureMap(S)
    if(Sanitas.service[layer])rescueMap(S,layer)
   if(layer==='traffic')transportMap(S,true)
   if(layer==='electricity'){powerMap(power);for(const n of power.nodes)powerPlant(n.o.type,n.o.x,n.o.y)}
@@ -90,6 +91,7 @@ const UrbanView=(()=>{
   if(layer==='traffic')add(lot,'small','Trafic proche · '+(100-h.traffic)+' % de saturation · Pollution routière '+Math.round(Mobilitas.air(S,h))+' / 24')
   if(layer==='electricity')add(lot,'small',h.electricity?'Prévision · Alimenté':'Prévision · Sans courant')
   if(inks[layer])add(lot,'small',layers[layer]+' · '+(h[layer]??0)+' % · Valeur du logement '+Aqua.price(S,h.id)+' pièces')
+  if(layer==='culture')add(lot,'small','Loisirs · '+h.culture+' % · 25 points par lieu ouvert à 90 unités, jusqu’à 100.')
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
   add(lot,'small','Par habitant · '+h.wealth+' pièces · santé '+h.health+' % · bonheur '+h.joy+' % · instruction '+h.education+' %')
   if(layer==='employment'||layer==='wealth'){
@@ -458,6 +460,55 @@ const UrbanView=(()=>{
   if($('sanitas').open)layer='medic'
   update(true)
  }
+ for(const [name,v] of Object.entries(Cultura.venues)){
+  const b=add($('cultureTools'),'button',''),el=make(40,42),old=c
+  b.dataset.venue=name;c=el.getContext('2d')
+  try{cultureBuilding(name,20,35)}finally{c=old}
+  b.append(el);add(b,'span',name);add(b,'small','')
+  b.onclick=()=>{
+   if(locked())return
+   dialog.close();select(0);cultureTool=true;waterTool=name
+   $('hint').textContent=name+' · Choisis une clairière · Observer pour annuler'
+   $('hint').style.display='block';world.style.cursor='crosshair'
+  }
+ }
+ for(const [key,[name,type,cost]] of Object.entries(Cultura.programs)){
+  const b=add($('cultureEvents'),'button',name+' · '+cost)
+  b.dataset.event=key;b.onclick=()=>command({op:'cultura',kind:'event',value:key})
+ }
+ function culturePanel(){
+  if(!$('cultura').open)return
+  const {history,scores}=S.culture,row=history.at(-1)?.day===day()?history.at(-1):null
+  const rank=Object.entries(scores).sort((a,b)=>b[1]-a[1])
+  $('identity').textContent=rank[0][1]?'Identité · '+rank[0][0]:'Premières traditions'
+  $('attendance').textContent=(row?.visits||0)+' sorties · '+(row?.tourists||0)+' visiteurs · +'+(row?.revenue||0)+' au trésor'
+  $('origins').textContent=row?.origins.map(o=>o.name+' × '+o.n).join(' · ')||'Aucune arrivée maritime'
+  $('cultureScores').replaceChildren()
+  for(const [name,n] of rank)add($('cultureScores'),'div',name+' · '+n).style.background='linear-gradient(to right,#a25060 '+100*n/Math.max(1,rank[0][1])+'%,#ffffff15 0)'
+  const g=$('cultureChart').getContext('2d'),peak=Math.max(1,...history.flatMap(r=>[r.visits,r.tourists]))
+  g.clearRect(0,0,420,76)
+  for(const r of history){
+   const x=406-(day()-r.day)*14
+   g.fillStyle='#ffcf70';g.fillRect(x,75,6,-70*r.visits/peak)
+   g.fillStyle='#65d8eb';g.fillRect(x+6,75,6,-70*r.tourists/peak)
+  }
+  for(const b of $('cultureTools').children){
+   const name=b.dataset.venue,v=Cultura.venues[name],count=S.objects.filter(o=>o.type===name).length
+   b.disabled=locked()||S.aetas.age<v.age||S.wood<v.wood||S.stone<v.stone||count>=4
+   b.lastChild.textContent=(S.aetas.age<v.age?['','','Bourg','Cité','Royaume'][v.age]+' · ':count+'/4 · ')+v.wood+' bois · '+v.stone+' pierres'
+  }
+  $('cultureStaff').textContent=S.people.filter(p=>p.artist).map(p=>p.name+' · '+p.artist).join(' / ')||'Recrutement à la prochaine journée.'
+  $('cultureAgenda').textContent=(row?.event||'Organiser aujourd’hui')+' · Trésor '+S.civitas.treasury
+  for(const b of $('cultureEvents').children){
+   const reason=Cultura.reason(S,b.dataset.event)
+   b.disabled=locked()||!!reason;b.title=reason||'Lancer les festivités'
+  }
+  $('cultureLog').textContent=history.filter(r=>r.event&&r!==row).slice(-3).reverse().map(r=>'J'+r.day+' · '+r.event).join(' / ')
+ }
+ $('cultura').ontoggle=()=>{
+  if($('cultura').open)layer='culture'
+  update(true)
+ }
  for(const type of ['École','Université','Laboratoire']){
   const b=add($('studyTools'),'button',''),el=make(40,42),old=c
   b.dataset.study=type
@@ -530,13 +581,14 @@ const UrbanView=(()=>{
  }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.scientia.focus,S.sanitas.policy,S.sanitas.units.length,S.sanitas.stock,S.mobility.lines.length,S.mobility.policy,$('mobility').open||$('sanitas').open?Math.floor(Date.now()/550):0,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.culture.history.at(-1)?.visits,S.culture.history.at(-1)?.event,S.civitas.treasury,S.scientia.focus,S.sanitas.policy,S.sanitas.units.length,S.sanitas.stock,S.mobility.lines.length,S.mobility.policy,$('mobility').open||$('sanitas').open?Math.floor(Date.now()/550):0,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
-  building();mobility();carePanel();educationPanel()
+  building();mobility();carePanel();educationPanel();culturePanel()
   power=Energia.analyse(S);electricity()
   data=Aqua.analyse(S);utilities()
-  rows=Urbanus.survey(S).map(h=>({...h,traffic:100-Mobilitas.intensity(S,Mobilitas.cell(h)),electricity:power.lots[h.id],...data.lots[h.id]}))
+  const attractions=Cultura.sites(S).filter(o=>Cultura.venues[o.type].theme)
+  rows=Urbanus.survey(S).map(h=>({...h,culture:Math.min(100,25*attractions.filter(o=>Math.hypot(o.x-h.x,o.y-h.y)<=90).length),traffic:100-Mobilitas.intensity(S,Mobilitas.cell(h)),electricity:power.lots[h.id],...data.lots[h.id]}))
   for(const h of rows){
    const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)
    h.employment=adults.length?Math.round(100*adults.filter(p=>!p.unemployed).length/adults.length):null

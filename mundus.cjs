@@ -1,3 +1,4 @@
+const Cultura=require('./cultura.js')
 const Maris=require('./maris.js')
 const {randomUUID}=require('node:crypto')
 const cultures=[
@@ -125,7 +126,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   mind.since=b.game.day();mind.plan='routine';delete mind.visit
   mind.history.unshift([b.game.day(),'migration',oldName]);mind.history.length=Math.min(12,mind.history.length)
   d.anima[uid]=mind
-  for(const key of ['post','lastPost','workplace','campus','attended','onCall','retiredCare','service','socialLevel','schoolWait'])delete p[key]
+  for(const key of ['artist','venue','outing','outingDay','post','lastPost','workplace','campus','attended','onCall','retiredCare','service','socialLevel','schoolWait'])delete p[key]
   d.people.push({...p,id:d.people.length,uid,migrated:true,home:home.id,x:home.x,y:home.y,path:[],target:null,bonds:{},wait:1,task:'Découvre son nouveau foyer'})
   t.revision++;b.revision++;state.moves++
   t.game.record(p.name+' part vivre sur '+newName+'.')
@@ -151,6 +152,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
    }
   }
   const others=all.filter(b=>b!==t&&b.rate&&b.id!=='port')
+  if(rules.trade&&opts(t).trade)Cultura.tourism(s,others.filter(b=>opts(b).trade&&opinion(t,b)>-21).map(b=>({state:b.game.state,name:b.game.state.placeName||nation(b)?.name||'Île '+b.slot})))
   if(day%3===0&&opts(t).migration){
    for(const b of others.sort((a,b)=>opinion(t,b)-opinion(t,a)))if(migrate(t,b))break
   }

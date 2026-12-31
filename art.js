@@ -779,3 +779,40 @@ function campusMap(s){
   if(o.type==='Université')civic(o)
  }
 }
+function cultureBuilding(type,x,y,t=0){
+ const ink='#362740',red='#c43950',lime='#82bc55',jade='#227779'
+ oval(x,y+3,18,5,shade)
+ if(type==='Stade'){
+  for(const [w,h,color] of [[18,11,ink],[17,10,cream],[15,9,red],[12,7,green],[11,6,lime]])oval(x,y-5,w,h,color)
+  r(x,y-11,1,13,cream);oval(x+sin(t*2)*8,y-5,2,2,'#fff')
+  for(const a of [-15,14]){r(x+a,y-23,1,16,ink);r(x+a,y-23,5,4,a<0?red:jade)}
+ }else if(type==='Monument'){
+  for(let i=0;i<4;i++){r(x-11+i*2,y+2-i*3,23-i*4,3,ink);r(x-10+i*2,y+2-i*3,20-i*4,2,cream)}
+  r(x-3,y-24,7,16,jade);r(x-2,y-22,2,13,'#6ebba2');oval(x,y-27,4,4,jade)
+  line(x-7,y-28,x,y-18,jade,3);oval(x-7,y-29,3,4,gold)
+ }else{
+  const hotel=type==='Hôtel',stage=type==='Théâtre',museum=type==='Musée',h=hotel?26:17
+  r(x-14,y-h,29,h+4,ink);r(x-13,y-h+1,27,h+1,stage?red:cream)
+  for(let i=0;i<7;i++)r(x-16+i*2,y-h-i,33-4*i,1,i===0?ink:hotel||museum?jade:red)
+  r(x-4,y-8,9,12,ink);r(x-2,y-7,5,10,stage?gold:wood)
+  for(const a of [-11,-6,5,10]){
+   if(museum){r(x+a,y-h+2,3,h-1,'#c59876');r(x+a,y-h+2,2,h-2,'#fffadc')}
+   else for(let j=0;j<(hotel?3:1);j++){r(x+a,y-8-j*7,3,5,ink);r(x+a,y-7-j*7,2,3,gold)}
+  }
+  if(type==='Restaurant')for(let i=0;i<10;i++)r(x-15+i*3,y-15,3,5+i%2,i%2?cream:red)
+  else if(stage){oval(x,y-15,7,4,ink);for(const a of [-4,1]){r(x+a,y-17,4,5,cream);r(x+a+1,y-16,2,1,ink)}}
+  else if(hotel)for(const a of [-4,0,4])r(x+a,y-30,2,2,gold)
+  else oval(x,y-20,2,2,gold)
+ }
+}
+function festival({x,y},t){
+ for(const a of [-19,19]){r(x+a,y-35,1,39,wood);line(x+a,y-34,x,y-27,dark,1)}
+ for(let i=-4;i<=4;i++)oval(x+i*4,y-26-Math.abs(i)*1.5,2,3,i%2?gold:'#fc6559')
+ for(let i=0;i<20;i++)r(x-20+(i*17)%40,y-35+(t*9+i*7)%41,2,2,[cream,gold,'#e3476d','#32b9a1'][i%4])
+}
+function cultureMap(s){
+ for(const o of Cultura.sites(s)){
+  if(Cultura.venues[o.type].theme)oval(o.x,o.y,90,90,'#ffd26224')
+  cultureBuilding(o.type,o.x,o.y)
+ }
+}

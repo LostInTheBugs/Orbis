@@ -1,3 +1,4 @@
+const Arts=typeof module==='undefined'?Cultura:require('./cultura.js')
 const Education=typeof module==='undefined'?Scientia:require('./scientia.js')
 const Rescue=typeof module==='undefined'?Sanitas:require('./sanitas.js')
 const Transit=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
@@ -320,6 +321,7 @@ function schedule(p,hour){
  return {phase:kid?'play':'work',label:kid?'Journée · jeux et apprentissage':'Journée · travail'}
 }
 function visitShop(p,phase){
+ if(Arts.visit(S,p,phase,route))return true
  if(p.shopDay===day()&&p.shopPhase===phase)return false
  const dest=Economy.destination(S,p,day(),phase)
  if(!dest)return false
@@ -490,7 +492,7 @@ function routine(p,phase){
    if(d<=step){
     h.room=h.dest;h.dest=null
     const site=S.objects.find(o=>o.id===h.inside)
-    h.notice=h.room.x<75?(['Maison','Auberge'].includes(site.type)?'Lit · reprends des forces':'Comptoir · '+site.type):h.room.x>160?'Table · '+packSize(p)+' unités dans le sac':'Cheminée · profite du feu.'
+    h.notice=h.room.x<75?(['Maison','Auberge','Hôtel'].includes(site.type)?'Lit · reprends des forces':'Comptoir · '+site.type):h.room.x>160?'Table · '+packSize(p)+' unités dans le sac':'Cheminée · profite du feu.'
    }else for(const k of ['x','y'])h.room[k]+=(h.dest[k]-h.room[k])*step/d
   }
   let step=elapsed*(p.energy<10?18:36)
@@ -577,7 +579,7 @@ function routine(p,phase){
    return
   }
   if(h.inside!==o.id)return 'Entre dans le bâtiment.'
-  if(a.op==='rest'&&(o.id===p.home||o.type==='Auberge')){
+  if(a.op==='rest'&&(o.id===p.home||o.type==='Auberge'||o.type==='Hôtel')){
    if(p.energy>=99)return 'Tu es déjà reposé.'
    if(o.id!==p.home){
     if(p.coins<2)return 'La nuitée coûte 2 pièces.'
@@ -658,6 +660,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Power.daily(S)
  Factory.prepare(S,controlled)
  Education.daily(S,controlled,soul.remember)
+ Arts.daily(S,controlled)
  const paidJobs=Economy.employ(S,day())
  assembly.daily()
  Bank.collect(S)
@@ -737,7 +740,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    p.x=b.x;p.y=b.y;step-=d;p.path.shift();b=p.path[0];d=distance(p,b)
    if(!b.lane){step=0;break}
  }
- if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
+ if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose';if(p.outing)Arts.arrive(S,p,soul.remember)}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
@@ -877,8 +880,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Power.init(S)
  Transit.init(S)
  Rescue.init(S)
- Education.init(S)
+ Education.init(S);Arts.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
