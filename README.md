@@ -1,3 +1,5 @@
+<img src="Orbis.png" alt="Emblème d’Orbis" width="160">
+
 # Orbis
 
 [Guide de jeu](GUIDE.md) · [Historique complet des versions](HISTORIQUE.md)
