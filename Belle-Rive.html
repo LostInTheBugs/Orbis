@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.40.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.41.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -165,6 +165,25 @@ button:disabled{opacity:.55;cursor:default}
 #civicBadge{position:fixed;top:88px;left:calc(2% + 358px);font-size:13px;padding:7px 12px 10px;background:#ffe19b}
 @media(max-width:920px){#civicBadge{left:auto;right:2%;top:217px;font-size:12px;padding:5px 9px 8px}}
 @media(max-height:540px){#civicBadge{top:185px;zoom:.78}}
+#politica{margin-top:8px}
+#politicaHead,#citizenVoice{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:10px}
+#politicaHead{color:#fff3cc;background:#213e43}
+#politicaHead strong{font:700 20px Georgia}
+#politica small{display:block;font-size:13px;margin-top:3px}
+#poll{width:44%;flex-shrink:0;text-align:right}
+#poll canvas{display:block;width:100%;height:50px}
+#platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0}
+#platforms article{border:1px solid #d5b87d;border-top:5px solid var(--party);border-radius:8px;padding:10px;background:#fff9e6;display:flex;flex-direction:column;overflow-wrap:anywhere}
+#platforms strong{color:var(--party);font:700 18px Georgia}
+#platforms b{margin-top:9px}
+#platforms span{height:6px;border-radius:6px;background:#ede2cc;margin:6px 0}
+#platforms i{display:block;border-radius:6px;height:100%;background:var(--party)}
+#platforms button{margin-top:auto}
+#platforms small:last-of-type{margin-bottom:8px}
+#citizenVoice{margin-top:8px;background:#e1ebc9;border-left:5px solid #438366}
+#citizenVoice.march{background:#ffdfb6;border-color:#b04446}
+#politicalNotice{color:#963e1f}
+@media(max-width:580px){#platforms{grid-template-columns:1fr}#platforms article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-items:center}#platforms span{display:none}#platforms b{margin:0}#platforms button{grid-column:1/-1}#politicaHead,#citizenVoice{align-items:stretch;flex-direction:column}#poll{width:100%}}
 #council{background:#fff1cd;color:#472f26;width:min(716px,95vw);max-height:92dvh;overflow:auto;border:3px solid #432e26;border-radius:16px;box-shadow:0 6px #75422c;padding:0}
 #council::backdrop{background:#102e3599;backdrop-filter:blur(3px)}
 #council h2,#council h3{margin:4px 0;font:700 25px Georgia}
@@ -691,6 +710,14 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <dialog id="council" aria-labelledby="civicTitle">
 <div id="councilHead"><canvas id="councilArt" width="44" height="44"></canvas><div><h2 id="civicTitle">Civitas · Assemblée</h2><small id="term"></small></div><button id="civicClose">Fermer</button></div>
 <div id="councilBody">
+<section id="politica">
+<div id="politicaHead"><div><strong>Politica · Opinion publique</strong><small id="opinionCount"></small></div><div id="poll"></div></div>
+<div id="platforms"></div>
+<small>Une réunion gratuite par jour, deux par candidat. Chacune ajoute un point au score du candidat auprès des électeurs simulés. Les votes directs restent acquis.</small>
+<div id="citizenVoice"><div><b id="demandName"></b><small id="demandInfo"></small></div><button id="hearing">Organiser un vote</button></div>
+<div id="politicalNotice" role="status"></div>
+</section>
+
 <h3 id="results"></h3><div id="ballots"></div><p id="civicRules"></p>
 <div id="ledger"></div>
 <h3 id="currentLaw"></h3><p id="lastVote"></p><p id="civicMessage" role="status"></p><div id="laws"></div>
@@ -1353,7 +1380,7 @@ const Anima=(()=>{
  const dreams=['Maîtriser mon métier','Fonder une famille','Vivre près des bois','Me faire trois amis']
  const has=(m,t)=>m.traits.includes(t)
  const texts={
-  celebration:'Fête du village ·',appointment:'Prise de poste ·',retirement:'Fin de carrière ·',enrol:'Entrée à l’université ·',diploma:'Diplôme obtenu ·',
+  march:'Manifestation ·',celebration:'Fête du village ·',appointment:'Prise de poste ·',retirement:'Fin de carrière ·',enrol:'Entrée à l’université ·',diploma:'Diplôme obtenu ·',
   migration:'Arrivée depuis',elected:'Élection à la tête du village ·',start:'Début de mon carnet',born:'Ma naissance',arrival:'Arrivée du continent',
   love:'En couple avec',friend:'Nouvelle amitié avec',rival:'Dispute avec',loss:'Décès de',
   child:'Naissance de',job:'Début dans le métier de',change:'Reconversion professionnelle',
@@ -3108,9 +3135,15 @@ const Civitas=(()=>{
   {id:'free',name:'Franchise fiscale',tax:0,description:'Chacun conserve tout son revenu. Aucun service financé.',traits:['Solitude','Prudence'],jobs:['Artisan']}
  ]
  const law=id=>laws.find(l=>l.id===id)
+ const parties=[
+  {name:'Solidarité',color:'#b04446',laws:['bread','care']},
+  {name:'Bâtisseurs',color:'#226689',laws:['school','works']},
+  {name:'Libertés',color:'#327253',laws:['rest','free']}
+ ]
+ const bloc=id=>parties.find(b=>b.laws.includes(id))
  const term=10
  function connect(s,day,record,soul){
-  const c=s.civitas??={chief:null,council:[],election:null,next:Math.max(3,day()+1),petition:null,
+  let c=s.civitas??={chief:null,council:[],election:null,next:Math.max(3,day()+1),petition:null,
    vote:null,agenda:0,active:null,treasury:0,income:0,spent:0,trust:0,unrest:0,history:[]}
   function log(text){
    c.history.unshift([day(),text]);c.history.length=Math.min(10,c.history.length)
@@ -3122,6 +3155,7 @@ const Civitas=(()=>{
    if(c.petition)return 'Le prochain vote est déjà programmé.'
    if(id===c.active)return 'Cette loi est déjà en vigueur.'
    if(day()<c.agenda)return 'Nouvelle proposition au jour '+c.agenda+'.'
+   if(politics.demand?.id===id)politics.demand.march=false
    c.petition={id,day:day()+1}
    log('Pétition · '+law(id).name+' sera soumise au vote demain.')
   }
@@ -3137,39 +3171,126 @@ const Civitas=(()=>{
    }
   }
   function preference(p,l,need){
-   const traits=soul.mind(p).traits
+   const traits=s.anima[p.uid]?.traits||[]
    return need[l.id]+l.traits.filter(t=>traits.includes(t)).length*3+2*l.jobs.includes(p.job)
      +(l.id==='care'&&p.health<80?5:0)+(l.id==='rest'&&p.energy<40?4:0)
      +(l.id==='free'&&p.coins<3?2:0)-(l.tax===2&&p.coins<5?1:0)
   }
+  let politics=c.politics??={history:[],campaign:[],demand:null,until:0}
+  function consult(voters,need){
+   const counts=Object.fromEntries(laws.map(l=>[l.id,0]))
+   for(const p of voters){
+    const rank=l=>preference(p,l,need)+Number(l.id===p.opinion)
+    const issue=laws.slice().sort((a,b)=>rank(b)-rank(a))[0]
+    p.opinion=issue.id;counts[issue.id]++
+   }
+   return counts
+  }
+  if(s.people.some(p=>p.age>=18&&!p.opinion))consult(s.people.filter(p=>p.age>=18),priorities())
+  function platforms(voters,need){
+   const list=shortlist(voters),used=new Set()
+   for(const a of list){
+    const fixed=law(politics.programs?.[a.p.uid])
+    if(fixed){a.law=fixed;used.add(bloc(fixed.id))}
+   }
+   for(const a of list){
+    if(!a.law){
+     const score=l=>preference(a.p,l,need)+Number(a.p.opinion===l.id)
+     a.law=laws.filter(l=>!used.has(bloc(l.id))).sort((x,y)=>score(y)-score(x))[0]
+     used.add(bloc(a.law.id))
+    }
+    a.meetings=politics.campaign.filter(m=>m.uid===a.p.uid).length
+    a.votes=0
+   }
+   return list
+  }
+  function freeze(list){
+   c.slate=list.map(v=>v.uid)
+   politics.programs=Object.fromEntries(list.map(v=>[v.uid,v.law]))
+  }
+  function action(a){
+   if(a.op==='hear'){
+    const d=politics.demand
+    if(!c.chief||!d||d.id!==a.law||c.active===d.id||c.petition)return 'Revendication indisponible.'
+    d.march=false
+    c.petition={id:d.id,day:day()+1,citizens:true}
+    log('Audience publique · Vote demain sur '+law(d.id).name+'.')
+    return
+   }
+   if(a.op!=='meeting')return 'Décision inconnue.'
+   const list=candidates(),candidate=list.find(v=>v.uid===a.uid)
+   if(!candidate||candidate.law!==a.law)return 'Candidature indisponible.'
+   if(politics.campaign.at(-1)?.day===day())return 'Une réunion par jour.'
+   if(candidate.meetings>=2)return 'Deux réunions par candidat et par mandat.'
+   freeze(list)
+   politics.campaign.push({uid:a.uid,day:day()})
+   log('Réunion de '+candidate.name+' · '+law(candidate.law).name+'.')
+  }
+  function publicLife(voters,counts){
+   const d=politics.demand
+   if(d&&(c.active===d.id||c.vote?.day===day()&&c.vote.id===d.id)){
+    log('Revendication · '+law(d.id).name+(c.active===d.id?' satisfaite.':' rejetée par le vote.'))
+    politics.demand=null;politics.until=day()+3
+   }
+   const issue=laws.filter(l=>l.id!==c.active).sort((a,b)=>counts[b.id]-counts[a.id])[0].id
+   if(politics.demand&&counts[d.id]*3<voters.length){
+    log('Fin de la mobilisation · '+law(d.id).name+'.');politics.demand=null
+   }
+   if(!politics.demand&&day()>=politics.until&&counts[issue]*3>=voters.length){
+    politics.demand={id:issue,since:day()}
+    log('Revendication · '+law(issue).name+'.')
+   }
+   const current=politics.demand
+   if(current){
+    current.count=counts[current.id]
+    current.march=day()-current.since>=2&&c.petition?.id!==current.id
+    if(current.march){
+     if(!current.announced){log('Manifestation pour '+law(current.id).name+'.');current.announced=true}
+     c.trust=Math.max(0,c.trust-Math.min(12,2*(day()-current.since)))
+     const place=['Place','Château','Moulin','Maison'].map(type=>s.objects.find(o=>o.type===type)).find(Boolean)
+     current.site=place?.id
+    }
+   }
+   const h=politics.history
+   h.push({day:day(),trust:c.trust,total:voters.length,support:parties.map(b=>counts[b.laws[0]]+counts[b.laws[1]])})
+   if(h.length>30)h.shift()
+  }
+  function demonstrate(p,route){
+   const d=politics.demand
+   if(!d?.march||d.id!==p.opinion||p.age<18||p.marched===day()||p.health<50||p.hunger>=95||p.onCall)return false
+   const dest=s.objects.find(o=>o.id===d.site)
+   if(!dest)return false
+   p.marched=day()
+   p.path=route(p,dest)
+   p.task='Manifeste pour '+law(d.id).name
+   soul.remember(p,'march',law(d.id).name)
+   return true
+  }
   function shortlist(voters){
-   const rank=p=>Math.min(p.skill,15)+p.joy/10+6*soul.mind(p).traits.includes('Ambition')+
-     4*soul.mind(p).traits.includes('Sociabilité')+Math.min(10,Object.values(p.bonds).filter(n=>n>=8).length)
+   const rank=p=>Math.min(p.skill,15)+p.joy/10+6*(s.anima[p.uid]?.traits||[]).includes('Ambition')+
+     4*(s.anima[p.uid]?.traits||[]).includes('Sociabilité')+Math.min(10,Object.values(p.bonds).filter(n=>n>=8).length)
    const list=voters.map(p=>({p,merit:rank(p)})).sort((a,b)=>b.merit-a.merit||a.p.uid-b.p.uid)
    const chosen=(c.slate||[]).map(uid=>list.find(v=>v.p.uid===uid)).filter(Boolean)
    return [...new Set([...chosen,...list])].slice(0,3)
   }
   function candidates(){
-   const list=shortlist(s.people.filter(p=>p.age>=18))
-   return list.length<3?[]:list.map(({p})=>({uid:p.uid,name:p.name,job:p.job}))
+   // Les instantanés partiels du serveur remplacent le conseil sans recréer le moteur.
+   c=s.civitas;politics=c.politics
+   const list=platforms(s.people.filter(p=>p.age>=18),priorities())
+   return list.length<3?[]:list.map(({p,law,meetings})=>({uid:p.uid,name:p.name,job:p.job,law:law.id,meetings}))
   }
   function vote(p,uid,account){
    const list=candidates()
    if(!list.some(v=>v.uid===uid)||p.age<18)return 'Candidature indisponible.'
    if(c.choices?.[p.uid]||c.voted?.includes(account))return 'Tu as déjà voté pour cette élection.'
-   c.slate=list.map(v=>v.uid)
+   freeze(list)
    ;(c.choices??={})[p.uid]=uid
    ;(c.voted??=[]).push(account)
   }
   function elect(voters,need){
-   const candidates=shortlist(voters)
-   const platforms=new Set()
-   for(const a of candidates){
-    a.law=laws.filter(l=>!platforms.has(l.id)).sort((x,y)=>preference(a.p,y,need)-preference(a.p,x,need))[0]
-    platforms.add(a.law.id);a.votes=0
-   }
+   const candidates=platforms(voters,need)
    for(const voter of voters){
-    const score=a=>preference(voter,a.law,need)+soul.affinity(voter,a.p)*.45+
+    const score=a=>preference(voter,a.law,need)+2*Number(bloc(voter.opinion)===bloc(a.law.id))+a.meetings+soul.affinity(voter,a.p)*.45+
       (voter.bonds[a.p.uid]||0)/8+2*(voter.partner===a.p.uid)+2*(voter.home===a.p.home)+a.merit/12
     const explicit=candidates.find(v=>v.p.uid===c.choices?.[voter.uid])
     const selected=explicit||candidates.slice().sort((a,b)=>score(b)-score(a)||a.p.uid-b.p.uid)[0]
@@ -3178,8 +3299,8 @@ const Civitas=(()=>{
    candidates.sort((a,b)=>b.votes-a.votes||b.merit-a.merit||a.p.uid-b.p.uid)
    const winner=candidates[0]
    c.chief=winner.p.uid;c.council=candidates.slice(1).map(a=>a.p.uid)
-   c.election={day:day(),total:voters.length,results:candidates.map(a=>({id:a.p.uid,law:a.law.id,votes:a.votes}))}
-   delete c.slate;delete c.choices;delete c.voted
+   c.election={day:day(),total:voters.length,results:candidates.map(a=>({id:a.p.uid,law:a.law.id,votes:a.votes,meetings:a.meetings}))}
+   politics.campaign=[];delete politics.programs;delete c.slate;delete c.choices;delete c.voted
    c.next=day()+term;c.unrest=0
    soul.remember(winner.p,'elected',winner.law.name)
    log(winner.p.name+' prend la tête du village avec '+winner.votes+' voix sur '+voters.length+'.')
@@ -3199,7 +3320,7 @@ const Civitas=(()=>{
     if(change+confidence>0)yes++
    }
    const passed=yes*2>voters.length
-   c.vote={day:day(),id:proposal.id,yes,total:voters.length,player,passed}
+   c.vote={day:day(),id:proposal.id,yes,total:voters.length,player,passed,citizens:!!c.petition?.citizens}
    if(passed)c.active=proposal.id
    c.petition=null;c.agenda=day()+3
    log(proposal.name+' · '+(passed?'loi adoptée':'projet rejeté')+' ('+yes+' pour, '+(voters.length-yes)+' contre).')
@@ -3241,11 +3362,12 @@ const Civitas=(()=>{
    }
    if(voters.length<3){
     if(c.chief)c.next=day()+1
-    c.chief=null;c.council=[];c.trust=0;c.petition=null
+    c.chief=null;c.council=[];c.trust=0;c.petition=null;politics.demand=null
     budget(voters)
     return
    }
    const need=priorities(),elected=day()>=c.next
+   const counts=consult(voters,need)
    if(elected)elect(voters,need)
    if(c.chief&&(c.petition?day()>=c.petition.day:elected||day()>=c.agenda+2))ballot(voters,need,elected)
    budget(voters)
@@ -3253,6 +3375,7 @@ const Civitas=(()=>{
    const satisfaction=p=>Math.max(0,Math.min(100,p.joy*.8+10+Math.sign(p.bonds[c.chief]||0)*6+
      (law(c.active)?preference(p,law(c.active),need):0)-(p.hunger>=95?25:0)))
    c.trust=Math.round(voters.reduce((a,p)=>a+satisfaction(p),0)/voters.length)
+   publicLife(voters,counts)
    c.unrest=c.trust<40?c.unrest+1:0
    if(c.unrest===2)log('Manifestation · Les habitants réclament une nouvelle élection.')
    if(c.unrest===3){c.next=day()+1;log('Motion de défiance · Élection demain.')}
@@ -3266,9 +3389,9 @@ const Civitas=(()=>{
     }
    }
   }
-  return {daily,propose,candidates,vote}
+  return {daily,propose,candidates,vote,action,demonstrate}
  }
- return {laws,law,term,connect}
+ return {laws,law,term,connect,parties,bloc}
 })()
 if(typeof module!=='undefined')module.exports=Civitas
 
@@ -3801,6 +3924,7 @@ function schedule(p,hour){
  return {phase:kid?'play':'work',label:kid?'Journée · jeux et apprentissage':'Journée · travail'}
 }
 function visitShop(p,phase){
+ if(phase==='leisure'&&assembly.demonstrate(p,route))return true
  if(Arts.visit(S,p,phase,route))return true
  if(p.shopDay===day()&&p.shopPhase===phase)return false
  const dest=Economy.destination(S,p,day(),phase)
@@ -4362,7 +4486,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Rescue.init(S)
  Education.init(S);Arts.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -5357,6 +5481,18 @@ function draw(){
    oval(incident.x,incident.y-4,19,7,'#3aabc6bc')
    for(let i=0;i<4;i++)r(incident.x-15+i*8,incident.y-5+sin(time*3+i)*3,5,1,'#b5f9ec')
  }
+ const march=S.civitas?.politics?.demand
+ if(march?.march){
+  const place=S.objects.find(o=>o.id===march.site)
+  if(place){
+   const color=Civitas.bloc(march.id).color
+   for(const a of [-20,14]){
+    const x=place.x+a,y=place.y+4+round(sin(time*3+a)*2)
+    r(x,y-18,2,19,dark);r(x-6,y-19,15,10,dark);r(x-5,y-18,13,8,cream)
+    r(x-3,y-16,9,2,color);r(x-3,y-13,6,1,color)
+   }
+  }
+ }
  const party=S.culture?.history.at(-1)
  if(party?.event&&party.day===1+Math.floor(S.time/50)){const host=S.objects.find(o=>o.id===party.host);if(host)festival(host,time)}
  atmosphere(S,X,Y)
@@ -6341,6 +6477,7 @@ const online = (()=>{
       if(target)focus=target
       else closePanel()
     }
+    if(error&&$('council').open)$('politicalNotice').textContent=error
     if(error&&$('city').open)$('cityNotice').textContent=error
     else if(error&&$('council').open)$('civicMessage').textContent=error
     else if(error&&$('missions').open)$('bookStatus').textContent=error
@@ -6822,6 +6959,60 @@ const Diary=(()=>{
 const Council=(()=>{
  const dialog=$('council')
  let previous
+ function decide(args){
+  if(coop)online.enqueue({command:'politics',...args})
+  else{
+   const error=island.politics(args)
+   if(error){$('politicalNotice').textContent=error;return}
+   save();update()
+  }
+ }
+ function politics(gov,locked){
+  const data=gov.politics,adults=S.people.filter(p=>p.age>=18),list=island.candidates()
+  const add=(parent,tag,text='')=>{
+   const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+  }
+  $('politicalNotice').textContent=''
+  $('opinionCount').textContent=adults.length+' adultes · Scrutin J'+gov.next
+  $('platforms').replaceChildren()
+  for(const party of Civitas.parties){
+   const el=add($('platforms'),'article')
+   el.style.setProperty('--party',party.color)
+   const counts=party.laws.map(id=>adults.filter(p=>p.opinion===id).length)
+   const total=counts[0]+counts[1],pct=Math.round(1000*total/Math.max(1,adults.length))/10
+   add(el,'strong',party.name)
+   add(el,'small',total+' sympathisant'+(total>1?'s':'')+' · '+pct.toLocaleString('fr-FR')+' %')
+   add(add(el,'span'),'i').style.width=pct+'%'
+   const v=list.find(v=>party.laws.includes(v.law))
+   if(!v)continue
+   add(el,'b',v.name)
+   add(el,'small',Civitas.law(v.law).name)
+   add(el,'small',v.meetings+' / 2 réunions')
+   const held=data.campaign.at(-1)?.day===day()
+   const b=add(el,'button',v.meetings>=2?'Campagne finie':held?'Disponible demain':'Tenir une réunion')
+   b.disabled=locked||held||v.meetings>=2
+   b.onclick=()=>decide({op:'meeting',uid:v.uid,law:v.law})
+  }
+  const poll=$('poll');poll.replaceChildren()
+  const canvas=add(poll,'canvas');canvas.width=300;canvas.height=56
+  const g=canvas.getContext('2d')
+  for(const [i,r] of data.history.entries()){
+   let y=56
+   r.support.forEach((v,j)=>{
+    const h=56*v/r.total
+    g.fillStyle=Civitas.parties[j].color;g.fillRect(300-10*(data.history.length-i),y-h,9,h);y-=h
+   })
+  }
+  add(poll,'small',data.history.length?'Soutien par parti · '+data.history.length+' j':'Premier bilan après le scrutin')
+  const d=data.demand,queued=d&&gov.petition?.id===d.id
+  $('citizenVoice').classList.toggle('march',!!d?.march)
+  $('demandName').textContent=d?(queued?'Vote demain':d.march?'Manifestation':'Revendication')+' · '+Civitas.law(d.id).name:'Parole aux habitants'
+  $('demandInfo').textContent=d?d.count+' soutiens · Depuis J'+d.since+' · '+(queued?'Audience accordée':d.march?'La confiance baisse chaque jour.':'Mobilisation possible au jour '+(d.since+2)+'.'):'Un tiers des adultes peut réclamer une loi. Après deux jours sans réponse, les soutiens manifestent.'
+  const hear=$('hearing')
+  hear.hidden=!d||!!queued;hear.disabled=locked||!!gov.petition
+  hear.textContent=gov.petition?'Vote en attente':'Soumettre au vote'
+  hear.onclick=()=>decide({op:'hear',law:d.id})
+ }
  function open(){
   select(0);previous=null;dialog.showModal();dialog.scrollTop=0;update()
  }
@@ -6831,6 +7022,7 @@ const Council=(()=>{
   const key=JSON.stringify([gov,locked,day(),S.people.length])
   if(previous===key)return
   previous=key
+  politics(gov,locked)
   const voters=S.people.filter(p=>p.age>=18).length
   const name=id=>S.family[id]?.name||'Ancien habitant'
   const active=Civitas.law(gov.active)
@@ -6845,7 +7037,8 @@ const Council=(()=>{
    const title=document.createElement('b'),bar=document.createElement('span'),fill=document.createElement('i'),program=document.createElement('small')
    title.textContent=name(row.id)+' · '+row.votes+' voix'
    fill.style.width=100*row.votes/election.total+'%'
-   program.textContent=(i?'Conseil':'Chef')+' · '+Civitas.law(row.law).name
+   fill.style.background=Civitas.bloc(row.law).color
+   program.textContent=Civitas.bloc(row.law).name+' · '+(i?'Conseil':'Chef')+' · '+Civitas.law(row.law).name
    bar.append(fill);b.append(title,bar,program)
    b.onclick=()=>{dialog.close();profile(row.id)}
    $('ballots').append(b)
@@ -6857,7 +7050,7 @@ const Council=(()=>{
     (autonomous.length?' · Autonomie fiscale · '+[...new Set(autonomous)].join(', '):'')
   $('currentLaw').textContent='Loi en vigueur · '+(active?.name||'Aucune')
   const vote=gov.vote
-  $('lastVote').textContent=vote?'Jour '+vote.day+' · '+(vote.player?'Pétition':'Conseil')+' · '+Civitas.law(vote.id).name+
+  $('lastVote').textContent=vote?'Jour '+vote.day+' · '+(vote.citizens?'Audience':vote.player?'Pétition':'Conseil')+' · '+Civitas.law(vote.id).name+
     (vote.passed?' — adopté':' — rejeté')+' · '+vote.yes+' pour, '+(vote.total-vote.yes)+' contre.':'Les habitants se prononceront sur le programme du premier chef.'
   const can=gov.chief&&!gov.petition&&day()>=gov.agenda&&!locked
   $('civicMessage').textContent=(locked?'Observation uniquement. ':'')+(gov.petition?'Vote au jour '+gov.petition.day+' · '+Civitas.law(gov.petition.id).name:
@@ -7671,7 +7864,7 @@ const Societas=(()=>{
   note('Vote public. Ton choix remplace la voix automatique du personnage. Une seule voix par compte et par élection.')
   if(!h.candidates.length)note('Trois adultes sont nécessaires.')
   for(const v of h.candidates){
-   const box=row(v.name,v.job)
+   const box=row(v.name,v.job+(v.law?' · '+Civitas.bloc(v.law).name+' · '+Civitas.law(v.law).name:''))
    if(!h.vote)btn(box,'Voter',()=>{if(confirm('Voter pour '+v.name+' ?'))act('vote',{candidate:v.uid})})
    else if(h.vote===v.uid)add(box,'b','Ton vote')
   }
@@ -8824,7 +9017,7 @@ function profile(uid){
    const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
    $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')+(v.loan?' · Crédit '+Pecunia.label(v.loan.chain)+' · reste '+v.loan.due+' pièces'+(v.loan.late?' · retard '+v.loan.late+' j':''):'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.partner===v.uid?' · Investisseur · '+r.name:'').join('')+(v.factory!=null?' · '+(v.haul?'Transport':'Atelier')+' · '+Industria.chains[v.factory].name:'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.owner===v.uid?' · Propriétaire · '+r.name:'').join('')
    $('job').textContent=v.task+(v.transit?' · '+({bus:'En bus',rail:'En train',car:'En voiture',truck:'En camion',horse:'À cheval',cart:'En charrette',wait:'À l’arrêt'})[v.transit]:'')
-   $('routine').textContent=S.realHour==null?'':island.schedule(v,S.realHour).label
+   $('routine').textContent=[S.realHour==null?'':island.schedule(v,S.realHour).label,v.age>=18&&v.opinion?Civitas.bloc(v.opinion).name+' · '+Civitas.law(v.opinion).name:''].filter(Boolean).join(' · ')
    for(const [,key] of fields){
      const m=$('life-'+key)
      m.value=Math.round(v[key]);m.nextSibling.textContent=m.value+' %'

@@ -168,6 +168,18 @@ function draw(){
    oval(incident.x,incident.y-4,19,7,'#3aabc6bc')
    for(let i=0;i<4;i++)r(incident.x-15+i*8,incident.y-5+sin(time*3+i)*3,5,1,'#b5f9ec')
  }
+ const march=S.civitas?.politics?.demand
+ if(march?.march){
+  const place=S.objects.find(o=>o.id===march.site)
+  if(place){
+   const color=Civitas.bloc(march.id).color
+   for(const a of [-20,14]){
+    const x=place.x+a,y=place.y+4+round(sin(time*3+a)*2)
+    r(x,y-18,2,19,dark);r(x-6,y-19,15,10,dark);r(x-5,y-18,13,8,cream)
+    r(x-3,y-16,9,2,color);r(x-3,y-13,6,1,color)
+   }
+  }
+ }
  const party=S.culture?.history.at(-1)
  if(party?.event&&party.day===1+Math.floor(S.time/50)){const host=S.objects.find(o=>o.id===party.host);if(host)festival(host,time)}
  atmosphere(S,X,Y)

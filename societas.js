@@ -170,7 +170,7 @@ const Societas=(()=>{
   note('Vote public. Ton choix remplace la voix automatique du personnage. Une seule voix par compte et par élection.')
   if(!h.candidates.length)note('Trois adultes sont nécessaires.')
   for(const v of h.candidates){
-   const box=row(v.name,v.job)
+   const box=row(v.name,v.job+(v.law?' · '+Civitas.bloc(v.law).name+' · '+Civitas.law(v.law).name:''))
    if(!h.vote)btn(box,'Voter',()=>{if(confirm('Voter pour '+v.name+' ?'))act('vote',{candidate:v.uid})})
    else if(h.vote===v.uid)add(box,'b','Ton vote')
   }

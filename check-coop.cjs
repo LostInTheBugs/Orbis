@@ -74,6 +74,13 @@ const {once}=require('node:events')
     await a.evaluate(()=>{select(6);clickMap({x:225,y:185});select(0)})
     await Promise.all(pages.map(p=>p.waitForFunction(()=>!S.objects.some(o=>o.type==='Réverbère'))))
     if(process.env.ORBIS_MOBILITAS){
+      for(const p of pages){await p.click('#villageMenu');await p.click('#civicBadge')}
+      await a.click('#platforms button:first-of-type')
+      for(const p of pages){
+       await p.waitForFunction(()=>S.civitas.politics.campaign.length===1&&$('platforms').textContent.includes('1 / 2'))
+       assert.equal(await p.locator('#platforms button:enabled').count(),0)
+       await p.click('#civicClose')
+      }
       await a.click('#villageMenu');await a.click('#cityButton');await a.click('#mobilityTitle')
       await a.click('[data-transport=rail]')
       await a.evaluate(()=>{clickMap({x:215,y:120});clickMap({x:390,y:120})})

@@ -4,6 +4,22 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Politica 0.41.0 · L’opinion publique
+
+Dans **Village → Civitas**, le tableau Politica présente les trois partis, leurs candidats et le soutien des habitants sur les 30 derniers jours. La fiche de chaque adulte indique sa priorité. Elle évolue selon ses traits, son métier, sa situation et les besoins du village. Le graphique mesure les sympathies du moment. Le résultat du scrutin dépend aussi des affinités, du mérite et de la campagne.
+
+![Une campagne et une manifestation pour le dispensaire dans une partie de démonstration](Politica.png)
+
+| Parti | Programmes possibles |
+|---|---|
+| Solidarité | Grenier commun ou dispensaire |
+| Bâtisseurs | Apprentissage ou chantiers publics |
+| Libertés | Repos partagé ou franchise fiscale |
+
+- **Campagne** — La première réunion ou le premier vote fixe les candidatures et les programmes pour le scrutin à venir. Un remplaçant prend la place d’un candidat parti entre-temps. Chaque réunion gratuite ajoute un point au score du candidat auprès des électeurs simulés. Le village peut tenir une réunion par jour, avec deux réunions maximum par candidat et par scrutin. Les votes directs en mode citoyen restent prioritaires.
+- **Revendication** — Si au moins un tiers des adultes réclame la même loi absente, le village fait connaître sa demande. Après deux jours sans réponse, les soutiens peuvent se rassembler le soir et la confiance baisse. Une demande qui perd son soutien disparaît.
+- **Audience** — Cliquez sur **Soumettre au vote** pour organiser un scrutin le lendemain, même pendant le délai entre deux pétitions. Un vote déjà prévu conserve sa place. L’audience suspend la manifestation et les adultes tranchent à la majorité absolue. Après la décision, les nouvelles revendications attendent trois jours.
+
 ## Cultura 0.40.0 · Loisirs et tourisme
 
 Dans **Village → Urbanus → Cultura**, choisissez un bâtiment puis une clairière. Sur la carte **Loisirs**, chaque lieu de sortie ouvert à moins de 90 unités d’un logement ajoute 25 points à sa couverture, jusqu’à 100. Le graphique retrace la fréquentation des 30 derniers jours.

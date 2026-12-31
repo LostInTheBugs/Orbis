@@ -55,6 +55,7 @@ const online = (()=>{
       if(target)focus=target
       else closePanel()
     }
+    if(error&&$('council').open)$('politicalNotice').textContent=error
     if(error&&$('city').open)$('cityNotice').textContent=error
     else if(error&&$('council').open)$('civicMessage').textContent=error
     else if(error&&$('missions').open)$('bookStatus').textContent=error

@@ -330,10 +330,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         const error=action.command==='bank'?island.bank(action):action.command==='industry'?island.industry(action):action.command==='urban'?island.urban(action):personal&&action.command==='passage'?federation.queue(target,action):
           personal&&action.command==='imperium'?sea.imperium.order(target,action):
           personal&&action.command==='autonomy'?sea.mundus.policy(target,action):
-          personal&&action.command==='gift'?sea.mundus.gift(target,action.to):action.command==='propose'?island.propose(action.law):action.command==='families'?island.policy(action.enabled):action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
+          personal&&action.command==='gift'?sea.mundus.gift(target,action.to):action.command==='politics'?island.politics(action):action.command==='propose'?island.propose(action.law):action.command==='families'?island.policy(action.enabled):action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
         if(error){errors.push(error);continue}
         if(action.command==='urban')target.revision++
-        applied.add(action.command==='bank'?'Pecunia':action.command==='industry'?'Industria':action.command==='urban'?'Urbanisme':action.command==='propose'?'Pétition':action.command==='families'?'Hameaux':action.command==='research'?'Recherche':'Navigation')
+        applied.add(action.command==='bank'?'Pecunia':action.command==='industry'?'Industria':action.command==='urban'?'Urbanisme':action.command==='politics'?'Politica':action.command==='propose'?'Pétition':action.command==='families'?'Hameaux':action.command==='research'?'Recherche':'Navigation')
       }else if (action?.rate!==undefined) {
         errors.push('Seul l’administrateur peut régler le temps dans Nexus.')
         continue

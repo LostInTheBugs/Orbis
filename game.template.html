@@ -165,6 +165,25 @@ button:disabled{opacity:.55;cursor:default}
 #civicBadge{position:fixed;top:88px;left:calc(2% + 358px);font-size:13px;padding:7px 12px 10px;background:#ffe19b}
 @media(max-width:920px){#civicBadge{left:auto;right:2%;top:217px;font-size:12px;padding:5px 9px 8px}}
 @media(max-height:540px){#civicBadge{top:185px;zoom:.78}}
+#politica{margin-top:8px}
+#politicaHead,#citizenVoice{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:10px}
+#politicaHead{color:#fff3cc;background:#213e43}
+#politicaHead strong{font:700 20px Georgia}
+#politica small{display:block;font-size:13px;margin-top:3px}
+#poll{width:44%;flex-shrink:0;text-align:right}
+#poll canvas{display:block;width:100%;height:50px}
+#platforms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0}
+#platforms article{border:1px solid #d5b87d;border-top:5px solid var(--party);border-radius:8px;padding:10px;background:#fff9e6;display:flex;flex-direction:column;overflow-wrap:anywhere}
+#platforms strong{color:var(--party);font:700 18px Georgia}
+#platforms b{margin-top:9px}
+#platforms span{height:6px;border-radius:6px;background:#ede2cc;margin:6px 0}
+#platforms i{display:block;border-radius:6px;height:100%;background:var(--party)}
+#platforms button{margin-top:auto}
+#platforms small:last-of-type{margin-bottom:8px}
+#citizenVoice{margin-top:8px;background:#e1ebc9;border-left:5px solid #438366}
+#citizenVoice.march{background:#ffdfb6;border-color:#b04446}
+#politicalNotice{color:#963e1f}
+@media(max-width:580px){#platforms{grid-template-columns:1fr}#platforms article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-items:center}#platforms span{display:none}#platforms b{margin:0}#platforms button{grid-column:1/-1}#politicaHead,#citizenVoice{align-items:stretch;flex-direction:column}#poll{width:100%}}
 #council{background:#fff1cd;color:#472f26;width:min(716px,95vw);max-height:92dvh;overflow:auto;border:3px solid #432e26;border-radius:16px;box-shadow:0 6px #75422c;padding:0}
 #council::backdrop{background:#102e3599;backdrop-filter:blur(3px)}
 #council h2,#council h3{margin:4px 0;font:700 25px Georgia}
@@ -691,6 +710,14 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <dialog id="council" aria-labelledby="civicTitle">
 <div id="councilHead"><canvas id="councilArt" width="44" height="44"></canvas><div><h2 id="civicTitle">Civitas · Assemblée</h2><small id="term"></small></div><button id="civicClose">Fermer</button></div>
 <div id="councilBody">
+<section id="politica">
+<div id="politicaHead"><div><strong>Politica · Opinion publique</strong><small id="opinionCount"></small></div><div id="poll"></div></div>
+<div id="platforms"></div>
+<small>Une réunion gratuite par jour, deux par candidat. Chacune ajoute un point au score du candidat auprès des électeurs simulés. Les votes directs restent acquis.</small>
+<div id="citizenVoice"><div><b id="demandName"></b><small id="demandInfo"></small></div><button id="hearing">Organiser un vote</button></div>
+<div id="politicalNotice" role="status"></div>
+</section>
+
 <h3 id="results"></h3><div id="ballots"></div><p id="civicRules"></p>
 <div id="ledger"></div>
 <h3 id="currentLaw"></h3><p id="lastVote"></p><p id="civicMessage" role="status"></p><div id="laws"></div>
