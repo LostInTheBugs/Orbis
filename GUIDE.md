@@ -1,0 +1,32 @@
+# Guide de jeu Orbis
+
+[Partie solo](https://orbis.cloudfr.net/solo) · [Monde partagé](https://orbis.cloudfr.net/coop) · [Historique complet](HISTORIQUE.md) · [Documentation détaillée](README.md)
+
+## Votre première île
+
+En solo, la partie est enregistrée dans le navigateur. Pour jouer hors connexion, téléchargez le fichier [index.html](https://raw.githubusercontent.com/LostInTheBugs/Orbis/main/index.html), puis ouvrez-le localement. Gardez le même emplacement pour retrouver votre sauvegarde. Sur le monde partagé, utilisez un code d’invitation pour créer votre compte. Le serveur conserve la partie et règle la vitesse.
+
+1. Ouvrez le menu en cliquant sur le nom de l’île. **Population** présente les habitants et permet de limiter le nombre de personnages affichés sans changer la simulation.
+2. Sélectionnez un habitant, puis **Suivre**. Sa fiche indique ses besoins, ses proches et son activité. Ouvrez **Anima** pour lire ses souvenirs. Pour le contrôler directement, choisissez un adulte disponible puis **Incarner**. Le retour au mode civilisation rend la gestion de l’île accessible.
+3. Avec la barre du bas, placez une quatrième maison dans une clairière reliée au village. Chaque maison accueille quatre personnes à la Fondation. Gardez aussi du bois pour les champs. Cliquez en mode observation sur le sol pour vérifier sa fertilité.
+4. Surveillez les vivres. Chaque habitant consomme une ration par jour. Pour une naissance, il faut une place libre, au moins 70 % de bonheur et 12 vivres après le repas. Reliez les champs aux maisons avec des chemins.
+5. Ouvrez **Aetas** pour connaître les conditions du prochain âge. Sélectionnez un âge pour voir ses recherches et constructions. Les savoirs servent à financer les découvertes. Dans un monde en ligne, les plafonds du monde peuvent limiter la progression.
+
+## Faire vivre la cité
+
+| Menu | Décisions à prendre |
+|---|---|
+| Terra | Choisir le relief et la graine en solo. Enregistrer la partie avant de changer de monde. |
+| Urbanus | Inspecter les logements et les cartes de couverture. Prévoir l’eau, l’électricité, les transports, les secours et les écoles. |
+| Urbanus → Cultura | Construire un lieu de sortie, organiser une fête et accueillir des visiteurs grâce aux hôtels. |
+| Mercatura | Observer prix, stocks, emplois, loyers et entreprises. Vérifier le coût d’un crédit et les ressources des ateliers. |
+| Civitas | Suivre les élections, organiser une réunion, proposer une loi ou répondre à une revendication. |
+| Civitas → Justitia | Choisir le régime pénal, suivre les enquêtes et consulter les jugements. Construire le tribunal dans Urbanus → Sanitas. |
+| Maris | Installer un port sur la plage, puis un chantier naval. Préparer les expéditions, échanger des ressources et fonder une colonie. |
+| Mode photo | Déplacer et zoomer la carte, masquer les commandes et enregistrer un PNG. Touchez la carte pour retrouver les commandes. |
+
+## Jouer ensemble
+
+Un joueur disposant d’une île gère sa civilisation. Un citoyen participe à la vie locale à travers son personnage. Le profil contient les invitations disponibles. Les amis, les messages, les guildes et les échanges permettent de coopérer. Un voyage conserve le foyer d’origine. Une migration change le lieu de résidence.
+
+Pour héberger un monde, suivez le [guide d’installation](README.md). **Nexus** administre le serveur et ses ressources. **Monde** gère la simulation, les îles et les règles. Les deux accès sont indépendants. Conservez les clés d’administration hors du dossier public.
