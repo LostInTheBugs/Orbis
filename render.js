@@ -119,6 +119,7 @@ function draw(){
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
+ if(type&&Sanitas.types.includes(type)){healthBuilding(type,x,y);continue}
  if(type==='Feu de circulation'){transitVehicle('signal',x,y,false,time);continue}
  if(type&&Energia.types.includes(type)){powerPlant(type,x,y,S.natura.event?.name==='Tempête'?0:time);continue}
  if(type&&Aqua.types.includes(type)){waterBuilding(type,x,y);continue}
@@ -151,6 +152,7 @@ function draw(){
  let x=(time*9+i*13)%820-80,y=88+sin(time*.3+i)*8+i*3,b=round(sin(time*4+i)*2)
  line(x-4,y-b,x,y+1,'#fffada');line(x,y+1,x+4,y-b,'#fffada')
  }
+ emergencyFleet(S,time)
  const incident=S.natura.event
  if(incident?.name==='Incendie'&&incident.contained){
    for(let j=0;j<5;j++)oval(incident.x+j*3-6,incident.y-8-round(sin(time*3+j)*3),2,3,'#b7f1f3a6')
@@ -167,14 +169,15 @@ function draw(){
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
  if(typeof waterTool!=='undefined'&&waterTool){
-  if(transport)transportMap(S,true);else if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
+  if(medical)rescueMap(S,waterTool);else if(transport)transportMap(S,true);else if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
   if(mouse&&!down){
    const {x,y}=mouse
-   const plan=(transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
+   const plan=(medical?island.healthPreview:transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
    const color=plan.error&&!(['pipe','line','bus','rail'].includes(waterTool)&&!pipeStart)?'#ff6747':'#98ffae'
    if(pipeStart)line(pipeStart.x,pipeStart.y,x,y,color,3)
    oval(x,y,6,4,color)
-   if(transport&&!plan.error&&plan.name)transitVehicle(waterTool,x,y,false,time)
+   if(medical&&plan.name)healthBuilding(plan.name,x,y)
+   else if(transport&&!plan.error&&plan.name)transitVehicle(waterTool,x,y,false,time)
    else if(plan.name)(electric?powerPlant:waterBuilding)(plan.name,x,y)
   }
  }

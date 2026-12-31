@@ -225,6 +225,6 @@ const Mobilitas=(()=>{
    if(!t.peak&&!t.smoke)delete m.traffic[k]
   }
  }
- return {init,plans,plan,build,onBusRoute,route,position,advance,cell,intensity,air,daily}
+ return {byRoad,init,plans,plan,build,onBusRoute,route,position,advance,cell,intensity,air,daily}
 })()
 if(typeof module!=='undefined')module.exports=Mobilitas

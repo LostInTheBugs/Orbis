@@ -457,6 +457,21 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 #labourDay{width:100%;margin:4px 0;accent-color:#17665e}
 #labourGroups div{display:flex;justify-content:space-between;margin-bottom:6px;padding:4px 7px;border-radius:5px;font-size:14px}
 #labourHelp{line-height:1.45}
+#sanitas{margin:10px 0;padding:10px 12px;border:1px solid #78aaa6;border-radius:12px;background:#eff9f6}
+#healthTitle{color:#12594f;font-weight:bold;cursor:pointer}
+#healthBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;background:#183c46;color:#fffbdf;padding:12px;border-radius:10px;margin:9px 0}
+#healthBoard>div{min-width:0}
+#careChart{width:100%;display:block}
+#healthBoard small{color:#e2f5ee}
+#careNumbers,#carePolicy,#careReport{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0;align-items:center}
+#careNumbers>div{flex:auto;font-weight:bold;font-size:20px}
+#careTools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:5px}
+#city #careTools button{min-width:0;display:block;padding:6px;font-size:13px;overflow-wrap:anywhere}
+#city #careTools button:enabled:hover small{color:#fff3c9}
+#careTools canvas{float:left;image-rendering:pixelated}
+#careReport>div{flex:1 1 190px;background:#fffcf1;border-left:3px solid #27867a;padding:6px 9px;border-radius:5px;font-weight:bold}
+#city #careNews{margin:6px 0;color:#125951;font-weight:bold}
+@media(max-width:680px){#healthBoard{grid-template-columns:1fr}#careTools{grid-template-columns:1fr 1fr}#careTools canvas{float:none;display:block;margin:auto}}
 #mobility{margin:10px 0;padding:10px 12px;border:1px solid #85b0ac;background:#eff8ed;border-radius:12px}
 #mobilityTitle{font-weight:bold;cursor:pointer;color:#125a52}
 #mobBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;background:#193b45;color:#fff4d2;padding:12px;border-radius:10px;margin:10px 0}
@@ -531,6 +546,15 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <div><h3>Épargne et liquidités</h3><div id="labourGroups"></div><small id="labourFlows"></small></div>
 </div></div>
 <small id="labourHelp"></small>
+</details>
+<details id="sanitas"><summary id="healthTitle">Sanitas · Santé et secours</summary>
+<div id="healthBoard"><div><b id="careHeader"></b><div id="careNumbers"></div><small id="careDetail"></small></div>
+<div><canvas id="careChart" width="600" height="114" aria-label="Capacité des hôpitaux, soins et attente sur trente jours"></canvas><small id="careLegend"></small></div></div>
+<div id="careTools"></div>
+<div id="carePolicy"><b>Remèdes</b></div>
+<div id="careReport"></div>
+<small id="careNews"></small>
+<small>Les urgences passent en premier. Les cartes indiquent un délai approximatif en secondes de simulation. Au-delà de 8 s, les soins sont réduits et les patrouilles ou pompiers arrivent trop tard.</small>
 </details>
 <details id="mobility"><summary id="mobilityTitle">Mobilitas · Transports</summary>
 <div id="mobBoard"><div><b>Circulation du jour</b><div id="mobStats"></div><small id="mobStatus"></small></div>
@@ -704,4 +728,4 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>

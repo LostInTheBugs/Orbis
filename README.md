@@ -4,6 +4,26 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Sanitas 0.38.0 · Santé et secours
+
+Ouvrez **Village → Urbanus → Sanitas** pour construire un établissement et suivre les soins. Les cartes **Ambulances**, **Incendies** et **Sécurité** donnent un délai estimé par maison, en secondes de simulation. Cliquez sur un logement pour lire son estimation et le nombre de malades. Les cercles indiquent la portée maximale des équipes.
+
+![Sanitas dans une partie de démonstration de Belle-Rive](Sanitas.png)
+
+| Âge | Établissement | Service |
+| --- | --- | --- |
+| Bourg | Caserne de pompiers | Un camion peut maîtriser un incendie à 240 unités. Les postes de secours conservent leur protection immédiate à 150 unités. |
+| Cité | Hôpital | Jusqu’à 16 lits. Soins de proximité à 135 unités, une ambulance par hôpital et par jour à 190 unités. |
+| Cité | Commissariat | Une patrouille intervient sur les vols à 180 unités. Un vol non résolu coûte 3 points de bonheur au foyer concerné. |
+| Cité | Pharmacie | Produit chaque jour 6 remèdes, 2 pendant une coupure. Stock municipal limité à 120. |
+| Royaume | Maison de retraite | Accompagne en priorité les 12 habitants les plus âgés de 60 ans ou plus à 110 unités. |
+
+- **Garde médicale.** Les hôpitaux existants rejoignent Sanitas automatiquement. Chaque équipe compte jusqu’à quatre adultes, choisis parmi les habitants disponibles selon leur instruction. Une garde complète leur métier habituel. Chaque soignant ouvre quatre lits, deux en cas de panne. Hôpital et pharmacie demandent respectivement 12 et 4 unités électriques par jour.
+- **Soins.** Les patients les plus affaiblis passent en premier. Un soin rend 9 points de santé, 15 avec la recherche Médecine. Un remède ajoute 6 points et dissipe la Brumite, une maladie fictive qui touche périodiquement un foyer ou un quartier. Par défaut, les remèdes sont réservés aux malades et aux urgences. Le réglage **Tous les patients** élargit la distribution.
+- **Interventions.** Les véhicules privilégient la voirie quand elle est avantageuse et ralentissent dans les secteurs encombrés. Après 8 secondes de simulation, une ambulance ne rend que 3 points de santé et restitue le remède réservé. Une patrouille ou un camion arrivé trop tard ne résout pas l’incident.
+- **Aînés.** Une prise en charge apporte 4 points de santé et 2 de bonheur par jour. Elle porte la limite d’âge individuelle de 80 à 84 ans. La longévité prévue est la moyenne des limites d’âge actuelles. L’âge moyen au décès est calculé séparément, depuis l’installation de Sanitas.
+- **Bilan.** Les courbes couvrent les 30 derniers jours de jeu. Le taux de mortalité indique les décès observés pour 1 000 habitants par jour. Le tableau affiche aussi le délai moyen des véhicules, les interventions tardives et les vols résolus.
+
 ## Mobilitas 0.37.0 · Transports et circulation
 
 Ouvrez **Village → Urbanus → Mobilitas**. La carte **Circulation** colore les routes et les logements selon le trafic du secteur. Les zones rouges signalent les plus fortes concentrations. Cliquez sur un logement pour lire la saturation et l’effet des émissions sur l’air.

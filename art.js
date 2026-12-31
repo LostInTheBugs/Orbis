@@ -707,3 +707,55 @@ function transportMap(s,heat=false){
  }
  if(heat)for(const o of s.objects)if(o.type==='Feu de circulation')transitVehicle('signal',o.x,o.y)
 }
+function healthBuilding(type,x,y){
+ const k=Sanitas.kinds[type],ink='#25394a',wall='#fff1ca',accent={fire:'#c84131',police:'#3166a0',pharmacy:'#168269',seniors:'#b15f47'}[k]
+ oval(x,y+3,16,5,shade)
+ r(x-13,y-17,27,21,ink);r(x-12,y-16,25,19,wall);r(x+8,y-16,5,19,'#dab589')
+ for(let j=0;j<6;j++)r(x-10-j,y-23+j,21+2*j,2,j===5?ink:accent)
+ for(const i of [-10,-4,2,8]){r(x+i,y-13,4,5,ink);r(x+i,y-13,3,3,'#9bced3')}
+ if(k==='fire'){
+  for(const a of [-11,1]){
+   r(x+a,y-7,10,11,ink)
+   for(let j=0;j<4;j++)r(x+a+1,y-6+2*j,8,2,j%2?'#ee8652':accent)
+  }
+  r(x+6,y-29,6,12,ink);r(x+7,y-28,4,6,gold);r(x+5,y-30,8,2,accent)
+ }else{
+  r(x-4,y-8,9,12,ink);r(x-3,y-7,7,10,accent);r(x+1,y-3,2,1,gold)
+  r(x-13,y-9,27,2,accent)
+  if(k==='pharmacy'||k==='police'){
+   oval(x,y-20,6,6,cream)
+   if(k==='pharmacy'){r(x-1,y-24,3,9,accent);r(x-4,y-21,9,3,accent)}
+   else{r(x-3,y-23,7,6,accent);r(x-2,y-17,5,2,accent);r(x-1,y-22,3,4,gold)}
+  }else for(const i of [-9,9]){oval(x+i,y+1,4,4,green);oval(x+i-1,y-1,3,3,'#7fb95a');r(x+i,y-2,2,2,gold)}
+ }
+}
+function emergencyFleet(s,t){
+ for(const u of s.sanitas?.units||[]){
+  const {kind,x,y}=u,fire=kind==='fire',medic=kind==='medic'
+  const color=fire?'#e0482e':medic?'#fff5dd':'#3368b2'
+  c.save();c.translate(Math.round(x),Math.round(y))
+  if(u.path[0]?.x<x)c.scale(-1,1)
+  oval(0,0,13,3,shade)
+  r(-11,-11,15,11,dark);r(3,-9,8,9,dark);r(-10,-10,13,8,color);r(3,-8,7,6,color);r(5,-8,4,4,'#a8e3f2')
+  if(fire){r(-12,-14,18,2,cream);for(let i=-11;i<5;i+=4)r(i,-13,1,6,cream)}
+  else if(medic){r(-5,-9,3,7,'#198b70');r(-7,-7,7,3,'#198b70')}
+  else r(-10,-6,20,2,cream)
+  for(const i of [-6,6]){oval(i,-1,3,3,'#202c3e');r(i-1,-2,2,2,cream)}
+  const flash=Math.floor(t*5)%2
+  r(0,-13,6,3,flash?'#30bfff':'#ff5533');r(10,-5,2,2,gold)
+  c.restore()
+ }
+}
+function rescueMap(s,layer){
+ const type=Sanitas.service[layer]
+ c.save()
+ for(const o of s.objects){
+  if(o.type===type){
+   c.beginPath();c.arc(o.x,o.y,Sanitas.reach[layer],0,Math.PI*2)
+   c.fillStyle='#b8fff635';c.fill();c.strokeStyle='#fffcde';c.lineWidth=1.5;c.setLineDash([5,4]);c.stroke()
+  }
+  if(Sanitas.types.includes(o.type))healthBuilding(o.type,o.x,o.y)
+ }
+ c.restore()
+ emergencyFleet(s,s.time)
+}

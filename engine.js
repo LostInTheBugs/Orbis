@@ -1,3 +1,4 @@
+const Rescue=typeof module==='undefined'?Sanitas:require('./sanitas.js')
 const Transit=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
 const Bank=typeof module==='undefined'?Pecunia:require('./pecunia.js')
 const Factory=typeof module==='undefined'?Industria:require('./industria.js')
@@ -630,13 +631,15 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  Civil.daily(S)
  lifeDay()
- for(const elder of S.people.filter(p=>!p.voyaging&&p.age>=80)){
+ let deaths=0
+ for(const elder of S.people.filter(p=>!p.voyaging&&p.age>=(p.longevity||80))){
  if(S.people.length<=4)break
  if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
  for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
  Bank.succession(S,elder)
  Factory.inherit(S,elder)
  Economy.inherit(S,elder)
+ deaths++;S.sanitas.deaths++;S.sanitas.years+=elder.age
  S.family[elder.uid].died=day()
  for(const p of S.people){
    if(p.partner===elder.uid||S.family[p.uid].parents.includes(elder.uid)||S.family[elder.uid].parents.includes(p.uid))soul.remember(p,'loss',elder.name)
@@ -657,8 +660,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  assembly.daily()
  Bank.collect(S)
  Economy.daily(S,day(),controlled,paidJobs,age().beds)
- Urban.daily(S)
+ Urban.daily(S,true)
  Water.daily(S)
+ Rescue.daily(S,{direct,walk,controlled},deaths)
  Transit.daily(S)
  Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
@@ -694,6 +698,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  Marine.tick(S,day()!==old,record)
  Urban.advance(S,travel,controlled)
+ Rescue.advance(S,travel)
  const traffic=Transit.advance(S,travel,roadAt)
  const pavedSpeed=Civil.knows(S,'Routes royales')?30:24
  const snow=sky.weather==='Neige'&&!Civil.has(S,'Murailles')
@@ -868,7 +873,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Water.init(S)
  Power.init(S)
  Transit.init(S)
+ Rescue.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),urban:a=>a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

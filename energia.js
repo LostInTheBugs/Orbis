@@ -111,6 +111,7 @@ const Energia=(()=>{
     const industrial=s.urban.zones[o.id]==='industrial'
     load(o,(counts[o.id]||0)*(industrial?2:1),industrial)
    }else if(o.type==='Réverbère')load(o,1,false)
+   else if(o.type==='Hôpital'||o.type==='Pharmacie')load(o,o.type==='Hôpital'?12:4,false)
   }
   for(const i of Object.keys(s.industry.firms)){
    const site=s.objects.find(o=>o.type===['Boulangerie','Menuiserie','Forge','Boutique'][i])

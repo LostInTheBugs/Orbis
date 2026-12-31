@@ -124,7 +124,7 @@ const Urbanus=(()=>{
     density:houses.reduce((n,o)=>n+(near(o,h,60)?groups.get(o.id)?.length||0:0),0)}
   })
  }
- function daily(s){
+ function daily(s,managedCare=false){
   const u=s.urban
   u.treated=0;u.students=0
   const care=s.aetas.known.includes('Médecine')?15:9,bonus=s.aetas.known.includes('Instruction publique')?3:0
@@ -140,7 +140,7 @@ const Urbanus=(()=>{
     p.education??=0
     if(p.voyaging)continue
     if(zone==='industrial')p.joy=Math.max(0,p.joy-3)
-    if(hospital&&p.health<100){p.health=Math.min(100,p.health+care);u.treated++}
+    if(!managedCare&&hospital&&p.health<100){p.health=Math.min(100,p.health+care);u.treated++}
     if(park||fountain)p.joy=Math.min(100,p.joy+4*park+2*fountain)
     if(school&&p.education<100){
      const old=p.education

@@ -1,6 +1,6 @@
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité',traffic:'Circulation'}
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité',traffic:'Circulation',medic:'Ambulances',fire:'Incendies',police:'Sécurité'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
@@ -25,6 +25,13 @@ const UrbanView=(()=>{
   update(true)
  }
  function renderMap(){
+  if(Sanitas.service[layer]){
+   const estimate=island.responseMap(layer)
+   for(const h of rows){
+    const delay=h.delay=estimate(h)
+    h[layer]=delay==null?0:delay>8?25:delay>5?45:delay>3?65:95
+   }
+  }
   const prev=c
   try{
    c=g;g.clearRect(0,0,640,360);g.fillStyle='#206b85';g.fillRect(0,0,640,360)
@@ -52,7 +59,8 @@ const UrbanView=(()=>{
     if(o.type==='Chantier')scaffold(o.x,o.y,S.urban.sites[o.id]?.progress||0,0)
     else streetProp(o.type,o.x,o.y)
    }
-   if(layer==='traffic')transportMap(S,true)
+   if(Sanitas.service[layer])rescueMap(S,layer)
+  if(layer==='traffic')transportMap(S,true)
   if(layer==='electricity'){powerMap(power);for(const n of power.nodes)powerPlant(n.o.type,n.o.x,n.o.y)}
   if(inks[layer]){
    if(layer!=='air')waterOverlay(data,layer)
@@ -67,7 +75,7 @@ const UrbanView=(()=>{
     r(x-2,y+2,5,6,dark)
    }
   }finally{c=prev}
-  const keys=layer==='traffic'?['Saturé','Dense','Soutenu','Modéré','Fluide']:layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
+  const keys=Sanitas.service[layer]?['Hors zone','9 s et +','6–8 s','4–5 s','0–3 s']:layer==='traffic'?['Saturé','Dense','Soutenu','Modéré','Fluide']:layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
   $('cityScale').replaceChildren()
   keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',(layer==='zone'?palette:colors)[i]))
   if(layer!=='zone')add($('cityScale'),'span',layer==='employment'?'Sans bilan':'Vide').style.setProperty('--tone','#b4b8ad')
@@ -76,6 +84,7 @@ const UrbanView=(()=>{
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
   add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
+  if(Sanitas.service[layer])add(lot,'small',layers[layer]+' · '+(h.delay==null?'Hors zone ou sans équipe':'Environ '+h.delay+' s de simulation')+' · '+h.people.filter(p=>p.ill).length+' malades')
   if(layer==='traffic')add(lot,'small','Trafic proche · '+(100-h.traffic)+' % de saturation · Pollution routière '+Math.round(Mobilitas.air(S,h))+' / 24')
   if(layer==='electricity')add(lot,'small',h.electricity?'Prévision · Alimenté':'Prévision · Sans courant')
   if(inks[layer])add(lot,'small',layers[layer]+' · '+(h[layer]??0)+' % · Valeur du logement '+Aqua.price(S,h.id)+' pièces')
@@ -385,12 +394,74 @@ const UrbanView=(()=>{
   if($('mobility').open)layer='traffic'
   update(true)
  }
+ for(const [kind,name] of [['hospital','Hôpital'],...Object.entries(Sanitas.plans).map(([k,p])=>[k,p[0]])]){
+  const b=add($('careTools'),'button',''),el=make(38,40),old=c
+  b.dataset.care=kind
+  c=el.getContext('2d')
+  try{if(kind==='hospital')civic({type:name,x:19,y:33});else healthBuilding(name,19,33)}finally{c=old}
+  b.append(el);add(b,'span',name);add(b,'small','')
+  b.onclick=()=>{
+   if(locked())return
+   dialog.close()
+   if(kind==='hospital')return select(10+Aetas.plans.findIndex(p=>p.type===name))
+   select(0);medical=true;waterTool=kind
+   $('hint').textContent=name+' · Choisis une clairière · Observer pour annuler'
+   $('hint').style.display='block';world.style.cursor='crosshair'
+  }
+ }
+ for(const [value,name] of [['urgent','Malades et urgences'],['all','Tous les patients']]){
+  const b=add($('carePolicy'),'button',name)
+  b.dataset.carePolicy=value;b.onclick=()=>command({op:'sanitas',kind:'policy',value})
+ }
+ function carePanel(){
+  const v=S.sanitas,row=v.history.at(-1),sick=S.people.filter(p=>!p.voyaging&&p.ill).length
+  $('healthTitle').textContent='Sanitas · Santé et secours'+(sick?' · '+sick+' malades':'')+(v.units.length?' · '+v.units.length+' en route':'')
+  for(const b of $('careTools').children){
+   const kind=b.dataset.care
+   const hospital=kind==='hospital'?Aetas.plans.find(p=>p.type==='Hôpital'):null
+   const [name,age,w,p]=hospital?[hospital.type,hospital.age,hospital.wood,hospital.stone]:Sanitas.plans[kind]
+   const count=S.objects.filter(o=>o.type===name).length
+   b.disabled=locked()||S.aetas.age<age||S.wood<w||S.stone<p||count>=4
+   b.lastChild.textContent=age>S.aetas.age?Aetas.ages[age].name:count===4?'4 en service':w+' bois · '+p+' pierres'
+  }
+  for(const b of $('carePolicy').querySelectorAll('button')){
+   b.disabled=locked()||S.aetas.age<3;b.setAttribute('aria-pressed',String(v.policy===b.dataset.carePolicy))
+  }
+  if(!$('sanitas').open)return
+  const list=Sanitas.hospitals(S,island.controlled),stats=Sanitas.stats(S)
+  const beds=list.reduce((n,h)=>n+h.beds,0),staff=list.reduce((n,h)=>n+h.team.length,0)
+  $('careHeader').textContent='Garde prévue · '+staff+' soignants · '+beds+' lits'+(list.some(h=>!h.powered)?' · Coupure électrique':'')
+  const box=$('careNumbers');box.replaceChildren()
+  for(const [name,value] of [['Malades',sick],['Soins',row?.treated||0],['En attente',row?.waiting||0],['Remèdes',v.stock]])add(add(box,'div',value),'small',name)
+  $('careDetail').textContent=(row?.elderly||0)+' aînés accompagnés · '+(row?'Bilan du jour '+row.day:'Premier bilan demain')
+  const chart=$('careChart').getContext('2d'),rows=v.history
+  chart.clearRect(0,0,600,114);chart.lineWidth=1;chart.strokeStyle='#ffffff33'
+  for(let i=7;i<114;i+=25){chart.beginPath();chart.moveTo(0,i);chart.lineTo(600,i);chart.stroke()}
+  const peak=Math.max(1,...rows.map(v=>Math.max(v.beds,v.waiting,v.treated)))
+  const legend=$('careLegend');legend.replaceChildren();add(legend,'span','30 jours · ')
+  for(const [k,col,name] of [['beds','#ffda7c','Lits'],['treated','#76e3d1','Soins'],['waiting','#ff9576','Attente']]){
+   add(legend,'span',name+'  ').style.color=col
+   chart.beginPath();chart.lineWidth=4;chart.strokeStyle=col
+   rows.forEach((v,i)=>chart.lineTo(4+592*i/Math.max(1,rows.length-1),108-100*v[k]/peak))
+   chart.stroke()
+  }
+  const report=$('careReport');report.replaceChildren()
+  const years=S.people.reduce((a,p)=>a+(p.longevity||80),0)/Math.max(1,S.people.length)
+  add(add(report,'div','Urgences · '+(stats.calls?stats.delay.toFixed(1)+' s en moyenne':'Aucun délai mesuré')),'small',stats.calls+' interventions · '+stats.late+' tardives sur 30 jours')
+  add(add(report,'div','Sécurité · '+stats.solved+' / '+stats.crime+' vols résolus'),'small','Patrouilles et incidents sur 30 jours')
+  add(add(report,'div','Longévité prévue · '+years.toFixed(1)+' ans'),'small',stats.mortality.toFixed(2)+' décès / 1 000 hab. par jour'+(stats.mean!=null?' · Âge moyen au décès '+stats.mean.toFixed(1)+' ans':''))
+  $('careNews').textContent=v.log.slice(0,2).join('   •   ')
+ }
+ $('sanitas').ontoggle=()=>{
+  if($('sanitas').open)layer='medic'
+  update(true)
+ }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.mobility.lines.length,S.mobility.policy,$('mobility').open?Math.floor(Date.now()/550):0,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.sanitas.policy,S.sanitas.units.length,S.sanitas.stock,S.mobility.lines.length,S.mobility.policy,$('mobility').open||$('sanitas').open?Math.floor(Date.now()/550):0,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
-  building();mobility()
+  building();mobility();carePanel()
   power=Energia.analyse(S);electricity()
   data=Aqua.analyse(S);utilities()
   rows=Urbanus.survey(S).map(h=>({...h,traffic:100-Mobilitas.intensity(S,Mobilitas.cell(h)),electricity:power.lots[h.id],...data.lots[h.id]}))
@@ -421,7 +492,7 @@ const UrbanView=(()=>{
    b.append(el)
    const label=add(b,'span',k+' × '+S.objects.filter(o=>o.type===k).length)
    add(label,'small',error||plan.wood+' bois · '+plan.stone+' pierres')
-   add(label,'small',k==='Hôpital'&&S.aetas.known.includes('Médecine')?'+15 santé par jour aux voisins blessés':plan.use)
+   add(label,'small',k==='Hôpital'&&S.aetas.known.includes('Médecine')?'+15 santé par soin · jusqu’à 16 lits':plan.use)
    add(b,'em','Rayon '+Urbanus.radius[j])
    b.disabled=!!error||locked()
    b.onclick=()=>{dialog.close();select(10+i)}
