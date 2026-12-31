@@ -3,7 +3,7 @@ const Scientia=(()=>{
  const roles={teaching:'Professeur',medicine:'Médecin',engineering:'Ingénieur',research:'Chercheur',tutor:'Instituteur'}
  const codes=Object.keys(fields)
  const day=s=>1+Math.floor(s.time/50)
- const eligible=p=>!p.voyaging&&p.age>=18&&p.age<65&&p.factory==null&&!p.guard&&!p.builder&&p.health>=50
+ const eligible=p=>!p.voyaging&&!p.legal&&!p.custody&&p.age>=18&&p.age<65&&p.factory==null&&!p.guard&&!p.builder&&p.health>=50
  const degree=k=>typeof k==='string'&&Object.hasOwn(fields,k)
  const label=p=>p.degree?'Diplôme · '+fields[p.degree]:p.course?fields[p.course]+' · '+p.credits+'/6 cours':p.education>=60?'Certificat d’études':p.campus?'École · élève':''
  function init(s){

@@ -1,3 +1,4 @@
+const Courts=typeof module==='undefined'?Justitia:require('./justitia.js')
 const Arts=typeof module==='undefined'?Cultura:require('./cultura.js')
 const Education=typeof module==='undefined'?Scientia:require('./scientia.js')
 const Rescue=typeof module==='undefined'?Sanitas:require('./sanitas.js')
@@ -513,6 +514,7 @@ function routine(p,phase){
   if(a.op==='play'){
    const p=S.people.find(v=>v.uid===a.uid)
    if(!p||p.age<18)return 'Choisis un habitant adulte.'
+   if(p.custody)return 'En détention jusqu’au jour '+p.custody.until+'.'
    if(p.voyaging)return 'En voyage. Ouvre Viae pour rentrer.'
    if(controlled(p.uid))return 'Cet habitant est déjà incarné.'
    release(owner)
@@ -659,6 +661,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  settlements()
  soul.daily(houses(),age().beds)
  Power.daily(S)
+ Courts.daily(S,controlled,soul.remember)
  Factory.prepare(S,controlled)
  Education.daily(S,controlled,soul.remember)
  Arts.daily(S,controlled)
@@ -669,7 +672,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Education.report(S,Economy.standing)
  Urban.daily(S,true,true)
  Water.daily(S)
- Rescue.daily(S,{direct,walk,controlled},deaths)
+ Rescue.daily(S,{direct,walk,controlled,record},deaths)
+ Courts.summary(S)
  Transit.daily(S)
  Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
@@ -711,6 +715,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  const snow=sky.weather==='Neige'&&!Civil.has(S,'Murailles')
  for(let p of S.people){
  if(p.voyaging)continue
+ if(p.custody){p.task='En détention';continue}
  const resting=p.task==='Dort à la maison'||p.task==='Reprend des forces'
  p.energy=clamp(p.energy+dt*(resting?6:p.path.length?-1.35:-.25))
  p.hunger=clamp(p.hunger+dt*1.65)
@@ -745,7 +750,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
+ else{p.target=null;if(p.summons&&Courts.interview(S,p,route))continue;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
  }
  }}
 

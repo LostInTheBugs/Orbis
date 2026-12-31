@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.41.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.42.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -165,6 +165,23 @@ button:disabled{opacity:.55;cursor:default}
 #civicBadge{position:fixed;top:88px;left:calc(2% + 358px);font-size:13px;padding:7px 12px 10px;background:#ffe19b}
 @media(max-width:920px){#civicBadge{left:auto;right:2%;top:217px;font-size:12px;padding:5px 9px 8px}}
 @media(max-height:540px){#civicBadge{top:185px;zoom:.78}}
+#justice{border:1px solid #bd9966;background:#fff9e8;border-radius:10px;padding:10px 12px;margin:6px 0}
+#justiceTitle{cursor:pointer;font:bold 19px Georgia;color:#53354c}
+#justiceStats{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:linear-gradient(120deg,#392c47,#1f4355);padding:13px;border-radius:10px;color:#fff4d8;margin-top:10px}
+#justiceStats>div{min-width:0}
+#justiceStats strong{font:700 20px Georgia}
+#justiceStats canvas{display:block;width:100%;margin-top:5px}
+#justice small,#criminalRecord small{display:block;font-size:12px;margin-top:3px}
+#caseZones div{border-radius:4px;padding:4px;margin-top:6px;font-size:13px}
+#penalCodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#justice #penalCodes button{display:block;min-width:0;background:#ffefd0;border:1px solid #b9926d;text-align:left}
+#justice #penalCodes button[aria-pressed=true]{background:#27645a;color:#fff9d7;border-color:#27645a}
+#caseList{max-height:230px;overflow:auto}
+#caseList article{border-top:1px solid #dbc799;padding:6px 0;font-size:14px;overflow-wrap:anywhere}
+#justice #caseList button{padding:3px 6px;margin-right:6px}
+#courtLog{color:#705249;font-size:13px}
+#criminalRecord summary{cursor:pointer;color:#763848}
+@media(max-width:540px){#justiceStats,#penalCodes{grid-template-columns:1fr}#justiceStats canvas{max-height:55px}}
 #politica{margin-top:8px}
 #politicaHead,#citizenVoice{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:10px}
 #politicaHead{color:#fff3cc;background:#213e43}
@@ -710,6 +727,16 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <dialog id="council" aria-labelledby="civicTitle">
 <div id="councilHead"><canvas id="councilArt" width="44" height="44"></canvas><div><h2 id="civicTitle">Civitas · Assemblée</h2><small id="term"></small></div><button id="civicClose">Fermer</button></div>
 <div id="councilBody">
+<details id="justice"><summary id="justiceTitle">Justitia · Justice et sécurité</summary>
+<div id="justiceStats"><div><strong id="caseCount"></strong><small id="caseTotals"></small><canvas id="caseGraph" width="300" height="65"></canvas><small>Signalements en or · Jugements en bleu</small></div><div id="caseZones"></div></div>
+<p id="justiceTeam"></p>
+<button id="justiceMap">Carte et bâtiments</button>
+<h3>Code pénal</h3><div id="penalCodes"></div>
+<small id="penalHint"></small>
+<h3>Registre des affaires</h3>
+<div id="caseList"></div>
+<div id="courtLog"></div>
+</details>
 <section id="politica">
 <div id="politicaHead"><div><strong>Politica · Opinion publique</strong><small id="opinionCount"></small></div><div id="poll"></div></div>
 <div id="platforms"></div>
@@ -1380,7 +1407,7 @@ const Anima=(()=>{
  const dreams=['Maîtriser mon métier','Fonder une famille','Vivre près des bois','Me faire trois amis']
  const has=(m,t)=>m.traits.includes(t)
  const texts={
-  march:'Manifestation ·',celebration:'Fête du village ·',appointment:'Prise de poste ·',retirement:'Fin de carrière ·',enrol:'Entrée à l’université ·',diploma:'Diplôme obtenu ·',
+  sentence:'Condamnation ·',release:'Sortie de prison',march:'Manifestation ·',celebration:'Fête du village ·',appointment:'Prise de poste ·',retirement:'Fin de carrière ·',enrol:'Entrée à l’université ·',diploma:'Diplôme obtenu ·',
   migration:'Arrivée depuis',elected:'Élection à la tête du village ·',start:'Début de mon carnet',born:'Ma naissance',arrival:'Arrivée du continent',
   love:'En couple avec',friend:'Nouvelle amitié avec',rival:'Dispute avec',loss:'Décès de',
   child:'Naissance de',job:'Début dans le métier de',change:'Reconversion professionnelle',
@@ -1550,7 +1577,7 @@ const Industria=(()=>{
   events.unshift([day(s),text]);events.length=Math.min(16,events.length)
  }
  const owner=(s,id)=>Object.values(s.industry?.firms||{}).some(f=>f.owner===id)
- const eligible=(s,p,controlled)=>p.age>=18&&!p.voyaging&&!controlled(p.uid)&&p.coins>=capital+6&&!owner(s,p.uid)
+ const eligible=(s,p,controlled)=>p.age>=18&&!p.voyaging&&!p.custody&&!p.legal&&!controlled(p.uid)&&p.coins>=capital+6&&!owner(s,p.uid)
  function inspect(s,i,controlled=()=>false){
   const r=chains[i],built=new Set(s.objects.map(o=>o.type))
   const missing=['Marché',...r.sites.filter(k=>k!=='Forêt')].filter(k=>!built.has(k))
@@ -1600,7 +1627,7 @@ const Industria=(()=>{
   for(const p of s.people){delete p.factory;delete p.haul}
   if(!Object.keys(s.industry.firms).length)return
   const owners=new Set(Object.values(s.industry.firms).map(f=>f.owner))
-  const workers=s.people.filter(v=>v.age>=18&&!v.voyaging&&!controlled(v.uid)&&!owners.has(v.uid))
+  const workers=s.people.filter(v=>v.age>=18&&!v.voyaging&&!v.legal&&!v.custody&&!controlled(v.uid)&&!owners.has(v.uid))
    .sort((a,b)=>(b.unemployed||0)-(a.unemployed||0)||b.skill-a.skill||a.uid-b.uid)
   for(const [i,r] of chains.entries()){
    const f=s.industry.firms[i]
@@ -2013,7 +2040,7 @@ const Cultura=(()=>{
   if(row.staffed)return
   row.staffed=true
   for(const p of s.people){delete p.artist;delete p.venue;delete p.outing}
-  const pool=s.people.filter(p=>p.age>=18&&p.age<65&&!p.voyaging&&p.health>=50&&!p.post&&!p.campus&&!p.guard&&!p.builder&&p.factory==null&&!controlled(p.uid))
+  const pool=s.people.filter(p=>p.age>=18&&p.age<65&&!p.voyaging&&!p.legal&&!p.custody&&p.health>=50&&!p.post&&!p.campus&&!p.guard&&!p.builder&&p.factory==null&&!controlled(p.uid))
   for(const o of sites(s)){
    const v=venues[o.type]
    if(v.theme)s.culture.scores[v.theme]+=o.type==='Monument'?1+Math.min(4,Math.floor((s.time-o.born)/500)):1
@@ -2082,7 +2109,7 @@ const Scientia=(()=>{
  const roles={teaching:'Professeur',medicine:'Médecin',engineering:'Ingénieur',research:'Chercheur',tutor:'Instituteur'}
  const codes=Object.keys(fields)
  const day=s=>1+Math.floor(s.time/50)
- const eligible=p=>!p.voyaging&&p.age>=18&&p.age<65&&p.factory==null&&!p.guard&&!p.builder&&p.health>=50
+ const eligible=p=>!p.voyaging&&!p.legal&&!p.custody&&p.age>=18&&p.age<65&&p.factory==null&&!p.guard&&!p.builder&&p.health>=50
  const degree=k=>typeof k==='string'&&Object.hasOwn(fields,k)
  const label=p=>p.degree?'Diplôme · '+fields[p.degree]:p.course?fields[p.course]+' · '+p.credits+'/6 cours':p.education>=60?'Certificat d’études':p.campus?'École · élève':''
  function init(s){
@@ -2228,13 +2255,173 @@ const Scientia=(()=>{
 if(typeof module!=='undefined')module.exports=Scientia
 
 </script><script>
+const Justitia=(()=>{
+ const codes={
+  repair:{name:'Réparation',fine:3,days:0,help:2},
+  balance:{name:'Équilibre',fine:5,days:1,help:1},
+  strict:{name:'Fermeté',fine:8,days:2,help:0}
+ }
+ const day=s=>1+Math.floor(s.time/50)
+ const sites=(s,type)=>s.objects.filter(o=>o.type===type&&!s.energy.off.includes(o.id))
+ const zone=(s,id)=>s.urban.zones[id]||'residential'
+ const pending=f=>!f.closed
+ const locked=(s,uid)=>s.justice.cases.some(f=>pending(f)&&f.uid===uid)
+ function init(s){
+  s.justice??={code:'balance',seq:0,cases:[],history:[],log:[]}
+ }
+ function order(s,a){
+  if(s.aetas.age<3||typeof a.value!=='string'||!Object.hasOwn(codes,a.value))return 'Code pénal indisponible.'
+  s.justice.code=a.value
+ }
+ function log(s,text){
+  const list=s.justice.log
+  list.unshift('J'+day(s)+' · '+text);list.length=Math.min(10,list.length)
+ }
+ function open(s,target,type='Vol',official=null){
+  const j=s.justice
+  const f={id:++j.seq,day:day(s),type,home:target.id,zone:zone(s,target.id),code:j.code,status:'Enquête'}
+  if(official)f.official=official.uid
+  j.cases.unshift(f)
+  return f.id
+ }
+ function close(s,f,status){
+  const p=s.people.find(v=>v.summons===f.id)
+  if(p)delete p.summons
+  f.status=status;f.closed=day(s)
+  log(s,'Dossier '+f.id+' · '+status)
+ }
+ function investigate(s,id,seconds){
+  const f=s.justice.cases.find(v=>v.id===id)
+  if(!f||f.closed||f.uid)return
+  if(seconds>8)return close(s,f,'Sans suite · intervention tardive')
+  const adults=s.people.filter(p=>p.age>=18&&!p.voyaging&&!p.custody&&!p.rehab&&!p.guard&&!p.legal&&!locked(s,p.uid))
+  const suspects=adults.filter(p=>p.home!==f.home&&p.uid!==s.civitas.chief)
+  const p=f.official?adults.find(p=>p.uid===f.official):suspects[(f.day*13+f.id)%suspects.length]
+  if(!p)return close(s,f,'Sans suspect')
+  const witnesses=s.people.filter(v=>v.home===f.home&&!v.voyaging&&v.age>=18).length
+  f.witnesses=witnesses;f.delay=Math.round(seconds*10)/10
+  f.proof=Number(seconds<=6)+Number(seconds<=3)+Number(witnesses>=2)+Number(!!f.official)
+  if(!f.proof)return close(s,f,'Indices insuffisants')
+  p.summons=f.id
+  f.uid=p.uid;f.name=p.name;f.status='Interpellation';f.hearing=day(s)+1
+  log(s,'Interpellation · '+p.name+' · '+f.type)
+ }
+ function pressure(s,people){
+  const n=Math.max(1,people.length)
+  return Math.min(100,Math.round(100*people.filter(p=>p.unemployed||p.hunger>=95||p.joy<40).length/n))
+ }
+ function report(s,homes,people,env){
+  const d=day(s),risk=pressure(s,people)
+  const official=s.people.find(p=>p.uid===s.civitas.chief&&!p.voyaging&&!p.custody&&!p.legal&&!p.guard&&!locked(s,p.uid))
+  const scandal=d%11===0&&official&&s.civitas.treasury>=30&&(s.civitas.trust<60||s.civitas.treasury>=people.length*5)
+  if(!scandal&&d%3!==0&&!(risk>=30&&d%3===1))return
+  const stressed=new Set(people.filter(p=>p.unemployed||p.hunger>=95||p.joy<40).map(p=>p.home))
+  const pool=homes.filter(h=>stressed.has(h.id))
+  const options=pool.length&&d%3!==0?pool:homes
+  const target=scandal&&homes.find(h=>h.id===official.home)||options[(d*17+7)%options.length]
+  if(scandal){
+   s.civitas.trust=Math.max(0,s.civitas.trust-8)
+   log(s,'Scandale · soupçon de corruption à la mairie')
+   env.record?.('Scandale municipal · ouverture d’une enquête')
+  }
+  return {target,id:open(s,target,scandal?'Corruption':'Vol',scandal?official:null)}
+ }
+ function release(s,p,remember){
+  delete p.custody
+  p.rehab=day(s)+3;p.task='Retour au village';p.wait=0
+  log(s,p.name+' · début de réinsertion')
+  remember(p,'release')
+ }
+ function judge(s,f,p,team,controlled,remember){
+  f.judge=team.judge.name;f.lawyer=team.lawyer.name
+  // La défense peut contester une identification sans témoin indépendant.
+  f.challenged=!f.official&&f.witnesses<2&&team.lawyer.education>=60
+  if(f.proof-Number(f.challenged)<2)return close(s,f,'Relaxe')
+  const law=codes[f.code],repeat=!!p.convictions
+  const jail=sites(s,'Prison').find(o=>s.people.filter(v=>v.custody?.site===o.id).length<6)
+  const days=jail&&!controlled(p.uid)&&(repeat||f.official||f.code==='strict')?law.days:0
+  const fine=Math.max(0,Math.min(law.fine,Math.floor(p.coins||0)-2))
+  p.coins-=fine;s.civitas.treasury+=fine
+  f.fine=fine;f.days=days;p.convictions=(p.convictions||0)+1
+  const entry={day:day(s),type:f.type,fine,days}
+  ;(p.record??=[]).unshift(entry);p.record.length=Math.min(p.record.length,8)
+  remember(p,'sentence',f.type)
+  if(f.official){
+   s.justice.scandalUntil=day(s)+3
+   if(s.civitas.chief===p.uid)s.civitas.next=Math.min(s.civitas.next,day(s)+1)
+  }
+  if(days){
+   p.custody={site:jail.id,until:day(s)+days}
+   p.x=jail.x;p.y=jail.y;p.path=[];p.target=null;p.task='En détention'
+   delete p.outing
+  }else p.rehab=day(s)+3
+  p.training=law.help
+  close(s,f,'Condamnation · '+fine+' pièces'+(days?' · '+days+' j de prison':''))
+ }
+ function interview(s,p,route){
+  if(!p.summons||p.questioned===p.summons)return false
+  const station=s.objects.find(o=>o.type==='Commissariat')
+  if(!station)return false
+  p.path=route(p,station);p.questioned=p.summons
+  p.task='Interpellation · audition au commissariat'
+  return true
+ }
+ function daily(s,controlled=()=>false,remember=()=>{}){
+  const j=s.justice,d=day(s)
+  if(j.last===d)return
+  j.last=d
+  for(const p of s.people){
+   delete p.legal;delete p.court
+   if(p.custody&&(d>=p.custody.until||!s.objects.some(o=>o.id===p.custody.site)))release(s,p,remember)
+   if(p.rehab&&d>=p.rehab){
+    p.skill+=p.training||0;p.joy=Math.min(100,p.joy+4)
+    delete p.rehab;delete p.training
+    log(s,p.name+' · réinsertion terminée')
+   }
+  }
+  if(s.aetas.age<3&&!j.cases.length)return
+  const pool=s.people.filter(p=>p.age>=18&&p.age<65&&!p.voyaging&&!p.custody&&!p.guard&&!p.builder&&!controlled(p.uid)&&p.health>=50&&p.uid!==s.civitas.chief&&!locked(s,p.uid)&&p.factory==null)
+   .sort((a,b)=>b.education-a.education||b.skill-a.skill||a.uid-b.uid)
+  const teams=[]
+  for(const o of sites(s,'Tribunal')){
+   if(pool.length<2)break
+   const judge=pool.shift(),lawyer=pool.shift()
+   judge.legal='Juge';lawyer.legal='Avocat';judge.court=lawyer.court=o.id
+   teams.push({judge,lawyer})
+  }
+  for(const f of j.cases.slice().reverse()){
+   if(f.closed)continue
+   if(d-f.day>7){close(s,f,'Prescription');continue}
+   if(!f.uid||d<f.hearing)continue
+   const p=s.people.find(v=>v.uid===f.uid&&!v.voyaging)
+   if(!p){close(s,f,'Personne absente');continue}
+   if(!teams.length){f.status='En attente du tribunal';continue}
+   judge(s,f,p,teams.shift(),controlled,remember)
+  }
+  j.cases=j.cases.filter(f=>d-f.day<30)
+ }
+ function summary(s){
+  const j=s.justice,d=day(s)
+  if(j.scandalUntil>d)s.civitas.trust=Math.max(0,s.civitas.trust-12)
+  if(s.aetas.age<3||j.history.at(-1)?.day===d)return
+  j.history.push({day:d,pressure:pressure(s,s.people.filter(p=>!p.voyaging)),crime:j.cases.filter(f=>f.day===d).length,verdicts:j.cases.filter(f=>f.closed===d&&f.judge).length})
+  if(j.history.length>30)j.history.shift()
+ }
+ return {init,codes,order,interview,open,investigate,report,daily,summary,locked,sites}
+})()
+if(typeof module!=='undefined')module.exports=Justitia
+
+</script><script>
 const Sanitas=(()=>{
+ const justice=typeof module==='undefined'?Justitia:require('./justitia.js')
  const roads=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
  const plans={
   fire:['Caserne de pompiers',2,14,5,240],
   police:['Commissariat',3,14,5,180],
   pharmacy:['Pharmacie',3,10,4,0],
-  seniors:['Maison de retraite',4,18,6,110]
+  seniors:['Maison de retraite',4,18,6,110],
+  court:['Tribunal',3,20,10,0],
+  jail:['Prison',4,16,14,0]
  }
  const types=Object.values(plans).map(p=>p[0])
  const kinds=Object.fromEntries(Object.entries(plans).map(([k,p])=>[p[0],k]))
@@ -2246,6 +2433,7 @@ const Sanitas=(()=>{
  const online=(s,o)=>!s.energy.off.includes(o.id)
  const residents=s=>s.people.filter(p=>!p.voyaging)
  function init(s){
+  justice.init(s)
   s.sanitas??={stock:0,units:[],history:[],policy:'urgent',log:[],deaths:0,years:0}
  }
  function plan(s,a,env){
@@ -2258,6 +2446,7 @@ const Sanitas=(()=>{
   return {name,wood,stone}
  }
  function build(s,a,env){
+  if(a.kind==='penal')return justice.order(s,a)
   if(a.kind==='policy'){
    if(s.aetas.age<3||!['urgent','all'].includes(a.value))return 'Priorité inconnue.'
    s.sanitas.policy=a.value;return
@@ -2271,7 +2460,7 @@ const Sanitas=(()=>{
   list.unshift('J'+day(s)+' · '+text);list.length=Math.min(8,list.length)
  }
  function hospitals(s,controlled=()=>false){
-  const pool=residents(s).filter(p=>p.age>=18&&p.age<65&&p.health>=55&&(!p.post||p.post==='medicine')&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard&&!p.artist)
+  const pool=residents(s).filter(p=>p.age>=18&&p.age<65&&p.health>=55&&(!p.post||p.post==='medicine')&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard&&!p.artist&&!p.legal&&!p.custody)
    .sort((a,b)=>Number(b.post==='medicine')-Number(a.post==='medicine')||(b.education||0)-(a.education||0)||a.uid-b.uid)
   const list=sites(s,'Hôpital').map(o=>({o,team:[],beds:0,used:0,powered:online(s,o)}))
   for(const p of pool.slice(0,list.length*4)){
@@ -2329,6 +2518,7 @@ const Sanitas=(()=>{
    else{const sick=!!p.ill;care(s,p,u.reserved);if(sick&&!p.ill)row.sick--}
    row.treated++
   }else if(u.kind==='police'){
+   justice.investigate(s,u.file,u.elapsed)
    if(!late)row.solved++
    else penalize(s,u.target)
   }else{
@@ -2376,11 +2566,13 @@ const Sanitas=(()=>{
   }
   if(s.aetas.age<3)return
   const occupied=[...new Set(people.map(p=>p.home))].map(id=>homes.get(id)).filter(Boolean)
-  const select=n=>occupied[(d*17+n)%occupied.length]
-  if(occupied.length&&d%3===0){
-   const target=select(7)
+  const incident=occupied.length&&justice.report(s,occupied,people,env)
+  if(incident){
+   const {target,id}=incident
    row.crime++
-   if(!dispatch(s,'police',nearest(service.police,target),target,env))penalize(s,target.id)
+   if(!dispatch(s,'police',nearest(service.police,target),target,env,{file:id})){
+    justice.investigate(s,id,Infinity);penalize(s,target.id)
+   }
   }
   for(const p of people){
    delete p.onCall;delete p.retiredCare
@@ -2388,7 +2580,7 @@ const Sanitas=(()=>{
   }
   // Événement de jeu fictif, tiré par quartier.
   if(occupied.length&&d%5===0){
-   const outbreak=d%15===0,spot=select(3)
+   const outbreak=d%15===0,spot=occupied[(d*17+3)%occupied.length]
    const affected=people.filter(p=>homes.has(p.home)&&(outbreak?distance(homes.get(p.home),spot)<=65:p.home===spot.id))
    for(const p of affected.slice(0,outbreak?24:4))p.ill=3
    log(s,(outbreak?'Épidémie':'Brumite')+' · '+Math.min(affected.length,outbreak?24:4)+' malades')
@@ -2702,6 +2894,7 @@ const Energia=(()=>{
    }else if(o.type==='Réverbère')load(o,1,false)
    else if(['Restaurant','Théâtre','Musée','Stade','Hôtel'].includes(o.type))load(o,4,false)
    else if(o.type==='Laboratoire')load(o,8,false)
+   else if(o.type==='Tribunal'||o.type==='Prison')load(o,5,false)
    else if(o.type==='Hôpital'||o.type==='Pharmacie')load(o,o.type==='Hôpital'?12:4,false)
   }
   for(const i of Object.keys(s.industry.firms)){
@@ -2912,7 +3105,7 @@ const Mercatura=(()=>{
  }
  const classes=['Précaire','Modeste','À l’aise','Fortuné']
  const standing=p=>p.coins<6?0:p.coins<25?1:p.coins<75?2:3
- const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6,'Laboratoire':2,Restaurant:1,Théâtre:1,Musée:1,Stade:1,Hôtel:1}
+ const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6,'Laboratoire':2,Restaurant:1,Théâtre:1,Musée:1,Stade:1,Hôtel:1,Tribunal:2}
  function positions(s,count){
   if(s.aetas.age<2)return count
   let jobs=Math.ceil(count*.6)+2*Object.keys(s.industry.firms).length
@@ -2921,13 +3114,14 @@ const Mercatura=(()=>{
   return jobs
  }
  function employ(s,day){
-  const adults=s.people.filter(p=>p.age>=18&&!p.voyaging)
+  const adults=s.people.filter(p=>p.age>=18&&!p.voyaging&&!p.custody)
   const open=s.aetas.age>=2
   const built=new Set(s.objects.map(o=>o.type))
   for(const p of s.people){
    delete p.service
-   if(p.artist)p.service=s.objects.find(o=>o.id===p.venue)?.type
-   if(p.age<18||p.voyaging){delete p.unemployed;p.tax=p.salary=0}
+   if(p.legal)p.service='Tribunal'
+   else if(p.artist)p.service=s.objects.find(o=>o.id===p.venue)?.type
+   if(p.age<18||p.voyaging||p.custody){delete p.unemployed;p.tax=p.salary=0}
   }
   for(const type of ['Boulangerie','Boutique','Taverne','Auberge','Banque','Comptoir','Marché'].filter(k=>built.has(k))){
    const p=adults.find(p=>p.factory==null&&!p.post&&!p.service&&p.job==='Artisan')||adults.find(p=>p.factory==null&&!p.post&&!p.service)
@@ -3007,7 +3201,7 @@ const Mercatura=(()=>{
  }
  function wage(s,p){
   if(p.factory!=null)return 3
-  if(p.unemployed||p.voyaging)return 0
+  if(p.unemployed||p.custody||p.voyaging)return 0
   const demand=p.job==='Mineur'?s.stone<12:p.job==='Bûcheron'||p.job==='Forestier'?s.wood<24:
    p.job==='Artisan'?s.tools<4:s.food<2*s.people.length
   return 3+(p.degree?2:p.education>=60?1:0)+(p.post&&p.post!=='tutor'?2:0)+Number(demand)+Math.min(3,Math.floor(p.skill/10))+Number(!!p.service)
@@ -3107,6 +3301,7 @@ const Mercatura=(()=>{
   if(p.age<18)return
   const type=phase==='work'?p.service:phase==='leisure'&&p.tavern===day?'Taverne':
    phase==='leisure'&&(p.lastBread===day||p.clothedUntil===day+6)?'Marché':null
+  if(phase==='work'&&p.legal)return s.objects.find(o=>o.id===p.court)
   return type&&s.objects.find(o=>o.type===type&&(phase!=='work'||!p.artist||o.id===p.venue))
  }
  function metrics(islands){
@@ -3269,7 +3464,8 @@ const Civitas=(()=>{
   function shortlist(voters){
    const rank=p=>Math.min(p.skill,15)+p.joy/10+6*(s.anima[p.uid]?.traits||[]).includes('Ambition')+
      4*(s.anima[p.uid]?.traits||[]).includes('Sociabilité')+Math.min(10,Object.values(p.bonds).filter(n=>n>=8).length)
-   const list=voters.map(p=>({p,merit:rank(p)})).sort((a,b)=>b.merit-a.merit||a.p.uid-b.p.uid)
+   const available=voters.filter(p=>!p.custody)
+   const list=(available.length>=3?available:voters).map(p=>({p,merit:rank(p)})).sort((a,b)=>b.merit-a.merit||a.p.uid-b.p.uid)
    const chosen=(c.slate||[]).map(uid=>list.find(v=>v.p.uid===uid)).filter(Boolean)
    return [...new Set([...chosen,...list])].slice(0,3)
   }
@@ -3328,9 +3524,9 @@ const Civitas=(()=>{
   function budget(voters){
    const l=law(c.active)
    c.income=0;c.spent=0
-   const taxpayers=voters.filter(p=>!p.unemployed&&!p.voyaging&&!s.hamlets[p.home]?.autonomous)
+   const taxpayers=voters.filter(p=>!p.unemployed&&!p.custody&&!p.voyaging&&!s.hamlets[p.home]?.autonomous)
    for(const p of voters){
-    const tax=p.unemployed||p.voyaging||s.hamlets[p.home]?.autonomous?0:l?.tax||0
+    const tax=p.unemployed||p.custody||p.voyaging||s.hamlets[p.home]?.autonomous?0:l?.tax||0
     p.salary=Wages.wage(s,p);p.tax=tax
     p.coins=(p.coins||0)+p.salary-tax
     c.income+=tax
@@ -3601,6 +3797,7 @@ const Urbanus=(()=>{
 if(typeof module!=='undefined')module.exports=Urbanus
 
 </script><script>
+const Courts=typeof module==='undefined'?Justitia:require('./justitia.js')
 const Arts=typeof module==='undefined'?Cultura:require('./cultura.js')
 const Education=typeof module==='undefined'?Scientia:require('./scientia.js')
 const Rescue=typeof module==='undefined'?Sanitas:require('./sanitas.js')
@@ -4116,6 +4313,7 @@ function routine(p,phase){
   if(a.op==='play'){
    const p=S.people.find(v=>v.uid===a.uid)
    if(!p||p.age<18)return 'Choisis un habitant adulte.'
+   if(p.custody)return 'En détention jusqu’au jour '+p.custody.until+'.'
    if(p.voyaging)return 'En voyage. Ouvre Viae pour rentrer.'
    if(controlled(p.uid))return 'Cet habitant est déjà incarné.'
    release(owner)
@@ -4262,6 +4460,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  settlements()
  soul.daily(houses(),age().beds)
  Power.daily(S)
+ Courts.daily(S,controlled,soul.remember)
  Factory.prepare(S,controlled)
  Education.daily(S,controlled,soul.remember)
  Arts.daily(S,controlled)
@@ -4272,7 +4471,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Education.report(S,Economy.standing)
  Urban.daily(S,true,true)
  Water.daily(S)
- Rescue.daily(S,{direct,walk,controlled},deaths)
+ Rescue.daily(S,{direct,walk,controlled,record},deaths)
+ Courts.summary(S)
  Transit.daily(S)
  Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
@@ -4314,6 +4514,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  const snow=sky.weather==='Neige'&&!Civil.has(S,'Murailles')
  for(let p of S.people){
  if(p.voyaging)continue
+ if(p.custody){p.task='En détention';continue}
  const resting=p.task==='Dort à la maison'||p.task==='Reprend des forces'
  p.energy=clamp(p.energy+dt*(resting?6:p.path.length?-1.35:-.25))
  p.hunger=clamp(p.hunger+dt*1.65)
@@ -4348,7 +4549,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
+ else{p.target=null;if(p.summons&&Courts.interview(S,p,route))continue;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
  }
  }}
 
@@ -5201,12 +5402,22 @@ function transportMap(s,heat=false){
  if(heat)for(const o of s.objects)if(o.type==='Feu de circulation')transitVehicle('signal',o.x,o.y)
 }
 function healthBuilding(type,x,y){
- const k=Sanitas.kinds[type],ink='#25394a',wall='#fff1ca',accent={fire:'#c84131',police:'#3166a0',pharmacy:'#168269',seniors:'#b15f47'}[k]
+ const k=Sanitas.kinds[type],ink='#25394a',wall='#fff1ca',accent={fire:'#c84131',police:'#3166a0',pharmacy:'#168269',seniors:'#b15f47',court:'#784466',jail:'#566477'}[k]
  oval(x,y+3,16,5,shade)
  r(x-13,y-17,27,21,ink);r(x-12,y-16,25,19,wall);r(x+8,y-16,5,19,'#dab589')
  for(let j=0;j<6;j++)r(x-10-j,y-23+j,21+2*j,2,j===5?ink:accent)
  for(const i of [-10,-4,2,8]){r(x+i,y-13,4,5,ink);r(x+i,y-13,3,3,'#9bced3')}
- if(k==='fire'){
+ if(k==='court'){
+  for(const a of [-11,-6,4,9]){r(x+a,y-15,4,18,'#ba9274');r(x+a,y-15,2,17,cream)}
+  r(x-15,y,31,4,ink);r(x-14,y,29,2,cream);r(x-3,y-11,7,11,wood)
+  r(x,y-30,1,13,ink);r(x-7,y-28,15,2,gold)
+  for(const i of [-6,6]){r(x+i,y-26,1,4,ink);oval(x+i,y-22,3,2,gold)}
+ }else if(k==='jail'){
+  r(x-14,y-20,29,24,accent)
+  for(let i=-14;i<14;i+=6)r(x+i,y-25,5,6,ink)
+  for(const a of [-11,4]){r(x+a,y-16,8,9,ink);for(let i=1;i<8;i+=3)r(x+a+i,y-16,1,9,cream)}
+  r(x-4,y-6,9,10,ink);r(x-2,y-3,4,2,gold)
+ }else if(k==='fire'){
   for(const a of [-11,1]){
    r(x+a,y-7,10,11,ink)
    for(let j=0;j<4;j++)r(x+a+1,y-6+2*j,8,2,j%2?'#ee8652':accent)
@@ -6959,6 +7170,70 @@ const Diary=(()=>{
 const Council=(()=>{
  const dialog=$('council')
  let previous
+ for(const [key,law] of Object.entries(Justitia.codes)){
+  const b=document.createElement('button'),fine=document.createElement('small')
+  b.dataset.penal=key;b.textContent=law.name
+  fine.textContent='≤ '+law.fine+' pièces · '+(law.days?law.days+' j de prison':'Sans prison')
+  b.append(fine);$('penalCodes').append(b)
+  b.onclick=()=>{
+   const action={command:'urban',op:'sanitas',kind:'penal',value:key}
+   if(coop)online.enqueue(action)
+   else{island.urban(action);save();update()}
+  }
+ }
+ $('justiceMap').onclick=()=>{
+  dialog.close();$('cityButton').click()
+  $('sanitas').open=true
+  $('cityLayers').querySelector('[data-key="crime"]').click()
+  $('sanitas').scrollIntoView()
+ }
+ function justicePanel(locked){
+  const j=S.justice,files=j.cases,open=files.filter(f=>!f.closed).length
+  $('justiceTitle').textContent='Justitia · Justice et sécurité'+(open?' · '+open+' en cours':'')
+  if(!$('justice').open)return
+  const add=(parent,tag,text)=>{
+   const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+  }
+  $('caseCount').textContent=files.length+' signalements · 30 jours'
+  $('caseTotals').textContent=files.filter(f=>f.judge).length+' jugements · '+files.filter(f=>f.fine!=null).length+' condamnations · '+files.reduce((n,f)=>n+(f.fine||0),0)+' pièces'
+  const g=$('caseGraph').getContext('2d')
+  g.clearRect(0,0,300,65)
+  for(const r of j.history){
+   const x=290-10*(day()-r.day)
+   g.fillStyle='#ffcb6e';g.fillRect(x,64,5,-15*r.crime)
+   g.fillStyle='#78d9ec';g.fillRect(x+5,64,4,-15*r.verdicts)
+  }
+  const zones=$('caseZones');zones.replaceChildren()
+  add(zones,'b','Signalements par zone')
+  for(const [id,name] of Object.entries(Urbanus.zones)){
+   const n=files.filter(f=>f.zone===id).length
+   add(zones,'div',name+' · '+n).style.background='linear-gradient(to right,#975360 '+100*n/Math.max(1,files.length)+'%,#ffffff18 0)'
+  }
+  add(zones,'small','Fragilité sociale · '+(j.history.at(-1)?.pressure||0)+' %')
+  const staff=S.people.filter(p=>p.legal).map(p=>p.name+' · '+p.legal)
+  $('justiceTeam').textContent=(staff.join(' / ')||'Un tribunal alimenté recrute deux adultes disponibles au début de la journée.')+' · Détention '+S.people.filter(p=>p.custody).length+' / '+Justitia.sites(S,'Prison').length*6+' · Réinsertion '+S.people.filter(p=>p.rehab).length
+  for(const b of $('penalCodes').children){
+   b.disabled=locked||S.aetas.age<3
+   b.setAttribute('aria-pressed',String(j.code===b.dataset.penal))
+  }
+  $('penalHint').textContent=S.aetas.age<3?'Disponible à l’âge Cité.':'Applicable aux prochains faits. '+({balance:'Prison en cas de récidive ou de corruption.',repair:'La réinsertion apporte deux points de métier.',strict:'Prison dès le premier délit si une place est libre.'})[j.code]
+  const list=$('caseList'),scroll=list.scrollTop
+  list.replaceChildren()
+  if(!files.length)add(list,'small','Aucune affaire ces 30 derniers jours.')
+  for(const f of files){
+   const el=add(list,'article','')
+   if(f.name){
+    const b=add(el,'button',f.name)
+    b.disabled=!S.people.some(v=>v.uid===f.uid)
+    b.onclick=()=>{dialog.close();profile(f.uid)}
+   }
+   add(el,'b','J'+f.day+' · '+f.type+' · '+f.status)
+   add(el,'small',Urbanus.zones[f.zone]+' · '+Justitia.codes[f.code].name+(f.proof!=null?' · '+f.proof+' indices':'')+(f.delay!=null?' · '+f.delay+' s':'')+(f.challenged?' · Identification contestée':'')+(f.judge?' · Juge '+f.judge+' · Défense '+f.lawyer:''))
+  }
+  list.scrollTop=scroll
+  $('courtLog').textContent=j.log.slice(0,3).join(' / ')
+ }
+ $('justice').ontoggle=()=>{previous=null;update()}
  function decide(args){
   if(coop)online.enqueue({command:'politics',...args})
   else{
@@ -7019,9 +7294,10 @@ const Council=(()=>{
  function update(){
   if(!dialog.open)return
   const gov=S.civitas,locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
-  const key=JSON.stringify([gov,locked,day(),S.people.length])
+  const key=JSON.stringify([gov,locked,day(),S.people.length,S.justice.code,S.justice.seq,S.justice.log[0],S.uid])
   if(previous===key)return
   previous=key
+  justicePanel(locked)
   politics(gov,locked)
   const voters=S.people.filter(p=>p.age>=18).length
   const name=id=>S.family[id]?.name||'Ancien habitant'
@@ -8266,7 +8542,7 @@ const Persona=(()=>{
 </script><script>
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={culture:'Loisirs',density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité',traffic:'Circulation',medic:'Ambulances',fire:'Incendies',police:'Sécurité'}
+ const layers={crime:'Délits',culture:'Loisirs',density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité',traffic:'Circulation',medic:'Ambulances',fire:'Incendies',police:'Sécurité'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
@@ -8343,7 +8619,7 @@ const UrbanView=(()=>{
     r(x-2,y+2,5,6,dark)
    }
   }finally{c=prev}
-  const keys=Sanitas.service[layer]?['Hors zone','9 s et +','6–8 s','4–5 s','0–3 s']:layer==='traffic'?['Saturé','Dense','Soutenu','Modéré','Fluide']:layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
+  const keys=layer==='crime'?['4 et +','3','2','1','0']:Sanitas.service[layer]?['Hors zone','9 s et +','6–8 s','4–5 s','0–3 s']:layer==='traffic'?['Saturé','Dense','Soutenu','Modéré','Fluide']:layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
   $('cityScale').replaceChildren()
   keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',(layer==='zone'?palette:colors)[i]))
   if(layer!=='zone')add($('cityScale'),'span',layer==='employment'?'Sans bilan':'Vide').style.setProperty('--tone','#b4b8ad')
@@ -8357,6 +8633,7 @@ const UrbanView=(()=>{
   if(layer==='traffic')add(lot,'small','Trafic proche · '+(100-h.traffic)+' % de saturation · Pollution routière '+Math.round(Mobilitas.air(S,h))+' / 24')
   if(layer==='electricity')add(lot,'small',h.electricity?'Prévision · Alimenté':'Prévision · Sans courant')
   if(inks[layer])add(lot,'small',layers[layer]+' · '+(h[layer]??0)+' % · Valeur du logement '+Aqua.price(S,h.id)+' pièces')
+  if(layer==='crime')add(lot,'small',h.incidents+' signalements à cette adresse sur 30 jours.')
   if(layer==='culture')add(lot,'small','Loisirs · '+h.culture+' % · 25 points par lieu ouvert à 90 unités, jusqu’à 100.')
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
   add(lot,'small','Par habitant · '+h.wealth+' pièces · santé '+h.health+' % · bonheur '+h.joy+' % · instruction '+h.education+' %')
@@ -8723,7 +9000,7 @@ const UrbanView=(()=>{
   $('careNews').textContent=v.log.slice(0,2).join('   •   ')
  }
  $('sanitas').ontoggle=()=>{
-  if($('sanitas').open)layer='medic'
+  if($('sanitas').open&&layer!=='crime')layer='medic'
   update(true)
  }
  for(const [name,v] of Object.entries(Cultura.venues)){
@@ -8856,6 +9133,7 @@ const UrbanView=(()=>{
   const attractions=Cultura.sites(S).filter(o=>Cultura.venues[o.type].theme)
   rows=Urbanus.survey(S).map(h=>({...h,culture:Math.min(100,25*attractions.filter(o=>Math.hypot(o.x-h.x,o.y-h.y)<=90).length),traffic:100-Mobilitas.intensity(S,Mobilitas.cell(h)),electricity:power.lots[h.id],...data.lots[h.id]}))
   for(const h of rows){
+   h.incidents=S.justice.cases.filter(f=>f.home===h.id).length;h.crime=Math.max(0,80-20*h.incidents)
    const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)
    h.employment=adults.length?Math.round(100*adults.filter(p=>!p.unemployed).length/adults.length):null
   }
@@ -8988,7 +9266,7 @@ function villagers(){
  $('crowd').onchange=()=>Crowd.set(Number($('crowd').value))
  for(const p of S.people){
    const b=document.createElement('button')
-   b.textContent=p.name+' · '+(p.artist||Scientia.roles[p.post]||p.job)+(p.guard?' · Garde':'')+(p.uid===S.civitas.chief?' · Chef du village':'')
+   b.textContent=p.name+' · '+(p.legal||p.artist||Scientia.roles[p.post]||p.job)+(p.guard?' · Garde':'')+(p.uid===S.civitas.chief?' · Chef du village':'')
    b.onclick=()=>profile(p.uid)
    $('roster').append(b)
  }
@@ -8998,7 +9276,7 @@ function profile(uid){
  if(!p)return
  closePanel();focus=p
  $('panel').classList.add('profile')
- panel('','<div id="trade"></div><div id="fortune"></div><button id="incarnate">Incarner</button><p id="job"></p><small id="routine"></small><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
+ panel('','<div id="trade"></div><div id="fortune"></div><button id="incarnate">Incarner</button><p id="job"></p><small id="routine"></small><div id="criminalRecord"></div><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
  $('incarnate').style.display=p.age>=18&&(!coop||!Ocean.readonly&&accounts.user?.role!=='visitor')?'flex':'none'
  $('incarnate').textContent='Incarner '+p.name
  $('incarnate').onclick=()=>Persona.play(uid)
@@ -9013,10 +9291,21 @@ function profile(uid){
  refresh=()=>{
    const v=focus
    $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
-   $('trade').textContent=(v.artist||Scientia.roles[v.post]||v.job)+(Scientia.label(v)?' · '+Scientia.label(v):'')+(v.onCall?' · Garde médicale':'')+(v.retiredCare?' · Accompagnement senior':'')+(v.ill?' · Brumite':'')+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
+   $('trade').textContent=(v.legal||v.artist||Scientia.roles[v.post]||v.job)+(Scientia.label(v)?' · '+Scientia.label(v):'')+(v.onCall?' · Garde médicale':'')+(v.retiredCare?' · Accompagnement senior':'')+(v.ill?' · Brumite':'')+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
    const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
    $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')+(v.loan?' · Crédit '+Pecunia.label(v.loan.chain)+' · reste '+v.loan.due+' pièces'+(v.loan.late?' · retard '+v.loan.late+' j':''):'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.partner===v.uid?' · Investisseur · '+r.name:'').join('')+(v.factory!=null?' · '+(v.haul?'Transport':'Atelier')+' · '+Industria.chains[v.factory].name:'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.owner===v.uid?' · Propriétaire · '+r.name:'').join('')
    $('job').textContent=v.task+(v.transit?' · '+({bus:'En bus',rail:'En train',car:'En voiture',truck:'En camion',horse:'À cheval',cart:'En charrette',wait:'À l’arrêt'})[v.transit]:'')
+   const record=$('criminalRecord')
+   $('incarnate').disabled=!!v.custody
+   const expanded=record.firstChild?.open
+   record.replaceChildren()
+   if(v.age>=18){
+    const details=document.createElement('details'),title=document.createElement('summary')
+    title.textContent='Casier · '+(v.convictions||0)+' condamnation'+(v.convictions>1?'s':'')+(v.custody?' · Libération J'+v.custody.until:v.rehab?' · Réinsertion jusqu’à J'+v.rehab:'')
+    details.append(title)
+    for(const f of v.record||[]){const item=document.createElement('small');item.textContent='J'+f.day+' · '+f.type+' · '+f.fine+' pièces · '+f.days+' j de prison';details.append(item)}
+    details.open=!!expanded;record.append(details)
+   }
    $('routine').textContent=[S.realHour==null?'':island.schedule(v,S.realHour).label,v.age>=18&&v.opinion?Civitas.bloc(v.opinion).name+' · '+Civitas.law(v.opinion).name:''].filter(Boolean).join(' · ')
    for(const [,key] of fields){
      const m=$('life-'+key)
@@ -9092,7 +9381,7 @@ function inspect(p){
   return toast(o.type+' · '+status+' · '+(v.theme?((row?.day===day()&&row.entries[o.id])||0)+' / '+v.capacity+' sorties':v.capacity+' lits'))
  }
  if(o.type==='Laboratoire')return toast('Laboratoire · '+S.people.filter(p=>p.workplace===o.id).length+' / 2 chercheurs · '+(S.energy.off.includes(o.id)?1:4)+' savoirs par chercheur et par jour')
- if(Sanitas.types.includes(o.type))return toast(o.type+' · '+({fire:'Intervention à 240 unités',police:'Patrouille à 180 unités',pharmacy:(S.energy.off.includes(o.id)?2:6)+' remèdes par jour',seniors:'12 places à 110 unités'})[Sanitas.kinds[o.type]])
+ if(Sanitas.types.includes(o.type))return toast(o.type+' · '+({fire:'Intervention à 240 unités',police:'Patrouille à 180 unités',pharmacy:(S.energy.off.includes(o.id)?2:6)+' remèdes par jour',seniors:'12 places à 110 unités',court:'1 audience par jour avec juge et avocat',jail:'6 places'})[Sanitas.kinds[o.type]])
  if(Urbanus.furniture.includes(o.type))return toast(o.type+' · Aménagement public')
  if(Aetas.plans.some(plan=>plan.type===o.type))return Ages.open(Aetas.plans.find(plan=>plan.type===o.type).age)
  if(Maris.plans.some(plan=>plan.type===o.type))return Harbour.open()

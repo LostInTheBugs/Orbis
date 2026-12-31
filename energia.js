@@ -113,6 +113,7 @@ const Energia=(()=>{
    }else if(o.type==='Réverbère')load(o,1,false)
    else if(['Restaurant','Théâtre','Musée','Stade','Hôtel'].includes(o.type))load(o,4,false)
    else if(o.type==='Laboratoire')load(o,8,false)
+   else if(o.type==='Tribunal'||o.type==='Prison')load(o,5,false)
    else if(o.type==='Hôpital'||o.type==='Pharmacie')load(o,o.type==='Hôpital'?12:4,false)
   }
   for(const i of Object.keys(s.industry.firms)){

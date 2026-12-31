@@ -708,12 +708,22 @@ function transportMap(s,heat=false){
  if(heat)for(const o of s.objects)if(o.type==='Feu de circulation')transitVehicle('signal',o.x,o.y)
 }
 function healthBuilding(type,x,y){
- const k=Sanitas.kinds[type],ink='#25394a',wall='#fff1ca',accent={fire:'#c84131',police:'#3166a0',pharmacy:'#168269',seniors:'#b15f47'}[k]
+ const k=Sanitas.kinds[type],ink='#25394a',wall='#fff1ca',accent={fire:'#c84131',police:'#3166a0',pharmacy:'#168269',seniors:'#b15f47',court:'#784466',jail:'#566477'}[k]
  oval(x,y+3,16,5,shade)
  r(x-13,y-17,27,21,ink);r(x-12,y-16,25,19,wall);r(x+8,y-16,5,19,'#dab589')
  for(let j=0;j<6;j++)r(x-10-j,y-23+j,21+2*j,2,j===5?ink:accent)
  for(const i of [-10,-4,2,8]){r(x+i,y-13,4,5,ink);r(x+i,y-13,3,3,'#9bced3')}
- if(k==='fire'){
+ if(k==='court'){
+  for(const a of [-11,-6,4,9]){r(x+a,y-15,4,18,'#ba9274');r(x+a,y-15,2,17,cream)}
+  r(x-15,y,31,4,ink);r(x-14,y,29,2,cream);r(x-3,y-11,7,11,wood)
+  r(x,y-30,1,13,ink);r(x-7,y-28,15,2,gold)
+  for(const i of [-6,6]){r(x+i,y-26,1,4,ink);oval(x+i,y-22,3,2,gold)}
+ }else if(k==='jail'){
+  r(x-14,y-20,29,24,accent)
+  for(let i=-14;i<14;i+=6)r(x+i,y-25,5,6,ink)
+  for(const a of [-11,4]){r(x+a,y-16,8,9,ink);for(let i=1;i<8;i+=3)r(x+a+i,y-16,1,9,cream)}
+  r(x-4,y-6,9,10,ink);r(x-2,y-3,4,2,gold)
+ }else if(k==='fire'){
   for(const a of [-11,1]){
    r(x+a,y-7,10,11,ink)
    for(let j=0;j<4;j++)r(x+a+1,y-6+2*j,8,2,j%2?'#ee8652':accent)

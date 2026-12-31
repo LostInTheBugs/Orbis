@@ -1,6 +1,70 @@
 const Council=(()=>{
  const dialog=$('council')
  let previous
+ for(const [key,law] of Object.entries(Justitia.codes)){
+  const b=document.createElement('button'),fine=document.createElement('small')
+  b.dataset.penal=key;b.textContent=law.name
+  fine.textContent='≤ '+law.fine+' pièces · '+(law.days?law.days+' j de prison':'Sans prison')
+  b.append(fine);$('penalCodes').append(b)
+  b.onclick=()=>{
+   const action={command:'urban',op:'sanitas',kind:'penal',value:key}
+   if(coop)online.enqueue(action)
+   else{island.urban(action);save();update()}
+  }
+ }
+ $('justiceMap').onclick=()=>{
+  dialog.close();$('cityButton').click()
+  $('sanitas').open=true
+  $('cityLayers').querySelector('[data-key="crime"]').click()
+  $('sanitas').scrollIntoView()
+ }
+ function justicePanel(locked){
+  const j=S.justice,files=j.cases,open=files.filter(f=>!f.closed).length
+  $('justiceTitle').textContent='Justitia · Justice et sécurité'+(open?' · '+open+' en cours':'')
+  if(!$('justice').open)return
+  const add=(parent,tag,text)=>{
+   const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+  }
+  $('caseCount').textContent=files.length+' signalements · 30 jours'
+  $('caseTotals').textContent=files.filter(f=>f.judge).length+' jugements · '+files.filter(f=>f.fine!=null).length+' condamnations · '+files.reduce((n,f)=>n+(f.fine||0),0)+' pièces'
+  const g=$('caseGraph').getContext('2d')
+  g.clearRect(0,0,300,65)
+  for(const r of j.history){
+   const x=290-10*(day()-r.day)
+   g.fillStyle='#ffcb6e';g.fillRect(x,64,5,-15*r.crime)
+   g.fillStyle='#78d9ec';g.fillRect(x+5,64,4,-15*r.verdicts)
+  }
+  const zones=$('caseZones');zones.replaceChildren()
+  add(zones,'b','Signalements par zone')
+  for(const [id,name] of Object.entries(Urbanus.zones)){
+   const n=files.filter(f=>f.zone===id).length
+   add(zones,'div',name+' · '+n).style.background='linear-gradient(to right,#975360 '+100*n/Math.max(1,files.length)+'%,#ffffff18 0)'
+  }
+  add(zones,'small','Fragilité sociale · '+(j.history.at(-1)?.pressure||0)+' %')
+  const staff=S.people.filter(p=>p.legal).map(p=>p.name+' · '+p.legal)
+  $('justiceTeam').textContent=(staff.join(' / ')||'Un tribunal alimenté recrute deux adultes disponibles au début de la journée.')+' · Détention '+S.people.filter(p=>p.custody).length+' / '+Justitia.sites(S,'Prison').length*6+' · Réinsertion '+S.people.filter(p=>p.rehab).length
+  for(const b of $('penalCodes').children){
+   b.disabled=locked||S.aetas.age<3
+   b.setAttribute('aria-pressed',String(j.code===b.dataset.penal))
+  }
+  $('penalHint').textContent=S.aetas.age<3?'Disponible à l’âge Cité.':'Applicable aux prochains faits. '+({balance:'Prison en cas de récidive ou de corruption.',repair:'La réinsertion apporte deux points de métier.',strict:'Prison dès le premier délit si une place est libre.'})[j.code]
+  const list=$('caseList'),scroll=list.scrollTop
+  list.replaceChildren()
+  if(!files.length)add(list,'small','Aucune affaire ces 30 derniers jours.')
+  for(const f of files){
+   const el=add(list,'article','')
+   if(f.name){
+    const b=add(el,'button',f.name)
+    b.disabled=!S.people.some(v=>v.uid===f.uid)
+    b.onclick=()=>{dialog.close();profile(f.uid)}
+   }
+   add(el,'b','J'+f.day+' · '+f.type+' · '+f.status)
+   add(el,'small',Urbanus.zones[f.zone]+' · '+Justitia.codes[f.code].name+(f.proof!=null?' · '+f.proof+' indices':'')+(f.delay!=null?' · '+f.delay+' s':'')+(f.challenged?' · Identification contestée':'')+(f.judge?' · Juge '+f.judge+' · Défense '+f.lawyer:''))
+  }
+  list.scrollTop=scroll
+  $('courtLog').textContent=j.log.slice(0,3).join(' / ')
+ }
+ $('justice').ontoggle=()=>{previous=null;update()}
  function decide(args){
   if(coop)online.enqueue({command:'politics',...args})
   else{
@@ -61,9 +125,10 @@ const Council=(()=>{
  function update(){
   if(!dialog.open)return
   const gov=S.civitas,locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
-  const key=JSON.stringify([gov,locked,day(),S.people.length])
+  const key=JSON.stringify([gov,locked,day(),S.people.length,S.justice.code,S.justice.seq,S.justice.log[0],S.uid])
   if(previous===key)return
   previous=key
+  justicePanel(locked)
   politics(gov,locked)
   const voters=S.people.filter(p=>p.age>=18).length
   const name=id=>S.family[id]?.name||'Ancien habitant'

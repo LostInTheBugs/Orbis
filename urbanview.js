@@ -1,6 +1,6 @@
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={culture:'Loisirs',density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité',traffic:'Circulation',medic:'Ambulances',fire:'Incendies',police:'Sécurité'}
+ const layers={crime:'Délits',culture:'Loisirs',density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité',traffic:'Circulation',medic:'Ambulances',fire:'Incendies',police:'Sécurité'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
@@ -77,7 +77,7 @@ const UrbanView=(()=>{
     r(x-2,y+2,5,6,dark)
    }
   }finally{c=prev}
-  const keys=Sanitas.service[layer]?['Hors zone','9 s et +','6–8 s','4–5 s','0–3 s']:layer==='traffic'?['Saturé','Dense','Soutenu','Modéré','Fluide']:layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
+  const keys=layer==='crime'?['4 et +','3','2','1','0']:Sanitas.service[layer]?['Hors zone','9 s et +','6–8 s','4–5 s','0–3 s']:layer==='traffic'?['Saturé','Dense','Soutenu','Modéré','Fluide']:layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
   $('cityScale').replaceChildren()
   keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',(layer==='zone'?palette:colors)[i]))
   if(layer!=='zone')add($('cityScale'),'span',layer==='employment'?'Sans bilan':'Vide').style.setProperty('--tone','#b4b8ad')
@@ -91,6 +91,7 @@ const UrbanView=(()=>{
   if(layer==='traffic')add(lot,'small','Trafic proche · '+(100-h.traffic)+' % de saturation · Pollution routière '+Math.round(Mobilitas.air(S,h))+' / 24')
   if(layer==='electricity')add(lot,'small',h.electricity?'Prévision · Alimenté':'Prévision · Sans courant')
   if(inks[layer])add(lot,'small',layers[layer]+' · '+(h[layer]??0)+' % · Valeur du logement '+Aqua.price(S,h.id)+' pièces')
+  if(layer==='crime')add(lot,'small',h.incidents+' signalements à cette adresse sur 30 jours.')
   if(layer==='culture')add(lot,'small','Loisirs · '+h.culture+' % · 25 points par lieu ouvert à 90 unités, jusqu’à 100.')
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
   add(lot,'small','Par habitant · '+h.wealth+' pièces · santé '+h.health+' % · bonheur '+h.joy+' % · instruction '+h.education+' %')
@@ -457,7 +458,7 @@ const UrbanView=(()=>{
   $('careNews').textContent=v.log.slice(0,2).join('   •   ')
  }
  $('sanitas').ontoggle=()=>{
-  if($('sanitas').open)layer='medic'
+  if($('sanitas').open&&layer!=='crime')layer='medic'
   update(true)
  }
  for(const [name,v] of Object.entries(Cultura.venues)){
@@ -590,6 +591,7 @@ const UrbanView=(()=>{
   const attractions=Cultura.sites(S).filter(o=>Cultura.venues[o.type].theme)
   rows=Urbanus.survey(S).map(h=>({...h,culture:Math.min(100,25*attractions.filter(o=>Math.hypot(o.x-h.x,o.y-h.y)<=90).length),traffic:100-Mobilitas.intensity(S,Mobilitas.cell(h)),electricity:power.lots[h.id],...data.lots[h.id]}))
   for(const h of rows){
+   h.incidents=S.justice.cases.filter(f=>f.home===h.id).length;h.crime=Math.max(0,80-20*h.incidents)
    const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)
    h.employment=adults.length?Math.round(100*adults.filter(p=>!p.unemployed).length/adults.length):null
   }

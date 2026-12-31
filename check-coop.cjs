@@ -75,6 +75,10 @@ const {once}=require('node:events')
     await Promise.all(pages.map(p=>p.waitForFunction(()=>!S.objects.some(o=>o.type==='Réverbère'))))
     if(process.env.ORBIS_MOBILITAS){
       for(const p of pages){await p.click('#villageMenu');await p.click('#civicBadge')}
+      await a.click('#justiceTitle')
+      await a.click('[data-penal=repair]')
+      await Promise.all(pages.map(p=>p.waitForFunction(()=>S.justice.code==='repair')))
+      await a.click('#justiceTitle')
       await a.click('#platforms button:first-of-type')
       for(const p of pages){
        await p.waitForFunction(()=>S.civitas.politics.campaign.length===1&&$('platforms').textContent.includes('1 / 2'))

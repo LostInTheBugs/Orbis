@@ -73,7 +73,7 @@ function villagers(){
  $('crowd').onchange=()=>Crowd.set(Number($('crowd').value))
  for(const p of S.people){
    const b=document.createElement('button')
-   b.textContent=p.name+' · '+(p.artist||Scientia.roles[p.post]||p.job)+(p.guard?' · Garde':'')+(p.uid===S.civitas.chief?' · Chef du village':'')
+   b.textContent=p.name+' · '+(p.legal||p.artist||Scientia.roles[p.post]||p.job)+(p.guard?' · Garde':'')+(p.uid===S.civitas.chief?' · Chef du village':'')
    b.onclick=()=>profile(p.uid)
    $('roster').append(b)
  }
@@ -83,7 +83,7 @@ function profile(uid){
  if(!p)return
  closePanel();focus=p
  $('panel').classList.add('profile')
- panel('','<div id="trade"></div><div id="fortune"></div><button id="incarnate">Incarner</button><p id="job"></p><small id="routine"></small><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
+ panel('','<div id="trade"></div><div id="fortune"></div><button id="incarnate">Incarner</button><p id="job"></p><small id="routine"></small><div id="criminalRecord"></div><button id="biography">Anima · Carnet de vie <span>↗</span></button><div id="needs"></div><div id="kin"></div><div class="lifeActions"><button onclick="locate()">Suivre</button><button onclick="villagers()">Habitants</button></div>')
  $('incarnate').style.display=p.age>=18&&(!coop||!Ocean.readonly&&accounts.user?.role!=='visitor')?'flex':'none'
  $('incarnate').textContent='Incarner '+p.name
  $('incarnate').onclick=()=>Persona.play(uid)
@@ -98,10 +98,21 @@ function profile(uid){
  refresh=()=>{
    const v=focus
    $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
-   $('trade').textContent=(v.artist||Scientia.roles[v.post]||v.job)+(Scientia.label(v)?' · '+Scientia.label(v):'')+(v.onCall?' · Garde médicale':'')+(v.retiredCare?' · Accompagnement senior':'')+(v.ill?' · Brumite':'')+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
+   $('trade').textContent=(v.legal||v.artist||Scientia.roles[v.post]||v.job)+(Scientia.label(v)?' · '+Scientia.label(v):'')+(v.onCall?' · Garde médicale':'')+(v.retiredCare?' · Accompagnement senior':'')+(v.ill?' · Brumite':'')+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
    const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
    $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')+(v.loan?' · Crédit '+Pecunia.label(v.loan.chain)+' · reste '+v.loan.due+' pièces'+(v.loan.late?' · retard '+v.loan.late+' j':''):'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.partner===v.uid?' · Investisseur · '+r.name:'').join('')+(v.factory!=null?' · '+(v.haul?'Transport':'Atelier')+' · '+Industria.chains[v.factory].name:'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.owner===v.uid?' · Propriétaire · '+r.name:'').join('')
    $('job').textContent=v.task+(v.transit?' · '+({bus:'En bus',rail:'En train',car:'En voiture',truck:'En camion',horse:'À cheval',cart:'En charrette',wait:'À l’arrêt'})[v.transit]:'')
+   const record=$('criminalRecord')
+   $('incarnate').disabled=!!v.custody
+   const expanded=record.firstChild?.open
+   record.replaceChildren()
+   if(v.age>=18){
+    const details=document.createElement('details'),title=document.createElement('summary')
+    title.textContent='Casier · '+(v.convictions||0)+' condamnation'+(v.convictions>1?'s':'')+(v.custody?' · Libération J'+v.custody.until:v.rehab?' · Réinsertion jusqu’à J'+v.rehab:'')
+    details.append(title)
+    for(const f of v.record||[]){const item=document.createElement('small');item.textContent='J'+f.day+' · '+f.type+' · '+f.fine+' pièces · '+f.days+' j de prison';details.append(item)}
+    details.open=!!expanded;record.append(details)
+   }
    $('routine').textContent=[S.realHour==null?'':island.schedule(v,S.realHour).label,v.age>=18&&v.opinion?Civitas.bloc(v.opinion).name+' · '+Civitas.law(v.opinion).name:''].filter(Boolean).join(' · ')
    for(const [,key] of fields){
      const m=$('life-'+key)
@@ -177,7 +188,7 @@ function inspect(p){
   return toast(o.type+' · '+status+' · '+(v.theme?((row?.day===day()&&row.entries[o.id])||0)+' / '+v.capacity+' sorties':v.capacity+' lits'))
  }
  if(o.type==='Laboratoire')return toast('Laboratoire · '+S.people.filter(p=>p.workplace===o.id).length+' / 2 chercheurs · '+(S.energy.off.includes(o.id)?1:4)+' savoirs par chercheur et par jour')
- if(Sanitas.types.includes(o.type))return toast(o.type+' · '+({fire:'Intervention à 240 unités',police:'Patrouille à 180 unités',pharmacy:(S.energy.off.includes(o.id)?2:6)+' remèdes par jour',seniors:'12 places à 110 unités'})[Sanitas.kinds[o.type]])
+ if(Sanitas.types.includes(o.type))return toast(o.type+' · '+({fire:'Intervention à 240 unités',police:'Patrouille à 180 unités',pharmacy:(S.energy.off.includes(o.id)?2:6)+' remèdes par jour',seniors:'12 places à 110 unités',court:'1 audience par jour avec juge et avocat',jail:'6 places'})[Sanitas.kinds[o.type]])
  if(Urbanus.furniture.includes(o.type))return toast(o.type+' · Aménagement public')
  if(Aetas.plans.some(plan=>plan.type===o.type))return Ages.open(Aetas.plans.find(plan=>plan.type===o.type).age)
  if(Maris.plans.some(plan=>plan.type===o.type))return Harbour.open()

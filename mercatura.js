@@ -15,7 +15,7 @@ const Mercatura=(()=>{
  }
  const classes=['Précaire','Modeste','À l’aise','Fortuné']
  const standing=p=>p.coins<6?0:p.coins<25?1:p.coins<75?2:3
- const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6,'Laboratoire':2,Restaurant:1,Théâtre:1,Musée:1,Stade:1,Hôtel:1}
+ const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6,'Laboratoire':2,Restaurant:1,Théâtre:1,Musée:1,Stade:1,Hôtel:1,Tribunal:2}
  function positions(s,count){
   if(s.aetas.age<2)return count
   let jobs=Math.ceil(count*.6)+2*Object.keys(s.industry.firms).length
@@ -24,13 +24,14 @@ const Mercatura=(()=>{
   return jobs
  }
  function employ(s,day){
-  const adults=s.people.filter(p=>p.age>=18&&!p.voyaging)
+  const adults=s.people.filter(p=>p.age>=18&&!p.voyaging&&!p.custody)
   const open=s.aetas.age>=2
   const built=new Set(s.objects.map(o=>o.type))
   for(const p of s.people){
    delete p.service
-   if(p.artist)p.service=s.objects.find(o=>o.id===p.venue)?.type
-   if(p.age<18||p.voyaging){delete p.unemployed;p.tax=p.salary=0}
+   if(p.legal)p.service='Tribunal'
+   else if(p.artist)p.service=s.objects.find(o=>o.id===p.venue)?.type
+   if(p.age<18||p.voyaging||p.custody){delete p.unemployed;p.tax=p.salary=0}
   }
   for(const type of ['Boulangerie','Boutique','Taverne','Auberge','Banque','Comptoir','Marché'].filter(k=>built.has(k))){
    const p=adults.find(p=>p.factory==null&&!p.post&&!p.service&&p.job==='Artisan')||adults.find(p=>p.factory==null&&!p.post&&!p.service)
@@ -110,7 +111,7 @@ const Mercatura=(()=>{
  }
  function wage(s,p){
   if(p.factory!=null)return 3
-  if(p.unemployed||p.voyaging)return 0
+  if(p.unemployed||p.custody||p.voyaging)return 0
   const demand=p.job==='Mineur'?s.stone<12:p.job==='Bûcheron'||p.job==='Forestier'?s.wood<24:
    p.job==='Artisan'?s.tools<4:s.food<2*s.people.length
   return 3+(p.degree?2:p.education>=60?1:0)+(p.post&&p.post!=='tutor'?2:0)+Number(demand)+Math.min(3,Math.floor(p.skill/10))+Number(!!p.service)
@@ -210,6 +211,7 @@ const Mercatura=(()=>{
   if(p.age<18)return
   const type=phase==='work'?p.service:phase==='leisure'&&p.tavern===day?'Taverne':
    phase==='leisure'&&(p.lastBread===day||p.clothedUntil===day+6)?'Marché':null
+  if(phase==='work'&&p.legal)return s.objects.find(o=>o.id===p.court)
   return type&&s.objects.find(o=>o.type===type&&(phase!=='work'||!p.artist||o.id===p.venue))
  }
  function metrics(islands){

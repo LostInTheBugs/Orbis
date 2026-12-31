@@ -165,6 +165,23 @@ button:disabled{opacity:.55;cursor:default}
 #civicBadge{position:fixed;top:88px;left:calc(2% + 358px);font-size:13px;padding:7px 12px 10px;background:#ffe19b}
 @media(max-width:920px){#civicBadge{left:auto;right:2%;top:217px;font-size:12px;padding:5px 9px 8px}}
 @media(max-height:540px){#civicBadge{top:185px;zoom:.78}}
+#justice{border:1px solid #bd9966;background:#fff9e8;border-radius:10px;padding:10px 12px;margin:6px 0}
+#justiceTitle{cursor:pointer;font:bold 19px Georgia;color:#53354c}
+#justiceStats{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:linear-gradient(120deg,#392c47,#1f4355);padding:13px;border-radius:10px;color:#fff4d8;margin-top:10px}
+#justiceStats>div{min-width:0}
+#justiceStats strong{font:700 20px Georgia}
+#justiceStats canvas{display:block;width:100%;margin-top:5px}
+#justice small,#criminalRecord small{display:block;font-size:12px;margin-top:3px}
+#caseZones div{border-radius:4px;padding:4px;margin-top:6px;font-size:13px}
+#penalCodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#justice #penalCodes button{display:block;min-width:0;background:#ffefd0;border:1px solid #b9926d;text-align:left}
+#justice #penalCodes button[aria-pressed=true]{background:#27645a;color:#fff9d7;border-color:#27645a}
+#caseList{max-height:230px;overflow:auto}
+#caseList article{border-top:1px solid #dbc799;padding:6px 0;font-size:14px;overflow-wrap:anywhere}
+#justice #caseList button{padding:3px 6px;margin-right:6px}
+#courtLog{color:#705249;font-size:13px}
+#criminalRecord summary{cursor:pointer;color:#763848}
+@media(max-width:540px){#justiceStats,#penalCodes{grid-template-columns:1fr}#justiceStats canvas{max-height:55px}}
 #politica{margin-top:8px}
 #politicaHead,#citizenVoice{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:10px}
 #politicaHead{color:#fff3cc;background:#213e43}
@@ -710,6 +727,16 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <dialog id="council" aria-labelledby="civicTitle">
 <div id="councilHead"><canvas id="councilArt" width="44" height="44"></canvas><div><h2 id="civicTitle">Civitas · Assemblée</h2><small id="term"></small></div><button id="civicClose">Fermer</button></div>
 <div id="councilBody">
+<details id="justice"><summary id="justiceTitle">Justitia · Justice et sécurité</summary>
+<div id="justiceStats"><div><strong id="caseCount"></strong><small id="caseTotals"></small><canvas id="caseGraph" width="300" height="65"></canvas><small>Signalements en or · Jugements en bleu</small></div><div id="caseZones"></div></div>
+<p id="justiceTeam"></p>
+<button id="justiceMap">Carte et bâtiments</button>
+<h3>Code pénal</h3><div id="penalCodes"></div>
+<small id="penalHint"></small>
+<h3>Registre des affaires</h3>
+<div id="caseList"></div>
+<div id="courtLog"></div>
+</details>
 <section id="politica">
 <div id="politicaHead"><div><strong>Politica · Opinion publique</strong><small id="opinionCount"></small></div><div id="poll"></div></div>
 <div id="platforms"></div>
@@ -815,4 +842,4 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>

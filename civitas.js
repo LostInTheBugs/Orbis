@@ -143,7 +143,8 @@ const Civitas=(()=>{
   function shortlist(voters){
    const rank=p=>Math.min(p.skill,15)+p.joy/10+6*(s.anima[p.uid]?.traits||[]).includes('Ambition')+
      4*(s.anima[p.uid]?.traits||[]).includes('Sociabilité')+Math.min(10,Object.values(p.bonds).filter(n=>n>=8).length)
-   const list=voters.map(p=>({p,merit:rank(p)})).sort((a,b)=>b.merit-a.merit||a.p.uid-b.p.uid)
+   const available=voters.filter(p=>!p.custody)
+   const list=(available.length>=3?available:voters).map(p=>({p,merit:rank(p)})).sort((a,b)=>b.merit-a.merit||a.p.uid-b.p.uid)
    const chosen=(c.slate||[]).map(uid=>list.find(v=>v.p.uid===uid)).filter(Boolean)
    return [...new Set([...chosen,...list])].slice(0,3)
   }
@@ -202,9 +203,9 @@ const Civitas=(()=>{
   function budget(voters){
    const l=law(c.active)
    c.income=0;c.spent=0
-   const taxpayers=voters.filter(p=>!p.unemployed&&!p.voyaging&&!s.hamlets[p.home]?.autonomous)
+   const taxpayers=voters.filter(p=>!p.unemployed&&!p.custody&&!p.voyaging&&!s.hamlets[p.home]?.autonomous)
    for(const p of voters){
-    const tax=p.unemployed||p.voyaging||s.hamlets[p.home]?.autonomous?0:l?.tax||0
+    const tax=p.unemployed||p.custody||p.voyaging||s.hamlets[p.home]?.autonomous?0:l?.tax||0
     p.salary=Wages.wage(s,p);p.tax=tax
     p.coins=(p.coins||0)+p.salary-tax
     c.income+=tax

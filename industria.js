@@ -17,7 +17,7 @@ const Industria=(()=>{
   events.unshift([day(s),text]);events.length=Math.min(16,events.length)
  }
  const owner=(s,id)=>Object.values(s.industry?.firms||{}).some(f=>f.owner===id)
- const eligible=(s,p,controlled)=>p.age>=18&&!p.voyaging&&!controlled(p.uid)&&p.coins>=capital+6&&!owner(s,p.uid)
+ const eligible=(s,p,controlled)=>p.age>=18&&!p.voyaging&&!p.custody&&!p.legal&&!controlled(p.uid)&&p.coins>=capital+6&&!owner(s,p.uid)
  function inspect(s,i,controlled=()=>false){
   const r=chains[i],built=new Set(s.objects.map(o=>o.type))
   const missing=['Marché',...r.sites.filter(k=>k!=='Forêt')].filter(k=>!built.has(k))
@@ -67,7 +67,7 @@ const Industria=(()=>{
   for(const p of s.people){delete p.factory;delete p.haul}
   if(!Object.keys(s.industry.firms).length)return
   const owners=new Set(Object.values(s.industry.firms).map(f=>f.owner))
-  const workers=s.people.filter(v=>v.age>=18&&!v.voyaging&&!controlled(v.uid)&&!owners.has(v.uid))
+  const workers=s.people.filter(v=>v.age>=18&&!v.voyaging&&!v.legal&&!v.custody&&!controlled(v.uid)&&!owners.has(v.uid))
    .sort((a,b)=>(b.unemployed||0)-(a.unemployed||0)||b.skill-a.skill||a.uid-b.uid)
   for(const [i,r] of chains.entries()){
    const f=s.industry.firms[i]

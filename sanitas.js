@@ -1,10 +1,13 @@
 const Sanitas=(()=>{
+ const justice=typeof module==='undefined'?Justitia:require('./justitia.js')
  const roads=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
  const plans={
   fire:['Caserne de pompiers',2,14,5,240],
   police:['Commissariat',3,14,5,180],
   pharmacy:['Pharmacie',3,10,4,0],
-  seniors:['Maison de retraite',4,18,6,110]
+  seniors:['Maison de retraite',4,18,6,110],
+  court:['Tribunal',3,20,10,0],
+  jail:['Prison',4,16,14,0]
  }
  const types=Object.values(plans).map(p=>p[0])
  const kinds=Object.fromEntries(Object.entries(plans).map(([k,p])=>[p[0],k]))
@@ -16,6 +19,7 @@ const Sanitas=(()=>{
  const online=(s,o)=>!s.energy.off.includes(o.id)
  const residents=s=>s.people.filter(p=>!p.voyaging)
  function init(s){
+  justice.init(s)
   s.sanitas??={stock:0,units:[],history:[],policy:'urgent',log:[],deaths:0,years:0}
  }
  function plan(s,a,env){
@@ -28,6 +32,7 @@ const Sanitas=(()=>{
   return {name,wood,stone}
  }
  function build(s,a,env){
+  if(a.kind==='penal')return justice.order(s,a)
   if(a.kind==='policy'){
    if(s.aetas.age<3||!['urgent','all'].includes(a.value))return 'Priorité inconnue.'
    s.sanitas.policy=a.value;return
@@ -41,7 +46,7 @@ const Sanitas=(()=>{
   list.unshift('J'+day(s)+' · '+text);list.length=Math.min(8,list.length)
  }
  function hospitals(s,controlled=()=>false){
-  const pool=residents(s).filter(p=>p.age>=18&&p.age<65&&p.health>=55&&(!p.post||p.post==='medicine')&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard&&!p.artist)
+  const pool=residents(s).filter(p=>p.age>=18&&p.age<65&&p.health>=55&&(!p.post||p.post==='medicine')&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard&&!p.artist&&!p.legal&&!p.custody)
    .sort((a,b)=>Number(b.post==='medicine')-Number(a.post==='medicine')||(b.education||0)-(a.education||0)||a.uid-b.uid)
   const list=sites(s,'Hôpital').map(o=>({o,team:[],beds:0,used:0,powered:online(s,o)}))
   for(const p of pool.slice(0,list.length*4)){
@@ -99,6 +104,7 @@ const Sanitas=(()=>{
    else{const sick=!!p.ill;care(s,p,u.reserved);if(sick&&!p.ill)row.sick--}
    row.treated++
   }else if(u.kind==='police'){
+   justice.investigate(s,u.file,u.elapsed)
    if(!late)row.solved++
    else penalize(s,u.target)
   }else{
@@ -146,11 +152,13 @@ const Sanitas=(()=>{
   }
   if(s.aetas.age<3)return
   const occupied=[...new Set(people.map(p=>p.home))].map(id=>homes.get(id)).filter(Boolean)
-  const select=n=>occupied[(d*17+n)%occupied.length]
-  if(occupied.length&&d%3===0){
-   const target=select(7)
+  const incident=occupied.length&&justice.report(s,occupied,people,env)
+  if(incident){
+   const {target,id}=incident
    row.crime++
-   if(!dispatch(s,'police',nearest(service.police,target),target,env))penalize(s,target.id)
+   if(!dispatch(s,'police',nearest(service.police,target),target,env,{file:id})){
+    justice.investigate(s,id,Infinity);penalize(s,target.id)
+   }
   }
   for(const p of people){
    delete p.onCall;delete p.retiredCare
@@ -158,7 +166,7 @@ const Sanitas=(()=>{
   }
   // Événement de jeu fictif, tiré par quartier.
   if(occupied.length&&d%5===0){
-   const outbreak=d%15===0,spot=select(3)
+   const outbreak=d%15===0,spot=occupied[(d*17+3)%occupied.length]
    const affected=people.filter(p=>homes.has(p.home)&&(outbreak?distance(homes.get(p.home),spot)<=65:p.home===spot.id))
    for(const p of affected.slice(0,outbreak?24:4))p.ill=3
    log(s,(outbreak?'Épidémie':'Brumite')+' · '+Math.min(affected.length,outbreak?24:4)+' malades')

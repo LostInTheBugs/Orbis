@@ -4,6 +4,26 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Justitia 0.42.0 · Justice et sécurité
+
+Ouvrez **Village → Civitas → Justitia**. Le registre conserve les affaires des 30 derniers jours. Cliquez sur un nom pour consulter le casier de l’habitant. Seules les condamnations y figurent, avec le détail des huit dernières.
+
+![Le registre de Justitia sur une île de démonstration](Justitia.png)
+
+**Carte et bâtiments** ouvre Urbanus. Dans Sanitas, construisez un commissariat et un tribunal dès l’âge Cité, puis une prison au Royaume. La carte **Délits** montre les signalements par adresse. Le tableau de Civitas les regroupe par zone résidentielle, commerciale ou industrielle.
+
+- **Enquête** — Dès la Cité, des vols peuvent survenir plus souvent lorsque 30 % des résidents ou plus connaissent le chômage, la faim ou une faible satisfaction. Les patrouilles ont huit secondes de simulation pour intervenir. Les indices dépendent du délai et du nombre de témoins. Une interpellation peut conduire à une relaxe.
+- **Procès** — Chaque tribunal alimenté recrute un juge et un avocat et traite un dossier par jour à partir du lendemain des faits. Un avocat ayant au moins 60 % d’instruction peut contester une identification fragile. Sans audience sous sept jours, l’affaire est prescrite.
+- **Vie politique** — Une trésorerie importante associée à une faible confiance ou à de très fortes réserves peut déclencher une enquête pour corruption. La confiance baisse. La condamnation du chef en exercice avance le scrutin au lendemain si nécessaire.
+
+| Code pénal | Amende maximale | Détention | Points de métier après réinsertion |
+|---|---:|---|---:|
+| Réparation | 3 pièces | Aucune | +2 |
+| Équilibre (par défaut) | 5 pièces | 1 jour en cas de récidive ou de corruption | +1 |
+| Fermeté | 8 pièces | 2 jours dès le premier délit | 0 |
+
+Le régime retenu est celui du jour des faits. L’amende préserve les deux dernières pièces et alimente le trésor. Chaque prison alimentée offre six places. Si aucune place n’est disponible ou si le personnage est incarné au moment du jugement, la réinsertion commence sans détention. Elle dure trois jours et apporte quatre points de bonheur.
+
 ## Politica 0.41.0 · L’opinion publique
 
 Dans **Village → Civitas**, le tableau Politica présente les trois partis, leurs candidats et le soutien des habitants sur les 30 derniers jours. La fiche de chaque adulte indique sa priorité. Elle évolue selon ses traits, son métier, sa situation et les besoins du village. Le graphique mesure les sympathies du moment. Le résultat du scrutin dépend aussi des affinités, du mérite et de la campagne.

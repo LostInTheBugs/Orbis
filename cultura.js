@@ -73,7 +73,7 @@ const Cultura=(()=>{
   if(row.staffed)return
   row.staffed=true
   for(const p of s.people){delete p.artist;delete p.venue;delete p.outing}
-  const pool=s.people.filter(p=>p.age>=18&&p.age<65&&!p.voyaging&&p.health>=50&&!p.post&&!p.campus&&!p.guard&&!p.builder&&p.factory==null&&!controlled(p.uid))
+  const pool=s.people.filter(p=>p.age>=18&&p.age<65&&!p.voyaging&&!p.legal&&!p.custody&&p.health>=50&&!p.post&&!p.campus&&!p.guard&&!p.builder&&p.factory==null&&!controlled(p.uid))
   for(const o of sites(s)){
    const v=venues[o.type]
    if(v.theme)s.culture.scores[v.theme]+=o.type==='Monument'?1+Math.min(4,Math.floor((s.time-o.born)/500)):1
