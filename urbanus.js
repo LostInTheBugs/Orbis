@@ -179,7 +179,7 @@ const Urbanus=(()=>{
  }
  function expand(s,{day,capacity,elevation,reachable,soil,add,record}){
   const cost=s.aetas.known.includes('Préfabrication')?18:24
-  if(!s.urban.auto||s.aetas.age<2||day%3||s.people.length>=(s.populationLimit||360)||s.people.length<.85*capacity||s.wood<cost+16||s.stone<4)return
+  if(!s.urban.auto||s.aetas.age<2||day%3||s.people.length>=Math.min(s.populationLimit||360,s.aetas.caps?.population??1000)||s.people.length<.85*capacity||s.wood<cost+16||s.stone<4)return
   const free=(x,y)=>x>=35&&x<=605&&y>=48&&y<=324&&elevation(x,y)>=14&&soil(x,y).type!==6&&reachable({x,y})&&
    !s.objects.some(o=>Math.abs(o.x-x)<(o.type==='Forêt'?27:36)&&Math.abs(o.y-y)<25)
   const anchors=s.roads.length?s.roads.filter((p,i)=>i%4===0):s.objects.filter(o=>o.type==='Maison')

@@ -165,6 +165,20 @@ button:disabled{opacity:.55;cursor:default}
 #civicBadge{position:fixed;top:88px;left:calc(2% + 358px);font-size:13px;padding:7px 12px 10px;background:#ffe19b}
 @media(max-width:920px){#civicBadge{left:auto;right:2%;top:217px;font-size:12px;padding:5px 9px 8px}}
 @media(max-height:540px){#civicBadge{top:185px;zoom:.78}}
+#religio{background:#fbf6e5;border:1px solid #c8a479;border-radius:10px;padding:11px 12px;margin:6px 0}
+#religioTitle{font:bold 19px Georgia;cursor:pointer;color:#2e5364}
+#faithBoard{background:linear-gradient(110deg,#22394e,#473759);color:#fff3d4;border-radius:9px;padding:12px;margin:10px 0}
+#faithBoard strong{font:700 19px Georgia}
+#faithChart{display:block;width:100%;margin-top:7px}
+#religio small{display:block;font-size:13px;margin:5px 0}
+#beliefRules,#faithGroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
+#faithGroups article{padding:10px;background:#fff;border-radius:9px;border-top:4px solid var(--tone);min-width:0}
+#faithGroups b{color:var(--tone)}
+#faithGroups canvas{image-rendering:pixelated;float:right}
+#religio button{display:inline-block;font-size:12px;padding:6px 8px;max-width:100%;margin:2px;white-space:normal}
+#beliefRules button[aria-pressed=true]{background:#255a56;color:#fff4d8;border-color:#255a56}
+#faithLog{font-size:13px;color:#75482f}
+@media(max-width:520px){#faithGroups{grid-template-columns:1fr}}
 #justice{border:1px solid #bd9966;background:#fff9e8;border-radius:10px;padding:10px 12px;margin:6px 0}
 #justiceTitle{cursor:pointer;font:bold 19px Georgia;color:#53354c}
 #justiceStats{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:linear-gradient(120deg,#392c47,#1f4355);padding:13px;border-radius:10px;color:#fff4d8;margin-top:10px}
@@ -727,6 +741,11 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <dialog id="council" aria-labelledby="civicTitle">
 <div id="councilHead"><canvas id="councilArt" width="44" height="44"></canvas><div><h2 id="civicTitle">Civitas · Assemblée</h2><small id="term"></small></div><button id="civicClose">Fermer</button></div>
 <div id="councilBody">
+<details id="religio"><summary id="religioTitle">Religio · Croyances et philosophie</summary>
+<div id="faithBoard"><strong id="faithOrigin"></strong><small id="faithCounts"></small><canvas id="faithChart" width="600" height="62" aria-label="Répartition des traditions sur 30 jours"></canvas></div>
+<div id="beliefRules"><button data-belief="open">Liberté de culte</button><button data-belief="secular">Laïcité</button></div>
+<small id="beliefHelp"></small><div id="faithGroups"></div><small id="faithStaff"></small>
+<p id="faithLog"></p></details>
 <details id="justice"><summary id="justiceTitle">Justitia · Justice et sécurité</summary>
 <div id="justiceStats"><div><strong id="caseCount"></strong><small id="caseTotals"></small><canvas id="caseGraph" width="300" height="65"></canvas><small>Signalements en or · Jugements en bleu</small></div><div id="caseZones"></div></div>
 <p id="justiceTeam"></p>
@@ -842,4 +861,4 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>

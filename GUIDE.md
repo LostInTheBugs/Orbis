@@ -21,6 +21,7 @@ En solo, la partie est enregistrée dans le navigateur. Pour jouer hors connexio
 | Urbanus → Cultura | Construire un lieu de sortie, organiser une fête et accueillir des visiteurs grâce aux hôtels. |
 | Mercatura | Observer prix, stocks, emplois, loyers et entreprises. Vérifier le coût d’un crédit et les ressources des ateliers. |
 | Civitas | Suivre les élections, organiser une réunion, proposer une loi ou répondre à une revendication. |
+| Civitas → Religio | Dès le Bourg, consulter les croyances, bâtir un temple, choisir la laïcité ou financer une fête. Les pèlerins arrivent par les ports. |
 | Civitas → Justitia | Choisir le régime pénal, suivre les enquêtes et consulter les jugements. Construire le tribunal dans Urbanus → Sanitas. |
 | Maris | Installer un port sur la plage, puis un chantier naval. Préparer les expéditions, échanger des ressources et fonder une colonie. |
 | Mode photo | Déplacer et zoomer la carte, masquer les commandes et enregistrer un PNG. Touchez la carte pour retrouver les commandes. |

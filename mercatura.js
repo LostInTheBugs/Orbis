@@ -15,7 +15,7 @@ const Mercatura=(()=>{
  }
  const classes=['Précaire','Modeste','À l’aise','Fortuné']
  const standing=p=>p.coins<6?0:p.coins<25?1:p.coins<75?2:3
- const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6,'Laboratoire':2,Restaurant:1,Théâtre:1,Musée:1,Stade:1,Hôtel:1,Tribunal:2}
+ const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6,'Laboratoire':2,Restaurant:1,Théâtre:1,Musée:1,Stade:1,Hôtel:1,Tribunal:2,Temple:1}
  function positions(s,count){
   if(s.aetas.age<2)return count
   let jobs=Math.ceil(count*.6)+2*Object.keys(s.industry.firms).length
@@ -29,7 +29,8 @@ const Mercatura=(()=>{
   const built=new Set(s.objects.map(o=>o.type))
   for(const p of s.people){
    delete p.service
-   if(p.legal)p.service='Tribunal'
+   if(p.spiritual)p.service=p.spiritual==='Prêtre'?'Temple':'École'
+   else if(p.legal)p.service='Tribunal'
    else if(p.artist)p.service=s.objects.find(o=>o.id===p.venue)?.type
    if(p.age<18||p.voyaging||p.custody){delete p.unemployed;p.tax=p.salary=0}
   }
@@ -211,6 +212,7 @@ const Mercatura=(()=>{
   if(p.age<18)return
   const type=phase==='work'?p.service:phase==='leisure'&&p.tavern===day?'Taverne':
    phase==='leisure'&&(p.lastBread===day||p.clothedUntil===day+6)?'Marché':null
+  if(phase==='work'&&p.spiritual)return s.objects.find(o=>o.id===p.shrine)
   if(phase==='work'&&p.legal)return s.objects.find(o=>o.id===p.court)
   return type&&s.objects.find(o=>o.type===type&&(phase!=='work'||!p.artist||o.id===p.venue))
  }

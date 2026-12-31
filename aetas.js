@@ -63,7 +63,7 @@ const Aetas=(()=>{
  function advance(s,log){
   const a=s.aetas
   for(const [i,t] of ages.entries()){
-   if(i>a.age&&s.people.length>=t.pop&&1+Math.floor(s.time/50)>=t.day){
+   if(i<=(a.caps?.age??5)&&i>a.age&&s.people.length>=t.pop&&1+Math.floor(s.time/50)>=t.day){
     a.age=i
     log?.('Nouvel âge · '+t.name+' ! '+t.beds+' places par maison.')
    }
@@ -87,6 +87,7 @@ const Aetas=(()=>{
    if(s.wood<t.wood||s.stone<t.stone)return 'Réserves insuffisantes'
   }else{
    if(knows(s,t.name))return 'Acquis'
+   if(s.aetas.known.length>=s.aetas.caps?.research)return 'Plafond de recherches du monde'
    if(t.requires&&!knows(s,t.requires))return 'Requiert '+t.requires
    if(s.aetas.points<cost(s,t))return 'Savoir insuffisant'
   }

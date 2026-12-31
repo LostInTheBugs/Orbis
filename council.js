@@ -18,6 +18,64 @@ const Council=(()=>{
   $('cityLayers').querySelector('[data-key="crime"]').click()
   $('sanitas').scrollIntoView()
  }
+ function faithOrder(kind,value){
+  const a={command:'urban',op:'sanitas',kind,value}
+  if(coop)online.enqueue(a)
+  else{
+   const error=island.urban(a)
+   if(error){$('faithLog').textContent=error;return}
+   save();previous=null;update()
+  }
+ }
+ function faithPanel(locked){
+  if(!$('religio').open)return
+  const v=S.religio,sites=Religio.sites(S),list=$('faithGroups')
+  const add=(parent,tag,text)=>{
+   const el=document.createElement(tag);el.textContent=text;parent.append(el);return el
+  }
+  $('faithOrigin').textContent=v.origin?'Tradition de l’île · '+Religio.paths[v.origin].name:'Premières traditions dès le Bourg'
+  $('faithCounts').textContent=S.people.filter(p=>p.age>=18&&!p.faith&&!p.voyaging).length+' adultes sans croyance · '+(v.history.at(-1)?.pilgrims||0)+' pèlerins · Trésor '+S.civitas.treasury
+  const g=$('faithChart').getContext('2d')
+  g.clearRect(0,0,600,62)
+  for(const row of v.history){
+   let y=62
+   for(const k of Religio.kinds){
+    const h=62*row.counts[k]/Math.max(1,row.total)
+    g.fillStyle=Religio.paths[k].color;g.fillRect(580-(day()-row.day)*20,y-h,18,h);y-=h
+   }
+  }
+  for(const b of $('beliefRules').children){
+   b.disabled=locked||S.aetas.age<2
+   b.setAttribute('aria-pressed',String(v.policy===b.dataset.belief))
+   b.onclick=()=>faithOrder('belief',b.dataset.belief)
+  }
+  $('beliefHelp').textContent=v.policy==='open'?'Les convictions influencent les votes et les relations maritimes. Une célébration par jour pour 10 pièces.':'Les pratiques restent libres. Aucun financement des fêtes ni avantage politique ou diplomatique lié aux convictions.'
+  list.replaceChildren()
+  for(const k of v.known){
+   const path=Religio.paths[k],card=add(list,'article','')
+   const group=sites.filter(o=>o.faith===k)
+   card.style.setProperty('--tone',path.color)
+   const canvas=make(40,42),old=c;c=canvas.getContext('2d')
+   try{healthBuilding('Temple',20,36,group[0]||{faith:k})}finally{c=old}
+   card.append(canvas)
+   add(card,'b',path.name)
+   add(card,'small',S.people.filter(p=>p.faith===k&&!p.voyaging).length+' fidèles · '+Civitas.law(path.law).name)
+   add(card,'small',group.length?'Temples · Niveaux '+group.map(o=>Religio.rank(o)).join(', '):'Aucun temple en service')
+   const b=add(card,'button','Temple · 14 bois · 6 pierres')
+   b.dataset.temple=k;b.disabled=locked||S.wood<14||S.stone<6||S.objects.filter(o=>o.type==='Temple').length>=4
+   b.onclick=()=>{
+    dialog.close();select(0);medical=true;waterTool='temple';templeFaith=k
+    $('hint').textContent=path.name+' · Choisis une clairière · Observer pour annuler'
+    $('hint').style.display='block';world.style.cursor='crosshair'
+   }
+   const rite=add(card,'button',path.festival)
+   rite.dataset.rite=k;rite.disabled=locked||v.policy!=='open'||v.feast?.day===day()||!group.length||S.civitas.treasury<10
+   rite.onclick=()=>faithOrder('rite',k)
+  }
+  $('faithStaff').textContent=S.people.filter(p=>p.spiritual).map(p=>p.name+' · '+p.spiritual).join(' / ')||'Recrutement à la prochaine journée. Une école peut accueillir un philosophe.'
+  $('faithLog').textContent=v.events.slice(0,3).join(' / ')
+ }
+ $('religio').ontoggle=()=>{previous=null;update()}
  function justicePanel(locked){
   const j=S.justice,files=j.cases,open=files.filter(f=>!f.closed).length
   $('justiceTitle').textContent='Justitia · Justice et sécurité'+(open?' · '+open+' en cours':'')
@@ -125,9 +183,10 @@ const Council=(()=>{
  function update(){
   if(!dialog.open)return
   const gov=S.civitas,locked=coop&&(Ocean.readonly||accounts.user?.role==='visitor')
-  const key=JSON.stringify([gov,locked,day(),S.people.length,S.justice.code,S.justice.seq,S.justice.log[0],S.uid])
+  const key=JSON.stringify([gov,locked,day(),S.people.length,S.religio.policy,S.religio.feast?.day,S.religio.events[0],S.wood,S.stone,S.justice.code,S.justice.seq,S.justice.log[0],S.uid])
   if(previous===key)return
   previous=key
+  faithPanel(locked)
   justicePanel(locked)
   politics(gov,locked)
   const voters=S.people.filter(p=>p.age>=18).length

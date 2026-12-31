@@ -1,3 +1,4 @@
+const Faith=typeof module==='undefined'?Religio:require('./religio.js')
 const Courts=typeof module==='undefined'?Justitia:require('./justitia.js')
 const Arts=typeof module==='undefined'?Cultura:require('./cultura.js')
 const Education=typeof module==='undefined'?Scientia:require('./scientia.js')
@@ -157,7 +158,7 @@ function relatives(p){
  return set
 }
 const age=()=>Civil.ages[S.aetas.age]
-const capacity=()=>Math.min(S.populationLimit||360,houses().length*age().beds)-(S.reserved||0)
+const capacity=()=>Math.min(S.populationLimit||360,S.aetas.caps?.population??1000,houses().length*age().beds)-(S.reserved||0)
 const research=name=>Civil.research(S,name,record)
 function availableHouse(){
  return houses().find(h=>S.people.filter(p=>p.home===h.id).length<age().beds)
@@ -323,6 +324,7 @@ function schedule(p,hour){
 }
 function visitShop(p,phase){
  if(phase==='leisure'&&assembly.demonstrate(p,route))return true
+ if(phase==='leisure'&&Faith.visit(S,p,route))return true
  if(Arts.visit(S,p,phase,route))return true
  if(p.shopDay===day()&&p.shopPhase===phase)return false
  const dest=Economy.destination(S,p,day(),phase)
@@ -665,6 +667,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Factory.prepare(S,controlled)
  Education.daily(S,controlled,soul.remember)
  Arts.daily(S,controlled)
+ Faith.daily(S,controlled)
  const paidJobs=Economy.employ(S,day())
  assembly.daily()
  Bank.collect(S)
@@ -746,7 +749,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    p.x=b.x;p.y=b.y;step-=d;p.path.shift();b=p.path[0];d=distance(p,b)
    if(!b.lane){step=0;break}
  }
- if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose';if(p.outing)Arts.arrive(S,p,soul.remember)}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
+ if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose';if(p.prayer)Faith.arrive(S,p,soul.remember);if(p.outing)Arts.arrive(S,p,soul.remember)}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
@@ -826,9 +829,14 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    for(const t of [Civil.techs[a.affinity],...Civil.techs]){
      if(!Civil.reason(S,t)){research(t.name);break}
    }
-   const needHome=S.people.length>=capacity()-1&&S.people.length<(S.populationLimit>360?S.populationLimit:250)
+   const needHome=S.people.length>=capacity()-1&&S.people.length<Math.min(S.aetas.caps?.population??1000,S.populationLimit>360?S.populationLimit:250)
    const tool=needHome?1:ofType('Champ').length<4?2:0
    const next=[2,0,1,4,5,3,8,7,6,11,10,9,13,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30].find(i=>(i<27||Civil.plans.slice(0,27).every(t=>Civil.has(S,t.type)))&&!Civil.has(S,Civil.plans[i].type)&&!Civil.reason(S,Civil.plans[i]))
+   if(!tool&&S.religio.origin&&day()%7===0&&S.wood>=44&&S.stone>=14&&!ofType('Temple').length){
+    for(let y=80;y<=280;y+=16)for(let x=112;x<=540;x+=16){
+     if(!Rescue.build(S,{kind:'temple',x,y},{elevation,reachable,soil,add,record}))return true
+    }
+   }
    const choice=tool||(next!==undefined?10+next:0)
    if(!choice||S.wood<(choice===1?12:6))return false
    for(const step of [6,2])for(let y=72;y<=292;y+=step)for(let x=112;x<=540;x+=step){

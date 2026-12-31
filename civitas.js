@@ -1,5 +1,6 @@
 const Wages=typeof module==='undefined'?Mercatura:require('./mercatura.js')
 const Civitas=(()=>{
+ const faith=typeof module==='undefined'?Religio:require('./religio.js')
  const laws=[
   {id:'bread',name:'Grenier commun',tax:2,description:'Une ration par adulte imposé.',traits:['Générosité','Prudence'],jobs:['Agriculteur','Berger']},
   {id:'care',name:'Dispensaire',tax:2,description:'+5 de santé pour chaque habitant.',traits:['Générosité','Sociabilité'],jobs:['Pêcheur','Berger']},
@@ -46,7 +47,7 @@ const Civitas=(()=>{
   }
   function preference(p,l,need){
    const traits=s.anima[p.uid]?.traits||[]
-   return need[l.id]+l.traits.filter(t=>traits.includes(t)).length*3+2*l.jobs.includes(p.job)
+   return need[l.id]+Number(s.religio?.policy==='open'&&faith.paths[p.faith]?.law===l.id)+l.traits.filter(t=>traits.includes(t)).length*3+2*l.jobs.includes(p.job)
      +(l.id==='care'&&p.health<80?5:0)+(l.id==='rest'&&p.energy<40?4:0)
      +(l.id==='free'&&p.coins<3?2:0)-(l.tax===2&&p.coins<5?1:0)
   }

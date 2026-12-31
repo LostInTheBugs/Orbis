@@ -3,11 +3,12 @@ const Ages=(()=>{
  let page,last
  function goal(){
    const next=Aetas.ages[S.aetas.age+1]
+   if(S.aetas.age>=S.aetas.caps?.age)return 'Plafond du monde · '+Aetas.ages[S.aetas.caps.age].name
    if(!next)return 'Empire · Tous les âges sont acquis.'
    const missing=[]
    if(next.pop>S.people.length)missing.push((next.pop-S.people.length)+(next.pop-S.people.length===1?' habitant de plus':' habitants de plus'))
    if(next.day>day())missing.push('attendre le jour '+next.day)
-   if(next.pop>S.populationLimit)missing.push('plafond de l’île insuffisant')
+   if(next.pop>Math.min(S.populationLimit,S.aetas.caps?.population??1000))missing.push('plafond de l’île insuffisant')
    else if(next.pop>island.capacity()){
      const count=Math.ceil((next.pop-island.capacity())/island.age().beds)
      missing.push('construire '+count+(count===1?' maison':' maisons'))
@@ -33,13 +34,13 @@ const Ages=(()=>{
    if(key===last)return
    last=key
    $('ageStock').textContent='Jour '+day()+' · '+S.people.length+'/'+island.capacity()+' habitants · '+S.wood+' bois · '+S.stone+' pierres'+(locked?' · Observation':'')
-   $('ageGoal').textContent=goal()
+   $('ageGoal').textContent=goal()+(a.caps?.research!=null?' · Recherches '+a.known.length+'/'+a.caps.research:'')
    for(const [i,b] of [...$('eras').children].entries()){
      b.className=i<=a.age?'owned':''
      b.setAttribute('aria-pressed',i===page)
    }
    const era=Aetas.ages[page]
-   $('agePlans').textContent=era.name+' · '+era.beds+' places par maison'+(page===5?' · '+(S.populationLimit||360)+' habitants maximum':'')
+   $('agePlans').textContent=era.name+' · '+era.beds+' places par maison'+(page===5?' · '+Math.min(S.populationLimit||360,a.caps?.population??1000)+' habitants maximum':'')
    $('blueprints').replaceChildren()
    if(page===0)$('blueprints').textContent='Maisons et champs sont disponibles dans la barre du bas.'
    for(const [i,t] of Aetas.plans.entries()){

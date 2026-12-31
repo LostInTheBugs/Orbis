@@ -707,7 +707,20 @@ function transportMap(s,heat=false){
  }
  if(heat)for(const o of s.objects)if(o.type==='Feu de circulation')transitVehicle('signal',o.x,o.y)
 }
-function healthBuilding(type,x,y){
+function healthBuilding(type,x,y,site={}){
+ if(type==='Temple'){
+  const level=Religio.rank(site),tone=Religio.paths[site.faith]?.color||'#775793'
+  oval(x,y+3,17,5,shade)
+  for(const a of level>1?[-10,10,0]:[0]){
+   const h=a?11:14+level*3,w=a?5:9
+   r(x+a-w,y-h,2*w+1,h+3,dark);r(x+a-w+1,y-h+1,2*w-1,h+1,cream)
+   for(let i=0;i<w+2;i++)r(x+a-w-1+i,y-h-i,2*(w+1-i)+1,1,i===0?dark:tone)
+   r(x+a-2,y-h+3,5,5,tone);r(x+a-1,y-h+4,3,3,gold)
+  }
+  r(x-3,y-6,7,9,dark);r(x-2,y-5,5,8,wood)
+  if(level===3)oval(x,y-33,3,3,gold)
+  return
+ }
  const k=Sanitas.kinds[type],ink='#25394a',wall='#fff1ca',accent={fire:'#c84131',police:'#3166a0',pharmacy:'#168269',seniors:'#b15f47',court:'#784466',jail:'#566477'}[k]
  oval(x,y+3,16,5,shade)
  r(x-13,y-17,27,21,ink);r(x-12,y-16,25,19,wall);r(x+8,y-16,5,19,'#dab589')

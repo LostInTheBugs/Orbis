@@ -1,3 +1,4 @@
+const Religio=require('./religio.js')
 const Cultura=require('./cultura.js')
 const Maris=require('./maris.js')
 const {randomUUID}=require('node:crypto')
@@ -24,6 +25,19 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   }
   return hours
  }
+ const groups=['all','players','npc']
+ const bounds={age:[0,5],population:[8,1000],research:[0,require('./aetas.js').techs.length]}
+ function applyLimits(t){
+  const a=t.game.state.aetas,group=/^(nation|colony)-/.test(t.id)?'npc':'players'
+  const caps={}
+  for(const key of Object.keys(bounds)){
+   const values=[rules.progression?.all?.[key],rules.progression?.[group]?.[key]].filter(Number.isInteger)
+   if(values.length)caps[key]=Math.min(...values)
+  }
+  if(Object.keys(caps).length)a.caps=caps
+  else delete a.caps
+ }
+ all.forEach(applyLimits)
  const count=()=>Object.keys(nations).length
  const nation=t=>nations[t.id]
  const opts=t=>nation(t)||t.id.startsWith('colony-')?{trade:true,migration:true}:options[t.id]||{trade:false,migration:false}
@@ -42,6 +56,22 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   const next=input.zone??rules.zone
   if(typeof next!=='string'||next.length>64)return 'Fuseau inconnu.'
   try{new Intl.DateTimeFormat('fr-FR',{timeZone:next})}catch{return 'Fuseau inconnu.'}
+  if(input.progression!==undefined){
+   const caps={}
+   for(const group of groups){
+    const row=input.progression?.[group]
+    if(!row||typeof row!=='object'||Array.isArray(row))return 'Groupe de progression invalide.'
+    caps[group]={}
+    for(const [key,[min,max]] of Object.entries(bounds)){
+     const n=row[key]
+     if(n==null)continue
+     if(!Number.isInteger(n)||n<min||n>max)return 'Plafond de progression invalide.'
+     caps[group][key]=n
+    }
+   }
+   rules.progression=caps
+   all.forEach(applyLimits)
+  }
   for(const key of Object.keys(defaults))rules[key]=key==='zone'?next:input[key]
  }
  function harbour(t){
@@ -61,6 +91,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   const name=base+(i>=5?' '+(Math.floor(i/5)+1):'')
   const id='nation-'+randomUUID()
   const t=territory({id,owner:id,slot:all.length},{layout:i%2?'archipelago':'island',seed:name+'-'+id.slice(7,15)})
+  applyLimits(t)
   const g=t.game
   // Six jours de fondation avec les mêmes coûts et les mêmes règles que les joueurs.
   for(let n=0;n<6;n++){
@@ -126,7 +157,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   mind.since=b.game.day();mind.plan='routine';delete mind.visit
   mind.history.unshift([b.game.day(),'migration',oldName]);mind.history.length=Math.min(12,mind.history.length)
   d.anima[uid]=mind
-  for(const key of ['opinion','marched','artist','venue','outing','outingDay','post','lastPost','workplace','campus','attended','onCall','retiredCare','service','socialLevel','schoolWait'])delete p[key]
+  for(const key of ['spiritual','shrine','prayer','prayed','opinion','marched','artist','venue','outing','outingDay','post','lastPost','workplace','campus','attended','onCall','retiredCare','service','socialLevel','schoolWait'])delete p[key]
   d.people.push({...p,id:d.people.length,uid,migrated:true,home:home.id,x:home.x,y:home.y,path:[],target:null,bonds:{},wait:1,task:'Découvre son nouveau foyer'})
   t.revision++;b.revision++;state.moves++
   t.game.record(p.name+' part vivre sur '+newName+'.')
@@ -152,7 +183,15 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
    }
   }
   const others=all.filter(b=>b!==t&&b.rate&&b.id!=='port')
-  if(rules.trade&&opts(t).trade)Cultura.tourism(s,others.filter(b=>opts(b).trade&&opinion(t,b)>-21).map(b=>({state:b.game.state,name:b.game.state.placeName||nation(b)?.name||'Île '+b.slot})))
+  const guests=rules.trade&&opts(t).trade?others.filter(b=>opts(b).trade&&opinion(t,b)>-21):[]
+  if(guests.length){
+   Religio.exchange(s,guests)
+   if(day%7===0&&s.religio?.policy==='open'&&s.religio.origin&&s.religio.lastDiplomacy!==day){
+    s.religio.lastDiplomacy=day
+    for(const b of guests)if(b.game.state.religio?.policy==='open'&&b.game.state.religio.origin===s.religio.origin)adjust(t,b,1)
+   }
+  }
+  if(guests.length)Cultura.tourism(s,guests.map(b=>({state:b.game.state,name:b.game.state.placeName||nation(b)?.name||'Île '+b.slot})))
   if(day%3===0&&opts(t).migration){
    for(const b of others.sort((a,b)=>opinion(t,b)-opinion(t,a)))if(migrate(t,b))break
   }
@@ -183,6 +222,6 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   return {rules,history:history.filter(r=>!home||r.a===home.id||r.b===home.id).slice(0,15),
    routes:routes(),count:count(),moves:state.moves,trades:state.trades,options:home?opts(home):undefined}
  }
- return {state,opts,localHour,adjust,configure,create,policy,gift,deal,migrate,daily,report,nation,opinion,ally}
+ return {state,applyLimits,opts,localHour,adjust,configure,create,policy,gift,deal,migrate,daily,report,nation,opinion,ally}
 }
 module.exports={connect}

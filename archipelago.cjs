@@ -44,12 +44,12 @@ function archipelago(saved,users,enabled){
     const layout=['island','archipelago','island','continent'][(slot-1)%4]
     const t=territory({id,owner:user.id,slot},{layout,seed:'Orbis-'+id.slice(0,12)})
     t.game.state.logs[0]='Jour 1 · Huit habitants ont fondé le village.'
+    mundus.applyLimits(t)
     all.push(t)
     return true
   }
   const byOwner=id=>all.find(t=>t.owner===id)
   const find=id=>all.find(t=>t.id===id)
-  for(const user of users)provision(user)
   function discover(home){
     if(!enabled||!home?.game.state.maris.routes)return
     if(!home.reef||home.reef.slot!==all.length){
@@ -135,6 +135,7 @@ function archipelago(saved,users,enabled){
   }
 
   const mundus=require('./mundus.cjs').connect(saved?.mundus,{all,find,territory,commerce,offers,pacts,between,enabled})
+  for(const user of users)provision(user)
   const imperium=require('./imperium.cjs').connect(saved?.imperium,{all,find,territory,mundus,discover,enabled})
   function snapshot(){
     const row=t=>({world:t.game.state,rate:t.rate})

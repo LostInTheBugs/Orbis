@@ -55,6 +55,7 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
   const name='Nouvelle-Rive '+b.slot
   colonies[id]={founder:t.id,parent:t.id,request:false,culture:{name,color:culture(t)?.color||'#b15a34',temper:'Pacifique',specialty:'Pêche',resource:'food',tradition:'Fête des voiles'}}
   s.food-=24;s.wood-=30;s.stone-=8
+  mundus.applyLimits(b)
   all.push(b)
   log(t,b,'Fondation de '+name+' par huit colons')
  }

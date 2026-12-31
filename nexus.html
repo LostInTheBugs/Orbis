@@ -119,6 +119,12 @@ footer{padding:0 0 30px}
 #custosSteps li.done{color:#207659}
 #custosSteps li.done::after{content:" ✓"}
 #custosLog{max-height:230px;overflow:auto}
+#worldForm fieldset{min-width:0;margin:16px 0;padding:12px 16px;border:1px solid #cbd9cc;border-radius:12px;background:#f6faf5}
+#worldForm legend{font-weight:bold;padding:0 6px}
+#caps .row{display:grid;grid-template-columns:1.3fr repeat(3,minmax(0,1fr));gap:12px;border-bottom:1px solid #dfe8de}
+#caps input,#caps select{width:100%;min-width:0;max-width:none}
+@media(max-width:840px){#caps .row{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding-top:8px}#caps b{grid-column:1/-1}#caps label:last-child{grid-column:1/-1}}
+@media(max-width:480px){#caps .row{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body class="__SCOPE__">
@@ -185,13 +191,14 @@ footer{padding:0 0 30px}
 <button>Enregistrer les règles</button></form>
 <p id="realmStats"></p><ol id="worldEvents"></ol></details>
 <hr>
-<details id="mundusAdmin"><summary style="cursor:pointer;font-weight:bold">Mundus · Horloge et civilisations</summary>
+<details id="mundusAdmin"><summary style="cursor:pointer;font-weight:bold">Mundus · Horloge, civilisations et limites</summary>
 <p id="worldStats"></p>
 <form id="worldForm">
 <div class="row"><label>Durée d’un jour<select id="worldClock"><option value="classic">Classique · vitesse par île</option><option value="hour">1 heure</option><option value="real">24 heures</option></select></label>
 <label>Fuseau du cycle de 24 h<input id="worldZone" list="zones" required maxlength="64" placeholder="Europe/Paris"><datalist id="zones"></datalist></label>
 <label>Un an de vie tous les<select id="yearDays"><option value="1">1 jour de jeu</option><option value="7">7 jours de jeu</option><option value="30">30 jours de jeu</option><option value="365">365 jours de jeu</option></select></label></div>
 <p class="muted">L’horloge s’applique à toutes les îles. En mode 24 h, le soleil et les activités suivent le fuseau choisi. En durée fixe, seule la pause reste disponible. Les vitesses précédentes reviennent en mode classique. Le serveur Internet continue de simuler le monde hors connexion.</p>
+<fieldset><legend>Limites d’évolution</legend><div id="caps"></div><p class="muted">Laissez vide pour ne pas ajouter de limite. Le plafond le plus bas entre le monde, le groupe et l’île s’applique. Les habitants, les âges et les connaissances acquis restent en place.</p></fieldset>
 <div id="nationSettings" class="row">
 <label>Limite de civilisations autonomes<input id="nationLimit" type="number" min="0" max="20" required></label>
 <label><input id="tradeEnabled" type="checkbox"> Commerce automatique</label>
@@ -288,7 +295,7 @@ footer{padding:0 0 30px}
 <footer class="muted">Cet espace est confidentiel. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script><script src="network.js"></script>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script><script src="network.js"></script>
 <script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
@@ -458,10 +465,38 @@ $('realmForm').onsubmit=e=>{
   request('imperium',{rules},'Règles enregistrées.')
 }
 $('zones').replaceChildren(...['UTC',...(Intl.supportedValuesOf?.('timeZone')||['Europe/Paris'])].map(z=>new Option(z,z)))
+const scopes={all:'Ensemble du monde',players:'Îles des joueurs',npc:'PNJ · nations et colonies'}
+const capFields=['age','population','research']
+for(const [group,label] of Object.entries(scopes)){
+ const row=document.createElement('div')
+ row.className='row'
+ const title=document.createElement('b');title.textContent=label;row.append(title)
+ for(const field of capFields){
+  const box=document.createElement('label')
+  box.textContent={age:'Âge maximum',population:'Habitants par île',research:'Recherches acquises'}[field]
+  const el=document.createElement(field==='age'?'select':'input')
+  el.id='cap-'+group+'-'+field
+  if(field==='age'){
+   el.add(new Option('Sans plafond',''))
+   Aetas.ages.forEach((v,i)=>el.add(new Option(v.name,String(i))))
+  }else{
+   el.type='number';el.placeholder='Sans plafond'
+   el.min=field==='population'?8:0;el.max=field==='population'?1000:Aetas.techs.length
+  }
+  box.append(el);row.append(box)
+ }
+ $('caps').append(row)
+}
+function readProgression(){
+ return Object.fromEntries(Object.keys(scopes).map(group=>[group,Object.fromEntries(capFields.map(field=>{
+  const raw=$('cap-'+group+'-'+field).value
+  return [field,raw===''?null:Number(raw)]
+ }))]))
+}
 let rulesKey
 $('worldForm').onsubmit=e=>{
   e.preventDefault()
-  const rules={clock:$('worldClock').value,zone:$('worldZone').value.trim(),years:+$('yearDays').value,limit:+$('nationLimit').value,
+  const rules={progression:readProgression(),clock:$('worldClock').value,zone:$('worldZone').value.trim(),years:+$('yearDays').value,limit:+$('nationLimit').value,
     trade:$('tradeEnabled').checked,migration:$('migrationEnabled').checked}
   request('mundus',{rules},'Paramètres du monde enregistrés.')
 }
@@ -473,6 +508,7 @@ function showMundus({mundus:m,islands}){
   const r=m.rules,key=JSON.stringify(r)
   if(key!==rulesKey){
     rulesKey=key
+    for(const group of Object.keys(scopes))for(const field of capFields)$('cap-'+group+'-'+field).value=r.progression?.[group]?.[field]??''
     $('worldClock').value=r.clock
     $('worldZone').value=r.zone
     $('yearDays').value=r.years

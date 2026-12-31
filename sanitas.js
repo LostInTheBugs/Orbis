@@ -1,4 +1,5 @@
 const Sanitas=(()=>{
+ const faith=typeof module==='undefined'?Religio:require('./religio.js')
  const justice=typeof module==='undefined'?Justitia:require('./justitia.js')
  const roads=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
  const plans={
@@ -7,7 +8,8 @@ const Sanitas=(()=>{
   pharmacy:['Pharmacie',3,10,4,0],
   seniors:['Maison de retraite',4,18,6,110],
   court:['Tribunal',3,20,10,0],
-  jail:['Prison',4,16,14,0]
+  jail:['Prison',4,16,14,0],
+  temple:['Temple',2,14,6,0]
  }
  const types=Object.values(plans).map(p=>p[0])
  const kinds=Object.fromEntries(Object.entries(plans).map(([k,p])=>[p[0],k]))
@@ -19,12 +21,13 @@ const Sanitas=(()=>{
  const online=(s,o)=>!s.energy.off.includes(o.id)
  const residents=s=>s.people.filter(p=>!p.voyaging)
  function init(s){
-  justice.init(s)
+  justice.init(s);faith.init(s)
   s.sanitas??={stock:0,units:[],history:[],policy:'urgent',log:[],deaths:0,years:0}
  }
  function plan(s,a,env){
   const {kind,x,y}=a
   if(typeof kind!=='string'||!Object.hasOwn(plans,kind)||!Number.isInteger(x)||!Number.isInteger(y))return {error:'Plan de service inconnu.'}
+  if(kind==='temple'&&!s.religio.known.includes(a.faith??s.religio.origin))return {error:'Tradition inconnue. Attendre la prochaine journée du Bourg.'}
   const [name,age,wood,stone]=plans[kind]
   if(s.aetas.age<age||s.wood<wood||s.stone<stone)return {error:'Âge ou réserves insuffisants.'}
   if(sites(s,name).length>=4)return {error:'Quatre établissements de ce type maximum.'}
@@ -32,6 +35,7 @@ const Sanitas=(()=>{
   return {name,wood,stone}
  }
  function build(s,a,env){
+  if(a.kind==='belief'||a.kind==='rite')return faith.order(s,a,env)
   if(a.kind==='penal')return justice.order(s,a)
   if(a.kind==='policy'){
    if(s.aetas.age<3||!['urgent','all'].includes(a.value))return 'Priorité inconnue.'
@@ -39,14 +43,17 @@ const Sanitas=(()=>{
   }
   const v=plan(s,a,env)
   if(v.error)return v.error
-  s.wood-=v.wood;s.stone-=v.stone;env.add(v.name,a.x,a.y);env.record(v.name+' en service')
+  s.wood-=v.wood;s.stone-=v.stone
+  const o=env.add(v.name,a.x,a.y)
+  if(a.kind==='temple'){o.faith=a.faith??s.religio.origin;o.devotion=0}
+  env.record(v.name+' en service')
  }
  function log(s,text){
   const list=s.sanitas.log
   list.unshift('J'+day(s)+' · '+text);list.length=Math.min(8,list.length)
  }
  function hospitals(s,controlled=()=>false){
-  const pool=residents(s).filter(p=>p.age>=18&&p.age<65&&p.health>=55&&(!p.post||p.post==='medicine')&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard&&!p.artist&&!p.legal&&!p.custody)
+  const pool=residents(s).filter(p=>p.age>=18&&p.age<65&&p.health>=55&&(!p.post||p.post==='medicine')&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard&&!p.artist&&!p.spiritual&&!p.legal&&!p.custody)
    .sort((a,b)=>Number(b.post==='medicine')-Number(a.post==='medicine')||(b.education||0)-(a.education||0)||a.uid-b.uid)
   const list=sites(s,'Hôpital').map(o=>({o,team:[],beds:0,used:0,powered:online(s,o)}))
   for(const p of pool.slice(0,list.length*4)){

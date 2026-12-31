@@ -399,7 +399,7 @@ const UrbanView=(()=>{
   if($('mobility').open)layer='traffic'
   update(true)
  }
- for(const [kind,name] of [['hospital','Hôpital'],...Object.entries(Sanitas.plans).map(([k,p])=>[k,p[0]])]){
+ for(const [kind,name] of [['hospital','Hôpital'],...Object.entries(Sanitas.plans).filter(([k])=>k!=='temple').map(([k,p])=>[k,p[0]])]){
   const b=add($('careTools'),'button',''),el=make(38,40),old=c
   b.dataset.care=kind
   c=el.getContext('2d')
@@ -604,7 +604,7 @@ const UrbanView=(()=>{
   metrics.replaceChildren()
   const avg=k=>Math.round(S.people.reduce((a,p)=>a+(p[k]||0),0)/Math.max(1,S.people.length))
   const covered=rows.reduce((n,h)=>n+h.people.length*h.cover.filter(Boolean).length,0)
-  for(const [name,v] of [['Population',S.people.length+' / '+S.populationLimit],['Logements',rows.length],['Santé',avg('health')+' %'],['Bonheur',avg('joy')+' %'],['Instruction',avg('education')+' %'],['Services',Math.round(20*covered/Math.max(1,S.people.length))+' %']]){
+  for(const [name,v] of [['Population',S.people.length+' / '+Math.min(S.populationLimit,S.aetas.caps?.population??1000)],['Logements',rows.length],['Santé',avg('health')+' %'],['Bonheur',avg('joy')+' %'],['Instruction',avg('education')+' %'],['Services',Math.round(20*covered/Math.max(1,S.people.length))+' %']]){
    const box=add(metrics,'div',v);add(box,'small',name)
   }
   demographics()

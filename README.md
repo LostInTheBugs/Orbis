@@ -1,10 +1,36 @@
 # Orbis
 
-[Historique complet des versions](HISTORIQUE.md)
+[Guide de jeu](GUIDE.md) · [Historique complet des versions](HISTORIQUE.md)
 
 Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois maisons et un moulin. Sur cette île en pixel art, les familles grandissent pendant que vous aménagez les chemins, les cultures et le littoral.
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
+
+## Religio 0.43.0 · Croyances et philosophie
+
+Ouvrez **Village → Civitas → Religio**. À partir du Bourg, une tradition émerge au changement de jour avec au moins trois adultes. Les habitants peuvent rester sans croyance. Quatre traditions fictives peuvent se rencontrer au fil des échanges.
+
+![Registre des croyances dans une partie de démonstration](Religio.png)
+
+| Tradition | Priorité civique | Célébration |
+|---|---|---|
+| Veilleurs de l’Aube | Apprentissage | Nuit des étoiles |
+| Voie des Marées | Dispensaire | Fête des eaux |
+| Cercle des Racines | Grenier commun | Fête des semences |
+| Gardiens de la Braise | Chantiers publics | Veillée des forges |
+
+- **Temples** — Chaque temple coûte 14 bois et 6 pierres. Le village peut en construire quatre. Un prêtre fait progresser son temple aux niveaux 2 et 3 après 20 et 60 jours de service. Les visites du soir améliorent le bonheur. Un philosophe peut exercer à l’école ou à l’université et apporte un savoir quotidien.
+- **Liberté de culte** — Par défaut, la priorité de la tradition ajoute un point aux préférences civiques de ses fidèles. Une célébration par jour coûte dix pièces et apporte cinq points de bonheur à ses fidèles. Des îles commerçantes de même tradition peuvent améliorer leurs relations.
+- **Laïcité** — Ce choix suspend le financement des célébrations et les bonus politiques et diplomatiques. Les temples et les pèlerinages restent accessibles.
+- **Pèlerinages** — Deux îles d’un même archipel avec ports, commerce automatique autorisé et relations au moins égales à −20 peuvent découvrir leurs traditions respectives. Un temple correspondant accueille jusqu’à quatre pèlerins simulés par niveau, dans la limite de 24 par île et par jour. Un habitant curieux peut adopter une tradition venue d’ailleurs.
+
+### Administration des limites d’évolution
+
+Dans **Monde → Mundus → Limites d’évolution**, choisissez un âge maximum, un nombre d’habitants par île et un nombre de recherches acquises pour chaque groupe. **Ensemble du monde** concerne toutes les îles de cette instance. **Îles des joueurs** inclut le village partagé. **PNJ** regroupe les nations autonomes et les colonies. Les limites ne se propagent pas aux autres serveurs de la fédération.
+
+![Exemple de plafonds dans une instance de test](Limites.png)
+
+Les champs vides laissent la progression habituelle. Le plafond le plus bas s’applique, y compris le plafond de population individuel de l’île. Zéro recherche empêche de nouvelles découvertes. Les connaissances, les âges et les habitants déjà présents restent acquis. Pour lever une restriction, videz le champ puis cliquez sur **Appliquer au monde**.
 
 ## Justitia 0.42.0 · Justice et sécurité
 
