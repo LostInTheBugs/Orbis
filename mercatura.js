@@ -15,7 +15,7 @@ const Mercatura=(()=>{
  }
  const classes=['Précaire','Modeste','À l’aise','Fortuné']
  const standing=p=>p.coins<6?0:p.coins<25?1:p.coins<75?2:3
- const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6}
+ const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6,'Laboratoire':2}
  function positions(s,count){
   if(s.aetas.age<2)return count
   let jobs=Math.ceil(count*.6)+2*Object.keys(s.industry.firms).length
@@ -32,12 +32,12 @@ const Mercatura=(()=>{
    if(p.age<18||p.voyaging){delete p.unemployed;p.tax=p.salary=0}
   }
   for(const type of ['Boulangerie','Boutique','Taverne','Auberge','Banque','Comptoir','Marché'].filter(k=>built.has(k))){
-   const p=adults.find(p=>p.factory==null&&!p.service&&p.job==='Artisan')||adults.find(p=>p.factory==null&&!p.service)
+   const p=adults.find(p=>p.factory==null&&!p.post&&!p.service&&p.job==='Artisan')||adults.find(p=>p.factory==null&&!p.post&&!p.service)
    if(p)p.service=type
   }
   const jobs=positions(s,adults.length)
   // Les postes de service passent en premier, puis la durée du chômage et le savoir-faire.
-  const priority=p=>Number(p.factory!=null)*20000+Number(!!p.service)*10000+(p.unemployed||0)*100+Math.min(10,Math.floor(p.skill/5))+(p.uid*37+day*19)%53
+  const priority=p=>Number(p.factory!=null||!!p.post)*20000+Number(!!p.degree)*25+Number(!!p.service)*10000+(p.unemployed||0)*100+Math.min(10,Math.floor(p.skill/5))+(p.uid*37+day*19)%53
   adults.sort((a,b)=>priority(b)-priority(a)||a.uid-b.uid)
   adults.forEach((p,i)=>{
    p.unemployed=open&&i>=jobs?(p.unemployed||0)+1:0
@@ -112,7 +112,7 @@ const Mercatura=(()=>{
   if(p.unemployed||p.voyaging)return 0
   const demand=p.job==='Mineur'?s.stone<12:p.job==='Bûcheron'||p.job==='Forestier'?s.wood<24:
    p.job==='Artisan'?s.tools<4:s.food<2*s.people.length
-  return 3+Number(demand)+Math.min(3,Math.floor(p.skill/10))+Number(!!p.service)
+  return 3+(p.degree?2:p.education>=60?1:0)+(p.post&&p.post!=='tutor'?2:0)+Number(demand)+Math.min(3,Math.floor(p.skill/10))+Number(!!p.service)
  }
  function inherit(s,p){
   const m=s.market

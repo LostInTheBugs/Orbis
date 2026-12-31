@@ -457,6 +457,27 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 #labourDay{width:100%;margin:4px 0;accent-color:#17665e}
 #labourGroups div{display:flex;justify-content:space-between;margin-bottom:6px;padding:4px 7px;border-radius:5px;font-size:14px}
 #labourHelp{line-height:1.45}
+#citySections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0;align-items:start}
+#city #citySections>details{margin:0;min-width:0}
+#citySections>details[open]{grid-column:1/-1}
+@media(max-width:680px){#citySections{grid-template-columns:minmax(0,1fr)}}
+#scientia{margin:10px 0;padding:10px 12px;border:1px solid #879fb5;border-radius:12px;background:#eff5f5}
+#studyTitle{color:#244967;font-weight:bold;cursor:pointer}
+#studyBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;background:#203d55;color:#fff4d8;padding:12px;border-radius:10px;margin:9px 0}
+#studyBoard>div{min-width:0}
+#studyChart{width:100%;display:block}
+#studyBoard small{color:#e2f5ee}
+#studyNumbers,#studyFocus,#studyTools,#studyGraduates{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+#studyNumbers>div{flex:auto;font-weight:bold;font-size:19px}
+#city #studyTools button{display:block;flex:1 1 152px;padding:5px 8px;min-width:0;background:#fff3d4}
+#city #studyTools button:enabled:hover{background:#17665e}
+#city #studyTools button:enabled:hover small{color:#fff3c9}
+#studyTools canvas{float:left;image-rendering:pixelated}
+#studyFields{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#studyFields>div{background:#fffaf0;border-top:3px solid var(--ink);padding:7px;border-radius:6px;font-weight:bold;min-width:0;overflow-wrap:anywhere}
+#city #studyEconomy{margin:6px 0;color:#254d61;font-weight:bold}
+#city #studyGraduates button{font-size:13px;padding:4px 8px}
+@media(max-width:680px){#studyBoard{grid-template-columns:1fr}#studyFields{grid-template-columns:1fr 1fr}}
 #sanitas{margin:10px 0;padding:10px 12px;border:1px solid #78aaa6;border-radius:12px;background:#eff9f6}
 #healthTitle{color:#12594f;font-weight:bold;cursor:pointer}
 #healthBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;background:#183c46;color:#fffbdf;padding:12px;border-radius:10px;margin:9px 0}
@@ -547,6 +568,7 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 </div></div>
 <small id="labourHelp"></small>
 </details>
+<div id="citySections">
 <details id="sanitas"><summary id="healthTitle">Sanitas · Santé et secours</summary>
 <div id="healthBoard"><div><b id="careHeader"></b><div id="careNumbers"></div><small id="careDetail"></small></div>
 <div><canvas id="careChart" width="600" height="114" aria-label="Capacité des hôpitaux, soins et attente sur trente jours"></canvas><small id="careLegend"></small></div></div>
@@ -572,6 +594,17 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <div id="waterTools"></div>
 <small>Relie les ouvrages à moins de 20 unités du tuyau. Les conduites se croisent et desservent les maisons à 30 unités. Le château d’eau doit recevoir l’eau d’une source. La collecte est indépendante. Les jardins et les parcs améliorent l’air.</small></details>
 <details id="works"><summary id="worksTitle">Architectura · Aménager la ville</summary><div id="designs"></div><small>Chantier pour une maison, rue pavée pour deux maisons alignées. Un adulte par logement rejoint le chantier puis bâtit pendant les heures de travail. Les places deviennent disponibles à la livraison. Les jardins améliorent l’air. Les bancs, places et réverbères sont décoratifs. Les prix sont en bois et en pierres.</small><div id="siteList"></div></details>
+<details id="scientia"><summary id="studyTitle">Scientia · Éducation et recherche</summary>
+<div id="studyBoard"><div><b id="studyHeader"></b><div id="studyNumbers"></div><small id="studyWaiting"></small></div>
+<div><canvas id="studyChart" width="600" height="116" aria-label="Élèves et étudiants sur les trente derniers jours"></canvas><small id="studyLegend"></small></div></div>
+<div id="studyTools"></div>
+<div id="studyFocus"><b>Prochaines inscriptions</b></div>
+<div id="studyFields"></div>
+<small id="studyEconomy"></small>
+<div id="studyGraduates"></div>
+<small>École dès 6 ans, certificat à 60 % d’instruction. Dès 16 ans, six cours à l’université donnent un diplôme. La priorité s’applique aux nouvelles inscriptions. Le mode auto équilibre les quatre filières.</small>
+</details>
+</div>
 <div id="cityGrid"><div><canvas id="cityMap" width="640" height="360" aria-label="Sélectionner un logement sur la carte"></canvas>
 <div id="cityScale"></div><article id="cityLot"></article></div>
 <aside><h3>Services de proximité</h3><div id="cityPlans"></div><small id="cityDaily"></small></aside></div>
@@ -728,4 +761,4 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="scientia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>

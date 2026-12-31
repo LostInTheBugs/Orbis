@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.38.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.39.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -457,6 +457,27 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 #labourDay{width:100%;margin:4px 0;accent-color:#17665e}
 #labourGroups div{display:flex;justify-content:space-between;margin-bottom:6px;padding:4px 7px;border-radius:5px;font-size:14px}
 #labourHelp{line-height:1.45}
+#citySections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0;align-items:start}
+#city #citySections>details{margin:0;min-width:0}
+#citySections>details[open]{grid-column:1/-1}
+@media(max-width:680px){#citySections{grid-template-columns:minmax(0,1fr)}}
+#scientia{margin:10px 0;padding:10px 12px;border:1px solid #879fb5;border-radius:12px;background:#eff5f5}
+#studyTitle{color:#244967;font-weight:bold;cursor:pointer}
+#studyBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;background:#203d55;color:#fff4d8;padding:12px;border-radius:10px;margin:9px 0}
+#studyBoard>div{min-width:0}
+#studyChart{width:100%;display:block}
+#studyBoard small{color:#e2f5ee}
+#studyNumbers,#studyFocus,#studyTools,#studyGraduates{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+#studyNumbers>div{flex:auto;font-weight:bold;font-size:19px}
+#city #studyTools button{display:block;flex:1 1 152px;padding:5px 8px;min-width:0;background:#fff3d4}
+#city #studyTools button:enabled:hover{background:#17665e}
+#city #studyTools button:enabled:hover small{color:#fff3c9}
+#studyTools canvas{float:left;image-rendering:pixelated}
+#studyFields{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#studyFields>div{background:#fffaf0;border-top:3px solid var(--ink);padding:7px;border-radius:6px;font-weight:bold;min-width:0;overflow-wrap:anywhere}
+#city #studyEconomy{margin:6px 0;color:#254d61;font-weight:bold}
+#city #studyGraduates button{font-size:13px;padding:4px 8px}
+@media(max-width:680px){#studyBoard{grid-template-columns:1fr}#studyFields{grid-template-columns:1fr 1fr}}
 #sanitas{margin:10px 0;padding:10px 12px;border:1px solid #78aaa6;border-radius:12px;background:#eff9f6}
 #healthTitle{color:#12594f;font-weight:bold;cursor:pointer}
 #healthBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;background:#183c46;color:#fffbdf;padding:12px;border-radius:10px;margin:9px 0}
@@ -547,6 +568,7 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 </div></div>
 <small id="labourHelp"></small>
 </details>
+<div id="citySections">
 <details id="sanitas"><summary id="healthTitle">Sanitas · Santé et secours</summary>
 <div id="healthBoard"><div><b id="careHeader"></b><div id="careNumbers"></div><small id="careDetail"></small></div>
 <div><canvas id="careChart" width="600" height="114" aria-label="Capacité des hôpitaux, soins et attente sur trente jours"></canvas><small id="careLegend"></small></div></div>
@@ -572,6 +594,17 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <div id="waterTools"></div>
 <small>Relie les ouvrages à moins de 20 unités du tuyau. Les conduites se croisent et desservent les maisons à 30 unités. Le château d’eau doit recevoir l’eau d’une source. La collecte est indépendante. Les jardins et les parcs améliorent l’air.</small></details>
 <details id="works"><summary id="worksTitle">Architectura · Aménager la ville</summary><div id="designs"></div><small>Chantier pour une maison, rue pavée pour deux maisons alignées. Un adulte par logement rejoint le chantier puis bâtit pendant les heures de travail. Les places deviennent disponibles à la livraison. Les jardins améliorent l’air. Les bancs, places et réverbères sont décoratifs. Les prix sont en bois et en pierres.</small><div id="siteList"></div></details>
+<details id="scientia"><summary id="studyTitle">Scientia · Éducation et recherche</summary>
+<div id="studyBoard"><div><b id="studyHeader"></b><div id="studyNumbers"></div><small id="studyWaiting"></small></div>
+<div><canvas id="studyChart" width="600" height="116" aria-label="Élèves et étudiants sur les trente derniers jours"></canvas><small id="studyLegend"></small></div></div>
+<div id="studyTools"></div>
+<div id="studyFocus"><b>Prochaines inscriptions</b></div>
+<div id="studyFields"></div>
+<small id="studyEconomy"></small>
+<div id="studyGraduates"></div>
+<small>École dès 6 ans, certificat à 60 % d’instruction. Dès 16 ans, six cours à l’université donnent un diplôme. La priorité s’applique aux nouvelles inscriptions. Le mode auto équilibre les quatre filières.</small>
+</details>
+</div>
 <div id="cityGrid"><div><canvas id="cityMap" width="640" height="360" aria-label="Sélectionner un logement sur la carte"></canvas>
 <div id="cityScale"></div><article id="cityLot"></article></div>
 <aside><h3>Services de proximité</h3><div id="cityPlans"></div><small id="cityDaily"></small></aside></div>
@@ -969,7 +1002,7 @@ const Aetas=(()=>{
   ['Auberge',3,16,5,'Accueille les voyageurs du port et des importations'],
   ['Banque',4,24,8,'Pecunia · livrets, investissements et prêts'],
   ['Comptoir',3,18,6,'Recettes sur les exportations maritimes'],
-  ['Hôpital',3,20,8,'+9 santé par soin · jusqu’à 16 lits'],
+  ['Hôpital',3,20,8,'+9 santé par soin · 4 lits par soignant, 6 par médecin'],
   ['Poste de secours',2,15,5,'Limite les incendies dans un rayon de 150'],
   ['Parc',1,8,1,'+4 bonheur dans les maisons voisines'],
   ['Fontaine',2,6,6,'+2 bonheur dans les maisons voisines'],
@@ -1293,6 +1326,7 @@ const Anima=(()=>{
  const dreams=['Maîtriser mon métier','Fonder une famille','Vivre près des bois','Me faire trois amis']
  const has=(m,t)=>m.traits.includes(t)
  const texts={
+  appointment:'Prise de poste ·',retirement:'Fin de carrière ·',enrol:'Entrée à l’université ·',diploma:'Diplôme obtenu ·',
   migration:'Arrivée depuis',elected:'Élection à la tête du village ·',start:'Début de mon carnet',born:'Ma naissance',arrival:'Arrivée du continent',
   love:'En couple avec',friend:'Nouvelle amitié avec',rival:'Dispute avec',loss:'Décès de',
   child:'Naissance de',job:'Début dans le métier de',change:'Reconversion professionnelle',
@@ -1850,6 +1884,157 @@ const Mobilitas=(()=>{
 if(typeof module!=='undefined')module.exports=Mobilitas
 
 </script><script>
+const Scientia=(()=>{
+ const fields={teaching:'Enseignement',medicine:'Médecine',engineering:'Ingénierie',research:'Recherche'}
+ const roles={teaching:'Professeur',medicine:'Médecin',engineering:'Ingénieur',research:'Chercheur',tutor:'Instituteur'}
+ const codes=Object.keys(fields)
+ const day=s=>1+Math.floor(s.time/50)
+ const eligible=p=>!p.voyaging&&p.age>=18&&p.age<65&&p.factory==null&&!p.guard&&!p.builder&&p.health>=50
+ const degree=k=>typeof k==='string'&&Object.hasOwn(fields,k)
+ const label=p=>p.degree?'Diplôme · '+fields[p.degree]:p.course?fields[p.course]+' · '+p.credits+'/6 cours':p.education>=60?'Certificat d’études':p.campus?'École · élève':''
+ function init(s){
+  s.scientia??={focus:'auto',history:[],events:[]}
+ }
+ function plan(s,a,{reachable,elevation,soil}){
+  const {kind,x,y}=a
+  if(kind!=='lab'||!Number.isInteger(x)||!Number.isInteger(y))return {error:'Projet inconnu.'}
+  if(s.aetas.age<5||!s.objects.some(o=>o.type==='Université'))return {error:'Université et Empire requis.'}
+  if(s.objects.filter(o=>o.type==='Laboratoire').length>=4)return {error:'Quatre laboratoires au maximum.'}
+  if(s.wood<18||s.stone<8)return {error:'Il faut 18 bois et 8 pierres.'}
+  if(x<16||x>623||y<20||y>349||elevation(x,y)<14||!reachable({x,y})||soil(x,y).type===6||s.objects.some(o=>Math.abs(x-o.x)<32&&Math.abs(y-o.y)<23))return {error:'Choisis une clairière accessible.'}
+  return {name:'Laboratoire',wood:18,stone:8}
+ }
+ function build(s,a,env){
+  if(a.kind==='focus'){
+   if(s.aetas.age<5||a.value!=='auto'&&!degree(a.value))return 'Filière indisponible.'
+   s.scientia.focus=a.value
+   return
+  }
+  const v=plan(s,a,env)
+  if(v.error)return v.error
+  s.wood-=v.wood;s.stone-=v.stone;env.add(v.name,a.x,a.y);env.record('Ouverture du laboratoire')
+ }
+ function daily(s,controlled=()=>false,remember=()=>{}){
+  const data=s.scientia,d=day(s)
+  if(data.history.at(-1)?.day===d)return
+  const row={day:d,seats:0,pupils:0,waiting:0,teachers:0,places:0,students:0,graduates:0,posts:0,points:0,up:0,down:0}
+  data.history.push(row);if(data.history.length>30)data.history.shift()
+  const people=s.people.filter(p=>!p.voyaging)
+  const sites=type=>s.objects.filter(o=>o.type===type)
+  const schools=sites('École'),university=sites('Université')[0]
+  for(const p of people){
+   if(p.post&&p.age>=65)remember(p,'retirement',roles[p.post])
+   if(!p.post)delete p.lastPost
+   else p.lastPost=p.post
+   delete p.post;delete p.campus;delete p.workplace;delete p.attended
+  }
+  if(s.aetas.age<2)return
+  const pool=people.filter(p=>eligible(p)&&!controlled(p.uid)).sort((a,b)=>b.education-a.education||b.skill-a.skill||a.uid-b.uid)
+  function assign(p,role,o){
+   p.post=role;p.workplace=o.id;row.posts++
+   if(p.lastPost!==role&&role!=='tutor')remember(p,'appointment',roles[role])
+  }
+  function recruit(role,o,limit){
+   const ranked=pool.filter(p=>!p.post&&p.degree===role&&(role!=='medicine'||p.health>=55)).slice(0,limit)
+   for(const p of ranked)assign(p,role,o)
+   return ranked.length
+  }
+  for(const o of sites('Hôpital'))recruit('medicine',o,2)
+  for(const o of [...sites('Forge'),...sites('Moulin')]){
+   if(recruit('engineering',o,1)&&s.tools<8)s.tools++
+  }
+  for(const o of sites('Laboratoire')){
+   const n=recruit('research',o,2)
+   row.points+=n*(s.energy.off.includes(o.id)?1:4)
+  }
+  s.aetas.points+=row.points
+  // Les instituteurs assurent la première rentrée avant les premiers diplômes.
+  const tutors=pool.filter(p=>!p.course).sort((a,b)=>Number(!!a.degree)-Number(!!b.degree)||Number(a.lastPost==='tutor')-Number(b.lastPost==='tutor')||b.education-a.education)
+  function staff(o){
+   const n=recruit('teaching',o,2)
+   if(n)return n
+   const substitute=tutors.find(p=>!p.post)
+   if(!substitute)return 0
+   assign(substitute,'tutor',o)
+   return 1
+  }
+  if(university)row.places=staff(university)*10
+  const classes=schools.map(o=>{
+   const n=staff(o)
+   row.seats+=n*24
+   return {o,free:n*24}
+  })
+  row.teachers=pool.filter(p=>p.post==='teaching'||p.post==='tutor').length
+  const homes=new Map(sites('Maison').map(h=>[h.id,h]))
+  const candidates=people.filter(p=>!p.post&&p.age>=6&&p.age<65&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard)
+  const queue=candidates.filter(p=>p.education<60||(!university&&p.education<100&&!p.course&&!p.degree)).sort((a,b)=>Number(a.age>=16)-Number(b.age>=16)||(b.schoolWait||0)-(a.schoolWait||0)||a.uid-b.uid)
+  for(const p of queue){
+   const h=homes.get(p.home)
+   if(!h)continue
+   const dist=c=>Math.hypot(c.o.x-h.x,c.o.y-h.y)
+   const site=classes.filter(c=>c.free&&dist(c)<=130).sort((a,b)=>dist(a)-dist(b))[0]
+   if(!site){row.waiting++;p.schoolWait=(p.schoolWait||0)+1;continue}
+   site.free--;p.campus=site.o.id;row.pupils++;delete p.schoolWait
+   const before=p.education
+   p.education=Math.min(100,before+(p.age<16?8:3)+(s.aetas.known.includes('Instruction publique')?3:0)+(university?2:0))
+   if(p.age>=16&&Math.floor(before/25)<Math.floor(p.education/25))p.skill++
+   if(before<60&&p.education>=60)remember(p,'diploma','Certificat d’études')
+  }
+  const counts=Object.fromEntries(codes.map(k=>[k,0]))
+  for(const p of people)if(p.degree||p.course)counts[p.degree||p.course]++
+  const applicants=candidates.filter(p=>!p.campus&&p.education>=60&&p.age>=16&&!p.degree)
+   .sort((a,b)=>(b.credits||0)-(a.credits||0)||b.education-a.education||a.uid-b.uid)
+  for(const p of applicants.slice(0,row.places)){
+   p.campus=university.id;row.students++
+   if(!p.course){
+    p.course=data.focus==='auto'?codes.slice().sort((a,b)=>counts[a]-counts[b])[0]:data.focus
+    counts[p.course]++;p.credits=0
+    remember(p,'enrol',fields[p.course])
+   }
+   p.education=Math.min(100,p.education+7)
+   if(++p.credits===6){
+    p.degree=p.course;delete p.course;delete p.credits;p.skill+=2;row.graduates++
+    remember(p,'diploma',fields[p.degree])
+    data.events.unshift([d,p.name,fields[p.degree],p.uid])
+    data.events.length=Math.min(12,data.events.length)
+   }
+  }
+  row.waiting+=Math.max(0,applicants.length-row.places)
+ }
+ function report(s,standing){
+  const row=s.scientia.history.at(-1)
+  if(!row||row.closed)return
+  row.closed=true
+  let sum=0,count=0
+  for(const p of s.people)if(!p.voyaging&&p.age>=18){
+   const level=standing(p)
+   if(p.socialLevel!=null){
+    if(level>p.socialLevel)row.up++
+    if(level<p.socialLevel)row.down++
+   }
+   p.socialLevel=level
+   if(p.degree&&p.salary){sum+=p.salary;count++}
+  }
+  row.pay=count?Math.round(sum*10/count)/10:0
+ }
+ function visit(s,p,route){
+  const id=p.campus||p.workplace
+  if(!id||p.attended||p.hunger>=95||p.health<40)return false
+  const o=s.objects.find(o=>o.id===id)
+  if(!o)return false
+  if(Math.hypot(o.x-p.x,o.y-p.y)>5){
+   p.path=route(p,o);p.task='En route · '+o.type
+   return !!p.path.length
+  }
+  p.attended=true;p.wait=3
+  p.task=p.campus?'Suit un cours':roles[p.post]+' · '+o.type
+  return true
+ }
+ return {fields,roles,degree,label,init,plan,build,daily,report,visit}
+})()
+if(typeof module!=='undefined')module.exports=Scientia
+
+</script><script>
 const Sanitas=(()=>{
  const roads=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
  const plans={
@@ -1893,12 +2078,17 @@ const Sanitas=(()=>{
   list.unshift('J'+day(s)+' · '+text);list.length=Math.min(8,list.length)
  }
  function hospitals(s,controlled=()=>false){
-  const pool=residents(s).filter(p=>p.age>=18&&p.age<65&&p.health>=55&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard)
-   .sort((a,b)=>(b.education||0)-(a.education||0)||a.uid-b.uid)
+  const pool=residents(s).filter(p=>p.age>=18&&p.age<65&&p.health>=55&&(!p.post||p.post==='medicine')&&!controlled(p.uid)&&p.factory==null&&!p.builder&&!p.guard)
+   .sort((a,b)=>Number(b.post==='medicine')-Number(a.post==='medicine')||(b.education||0)-(a.education||0)||a.uid-b.uid)
   const list=sites(s,'Hôpital').map(o=>({o,team:[],beds:0,used:0,powered:online(s,o)}))
-  let i=0
-  for(const p of pool.slice(0,list.length*4))list[i++%list.length].team.push(p.uid)
-  for(const h of list)h.beds=h.team.length*(h.powered?4:2)
+  for(const p of pool.slice(0,list.length*4)){
+   const h=list.find(v=>v.o.id===p.workplace&&v.team.length<4)||list.reduce((a,b)=>a.team.length<=b.team.length?a:b)
+   h.team.push(p.uid)
+  }
+  for(const h of list){
+   const doctors=h.team.filter(uid=>pool.find(p=>p.uid===uid)?.post==='medicine').length
+   h.beds=(h.team.length*2+doctors)*(h.powered?2:1)
+  }
   return list
  }
  function coverage(s,kind,env){
@@ -2317,6 +2507,7 @@ const Energia=(()=>{
     const industrial=s.urban.zones[o.id]==='industrial'
     load(o,(counts[o.id]||0)*(industrial?2:1),industrial)
    }else if(o.type==='Réverbère')load(o,1,false)
+   else if(o.type==='Laboratoire')load(o,8,false)
    else if(o.type==='Hôpital'||o.type==='Pharmacie')load(o,o.type==='Hôpital'?12:4,false)
   }
   for(const i of Object.keys(s.industry.firms)){
@@ -2527,7 +2718,7 @@ const Mercatura=(()=>{
  }
  const classes=['Précaire','Modeste','À l’aise','Fortuné']
  const standing=p=>p.coins<6?0:p.coins<25?1:p.coins<75?2:3
- const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6}
+ const posts={'Champ':3,'Ferme':6,'Moulin':3,'Forge':4,'Marché':6,'École':3,'Hôpital':5,'Port':6,'Chantier naval':5,'Banque':4,'Boutique':3,'Taverne':3,'Auberge':3,'Boulangerie':3,'Comptoir':4,'Pépinière':3,'Bergerie':3,'Université':6,'Laboratoire':2}
  function positions(s,count){
   if(s.aetas.age<2)return count
   let jobs=Math.ceil(count*.6)+2*Object.keys(s.industry.firms).length
@@ -2544,12 +2735,12 @@ const Mercatura=(()=>{
    if(p.age<18||p.voyaging){delete p.unemployed;p.tax=p.salary=0}
   }
   for(const type of ['Boulangerie','Boutique','Taverne','Auberge','Banque','Comptoir','Marché'].filter(k=>built.has(k))){
-   const p=adults.find(p=>p.factory==null&&!p.service&&p.job==='Artisan')||adults.find(p=>p.factory==null&&!p.service)
+   const p=adults.find(p=>p.factory==null&&!p.post&&!p.service&&p.job==='Artisan')||adults.find(p=>p.factory==null&&!p.post&&!p.service)
    if(p)p.service=type
   }
   const jobs=positions(s,adults.length)
   // Les postes de service passent en premier, puis la durée du chômage et le savoir-faire.
-  const priority=p=>Number(p.factory!=null)*20000+Number(!!p.service)*10000+(p.unemployed||0)*100+Math.min(10,Math.floor(p.skill/5))+(p.uid*37+day*19)%53
+  const priority=p=>Number(p.factory!=null||!!p.post)*20000+Number(!!p.degree)*25+Number(!!p.service)*10000+(p.unemployed||0)*100+Math.min(10,Math.floor(p.skill/5))+(p.uid*37+day*19)%53
   adults.sort((a,b)=>priority(b)-priority(a)||a.uid-b.uid)
   adults.forEach((p,i)=>{
    p.unemployed=open&&i>=jobs?(p.unemployed||0)+1:0
@@ -2624,7 +2815,7 @@ const Mercatura=(()=>{
   if(p.unemployed||p.voyaging)return 0
   const demand=p.job==='Mineur'?s.stone<12:p.job==='Bûcheron'||p.job==='Forestier'?s.wood<24:
    p.job==='Artisan'?s.tools<4:s.food<2*s.people.length
-  return 3+Number(demand)+Math.min(3,Math.floor(p.skill/10))+Number(!!p.service)
+  return 3+(p.degree?2:p.education>=60?1:0)+(p.post&&p.post!=='tutor'?2:0)+Number(demand)+Math.min(3,Math.floor(p.skill/10))+Number(!!p.service)
  }
  function inherit(s,p){
   const m=s.market
@@ -3040,9 +3231,9 @@ const Urbanus=(()=>{
     density:houses.reduce((n,o)=>n+(near(o,h,60)?groups.get(o.id)?.length||0:0),0)}
   })
  }
- function daily(s,managedCare=false){
+ function daily(s,managedCare=false,managedSchool=false){
   const u=s.urban
-  u.treated=0;u.students=0
+  u.treated=0;u.students=managedSchool?s.people.filter(p=>p.campus&&!p.voyaging).length:0
   const care=s.aetas.known.includes('Médecine')?15:9,bonus=s.aetas.known.includes('Instruction publique')?3:0
   const advanced=s.objects.some(o=>o.type==='Université')
   for(const {id,people,cover,zone} of survey(s)){
@@ -3058,7 +3249,7 @@ const Urbanus=(()=>{
     if(zone==='industrial')p.joy=Math.max(0,p.joy-3)
     if(!managedCare&&hospital&&p.health<100){p.health=Math.min(100,p.health+care);u.treated++}
     if(park||fountain)p.joy=Math.min(100,p.joy+4*park+2*fountain)
-    if(school&&p.education<100){
+    if(!managedSchool&&school&&p.education<100){
      const old=p.education
      p.education=Math.min(100,old+bonus+(p.age<16?8:3)+(advanced?2:0));u.students++
      if(p.age>=16&&Math.floor(old/25)<Math.floor(p.education/25))p.skill++
@@ -3119,6 +3310,7 @@ const Urbanus=(()=>{
 if(typeof module!=='undefined')module.exports=Urbanus
 
 </script><script>
+const Education=typeof module==='undefined'?Scientia:require('./scientia.js')
 const Rescue=typeof module==='undefined'?Sanitas:require('./sanitas.js')
 const Transit=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
 const Bank=typeof module==='undefined'?Pecunia:require('./pecunia.js')
@@ -3777,11 +3969,13 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  soul.daily(houses(),age().beds)
  Power.daily(S)
  Factory.prepare(S,controlled)
+ Education.daily(S,controlled,soul.remember)
  const paidJobs=Economy.employ(S,day())
  assembly.daily()
  Bank.collect(S)
  Economy.daily(S,day(),controlled,paidJobs,age().beds)
- Urban.daily(S,true)
+ Education.report(S,Economy.standing)
+ Urban.daily(S,true,true)
  Water.daily(S)
  Rescue.daily(S,{direct,walk,controlled},deaths)
  Transit.daily(S)
@@ -3859,7 +4053,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
+ else{p.target=null;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
  }
  }}
 
@@ -3995,8 +4189,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Power.init(S)
  Transit.init(S)
  Rescue.init(S)
+ Education.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -4762,6 +4957,26 @@ function rescueMap(s,layer){
  c.restore()
  emergencyFleet(s,s.time)
 }
+function laboratory(x,y){
+ const ink='#294755',accent='#1d8d85',sky='#80dedb'
+ oval(x,y+3,17,5,shade)
+ r(x-14,y-15,29,20,ink);r(x-13,y-14,27,17,cream)
+ r(x-15,y-17,31,4,accent);r(x-15,y-17,31,1,sky)
+ for(const i of [-11,-6,5,10]){
+  r(x+i,y-11,4,8,ink);r(x+i,y-11,3,6,sky);r(x+i,y-11,1,4,cream)
+ }
+ r(x-3,y-7,7,12,ink);r(x-2,y-6,5,9,accent);r(x,y-6,1,9,cream)
+ oval(x,y-20,10,9,ink);oval(x,y-20,9,8,'#59b8c5')
+ oval(x-2,y-22,5,5,'#a8eee6');r(x-10,y-20,21,3,ink)
+ line(x-1,y-22,x+9,y-30,dark,5);line(x,y-22,x+10,y-30,gold,3)
+ r(x+9,y-32,5,5,ink);r(x+12,y-32,2,4,sky)
+}
+function campusMap(s){
+ for(const o of s.objects){
+  if(o.type==='Laboratoire')laboratory(o.x,o.y)
+  if(o.type==='Université')civic(o)
+ }
+}
 
 </script><script>
 // La limite ne concerne que le rendu. Le classement reste stable pendant les déplacements.
@@ -4885,6 +5100,7 @@ function draw(){
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
+ if(type==='Laboratoire'){laboratory(x,y);continue}
  if(type&&Sanitas.types.includes(type)){healthBuilding(type,x,y);continue}
  if(type==='Feu de circulation'){transitVehicle('signal',x,y,false,time);continue}
  if(type&&Energia.types.includes(type)){powerPlant(type,x,y,S.natura.event?.name==='Tempête'?0:time);continue}
@@ -4935,14 +5151,15 @@ function draw(){
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
  if(typeof waterTool!=='undefined'&&waterTool){
-  if(medical)rescueMap(S,waterTool);else if(transport)transportMap(S,true);else if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
+  if(studyTool)campusMap(S);else if(medical)rescueMap(S,waterTool);else if(transport)transportMap(S,true);else if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
   if(mouse&&!down){
    const {x,y}=mouse
-   const plan=(medical?island.healthPreview:transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
+   const plan=(studyTool?island.studyPreview:medical?island.healthPreview:transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
    const color=plan.error&&!(['pipe','line','bus','rail'].includes(waterTool)&&!pipeStart)?'#ff6747':'#98ffae'
    if(pipeStart)line(pipeStart.x,pipeStart.y,x,y,color,3)
    oval(x,y,6,4,color)
-   if(medical&&plan.name)healthBuilding(plan.name,x,y)
+   if(studyTool&&plan.name)laboratory(x,y)
+   else if(medical&&plan.name)healthBuilding(plan.name,x,y)
    else if(transport&&!plan.error&&plan.name)transitVehicle(waterTool,x,y,false,time)
    else if(plan.name)(electric?powerPlant:waterBuilding)(plan.name,x,y)
   }
@@ -7703,6 +7920,7 @@ const UrbanView=(()=>{
     if(o.type==='Chantier')scaffold(o.x,o.y,S.urban.sites[o.id]?.progress||0,0)
     else streetProp(o.type,o.x,o.y)
    }
+   if(layer==='education')campusMap(S)
    if(Sanitas.service[layer])rescueMap(S,layer)
   if(layer==='traffic')transportMap(S,true)
   if(layer==='electricity'){powerMap(power);for(const n of power.nodes)powerPlant(n.o.type,n.o.x,n.o.y)}
@@ -7728,6 +7946,7 @@ const UrbanView=(()=>{
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
   add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
+  if(layer==='education')add(lot,'small',h.people.filter(p=>p.campus).length+' en cours · '+h.people.filter(p=>p.degree).length+' diplômés dans ce logement')
   if(Sanitas.service[layer])add(lot,'small',layers[layer]+' · '+(h.delay==null?'Hors zone ou sans équipe':'Environ '+h.delay+' s de simulation')+' · '+h.people.filter(p=>p.ill).length+' malades')
   if(layer==='traffic')add(lot,'small','Trafic proche · '+(100-h.traffic)+' % de saturation · Pollution routière '+Math.round(Mobilitas.air(S,h))+' / 24')
   if(layer==='electricity')add(lot,'small',h.electricity?'Prévision · Alimenté':'Prévision · Sans courant')
@@ -8100,12 +8319,82 @@ const UrbanView=(()=>{
   if($('sanitas').open)layer='medic'
   update(true)
  }
+ for(const type of ['École','Université','Laboratoire']){
+  const b=add($('studyTools'),'button',''),el=make(40,42),old=c
+  b.dataset.study=type
+  c=el.getContext('2d')
+  try{if(type==='Laboratoire')laboratory(20,35);else civic({type,x:20,y:35})}finally{c=old}
+  b.append(el);add(b,'span',type);add(b,'small','')
+  b.onclick=()=>{
+   if(locked())return
+   dialog.close()
+   if(type!=='Laboratoire')return select(10+Aetas.plans.findIndex(p=>p.type===type))
+   select(0);studyTool=true;waterTool='lab'
+   $('hint').textContent='Laboratoire · Choisis une clairière · Observer pour annuler'
+   $('hint').style.display='block';world.style.cursor='crosshair'
+  }
+ }
+ for(const [value,name] of Object.entries({auto:'Auto',...Scientia.fields})){
+  const b=add($('studyFocus'),'button',name)
+  b.dataset.focus=value;b.onclick=()=>command({op:'scientia',kind:'focus',value})
+ }
+ function educationPanel(){
+  const v=S.scientia,rows=v.history,row=rows.at(-1),locals=S.people.filter(p=>!p.voyaging)
+  const graduates=locals.filter(p=>p.degree)
+  $('studyTitle').textContent='Scientia · Éducation et recherche · '+graduates.length+' diplômés'
+  for(const b of $('studyTools').children){
+   const type=b.dataset.study,plan=Aetas.plans.find(p=>p.type===type)
+   const count=S.objects.filter(o=>o.type===type).length
+   const error=plan?Aetas.reason(S,plan):!S.objects.some(o=>o.type==='Université')?'Université requise':count>=4?'En service':S.wood<18||S.stone<8?'Réserves insuffisantes':''
+   b.disabled=!!error||locked()
+   b.lastChild.textContent=count+' en ville · '+(error||(plan?.wood??18)+' bois · '+(plan?.stone??8)+' pierres')
+  }
+  for(const b of $('studyFocus').querySelectorAll('button')){
+   b.disabled=locked()||S.aetas.age<5;b.setAttribute('aria-pressed',String(v.focus===b.dataset.focus))
+  }
+  if(!$('scientia').open)return
+  $('studyHeader').textContent=row?'Jour '+row.day+' · '+row.teachers+' enseignants · '+row.posts+' postes pourvus':'Premier bilan à la fin de la journée'
+  const box=$('studyNumbers');box.replaceChildren()
+  for(const [name,value] of [['École',(row?.pupils||0)+' / '+(row?.seats||0)],['Université',(row?.students||0)+' / '+(row?.places||0)],['Diplômés',graduates.length],['Savoirs des labos','+'+(row?.points||0)]])add(add(box,'div',value),'small',name)
+  $('studyWaiting').textContent=(row?.waiting||0)+' en attente de formation · '+(row?.graduates||0)+' nouveaux diplômes'
+  const chart=$('studyChart').getContext('2d'),peak=Math.max(1,...rows.map(v=>Math.max(v.pupils,v.students)))
+  chart.clearRect(0,0,600,116);chart.lineWidth=1;chart.strokeStyle='#ffffff33'
+  for(let i=7;i<114;i+=25){chart.beginPath();chart.moveTo(0,i);chart.lineTo(600,i);chart.stroke()}
+  const legend=$('studyLegend');legend.replaceChildren()
+  add(legend,'span','30 jours · ')
+  for(const [k,col,name] of [['pupils','#ffda7c','Élèves'],['students','#7be5d0','Étudiants']]){
+   add(legend,'span',name+' · ').style.color=col
+   chart.beginPath();chart.lineWidth=4;chart.strokeStyle=col
+   rows.forEach((v,i)=>chart.lineTo(4+592*i/Math.max(1,rows.length-1),108-100*v[k]/peak))
+   chart.stroke()
+  }
+  add(legend,'span','Maximum '+peak)
+  const fields=$('studyFields');fields.replaceChildren()
+  for(const [i,[k,name]] of Object.entries(Scientia.fields).entries()){
+   const el=add(fields,'div',name)
+   el.style.setProperty('--ink',['#207e78','#c8664d','#d5a042','#6476ad'][i])
+   add(el,'small',locals.filter(p=>p.course===k).length+' en formation')
+   add(el,'small',graduates.filter(p=>p.post===k).length+' en poste sur '+graduates.filter(p=>p.degree===k).length+' diplômés')
+  }
+  $('studyEconomy').textContent='Mobilité sociale du jour · '+(row?.up||0)+' hausses et '+(row?.down||0)+' baisses de catégorie · Salaire moyen des diplômés en emploi '+(row?.pay||0).toLocaleString('fr-FR')+' pièces'
+  const list=$('studyGraduates');list.replaceChildren()
+  if(v.events.length)add(list,'b','Derniers diplômes')
+  for(const [d,name,field,uid] of v.events.slice(0,3)){
+   const b=add(list,'button',name+' · '+field+' · J'+d)
+   b.disabled=!locals.some(p=>p.uid===uid)
+   b.onclick=()=>{dialog.close();profile(uid)}
+  }
+ }
+ $('scientia').ontoggle=()=>{
+  if($('scientia').open)layer='education'
+  update(true)
+ }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.sanitas.policy,S.sanitas.units.length,S.sanitas.stock,S.mobility.lines.length,S.mobility.policy,$('mobility').open||$('sanitas').open?Math.floor(Date.now()/550):0,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.scientia.focus,S.sanitas.policy,S.sanitas.units.length,S.sanitas.stock,S.mobility.lines.length,S.mobility.policy,$('mobility').open||$('sanitas').open?Math.floor(Date.now()/550):0,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
-  building();mobility();carePanel()
+  building();mobility();carePanel();educationPanel()
   power=Energia.analyse(S);electricity()
   data=Aqua.analyse(S);utilities()
   rows=Urbanus.survey(S).map(h=>({...h,traffic:100-Mobilitas.intensity(S,Mobilitas.cell(h)),electricity:power.lots[h.id],...data.lots[h.id]}))
@@ -8136,7 +8425,7 @@ const UrbanView=(()=>{
    b.append(el)
    const label=add(b,'span',k+' × '+S.objects.filter(o=>o.type===k).length)
    add(label,'small',error||plan.wood+' bois · '+plan.stone+' pierres')
-   add(label,'small',k==='Hôpital'&&S.aetas.known.includes('Médecine')?'+15 santé par soin · jusqu’à 16 lits':plan.use)
+   add(label,'small',k==='Hôpital'&&S.aetas.known.includes('Médecine')?'+15 santé par soin · 4 lits par soignant, 6 par médecin':plan.use)
    add(b,'em','Rayon '+Urbanus.radius[j])
    b.disabled=!!error||locked()
    b.onclick=()=>{dialog.close();select(10+i)}
@@ -8242,7 +8531,7 @@ function villagers(){
  $('crowd').onchange=()=>Crowd.set(Number($('crowd').value))
  for(const p of S.people){
    const b=document.createElement('button')
-   b.textContent=p.name+' · '+p.job+(p.guard?' · Garde':'')+(p.uid===S.civitas.chief?' · Chef du village':'')
+   b.textContent=p.name+' · '+(Scientia.roles[p.post]||p.job)+(p.guard?' · Garde':'')+(p.uid===S.civitas.chief?' · Chef du village':'')
    b.onclick=()=>profile(p.uid)
    $('roster').append(b)
  }
@@ -8267,7 +8556,7 @@ function profile(uid){
  refresh=()=>{
    const v=focus
    $('panel').querySelector('h2').textContent=v.name+' · '+v.age+' ans'
-   $('trade').textContent=v.job+(v.onCall?' · Garde médicale':'')+(v.retiredCare?' · Accompagnement senior':'')+(v.ill?' · Brumite':'')+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
+   $('trade').textContent=(Scientia.roles[v.post]||v.job)+(Scientia.label(v)?' · '+Scientia.label(v):'')+(v.onCall?' · Garde médicale':'')+(v.retiredCare?' · Accompagnement senior':'')+(v.ill?' · Brumite':'')+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
    const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
    $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')+(v.loan?' · Crédit '+Pecunia.label(v.loan.chain)+' · reste '+v.loan.due+' pièces'+(v.loan.late?' · retard '+v.loan.late+' j':''):'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.partner===v.uid?' · Investisseur · '+r.name:'').join('')+(v.factory!=null?' · '+(v.haul?'Transport':'Atelier')+' · '+Industria.chains[v.factory].name:'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.owner===v.uid?' · Propriétaire · '+r.name:'').join('')
    $('job').textContent=v.task+(v.transit?' · '+({bus:'En bus',rail:'En train',car:'En voiture',truck:'En camion',horse:'À cheval',cart:'En charrette',wait:'À l’arrêt'})[v.transit]:'')
@@ -8340,6 +8629,7 @@ function inspect(p){
   const job=S.urban.sites[o.id]
   if(job)return toast('Chantier · '+Math.floor(job.progress*100)+' % · '+(S.family[job.worker]?.name||'En attente d’un adulte disponible'))
  }
+ if(o.type==='Laboratoire')return toast('Laboratoire · '+S.people.filter(p=>p.workplace===o.id).length+' / 2 chercheurs · '+(S.energy.off.includes(o.id)?1:4)+' savoirs par chercheur et par jour')
  if(Sanitas.types.includes(o.type))return toast(o.type+' · '+({fire:'Intervention à 240 unités',police:'Patrouille à 180 unités',pharmacy:(S.energy.off.includes(o.id)?2:6)+' remèdes par jour',seniors:'12 places à 110 unités'})[Sanitas.kinds[o.type]])
  if(Urbanus.furniture.includes(o.type))return toast(o.type+' · Aménagement public')
  if(Aetas.plans.some(plan=>plan.type===o.type))return Ages.open(Aetas.plans.find(plan=>plan.type===o.type).age)
@@ -8348,16 +8638,16 @@ function inspect(p){
  focus=o;panel(o.type==='Maison'?Urbanus.names[Urbanus.survey(S).find(h=>h.id===o.id).tier]:o.type,{'Maison':(lot?Urbanus.zones[lot.zone]+' · '+lot.ageDays+' j'+(lot.empty?' · Vide depuis '+lot.empty+' j':'')+'<br>':'')+(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Natura.crop(S)+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:(o.ready-S.time>42?'Jeune pousse ou parcelle au repos. ':'')+'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:(o.ready-S.time>36?'Gisement au repos. ':'')+'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
-let medical=false,transport=false,electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
-function select(i){medical=transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
+let studyTool=false,medical=false,transport=false,electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
+function select(i){studyTool=medical=transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(Persona.active)return Persona.go(p)
  if(waterTool){
   if(['pipe','line','bus','rail'].includes(waterTool)&&!pipeStart){
    pipeStart={x:p.x,y:p.y};$('hint').textContent=transport?'Choisis le second arrêt à 40–240 unités · Observer pour annuler':'Choisis l’arrivée à 120 unités maximum · Observer pour annuler';return
   }
-  const action={command:'urban',op:medical?'sanitas':transport?'mobilitas':electric?'energia':'aqua',kind:waterTool,...(pipeStart||p),x2:p.x,y2:p.y}
-  const error=(medical?island.healthPreview:transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)(action).error
+  const action={command:'urban',op:studyTool?'scientia':medical?'sanitas':transport?'mobilitas':electric?'energia':'aqua',kind:waterTool,...(pipeStart||p),x2:p.x,y2:p.y}
+  const error=(studyTool?island.studyPreview:medical?island.healthPreview:transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)(action).error
   if(error)return toast(error)
   if(coop)online.enqueue(action)
   else{island.urban(action);paint();save()}

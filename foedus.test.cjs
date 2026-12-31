@@ -254,7 +254,7 @@ test('Relais entre membres · migration volontaire, conservation et détection d
  assert.equal(port.market.guests,1)
  for(let i=0;i<8;i++){g.govern();for(let j=0;j<100;j++)g.tick(.5)}
  const p=s.people.at(-1)
- p.age=20;p.job='Artisan';p.joy=50;p.coins=21
+ p.age=20;p.job='Artisan';p.joy=50;p.coins=21;p.education=100;p.degree='research'
  // Les autres adultes peuvent aussi être volontaires sur certaines îles.
  a.home.residents=new Set(s.people.filter(v=>v!==p).map(v=>v.uid))
  const start=s.people.length
@@ -264,6 +264,8 @@ test('Relais entre membres · migration volontaire, conservation et détection d
  assert.equal(a.f.report().pending,0)
  assert.equal(b.home.game.state.people.length,9)
  assert.equal(b.home.game.state.people.at(-1).coins,21)
+ assert.equal(b.home.game.state.people.at(-1).degree,'research')
+ assert.equal(b.home.game.state.people.at(-1).education,100)
  assert.equal(b.home.game.state.people.at(-1).name,p.name)
  assert.equal(s.reserved,0)
  time+=36000

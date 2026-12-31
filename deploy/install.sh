@@ -29,7 +29,7 @@ fi
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 release="$root/releases/$version-$stamp"
 mkdir "$release"
-install -m 644 access.cjs social.cjs viae.cjs terrarum.cjs colonia.cjs urbanus.js aetas.js anima.js archipelago.cjs atlas.cjs atlas.html civitas.js Apercu.png art.js engine.js home.html index.html internet.cjs imperium.cjs maris.js members.js mercatura.js industria.js pecunia.js aqua.js energia.js mobilitas.js sanitas.js metrics.cjs dashboard.js network.js custos.cjs foedus.cjs passage.cjs mundus.cjs natura.js nexus.cjs nexus.html publisher.cjs render.js server.cjs terra.js version.json worlds.js "$release/"
+install -m 644 access.cjs social.cjs viae.cjs terrarum.cjs colonia.cjs urbanus.js aetas.js anima.js archipelago.cjs atlas.cjs atlas.html civitas.js Apercu.png art.js engine.js home.html index.html internet.cjs imperium.cjs maris.js members.js mercatura.js industria.js pecunia.js aqua.js energia.js mobilitas.js sanitas.js scientia.js metrics.cjs dashboard.js network.js custos.cjs foedus.cjs passage.cjs mundus.cjs natura.js nexus.cjs nexus.html publisher.cjs render.js server.cjs terra.js version.json worlds.js "$release/"
 install -m 644 deploy/orbis.service deploy/orbis.nginx.conf "$release/"
 sed -i "s|^ExecStart=/usr/bin/node |ExecStart=$node_bin |" "$release/orbis.service"
 previous=$(readlink -f "$root/current" || true)

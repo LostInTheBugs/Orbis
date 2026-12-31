@@ -759,3 +759,23 @@ function rescueMap(s,layer){
  c.restore()
  emergencyFleet(s,s.time)
 }
+function laboratory(x,y){
+ const ink='#294755',accent='#1d8d85',sky='#80dedb'
+ oval(x,y+3,17,5,shade)
+ r(x-14,y-15,29,20,ink);r(x-13,y-14,27,17,cream)
+ r(x-15,y-17,31,4,accent);r(x-15,y-17,31,1,sky)
+ for(const i of [-11,-6,5,10]){
+  r(x+i,y-11,4,8,ink);r(x+i,y-11,3,6,sky);r(x+i,y-11,1,4,cream)
+ }
+ r(x-3,y-7,7,12,ink);r(x-2,y-6,5,9,accent);r(x,y-6,1,9,cream)
+ oval(x,y-20,10,9,ink);oval(x,y-20,9,8,'#59b8c5')
+ oval(x-2,y-22,5,5,'#a8eee6');r(x-10,y-20,21,3,ink)
+ line(x-1,y-22,x+9,y-30,dark,5);line(x,y-22,x+10,y-30,gold,3)
+ r(x+9,y-32,5,5,ink);r(x+12,y-32,2,4,sky)
+}
+function campusMap(s){
+ for(const o of s.objects){
+  if(o.type==='Laboratoire')laboratory(o.x,o.y)
+  if(o.type==='Université')civic(o)
+ }
+}

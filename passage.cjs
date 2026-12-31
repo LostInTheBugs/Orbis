@@ -1,3 +1,4 @@
+const {degree}=require('./scientia.js')
 const market=require('./mercatura.js')
 const {lots,find}=require('./maris.js')
 const goods=['food','wood','stone','charge',...require('./industria.js').keys]
@@ -5,6 +6,9 @@ const jobs=['Agriculteur','Bûcheron','Mineur','Pêcheur','Artisan']
 const traits=['Courage','Prudence','Ambition','Nonchalance','Générosité','Solitude','Curiosité','Sociabilité']
 const integer=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max
 const validPerson=p=>p&&typeof p.name==='string'&&/^[\p{L}0-9 ’-]{1,48}$/u.test(p.name)&&
+ (p.education===undefined||integer(p.education,100))&&
+ (p.degree===undefined||degree(p.degree)&&p.education>=60)&&
+ (p.course===undefined?p.credits===undefined:degree(p.course)&&integer(p.credits,5)&&p.credits>0&&!p.degree&&p.education>=60)&&
  integer(p.age,69)&&p.age>=18&&jobs.includes(p.job)&&integer(p.skill,1e7)&&integer(p.coins,1e8)&&
  integer(p.dream,3)&&Array.isArray(p.traits)&&p.traits.length===3&&p.traits.every(v=>traits.includes(v))&&
  ['health','energy','joy','hunger'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=100)
@@ -42,7 +46,7 @@ function embark(sea,t,dest,request,seq){
  if(!p||s.people.length<=12)return 'Aucun adulte disponible pour un départ volontaire.'
  const mind=s.anima[p.uid]
  const {name,age,job,skill,coins,health,energy,joy,hunger}=p
- order.person={name,age,job,skill,coins,health,energy,joy,hunger,traits:mind.traits,dream:mind.dream}
+ order.person={name,age,job,skill,coins,health,energy,joy,hunger,education:p.education||0,degree:p.degree,course:p.course,credits:p.credits,traits:mind.traits,dream:mind.dream}
  if(!validOrder(order))return 'Départ impossible.'
  s.family[p.uid].abroad=true
  s.people.splice(s.people.indexOf(p),1)
@@ -78,7 +82,7 @@ function land(sea,order){
  const {name,age,job,skill,coins,health,energy,joy,hunger,traits,dream}=order.person,uid=++s.personId
  s.family[uid]={name,parents:[]}
  s.anima[uid]={traits,dream,wish:job,history:[[g.day(),'migration','un autre serveur']],since:g.day(),plan:'routine'}
- s.people.push({uid,name,age,job,skill,coins,health,energy,joy,hunger,migrated:true,id:s.people.length,home:h.id,x:h.x,y:h.y,path:[],wait:1,bonds:{},task:'Découvre son nouveau foyer'})
+ s.people.push({uid,name,age,job,skill,coins,health,energy,joy,hunger,education:order.person.education||0,degree:order.person.degree,course:order.person.course,credits:order.person.credits,migrated:true,id:s.people.length,home:h.id,x:h.x,y:h.y,path:[],wait:1,bonds:{},task:'Découvre son nouveau foyer'})
  t.revision++
  g.record(name+' arrive d’un autre serveur.')
  return true

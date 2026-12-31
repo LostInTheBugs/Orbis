@@ -4,6 +4,27 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Scientia 0.39.0 · Éducation et recherche
+
+Ouvrez **Village → Urbanus → Scientia**. La carte **Instruction** montre les quartiers desservis par les écoles. Cliquez sur un logement pour voir combien de résidents suivent des cours ou ont obtenu un diplôme. Cliquez sur un nom parmi les derniers diplômés pour consulter sa fiche et son carnet de vie.
+
+![Enseignement et recherche dans une partie de démonstration de Belle-Rive](Scientia.png)
+
+- **Bourg.** Chaque école accueille jusqu’à 24 élèves par enseignant dans un rayon de 130 unités. Les enfants de 6 à 15 ans sont prioritaires. Les adultes peuvent aussi étudier. À 60 % d’instruction, l’habitant obtient son certificat. Les anciennes parties conservent les niveaux déjà acquis.
+- **Empire.** L’université accueille jusqu’à 10 étudiants par enseignant. Les habitants certifiés peuvent s’inscrire à partir de 16 ans. Six journées de cours donnent un diplôme et deux points de compétence. Le mode **Auto** équilibre les effectifs des quatre filières en comptant les diplômés et les inscriptions en cours. Sélectionner une discipline oriente les nouvelles inscriptions sans interrompre les cours commencés.
+- **Carrières.** Les établissements recrutent chaque jour selon les qualifications, l’instruction, le savoir-faire et les places disponibles. Les postes spécialisés sont accessibles de 18 à 64 ans. Le métier de base reste disponible à la fin de l’affectation. Un changement d’île conserve l’instruction, le cursus et le diplôme. Les postes dépendent de la nouvelle ville.
+
+| Filière | Débouché | Effet quotidien |
+| --- | --- | --- |
+| Enseignement | École ou université | Jusqu’à deux professeurs par établissement. À défaut, un adulte disponible peut assurer les cours. |
+| Médecine | Hôpital | Jusqu’à deux médecins par hôpital, six lits par médecin au lieu de quatre par soignant. Une panne réduit ces capacités de moitié. |
+| Ingénierie | Forge ou moulin | Un outil supplémentaire par ingénieur tant que la réserve est inférieure à huit. |
+| Recherche | Laboratoire | Deux chercheurs au maximum, quatre savoirs par chercheur ou un seul en cas de panne. |
+
+Un **laboratoire** se construit après l’université pour 18 bois et 8 pierres. Il demande 8 unités électriques. Une ville peut en accueillir quatre.
+
+Hors contrats industriels à salaire fixe, le certificat ajoute une pièce au salaire quotidien, le diplôme deux en remplacement du certificat et un poste spécialisé deux supplémentaires. La mobilité sociale mesure les changements de catégorie de fortune d’un jour à l’autre, toutes causes confondues. Les courbes couvrent 30 jours de jeu.
+
 ## Sanitas 0.38.0 · Santé et secours
 
 Ouvrez **Village → Urbanus → Sanitas** pour construire un établissement et suivre les soins. Les cartes **Ambulances**, **Incendies** et **Sécurité** donnent un délai estimé par maison, en secondes de simulation. Cliquez sur un logement pour lire son estimation et le nombre de malades. Les cercles indiquent la portée maximale des équipes.
@@ -18,7 +39,7 @@ Ouvrez **Village → Urbanus → Sanitas** pour construire un établissement et 
 | Cité | Pharmacie | Produit chaque jour 6 remèdes, 2 pendant une coupure. Stock municipal limité à 120. |
 | Royaume | Maison de retraite | Accompagne en priorité les 12 habitants les plus âgés de 60 ans ou plus à 110 unités. |
 
-- **Garde médicale.** Les hôpitaux existants rejoignent Sanitas automatiquement. Chaque équipe compte jusqu’à quatre adultes, choisis parmi les habitants disponibles selon leur instruction. Une garde complète leur métier habituel. Chaque soignant ouvre quatre lits, deux en cas de panne. Hôpital et pharmacie demandent respectivement 12 et 4 unités électriques par jour.
+- **Garde médicale.** Les hôpitaux existants rejoignent Sanitas automatiquement. Chaque équipe compte jusqu’à quatre adultes, choisis parmi les habitants disponibles selon leur instruction. Une garde complète leur métier habituel. Chaque soignant ouvre quatre lits, un médecin diplômé en ouvre six. Une panne divise la capacité par deux. Hôpital et pharmacie demandent respectivement 12 et 4 unités électriques par jour.
 - **Soins.** Les patients les plus affaiblis passent en premier. Un soin rend 9 points de santé, 15 avec la recherche Médecine. Un remède ajoute 6 points et dissipe la Brumite, une maladie fictive qui touche périodiquement un foyer ou un quartier. Par défaut, les remèdes sont réservés aux malades et aux urgences. Le réglage **Tous les patients** élargit la distribution.
 - **Interventions.** Les véhicules privilégient la voirie quand elle est avantageuse et ralentissent dans les secteurs encombrés. Après 8 secondes de simulation, une ambulance ne rend que 3 points de santé et restitue le remède réservé. Une patrouille ou un camion arrivé trop tard ne résout pas l’incident.
 - **Aînés.** Une prise en charge apporte 4 points de santé et 2 de bonheur par jour. Elle porte la limite d’âge individuelle de 80 à 84 ans. La longévité prévue est la moyenne des limites d’âge actuelles. L’âge moyen au décès est calculé séparément, depuis l’installation de Sanitas.

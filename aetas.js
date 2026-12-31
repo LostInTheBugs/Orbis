@@ -27,7 +27,7 @@ const Aetas=(()=>{
   ['Auberge',3,16,5,'Accueille les voyageurs du port et des importations'],
   ['Banque',4,24,8,'Pecunia · livrets, investissements et prêts'],
   ['Comptoir',3,18,6,'Recettes sur les exportations maritimes'],
-  ['Hôpital',3,20,8,'+9 santé par soin · jusqu’à 16 lits'],
+  ['Hôpital',3,20,8,'+9 santé par soin · 4 lits par soignant, 6 par médecin'],
   ['Poste de secours',2,15,5,'Limite les incendies dans un rayon de 150'],
   ['Parc',1,8,1,'+4 bonheur dans les maisons voisines'],
   ['Fontaine',2,6,6,'+2 bonheur dans les maisons voisines'],

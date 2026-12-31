@@ -125,6 +125,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   mind.since=b.game.day();mind.plan='routine';delete mind.visit
   mind.history.unshift([b.game.day(),'migration',oldName]);mind.history.length=Math.min(12,mind.history.length)
   d.anima[uid]=mind
+  for(const key of ['post','lastPost','workplace','campus','attended','onCall','retiredCare','service','socialLevel','schoolWait'])delete p[key]
   d.people.push({...p,id:d.people.length,uid,migrated:true,home:home.id,x:home.x,y:home.y,path:[],target:null,bonds:{},wait:1,task:'Découvre son nouveau foyer'})
   t.revision++;b.revision++;state.moves++
   t.game.record(p.name+' part vivre sur '+newName+'.')

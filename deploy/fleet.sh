@@ -14,7 +14,7 @@ trap 'rm -f -- "$work/release.tar.gz"; rmdir "$work"' EXIT
 manifest=$(git show HEAD:version.json)
 version=$(node -p "JSON.parse(process.argv[1]).version" "$manifest")
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-git archive --prefix=orbis/ -o "$work/release.tar.gz" HEAD deploy access.cjs social.cjs viae.cjs terrarum.cjs colonia.cjs urbanus.js aetas.js anima.js archipelago.cjs atlas.cjs atlas.html civitas.js Apercu.png art.js engine.js home.html index.html internet.cjs imperium.cjs maris.js members.js mercatura.js industria.js pecunia.js aqua.js energia.js mobilitas.js sanitas.js metrics.cjs dashboard.js network.js custos.cjs foedus.cjs passage.cjs mundus.cjs natura.js nexus.cjs nexus.html publisher.cjs render.js server.cjs terra.js version.json worlds.js
+git archive --prefix=orbis/ -o "$work/release.tar.gz" HEAD deploy access.cjs social.cjs viae.cjs terrarum.cjs colonia.cjs urbanus.js aetas.js anima.js archipelago.cjs atlas.cjs atlas.html civitas.js Apercu.png art.js engine.js home.html index.html internet.cjs imperium.cjs maris.js members.js mercatura.js industria.js pecunia.js aqua.js energia.js mobilitas.js sanitas.js scientia.js metrics.cjs dashboard.js network.js custos.cjs foedus.cjs passage.cjs mundus.cjs natura.js nexus.cjs nexus.html publisher.cjs render.js server.cjs terra.js version.json worlds.js
 digest=$(sha256sum "$work/release.tar.gz" | cut -d' ' -f1)
 for host in "$@"; do
   [[ $host =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.@-]*$ ]] || exit 2

@@ -39,11 +39,13 @@ test('Migration consentie, mémoire, liens et patrimoine',()=>{
  if(s.civitas.chief===p.uid)s.civitas.chief=s.people[0].uid
  assert.equal(m.migrate(t,b),false)
  m.policy(b,{trade:false,migration:true})
+ p.course='medicine';p.education=81;p.credits=3;p.campus=999
  p.voyaging=true
  assert.equal(m.migrate(t,b),false)
  delete p.voyaging
  assert.ok(m.migrate(t,b))
  const entry=d.people.at(-1)
+ assert.deepEqual([entry.course,entry.credits,entry.education,entry.campus],['medicine',3,81,undefined])
  assert.equal(entry.name,p.name)
  assert.equal(entry.coins,p.coins)
  assert.equal(d.anima[entry.uid],mind)

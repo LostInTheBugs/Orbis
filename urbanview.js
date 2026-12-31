@@ -59,6 +59,7 @@ const UrbanView=(()=>{
     if(o.type==='Chantier')scaffold(o.x,o.y,S.urban.sites[o.id]?.progress||0,0)
     else streetProp(o.type,o.x,o.y)
    }
+   if(layer==='education')campusMap(S)
    if(Sanitas.service[layer])rescueMap(S,layer)
   if(layer==='traffic')transportMap(S,true)
   if(layer==='electricity'){powerMap(power);for(const n of power.nodes)powerPlant(n.o.type,n.o.x,n.o.y)}
@@ -84,6 +85,7 @@ const UrbanView=(()=>{
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
   add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
+  if(layer==='education')add(lot,'small',h.people.filter(p=>p.campus).length+' en cours · '+h.people.filter(p=>p.degree).length+' diplômés dans ce logement')
   if(Sanitas.service[layer])add(lot,'small',layers[layer]+' · '+(h.delay==null?'Hors zone ou sans équipe':'Environ '+h.delay+' s de simulation')+' · '+h.people.filter(p=>p.ill).length+' malades')
   if(layer==='traffic')add(lot,'small','Trafic proche · '+(100-h.traffic)+' % de saturation · Pollution routière '+Math.round(Mobilitas.air(S,h))+' / 24')
   if(layer==='electricity')add(lot,'small',h.electricity?'Prévision · Alimenté':'Prévision · Sans courant')
@@ -456,12 +458,82 @@ const UrbanView=(()=>{
   if($('sanitas').open)layer='medic'
   update(true)
  }
+ for(const type of ['École','Université','Laboratoire']){
+  const b=add($('studyTools'),'button',''),el=make(40,42),old=c
+  b.dataset.study=type
+  c=el.getContext('2d')
+  try{if(type==='Laboratoire')laboratory(20,35);else civic({type,x:20,y:35})}finally{c=old}
+  b.append(el);add(b,'span',type);add(b,'small','')
+  b.onclick=()=>{
+   if(locked())return
+   dialog.close()
+   if(type!=='Laboratoire')return select(10+Aetas.plans.findIndex(p=>p.type===type))
+   select(0);studyTool=true;waterTool='lab'
+   $('hint').textContent='Laboratoire · Choisis une clairière · Observer pour annuler'
+   $('hint').style.display='block';world.style.cursor='crosshair'
+  }
+ }
+ for(const [value,name] of Object.entries({auto:'Auto',...Scientia.fields})){
+  const b=add($('studyFocus'),'button',name)
+  b.dataset.focus=value;b.onclick=()=>command({op:'scientia',kind:'focus',value})
+ }
+ function educationPanel(){
+  const v=S.scientia,rows=v.history,row=rows.at(-1),locals=S.people.filter(p=>!p.voyaging)
+  const graduates=locals.filter(p=>p.degree)
+  $('studyTitle').textContent='Scientia · Éducation et recherche · '+graduates.length+' diplômés'
+  for(const b of $('studyTools').children){
+   const type=b.dataset.study,plan=Aetas.plans.find(p=>p.type===type)
+   const count=S.objects.filter(o=>o.type===type).length
+   const error=plan?Aetas.reason(S,plan):!S.objects.some(o=>o.type==='Université')?'Université requise':count>=4?'En service':S.wood<18||S.stone<8?'Réserves insuffisantes':''
+   b.disabled=!!error||locked()
+   b.lastChild.textContent=count+' en ville · '+(error||(plan?.wood??18)+' bois · '+(plan?.stone??8)+' pierres')
+  }
+  for(const b of $('studyFocus').querySelectorAll('button')){
+   b.disabled=locked()||S.aetas.age<5;b.setAttribute('aria-pressed',String(v.focus===b.dataset.focus))
+  }
+  if(!$('scientia').open)return
+  $('studyHeader').textContent=row?'Jour '+row.day+' · '+row.teachers+' enseignants · '+row.posts+' postes pourvus':'Premier bilan à la fin de la journée'
+  const box=$('studyNumbers');box.replaceChildren()
+  for(const [name,value] of [['École',(row?.pupils||0)+' / '+(row?.seats||0)],['Université',(row?.students||0)+' / '+(row?.places||0)],['Diplômés',graduates.length],['Savoirs des labos','+'+(row?.points||0)]])add(add(box,'div',value),'small',name)
+  $('studyWaiting').textContent=(row?.waiting||0)+' en attente de formation · '+(row?.graduates||0)+' nouveaux diplômes'
+  const chart=$('studyChart').getContext('2d'),peak=Math.max(1,...rows.map(v=>Math.max(v.pupils,v.students)))
+  chart.clearRect(0,0,600,116);chart.lineWidth=1;chart.strokeStyle='#ffffff33'
+  for(let i=7;i<114;i+=25){chart.beginPath();chart.moveTo(0,i);chart.lineTo(600,i);chart.stroke()}
+  const legend=$('studyLegend');legend.replaceChildren()
+  add(legend,'span','30 jours · ')
+  for(const [k,col,name] of [['pupils','#ffda7c','Élèves'],['students','#7be5d0','Étudiants']]){
+   add(legend,'span',name+' · ').style.color=col
+   chart.beginPath();chart.lineWidth=4;chart.strokeStyle=col
+   rows.forEach((v,i)=>chart.lineTo(4+592*i/Math.max(1,rows.length-1),108-100*v[k]/peak))
+   chart.stroke()
+  }
+  add(legend,'span','Maximum '+peak)
+  const fields=$('studyFields');fields.replaceChildren()
+  for(const [i,[k,name]] of Object.entries(Scientia.fields).entries()){
+   const el=add(fields,'div',name)
+   el.style.setProperty('--ink',['#207e78','#c8664d','#d5a042','#6476ad'][i])
+   add(el,'small',locals.filter(p=>p.course===k).length+' en formation')
+   add(el,'small',graduates.filter(p=>p.post===k).length+' en poste sur '+graduates.filter(p=>p.degree===k).length+' diplômés')
+  }
+  $('studyEconomy').textContent='Mobilité sociale du jour · '+(row?.up||0)+' hausses et '+(row?.down||0)+' baisses de catégorie · Salaire moyen des diplômés en emploi '+(row?.pay||0).toLocaleString('fr-FR')+' pièces'
+  const list=$('studyGraduates');list.replaceChildren()
+  if(v.events.length)add(list,'b','Derniers diplômes')
+  for(const [d,name,field,uid] of v.events.slice(0,3)){
+   const b=add(list,'button',name+' · '+field+' · J'+d)
+   b.disabled=!locals.some(p=>p.uid===uid)
+   b.onclick=()=>{dialog.close();profile(uid)}
+  }
+ }
+ $('scientia').ontoggle=()=>{
+  if($('scientia').open)layer='education'
+  update(true)
+ }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.sanitas.policy,S.sanitas.units.length,S.sanitas.stock,S.mobility.lines.length,S.mobility.policy,$('mobility').open||$('sanitas').open?Math.floor(Date.now()/550):0,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.scientia.focus,S.sanitas.policy,S.sanitas.units.length,S.sanitas.stock,S.mobility.lines.length,S.mobility.policy,$('mobility').open||$('sanitas').open?Math.floor(Date.now()/550):0,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
-  building();mobility();carePanel()
+  building();mobility();carePanel();educationPanel()
   power=Energia.analyse(S);electricity()
   data=Aqua.analyse(S);utilities()
   rows=Urbanus.survey(S).map(h=>({...h,traffic:100-Mobilitas.intensity(S,Mobilitas.cell(h)),electricity:power.lots[h.id],...data.lots[h.id]}))
@@ -492,7 +564,7 @@ const UrbanView=(()=>{
    b.append(el)
    const label=add(b,'span',k+' × '+S.objects.filter(o=>o.type===k).length)
    add(label,'small',error||plan.wood+' bois · '+plan.stone+' pierres')
-   add(label,'small',k==='Hôpital'&&S.aetas.known.includes('Médecine')?'+15 santé par soin · jusqu’à 16 lits':plan.use)
+   add(label,'small',k==='Hôpital'&&S.aetas.known.includes('Médecine')?'+15 santé par soin · 4 lits par soignant, 6 par médecin':plan.use)
    add(b,'em','Rayon '+Urbanus.radius[j])
    b.disabled=!!error||locked()
    b.onclick=()=>{dialog.close();select(10+i)}
