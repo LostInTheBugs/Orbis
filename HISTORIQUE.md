@@ -1,12 +1,12 @@
 # Orbis · Historique des versions
 
-[Jouer en ligne](https://orbis.cloudfr.net/coop) · [Jouer en solo](https://orbis.cloudfr.net/solo) · [Guide du jeu](README.md)
+[Jouer en ligne](https://orbis.cloudfr.net/coop) · [Jouer en solo](https://orbis.cloudfr.net/solo) · [Guide du jeu](GUIDE.md)
 
 Chaque numéro renvoie à la publication correspondante dans Git.
 
 | Version | Édition | Nouveautés |
 |---|---|---|
-| [0.43.0](README.md#religio-0430--croyances-et-philosophie) | Religio | Croyances, temples, philosophie, pèlerinages et limites d’évolution du monde |
+| [0.43.0](https://github.com/LostInTheBugs/Orbis/commit/3079a14) | Religio | Croyances, temples, philosophie, pèlerinages et limites d’évolution du monde |
 | [0.42.0](https://github.com/LostInTheBugs/Orbis/commit/a54a73b) | Justitia | Enquêtes, tribunaux et réinsertion |
 | [0.41.0](https://github.com/LostInTheBugs/Orbis/commit/c983eab) | Politica | Partis, campagnes et revendications citoyennes |
 | [0.40.0](https://github.com/LostInTheBugs/Orbis/commit/97991c3) | Cultura | Spectacles, sports, tourisme et mode photo |
