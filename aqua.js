@@ -1,4 +1,5 @@
 const Aqua=(()=>{
+ const Transit=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
  // Nom, âge, bois, pierre, service, capacité, rayon
  const plans={
   tank:['Château d’eau',2,10,6,'water',160,96],
@@ -120,7 +121,7 @@ const Aqua=(()=>{
   for(const h of homes){
    const lot=lots[h.o.id]={}
    for(const k of services)lot[k]=h[k]?Math.min(100,Math.round(100*h[k][k]/Math.max(1,h[k].load[k]))):0
-   const pollution=air.reduce((sum,v)=>sum+v.power*Math.max(0,1-dist(h.o,v.o)/85),0)
+   const pollution=Transit.air(s,h.o)+air.reduce((sum,v)=>sum+v.power*Math.max(0,1-dist(h.o,v.o)/85),0)
    lot.air=Math.max(0,Math.min(100,Math.round(100-pollution-(100-(lot.waste??100))*.15)))
    total+=h.count;quality+=h.count*lot.air
   }

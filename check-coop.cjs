@@ -7,6 +7,12 @@ const {once}=require('node:events')
 ;(async()=>{
   const browser=await chromium.launch({channel:'msedge',headless:true})
   const folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'orbis-edge-'))
+  if(process.env.ORBIS_MOBILITAS){
+    const world=require('./engine.js').createIsland().state
+    world.aetas.age=5;world.wood=260;world.stone=60
+    world.objects=world.objects.filter(o=>!['Forêt','Rocher'].includes(o.type))
+    fs.writeFileSync(path.join(folder,'village.json'),JSON.stringify({world,format:1,rate:1}))
+  }
   const server=host({folder,port:0})
   const errors=[]
   try{
@@ -67,6 +73,13 @@ const {once}=require('node:events')
     await Promise.all(pages.map(p=>p.waitForFunction(()=>S.objects.some(o=>o.type==='Réverbère'))))
     await a.evaluate(()=>{select(6);clickMap({x:225,y:185});select(0)})
     await Promise.all(pages.map(p=>p.waitForFunction(()=>!S.objects.some(o=>o.type==='Réverbère'))))
+    if(process.env.ORBIS_MOBILITAS){
+      await a.click('#villageMenu');await a.click('#cityButton');await a.click('#mobilityTitle')
+      await a.click('[data-transport=rail]')
+      await a.evaluate(()=>{clickMap({x:215,y:120});clickMap({x:390,y:120})})
+      await Promise.all(pages.map(p=>p.waitForFunction(()=>S.mobility.lines.length===1)))
+      assert.deepEqual(await a.evaluate(()=>S.mobility),await b.evaluate(()=>S.mobility))
+    }
     await b.context().setOffline(true)
     await b.getByText('Reconnexion…').waitFor()
     await a.getByText('Maison',{exact:true}).click()
@@ -115,6 +128,11 @@ const {once}=require('node:events')
     await b.click('#cityButton')
     await b.click('#worksTitle')
     assert.ok(await b.locator('[data-design=lamp]').isDisabled())
+    if(process.env.ORBIS_MOBILITAS){
+      await b.click('#mobilityTitle')
+      assert.ok(await b.locator('[data-transport=rail]').isDisabled())
+      assert.equal(await b.evaluate(()=>S.mobility.lines.length),1)
+    }
     await b.click('#cityClose')
     await nexus.locator('.member',{hasText:'Marc'}).getByText('Bannir').click()
     await b.locator('#signin').waitFor()

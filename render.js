@@ -97,6 +97,7 @@ function draw(){
  if(a>.8)r(x+1,y+1,2,1,'#c7f7ec')
  }
  c.drawImage(land,0,0)
+ transportMap(S)
  if(!S.terra)for(let [x,y] of [[61,109],[78,115],[115,275],[536,265],[561,250],[547,89],[168,63],[474,72],[80,220]]){
  if(elevation(x,y)>-5)continue
  oval(x,y,13,5,'#58d4ce');oval(x,y,10,3,'#b3f3de');rock(x,y);r(x-7,y+1,14,2,'#69dfd4')
@@ -118,6 +119,7 @@ function draw(){
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
+ if(type==='Feu de circulation'){transitVehicle('signal',x,y,false,time);continue}
  if(type&&Energia.types.includes(type)){powerPlant(type,x,y,S.natura.event?.name==='Tempête'?0:time);continue}
  if(type&&Aqua.types.includes(type)){waterBuilding(type,x,y);continue}
  if(type&&Urbanus.furniture.includes(type)){streetProp(type,x,y);continue}
@@ -129,16 +131,19 @@ function draw(){
  else if(type&&Aetas.plans.some(p=>p.type===type))civic(o)
  else if(type)coastal(o,time,S)
  else if(!hero||o.uid!==hero.uid){
-  if(o.haul&&S.industry?.firms[o.factory]?.cargo&&(!o.phase||o.phase==='work')&&o.task!=='Rentre pour la nuit'){
+  if(['rail','bus'].includes(o.transit))continue
+  if(o.transit&&o.transit!=='wait'&&o.transit!=='cart'){transitVehicle(o.transit,x,y,o.path[0]?.x<x,time);continue}
+  if(o.haul&&(o.transit==='cart'||S.industry?.firms[o.factory]?.cargo||S.industry?.firms[o.factory]?.picked)&&(!o.phase||o.phase==='work')&&o.task!=='Rentre pour la nuit'){
    const dx=o.path[0]?.x<x?1:-1,u=round(x)+dx*10,v=round(y)
    oval(u,v,7,2,shade);line(u,v-3,round(x),v-5,wood,2)
-   if(S.industry.firms[o.factory].loaded){
+   if(S.industry.firms[o.factory]?.loaded||S.industry.firms[o.factory]?.picked){
     r(u-4,v-11,9,7,dark);r(u-3,v-10,7,6,['#f6c458','#c48143','#8193a6','#89cebb'][o.factory]);r(u,v-10,1,6,cream)
    }
    r(u-6,v-6,13,5,dark);r(u-5,v-5,11,2,wood)
    for(const a of [-4,4]){oval(u+a,v-1,2,2,dark);r(u+a,v-1,1,1,cream)}
   }
-  human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
+  if(o.transit==='cart')transitVehicle(o.transit,x,y,o.path[0]?.x<x,time)
+  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
   if(o.builder){r(x-4,y-16,9,3,gold);r(x-5,y-14,11,1,cream);if(o.task==='Travaille sur le chantier'){const a=round(4*sin(time*9));line(x+4,y-6,x+9,y-10+a,wood,2);r(x+7,y-11+a,6,3,dark)}}
  }
  }
@@ -162,14 +167,15 @@ function draw(){
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
  if(typeof waterTool!=='undefined'&&waterTool){
-  if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
+  if(transport)transportMap(S,true);else if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
   if(mouse&&!down){
    const {x,y}=mouse
-   const plan=(electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
-   const color=plan.error&&!((waterTool==='pipe'||waterTool==='line')&&!pipeStart)?'#ff6747':'#98ffae'
+   const plan=(transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
+   const color=plan.error&&!(['pipe','line','bus','rail'].includes(waterTool)&&!pipeStart)?'#ff6747':'#98ffae'
    if(pipeStart)line(pipeStart.x,pipeStart.y,x,y,color,3)
    oval(x,y,6,4,color)
-   if(plan.name)(electric?powerPlant:waterBuilding)(plan.name,x,y)
+   if(transport&&!plan.error&&plan.name)transitVehicle(waterTool,x,y,false,time)
+   else if(plan.name)(electric?powerPlant:waterBuilding)(plan.name,x,y)
   }
  }
  if(mouse&&!down&&typeof design!=='undefined'&&design){

@@ -1,6 +1,6 @@
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité'}
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité',traffic:'Circulation'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
@@ -52,7 +52,8 @@ const UrbanView=(()=>{
     if(o.type==='Chantier')scaffold(o.x,o.y,S.urban.sites[o.id]?.progress||0,0)
     else streetProp(o.type,o.x,o.y)
    }
-   if(layer==='electricity'){powerMap(power);for(const n of power.nodes)powerPlant(n.o.type,n.o.x,n.o.y)}
+   if(layer==='traffic')transportMap(S,true)
+  if(layer==='electricity'){powerMap(power);for(const n of power.nodes)powerPlant(n.o.type,n.o.x,n.o.y)}
   if(inks[layer]){
    if(layer!=='air')waterOverlay(data,layer)
    for(const {o} of data.nodes)if(Aqua.types.includes(o.type))waterBuilding(o.type,o.x,o.y);else civic(o)
@@ -66,7 +67,7 @@ const UrbanView=(()=>{
     r(x-2,y+2,5,6,dark)
    }
   }finally{c=prev}
-  const keys=layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
+  const keys=layer==='traffic'?['Saturé','Dense','Soutenu','Modéré','Fluide']:layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
   $('cityScale').replaceChildren()
   keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',(layer==='zone'?palette:colors)[i]))
   if(layer!=='zone')add($('cityScale'),'span',layer==='employment'?'Sans bilan':'Vide').style.setProperty('--tone','#b4b8ad')
@@ -75,6 +76,7 @@ const UrbanView=(()=>{
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
   add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
+  if(layer==='traffic')add(lot,'small','Trafic proche · '+(100-h.traffic)+' % de saturation · Pollution routière '+Math.round(Mobilitas.air(S,h))+' / 24')
   if(layer==='electricity')add(lot,'small',h.electricity?'Prévision · Alimenté':'Prévision · Sans courant')
   if(inks[layer])add(lot,'small',layers[layer]+' · '+(h[layer]??0)+' % · Valeur du logement '+Aqua.price(S,h.id)+' pièces')
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
@@ -327,15 +329,71 @@ const UrbanView=(()=>{
   if($('energyPanel').open&&S.aetas.age>=3)layer='electricity'
   update(true)
  }
+ for(const [kind,[name]] of Object.entries(Mobilitas.plans)){
+  const b=add($('mobTools'),'button','')
+  b.dataset.transport=kind
+  if(kind!=='remove'){
+   const el=make(38,32),old=c;c=el.getContext('2d')
+   try{transitVehicle(kind,19,24)}finally{c=old}
+   b.append(el)
+  }
+  add(b,'span',name);add(b,'small','')
+  b.onclick=()=>{
+   if(locked())return
+   dialog.close();select(0);transport=true;waterTool=kind
+   $('hint').textContent=name+' · '+(kind==='signal'?'Vise une route':kind==='remove'?'Vise un arrêt ou une gare':'Choisis le premier arrêt')+' · Observer pour annuler'
+   $('hint').style.display='block';world.style.cursor='crosshair'
+  }
+ }
+ for(const [value,name] of [['mixed','Trafic mixte'],['public','Sans voitures privées']]){
+  const b=add($('mobPolicy'),'button',name)
+  b.dataset.policy=value;b.onclick=()=>command({op:'mobilitas',kind:'policy',value})
+ }
+ function mobility(){
+  const m=S.mobility,v=m.today,history=m.history
+  $('mobilityTitle').textContent='Mobilitas · Transports · '+m.lines.length+' ligne'+(m.lines.length===1?'':'s')
+  for(const b of $('mobTools').children){
+   const kind=b.dataset.transport,[,age,w,p,cap]=Mobilitas.plans[kind]
+   b.disabled=locked()||S.aetas.age<age||S.wood<w||S.stone<p+(cap?2:0)||kind==='remove'&&!m.lines.length
+   b.lastChild.textContent=S.aetas.age<age?'Âge · '+Aetas.ages[age].name:cap?w+' bois · '+(p+2)+'–'+(p+8)+' pierres':w?'2 bois · 1 pierre':'Vise un arrêt'
+  }
+  for(const b of $('mobPolicy').children){
+   b.disabled=locked()||S.aetas.age<4;b.setAttribute('aria-pressed',String(m.policy===b.dataset.policy))
+  }
+  if(!$('mobility').open)return
+  const stats=$('mobStats')
+  stats.replaceChildren()
+  for(const [name,value] of [['Passages',v.road],['Bus',v.bus],['Train',v.rail],['Biens livrés',v.freight]])add(add(stats,'div',value),'small',name)
+  $('mobStatus').textContent=(v.road?Math.round(v.slow/v.road*100):0)+' % de passages ralentis · '+S.people.filter(p=>p.transit==='wait').length+' en attente'
+  const chart=$('mobChart').getContext('2d')
+  chart.clearRect(0,0,600,118);chart.lineWidth=1;chart.strokeStyle='#ffffff33'
+  for(let i=8;i<118;i+=25){chart.beginPath();chart.moveTo(0,i);chart.lineTo(600,i);chart.stroke()}
+  const peak=Math.max(1,...history.map(v=>v.road))
+  for(const [k,col] of [['road','#76e3d1'],['slow','#ffac73']]){
+   chart.beginPath();chart.lineWidth=4;chart.strokeStyle=col
+   history.forEach((v,i)=>chart.lineTo(4+592*i/Math.max(1,history.length-1),108-100*v[k]/peak))
+   chart.stroke()
+  }
+  const lines=$('mobLines');lines.replaceChildren()
+  for(const l of m.lines){
+   const [name,,,,cap]=Mobilitas.plans[l.kind]
+   const box=add(lines,'div',name+' '+l.id+' · '+l.passengers+' / '+cap+' places · '+l.trips+' montées')
+   if(l.kind==='rail')box.style.borderColor='#bd5836'
+  }
+ }
+ $('mobility').ontoggle=()=>{
+  if($('mobility').open)layer='traffic'
+  update(true)
+ }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.mobility.lines.length,S.mobility.policy,$('mobility').open?Math.floor(Date.now()/550):0,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
-  building()
+  building();mobility()
   power=Energia.analyse(S);electricity()
   data=Aqua.analyse(S);utilities()
-  rows=Urbanus.survey(S).map(h=>({...h,electricity:power.lots[h.id],...data.lots[h.id]}))
+  rows=Urbanus.survey(S).map(h=>({...h,traffic:100-Mobilitas.intensity(S,Mobilitas.cell(h)),electricity:power.lots[h.id],...data.lots[h.id]}))
   for(const h of rows){
    const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)
    h.employment=adults.length?Math.round(100*adults.filter(p=>!p.unemployed).length/adults.length):null

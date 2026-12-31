@@ -1,3 +1,4 @@
+const Transit=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
 const Bank=typeof module==='undefined'?Pecunia:require('./pecunia.js')
 const Factory=typeof module==='undefined'?Industria:require('./industria.js')
 const Power=typeof module==='undefined'?Energia:require('./energia.js')
@@ -114,7 +115,8 @@ function roadAt(p){
  }
  return nearby.get(Math.floor(p.x/16)+64*Math.floor(p.y/16))?.find(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)
 }
-function route(a,b){
+function route(a,b){return controlled(a.uid)?direct(a,b):Transit.route(S,a,b,direct,walk)}
+function direct(a,b){
  let path=[],p={x:a.x,y:a.y}
  const steps=Math.ceil(distance(a,b)/2)
  for(let i=1;i<=steps;i++)if(!walk(p.x+(b.x-p.x)*i/steps,p.y+(b.y-p.y)*i/steps)){
@@ -657,6 +659,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Economy.daily(S,day(),controlled,paidJobs,age().beds)
  Urban.daily(S)
  Water.daily(S)
+ Transit.daily(S)
  Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
@@ -691,6 +694,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  Marine.tick(S,day()!==old,record)
  Urban.advance(S,travel,controlled)
+ const traffic=Transit.advance(S,travel,roadAt)
  const pavedSpeed=Civil.knows(S,'Routes royales')?30:24
  const snow=sky.weather==='Neige'&&!Civil.has(S,'Murailles')
  for(let p of S.people){
@@ -718,8 +722,13 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    continue
  }
  if(p.path.length){
+ if(p.path[0].via&&traffic.ride(p))continue
  const lane=roadAt(p)
- let b=p.path[0],d=distance(p,b),step=travel*(p.haul&&S.industry.firms[p.factory]?.cargo&&(!live||p.phase==='work')?1.5:1)*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?pavedSpeed:lane?18:11)
+ let b=p.path[0],d=distance(p,b),step=travel*traffic.speed(p,lane)*(p.haul&&S.industry.firms[p.factory]?.cargo&&(!live||p.phase==='work')?1.5:1)*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?pavedSpeed:lane?18:11)
+ while(b.lane&&d<=step&&p.path.length>1){
+   p.x=b.x;p.y=b.y;step-=d;p.path.shift();b=p.path[0];d=distance(p,b)
+   if(!b.lane){step=0;break}
+ }
  if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
@@ -743,6 +752,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  S.fill.push({x,y});raise(p);connections();detours.clear();return}
  if(selected===6){
  let o=hit(p)
+ if(!o&&Transit.onBusRoute(S,p))return 'Retire d’abord la ligne de bus dans Mobilitas.'
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
  if(Factory.chains.some((r,i)=>S.industry.firms[i]&&(o.type==='Marché'||r.sites.includes(o.type)&&o.type!=='Forêt'&&ofType(o.type).length===1)))return 'Ferme d’abord l’entreprise dans Mercatura.'
  if(o.type==='Chantier'){
@@ -857,7 +867,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Urban.init(S)
  Water.init(S)
  Power.init(S)
+ Transit.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),urban:a=>a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

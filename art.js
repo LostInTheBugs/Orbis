@@ -650,3 +650,60 @@ function powerMap(v){
  }
  c.restore()
 }
+function transitVehicle(kind,x,y,reverse=false,t=0){
+ c.save();c.translate(Math.round(x),Math.round(y));if(reverse)c.scale(-1,1)
+ const ink='#213845',glass='#bde8e9',red='#c34738'
+ if(kind==='horse'||kind==='cart'){
+  oval(0,0,9,3,shade)
+  for(const a of [-6,-4,4,6])line(a,-5,a+Math.round(2*sin(t*12+a)),0,dark,2)
+  oval(0,-6,8,4,dark);oval(0,-7,7,3,'#ba6a35')
+  r(4,-13,5,8,wood);r(6,-15,2,3,dark);r(6,-13,7,5,wood);r(8,-12,1,1,cream)
+  r(-4,-10,7,4,red);line(-7,-8,-11,-4,dark,2)
+  r(-2,-16,5,6,'#175e76');r(-1,-19,4,4,'#ffb979');r(-3,-20,7,2,dark)
+ }else if(kind==='signal'){
+  r(-1,-12,3,14,ink);r(-3,-18,7,13,ink)
+  for(let i=0;i<3;i++)r(-1,-17+i*4,3,3,i===(Math.floor(t)%4<2?2:0)?i?'#62f598':'#ff6441':'#647370')
+ }else{
+  const train=kind==='rail',bus=kind==='bus',truck=kind==='truck',w=train?17:bus?13:truck?10:7,h=train?13:bus?12:truck?10:7
+  const body=train?red:bus?'#e7a42c':truck?'#368683':'#3e82bd'
+  oval(0,1,w+2,3,shade)
+  r(-w,-h,2*w+1,h,ink);r(1-w,1-h,2*w-1,h-3,body)
+  r(2-w,-h-1,2*w-3,2,cream)
+  if(truck){r(1-w,1-h,11,h-3,wood);r(2-w,2-h,9,h-5,'#e2af62')}
+  for(let i=w-5;i>=1-w;i-=5){r(i,2-h,4,h<9?2:4,glass);if(truck)break}
+  if(train||bus)r(1-w,-5,2*w-1,2,cream)
+  r(w-1,-4,2,2,gold)
+  for(const a of [3-w,w-3]){oval(a,-1,2,2,ink);r(a,-1,1,1,cream)}
+ }
+ c.restore()
+}
+function transportMap(s,heat=false){
+ const m=s.mobility
+ if(!m)return
+ if(heat){
+  for(const p of s.roads){
+   const k=Mobilitas.cell(p),v=Mobilitas.intensity(s,k)
+   oval(p.x,p.y,5,4,['#20b8ac','#7bce8a','#ffdf68','#f69b42','#d55b40'][Math.min(4,Math.floor(v/20))])
+  }
+ }
+ for(const l of m.lines){
+  const [a,b]=l.ends,train=l.kind==='rail',dx=b.x-a.x,dy=b.y-a.y
+  const d=Math.hypot(dx,dy),n=Math.ceil(d/6)
+  if(train){
+   c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(dy,dx))
+   for(let j=0;j<=n;j++)r(j*d/n,-4,3,9,wood)
+   for(const i of [-3,2]){r(0,i,d,2,'#303949');r(0,i,d,1,'#c6c3b9')}
+   c.restore()
+  }else if(!heat)for(let i=0;i<n;i++)r(a.x+dx*i/n,a.y+dy*i/n,3,1,cream)
+  for(const {x,y} of l.ends){
+   oval(x,y+1,10,3,shade)
+   r(x-6,y-12,13,13,dark);r(x-5,y-11,11,11,cream)
+   r(x-3,y-7,6,7,'#264253');r(x-8,y-14,17,4,train?'#b6462c':'#186c71')
+   if(train){r(x-5,y-17,11,3,'#dd7042');oval(x,y-12,3,3,cream);r(x,y-14,1,3,dark)}
+   else{r(x+8,y-12,2,13,dark);r(x+6,y-15,6,6,gold)}
+  }
+  const p=Mobilitas.position(l)
+  transitVehicle(l.kind,p.x,p.y,l.at===0?dx<0:dx>0)
+ }
+ if(heat)for(const o of s.objects)if(o.type==='Feu de circulation')transitVehicle('signal',o.x,o.y)
+}

@@ -4,6 +4,27 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Mobilitas 0.37.0 · Transports et circulation
+
+Ouvrez **Village → Urbanus → Mobilitas**. La carte **Circulation** colore les routes et les logements selon le trafic du secteur. Les zones rouges signalent les plus fortes concentrations. Cliquez sur un logement pour lire la saturation et l’effet des émissions sur l’air.
+
+![Transports de Belle-Rive dans une partie de démonstration](Mobilitas.png)
+
+| Âge | Aménagement ou mode | Coût et capacité |
+| --- | --- | --- |
+| Bourg | Chevaux et charrettes | Utilisés automatiquement sur les trajets routiers adaptés |
+| Cité | Feu de circulation | 2 bois, 1 pierre. Le ralentissement commence au-delà de 8 usagers simultanés dans le secteur au lieu de 4 |
+| Royaume | Voitures et camions | Disponibles sur les voies pavées |
+| Royaume | Ligne de bus | 10 bois et 5 à 11 pierres, 12 places |
+| Empire | Ligne ferroviaire | 18 bois et 8 à 14 pierres, 36 places |
+
+1. Choisissez **Bus** ou **Train**, puis cliquez sur deux points dégagés, distants de 40 à 240 unités. Les deux arrêts et la voie rectiligne sont inclus. Un tracé rouge indique un obstacle. **Observer** annule le placement.
+2. Placez les arrêts près des maisons et des lieux de travail. Les habitants comparent le trajet à pied et la navette, avec un maximum de 55 unités de marche de chaque côté. Ils attendent le prochain passage si le véhicule est plein. Chaque ligne fonctionne en aller-retour, sans correspondance automatique. Une île accepte 16 lignes.
+3. **Retirer une ligne** puis un clic sur une gare ou un arrêt réoriente les passagers à pied. La route pavée d’un ancien bus reste en place. Les feux se suppriment avec l’outil de retrait ordinaire.
+4. **Sans voitures privées** réserve la circulation motorisée aux bus et aux camions. Les livraisons des matières premières aux ateliers et des produits finis au marché continuent. Les livreurs peuvent préparer deux unités de matières premières pour le prochain cycle industriel. Les réserves de bois restent protégées.
+
+Un passage représente une entrée dans un secteur routier de 20 × 20 unités. Le graphique suit les passages et les ralentissements pendant 30 jours. Les compteurs de bus et de train mesurent les montées du jour. Le total de chaque ligne s’accumule depuis son ouverture. Les émissions des voitures, bus et camions affectent la carte **Air** d’Aqua. Les pics de trafic et les émissions résiduelles diminuent de moitié à chaque changement de jour.
+
 ## Energia 0.36.0 · Électricité et délestage
 
 Ouvrez **Village → Urbanus → Energia**. Dès la Cité, installez une centrale au bois près des premières maisons. Cliquez sur **Ligne**, puis sur ses deux extrémités. Sélectionnez **Électricité** pour voir les réseaux et la prévision par logement. Une ligne jaune est alimentée. Une maison rouge ne recevra pas assez d’électricité au prochain bilan.

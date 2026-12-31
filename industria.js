@@ -34,7 +34,7 @@ const Industria=(()=>{
   }
   if(p)p.coins+=f.cash
   else s.civitas.treasury+=f.cash
-  s[r.out]+=f.cargo
+  s[r.out]+=f.cargo;s[r.raw]+=(f.picked||0)+(f.input||0)
   for(const v of s.people)if(v.factory===i){delete v.factory;delete v.haul}
   event(s,r.name+' · '+why)
   delete s.industry.firms[i]
@@ -88,7 +88,9 @@ const Industria=(()=>{
    if(f.cargo){f.status='Livraison en attente';continue}
    if(s[r.out]>=r.batch*4){f.status='Stock suffisant';continue}
    if(r.raw!=='wood'&&s[r.raw]<24&&s.objects.some(o=>o.type===r.sites[0]))s[r.raw]+=3
-   if(s[r.raw]>=2+(r.raw==='wood'?18:0)&&s[r.mid]<24){
+   if(f.picked){f.status='Approvisionnement en cours';continue}
+   if(f.input&&s[r.mid]<24){f.input=0;s[r.mid]+=3}
+   else if(s[r.raw]>=2+(r.raw==='wood'?18:0)&&s[r.mid]<24){
     s[r.raw]-=2;s[r.mid]+=3
    }
    if(s[r.mid]<2){f.status='Matières insuffisantes';continue}
@@ -101,6 +103,25 @@ const Industria=(()=>{
  function dispatch(s,p,route){
   if(p.factory==null)return false
   const i=p.factory,f=s.industry.firms[i],r=chains[i]
+  if(f&&!f.cargo&&p.haul&&!f.input){
+   const reserve=r.raw==='wood'?18:0
+   if(!f.picked&&s[r.raw]<2+reserve)return false
+   const dest=s.objects.find(o=>o.type===(f.picked?r.sites.at(-1):r.sites[0]))
+   if(!dest)return false
+   if(Math.hypot(p.x-dest.x,p.y-dest.y)>3){
+    p.path=route(p,dest)
+    p.task=f.picked?'Approvisionne l’atelier':'Va chercher les matières premières'
+    return !!p.path.length
+   }
+   if(f.picked){
+    f.input=f.picked;f.picked=0
+    if(s.mobility)s.mobility.today.freight+=f.input
+    f.status='Atelier approvisionné';p.task='Décharge à l’atelier'
+   }else{
+    s[r.raw]-=2;f.picked=2;f.status='Approvisionnement en cours';p.task='Charge les matières premières'
+   }
+   p.wait=1;return true
+  }
   if(!f||!f.cargo)return false
   const dest=s.objects.find(o=>o.type===(p.haul&&f.loaded?'Marché':r.sites.at(-1)))
   if(!dest)return false
@@ -111,6 +132,7 @@ const Industria=(()=>{
   }
   if(!p.haul){p.task='Travaille à l’atelier';p.wait=4;return true}
   if(!f.loaded){f.loaded=true;f.status='En route vers le marché';p.task='Charge la marchandise';p.wait=1;return true}
+  if(s.mobility)s.mobility.today.freight+=f.cargo
   s[r.out]+=f.cargo;f.delivered+=f.cargo;f.status=f.cargo+' unités livrées';f.cargo=0;f.loaded=false
   p.task='Décharge au marché';p.wait=2;return true
  }

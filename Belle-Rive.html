@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.36.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.37.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -457,6 +457,20 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 #labourDay{width:100%;margin:4px 0;accent-color:#17665e}
 #labourGroups div{display:flex;justify-content:space-between;margin-bottom:6px;padding:4px 7px;border-radius:5px;font-size:14px}
 #labourHelp{line-height:1.45}
+#mobility{margin:10px 0;padding:10px 12px;border:1px solid #85b0ac;background:#eff8ed;border-radius:12px}
+#mobilityTitle{font-weight:bold;cursor:pointer;color:#125a52}
+#mobBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;background:#193b45;color:#fff4d2;padding:12px;border-radius:10px;margin:10px 0}
+#mobBoard>div{min-width:0}
+#mobChart{width:100%;display:block}
+#mobBoard small{color:#fff3ce}
+#mobStats,#mobPolicy,#mobLines{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+#mobStats>div{flex:auto;font-weight:bold;font-size:20px}
+#mobTools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#city #mobTools button{display:block;min-width:0;padding:6px;overflow-wrap:anywhere}
+#mobTools canvas{float:left;image-rendering:pixelated}
+#mobLines>div{background:#fffcf0;padding:7px 10px;border-left:4px solid #149388;flex:auto;border-radius:4px}
+#city #mobTools button:enabled:hover small{color:#fff}
+@media(max-width:680px){#mobBoard{grid-template-columns:1fr}#mobTools{grid-template-columns:1fr 1fr}#mobTools canvas{float:none;display:block;margin:auto}}
 #energyPanel{padding:10px 12px;border:1px solid #c89b56;background:#fff8e4;border-radius:12px;margin:10px 0}
 #energyTitle{font-weight:bold;cursor:pointer;color:#75421e}
 #powerBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;background:#193b45;color:#fff4d2;padding:12px;border-radius:10px;margin:10px 0}
@@ -518,6 +532,11 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 </div></div>
 <small id="labourHelp"></small>
 </details>
+<details id="mobility"><summary id="mobilityTitle">Mobilitas · Transports</summary>
+<div id="mobBoard"><div><b>Circulation du jour</b><div id="mobStats"></div><small id="mobStatus"></small></div>
+<div><canvas id="mobChart" width="600" height="118" aria-label="Passages sur route et ralentissements quotidiens"></canvas><small>30 jours · <span style="color:#76e3d1">Passages</span> et <span style="color:#ffac73">ralentissements</span></small></div></div>
+<div id="mobTools"></div><div id="mobPolicy"></div><div id="mobLines"></div>
+<small>Relie deux points dégagés sur 40 à 240 unités. Les arrêts et la voie sont inclus. Un feu augmente la capacité du secteur. Les chevaux et charrettes apparaissent au Bourg, les voitures sur les routes pavées au Royaume. Le fret rejoint le marché par la route.</small></details>
 <details id="energyPanel"><summary id="energyTitle">Energia · Électricité</summary>
 <div id="powerBoard"><div><b id="powerStatus"></b><div id="powerStats"></div><small id="powerFuel"></small></div>
 <div><canvas id="powerChart" width="640" height="130" aria-label="Production, demande et consommation des trente derniers jours"></canvas><small id="powerLast"></small></div></div>
@@ -1436,7 +1455,7 @@ const Industria=(()=>{
   }
   if(p)p.coins+=f.cash
   else s.civitas.treasury+=f.cash
-  s[r.out]+=f.cargo
+  s[r.out]+=f.cargo;s[r.raw]+=(f.picked||0)+(f.input||0)
   for(const v of s.people)if(v.factory===i){delete v.factory;delete v.haul}
   event(s,r.name+' · '+why)
   delete s.industry.firms[i]
@@ -1490,7 +1509,9 @@ const Industria=(()=>{
    if(f.cargo){f.status='Livraison en attente';continue}
    if(s[r.out]>=r.batch*4){f.status='Stock suffisant';continue}
    if(r.raw!=='wood'&&s[r.raw]<24&&s.objects.some(o=>o.type===r.sites[0]))s[r.raw]+=3
-   if(s[r.raw]>=2+(r.raw==='wood'?18:0)&&s[r.mid]<24){
+   if(f.picked){f.status='Approvisionnement en cours';continue}
+   if(f.input&&s[r.mid]<24){f.input=0;s[r.mid]+=3}
+   else if(s[r.raw]>=2+(r.raw==='wood'?18:0)&&s[r.mid]<24){
     s[r.raw]-=2;s[r.mid]+=3
    }
    if(s[r.mid]<2){f.status='Matières insuffisantes';continue}
@@ -1503,6 +1524,25 @@ const Industria=(()=>{
  function dispatch(s,p,route){
   if(p.factory==null)return false
   const i=p.factory,f=s.industry.firms[i],r=chains[i]
+  if(f&&!f.cargo&&p.haul&&!f.input){
+   const reserve=r.raw==='wood'?18:0
+   if(!f.picked&&s[r.raw]<2+reserve)return false
+   const dest=s.objects.find(o=>o.type===(f.picked?r.sites.at(-1):r.sites[0]))
+   if(!dest)return false
+   if(Math.hypot(p.x-dest.x,p.y-dest.y)>3){
+    p.path=route(p,dest)
+    p.task=f.picked?'Approvisionne l’atelier':'Va chercher les matières premières'
+    return !!p.path.length
+   }
+   if(f.picked){
+    f.input=f.picked;f.picked=0
+    if(s.mobility)s.mobility.today.freight+=f.input
+    f.status='Atelier approvisionné';p.task='Décharge à l’atelier'
+   }else{
+    s[r.raw]-=2;f.picked=2;f.status='Approvisionnement en cours';p.task='Charge les matières premières'
+   }
+   p.wait=1;return true
+  }
   if(!f||!f.cargo)return false
   const dest=s.objects.find(o=>o.type===(p.haul&&f.loaded?'Marché':r.sites.at(-1)))
   if(!dest)return false
@@ -1513,6 +1553,7 @@ const Industria=(()=>{
   }
   if(!p.haul){p.task='Travaille à l’atelier';p.wait=4;return true}
   if(!f.loaded){f.loaded=true;f.status='En route vers le marché';p.task='Charge la marchandise';p.wait=1;return true}
+  if(s.mobility)s.mobility.today.freight+=f.cargo
   s[r.out]+=f.cargo;f.delivered+=f.cargo;f.status=f.cargo+' unités livrées';f.cargo=0;f.loaded=false
   p.task='Décharge au marché';p.wait=2;return true
  }
@@ -1553,7 +1594,240 @@ const Industria=(()=>{
 if(typeof module!=='undefined')module.exports=Industria
 
 </script><script>
+const Mobilitas=(()=>{
+ const plans={
+  signal:['Feu de circulation',3,2,1],
+  bus:['Bus',4,10,3,12,48],
+  rail:['Train',5,18,6,36,82],
+  remove:['Retirer une ligne',4,0,0]
+ }
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+ const cell=o=>Math.floor(o.x/20)+32*Math.floor(o.y/20)
+ const center=k=>({x:(k%32)*20+10,y:Math.floor(k/32)*20+10})
+ const counters=()=>({bus:0,rail:0,road:0,slow:0,freight:0})
+ function init(s){
+  s.mobility??={serial:0,lines:[],traffic:{},history:[],today:counters(),policy:'mixed'}
+ }
+ function plan(s,a,{walk,reachable,roadAt}){
+  const {kind,x,y}=a,m=s.mobility
+  const valid=p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=5&&p.x<635&&p.y>=8&&p.y<354
+  if(typeof kind!=='string'||!Object.hasOwn(plans,kind)||!valid(a))return {error:'Emplacement ou transport inconnu.'}
+  const [name,age,wood,base]=plans[kind]
+  if(s.aetas.age<age)return {error:'Âge insuffisant.'}
+  if(kind==='remove'){
+   const line=m.lines.find(l=>l.ends.some(p=>dist(p,a)<12))
+   return line?{line,wood:0,stone:0}:{error:'Vise un arrêt ou une gare.'}
+  }
+  if(s.wood<wood||s.stone<base)return {error:'Réserves insuffisantes.'}
+  if(kind==='signal'){
+   if(!roadAt(a)||s.objects.some(o=>dist(o,a)<9))return {error:'Choisis un point libre sur une route.'}
+   return {name,wood,stone:base}
+  }
+  const b={x:a.x2,y:a.y2}
+  if(!valid(b)||m.lines.length>=16)return {error:'Choisis deux arrêts sur l’île. Limite de 16 lignes.'}
+  const length=dist(a,b)
+  if(length<40||length>240)return {error:'Distance entre les arrêts de 40 à 240 unités.'}
+  const stone=base+Math.ceil(length/30)
+  if(s.stone<stone)return {error:'Il faut '+stone+' pierres.'}
+  const ends=[{x,y},b]
+  if(ends.some(p=>m.lines.some(l=>l.ends.some(o=>dist(o,p)<12))))return {error:'Arrêt déjà occupé.'}
+  const n=Math.ceil(length/3),path=[]
+  for(let i=0;i<=n;i++){
+   const p={x:Math.round(x+(b.x-x)*i/n),y:Math.round(y+(b.y-y)*i/n)}
+   if(!walk(p.x,p.y)||!reachable(p)||s.objects.some(o=>o.type!==plans.signal[0]&&dist(p,o)<(i===0||i===n?10:6)))return {error:'Laisse un passage libre entre les arrêts sur la terre ferme.'}
+   path.push(p)
+  }
+  return {ends,path,name,wood,stone}
+ }
+ function build(s,a,env){
+  const m=s.mobility
+  if(a.kind==='policy'){
+   if(s.aetas.age<4||!['mixed','public'].includes(a.value))return 'Politique de circulation invalide.'
+   m.policy=a.value;return
+  }
+  const v=plan(s,a,env)
+  if(v.error)return v.error
+  s.wood-=v.wood;s.stone-=v.stone
+  if(v.line){
+   m.lines.splice(m.lines.indexOf(v.line),1)
+   for(const p of s.people)if(p.path.some(q=>q.via===v.line.id)){
+    p.path=env.direct(p,p.path.at(-1));delete p.transit
+    if(!p.path.length)p.target=null
+   }
+   env.record('Ligne retirée')
+  }else if(v.ends){
+   if(a.kind==='bus')for(const p of v.path){
+    const road=s.roads.find(o=>dist(p,o)<2)
+    if(road)road.paved=true
+    else s.roads.push({...p,paved:true})
+   }
+   m.lines.push({id:++m.serial,kind:a.kind,ends:v.ends,at:0,progress:0,dwell:.65,passengers:0,trips:0})
+   env.record(v.name+' · ligne ouverte')
+  }else{env.add(v.name,a.x,a.y);env.record(v.name)}
+ }
+ // Le graphe suit les points de voirie, sans conserver de références dans la sauvegarde.
+ const cache=new WeakMap()
+ function byRoad(s,p,b,direct,walk){
+  const fallback=()=>direct(p,b)
+  if(!walk||s.aetas.age<2||p.age<16||dist(p,b)<32||(!p.haul&&p.uid%4!==0&&(s.aetas.age<4||s.mobility.policy==='public'||p.uid%3===0)))return fallback()
+  let graph=cache.get(s.roads)
+  if(!graph||graph.size!==s.roads.length){
+   const bins=new Map(),edges=new Map()
+   const key=p=>Math.floor(p.x/8)+100*Math.floor(p.y/8)
+   for(const a of s.roads){
+    const id=key(a)
+    edges.set(a,[])
+    for(const delta of [-101,-100,-99,-1,0,1,99,100,101])for(const v of bins.get(id+delta)||[]){
+     if(dist(a,v)>6||!walk((a.x+v.x)/2,(a.y+v.y)/2))continue
+     edges.get(a).push(v);edges.get(v).push(a)
+    }
+    if(!bins.has(id))bins.set(id,[])
+    bins.get(id).push(a)
+   }
+   function nearest(q){
+    const id=key(q)
+    let best,d=19
+    for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(const a of bins.get(id+i+j*100)||[]){
+     const r=dist(a,q)
+     if(r<d){best=a;d=r}
+    }
+    return best
+   }
+   graph={edges,nearest,size:s.roads.length,paths:new Map()};cache.set(s.roads,graph)
+  }
+  const start=graph.nearest(p),end=graph.nearest(b)
+  if(!start||!end||dist(start,end)<20)return fallback()
+  let paths=graph.paths.get(end)
+  if(!paths){
+   paths=new Map([[end,null]])
+   const q=[end]
+   for(let i=0;i<q.length;i++)for(const a of graph.edges.get(q[i]))if(!paths.has(a)){
+    paths.set(a,q[i]);q.push(a)
+   }
+   if(graph.paths.size>=32)graph.paths.delete(graph.paths.keys().next().value)
+   graph.paths.set(end,paths)
+  }
+  if(!paths.has(start))return fallback()
+  const run=[]
+  let cost=dist(p,start)+dist(end,b)
+  for(let a=start;a!==end;a=paths.get(a)){
+   const v=paths.get(a)
+   cost+=dist(a,v)*(v.paved?.34:.56)
+   run.push({x:v.x,y:v.y,lane:true})
+  }
+  if(cost>=dist(p,b))return fallback()
+  const first=direct(p,start),last=direct(end,b)
+  return first.length&&last.length?[...first,...run,...last]:fallback()
+ }
+ function route(s,p,b,direct,walk){
+  if(!s.mobility.lines.length||p.haul||dist(p,b)<32)return byRoad(s,p,b,direct,walk)
+  let best=dist(p,b),choice
+  for(const l of s.mobility.lines)for(const from of [0,1]){
+   const u=l.ends[from],v=l.ends[1-from],access=dist(p,u),exit=dist(v,b)
+   if(access>55||exit>55)continue
+   const score=access+exit+dist(u,v)*(l.kind==='rail'?.15:.26)+8
+   if(score<best){best=score;choice={l,from,u,v}}
+  }
+  if(!choice)return byRoad(s,p,b,direct,walk)
+  const {l,from,u,v}=choice,first=direct(p,u),last=direct(v,b)
+  if(!first.length||!last.length)return direct(p,b)
+  return [...first,{...v,via:l.id,from},...last]
+ }
+ function onBusRoute(s,p){
+  return s.mobility.lines.some(l=>{
+   if(l.kind!=='bus')return false
+   const [a,b]=l.ends,x=b.x-a.x,y=b.y-a.y
+   const t=Math.max(0,Math.min(1,((p.x-a.x)*x+(p.y-a.y)*y)/(x*x+y*y)))
+   return dist(p,{x:a.x+x*t,y:a.y+y*t})<11
+  })
+ }
+ function position(l){
+  const u=l.ends[l.at],v=l.ends[1-l.at]
+  return {x:u.x+(v.x-u.x)*l.progress,y:u.y+(v.y-u.y)*l.progress}
+ }
+ function intensity(s,k){
+  const t=s.mobility.traffic[k]
+  return t?Math.min(100,Math.round(t.peak*12)):0
+ }
+ function air(s,p){
+  let sum=0
+  for(const [k,v] of Object.entries(s.mobility?.traffic||{})){
+   if(v.smoke)sum+=Math.min(12,v.smoke*.5)*Math.max(0,1-dist(center(+k),p)/44)
+  }
+  return Math.min(24,sum)
+ }
+ function advance(s,dt,roadAt){
+  const m=s.mobility,counts={},signals=new Set(),routes=new Map()
+  for(const o of s.objects)if(o.type===plans.signal[0])signals.add(cell(o))
+  for(const p of s.people){
+   delete p.transit
+   if(p.voyaging||!p.path.length||p.wait>0)continue
+   const q=p.path[0]
+   if(q.via){
+    if(q.boarded)routes.set(q.via,(routes.get(q.via)||0)+1)
+    continue
+   }
+   if(!roadAt(p))continue
+   const k=cell(p)
+   counts[k]=(counts[k]||0)+1
+  }
+  function pressure(k){return Math.max(0,(counts[k]||0)-(signals.has(k)?8:4))}
+  function track(k,smoke){
+   const t=m.traffic[k]??={peak:0,smoke:0}
+   t.peak=Math.max(t.peak,counts[k]||1)
+   if(smoke)t.smoke=Math.min(24,t.smoke+1)
+  }
+  for(const l of m.lines){
+   l.passengers=routes.get(l.id)||0
+   if(l.dwell>0){l.dwell-=dt;continue}
+   const k=cell(position(l)),bus=l.kind==='bus'
+   const speed=plans[l.kind][5]/(bus?1+pressure(k)*.07:1)
+   if(bus&&k!==l.last){track(k,true);l.last=k}
+   l.progress+=dt*speed/dist(...l.ends)
+   if(l.progress>=1){l.at=1-l.at;l.progress=0;l.dwell=.65;l.passengers=0}
+  }
+  function ride(p){
+   const q=p.path[0],l=m.lines.find(v=>v.id===q.via)
+   if(!l)return false
+   if(!q.boarded&&l.at===q.from&&l.progress===0&&l.passengers<plans[l.kind][4]){
+    q.boarded=true;l.passengers++;l.trips++;m.today[l.kind]++
+   }
+   if(!q.boarded){p.transit='wait';return true}
+   Object.assign(p,position(l));p.transit=l.kind
+   if(l.at!==q.from){p.path.shift();delete p.transit}
+   return true
+  }
+  function speed(p,lane){
+   if(!lane){delete p.roadCell;return 1}
+   const k=cell(p),jam=pressure(k),adult=p.age>=16&&p.path[0]?.lane
+   const car=adult&&lane.paved&&s.aetas.age>=4&&(p.haul||m.policy==='mixed'&&p.uid%3!==0)
+   if(car)p.transit=p.haul?'truck':'car'
+   else if(adult&&s.aetas.age>=2&&(p.haul||p.uid%4===0))p.transit=p.haul?'cart':'horse'
+   if(k!==p.roadCell){
+    track(k,car);m.today.road++;if(jam)m.today.slow++
+    p.roadCell=k
+   }
+   return (car?1.85:p.transit?1.35:1)/Math.min(2.6,1+jam*(p.transit?.16:.04))
+  }
+  return {ride,speed}
+ }
+ function daily(s){
+  const m=s.mobility
+  m.history.push({day:Math.floor(s.time/50),...m.today})
+  if(m.history.length>30)m.history.shift()
+  m.today=counters()
+  for(const [k,t] of Object.entries(m.traffic)){
+   t.peak=Math.floor(t.peak/2);t.smoke=Math.floor(t.smoke/2)
+   if(!t.peak&&!t.smoke)delete m.traffic[k]
+  }
+ }
+ return {init,plans,plan,build,onBusRoute,route,position,advance,cell,intensity,air,daily}
+})()
+if(typeof module!=='undefined')module.exports=Mobilitas
+
+</script><script>
 const Aqua=(()=>{
+ const Transit=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
  // Nom, âge, bois, pierre, service, capacité, rayon
  const plans={
   tank:['Château d’eau',2,10,6,'water',160,96],
@@ -1675,7 +1949,7 @@ const Aqua=(()=>{
   for(const h of homes){
    const lot=lots[h.o.id]={}
    for(const k of services)lot[k]=h[k]?Math.min(100,Math.round(100*h[k][k]/Math.max(1,h[k].load[k]))):0
-   const pollution=air.reduce((sum,v)=>sum+v.power*Math.max(0,1-dist(h.o,v.o)/85),0)
+   const pollution=Transit.air(s,h.o)+air.reduce((sum,v)=>sum+v.power*Math.max(0,1-dist(h.o,v.o)/85),0)
    lot.air=Math.max(0,Math.min(100,Math.round(100-pollution-(100-(lot.waste??100))*.15)))
    total+=h.count;quality+=h.count*lot.air
   }
@@ -2624,6 +2898,7 @@ const Urbanus=(()=>{
 if(typeof module!=='undefined')module.exports=Urbanus
 
 </script><script>
+const Transit=typeof module==='undefined'?Mobilitas:require('./mobilitas.js')
 const Bank=typeof module==='undefined'?Pecunia:require('./pecunia.js')
 const Factory=typeof module==='undefined'?Industria:require('./industria.js')
 const Power=typeof module==='undefined'?Energia:require('./energia.js')
@@ -2740,7 +3015,8 @@ function roadAt(p){
  }
  return nearby.get(Math.floor(p.x/16)+64*Math.floor(p.y/16))?.find(a=>(a.x-p.x)**2+(a.y-p.y)**2<36)
 }
-function route(a,b){
+function route(a,b){return controlled(a.uid)?direct(a,b):Transit.route(S,a,b,direct,walk)}
+function direct(a,b){
  let path=[],p={x:a.x,y:a.y}
  const steps=Math.ceil(distance(a,b)/2)
  for(let i=1;i<=steps;i++)if(!walk(p.x+(b.x-p.x)*i/steps,p.y+(b.y-p.y)*i/steps)){
@@ -3283,6 +3559,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Economy.daily(S,day(),controlled,paidJobs,age().beds)
  Urban.daily(S)
  Water.daily(S)
+ Transit.daily(S)
  Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
@@ -3317,6 +3594,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  Marine.tick(S,day()!==old,record)
  Urban.advance(S,travel,controlled)
+ const traffic=Transit.advance(S,travel,roadAt)
  const pavedSpeed=Civil.knows(S,'Routes royales')?30:24
  const snow=sky.weather==='Neige'&&!Civil.has(S,'Murailles')
  for(let p of S.people){
@@ -3344,8 +3622,13 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    continue
  }
  if(p.path.length){
+ if(p.path[0].via&&traffic.ride(p))continue
  const lane=roadAt(p)
- let b=p.path[0],d=distance(p,b),step=travel*(p.haul&&S.industry.firms[p.factory]?.cargo&&(!live||p.phase==='work')?1.5:1)*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?pavedSpeed:lane?18:11)
+ let b=p.path[0],d=distance(p,b),step=travel*traffic.speed(p,lane)*(p.haul&&S.industry.firms[p.factory]?.cargo&&(!live||p.phase==='work')?1.5:1)*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?pavedSpeed:lane?18:11)
+ while(b.lane&&d<=step&&p.path.length>1){
+   p.x=b.x;p.y=b.y;step-=d;p.path.shift();b=p.path[0];d=distance(p,b)
+   if(!b.lane){step=0;break}
+ }
  if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose'}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
@@ -3369,6 +3652,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  S.fill.push({x,y});raise(p);connections();detours.clear();return}
  if(selected===6){
  let o=hit(p)
+ if(!o&&Transit.onBusRoute(S,p))return 'Retire d’abord la ligne de bus dans Mobilitas.'
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
  if(Factory.chains.some((r,i)=>S.industry.firms[i]&&(o.type==='Marché'||r.sites.includes(o.type)&&o.type!=='Forêt'&&ofType(o.type).length===1)))return 'Ferme d’abord l’entreprise dans Mercatura.'
  if(o.type==='Chantier'){
@@ -3483,8 +3767,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Urban.init(S)
  Water.init(S)
  Power.init(S)
+ Transit.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),urban:a=>a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -4141,6 +4426,63 @@ function powerMap(v){
  }
  c.restore()
 }
+function transitVehicle(kind,x,y,reverse=false,t=0){
+ c.save();c.translate(Math.round(x),Math.round(y));if(reverse)c.scale(-1,1)
+ const ink='#213845',glass='#bde8e9',red='#c34738'
+ if(kind==='horse'||kind==='cart'){
+  oval(0,0,9,3,shade)
+  for(const a of [-6,-4,4,6])line(a,-5,a+Math.round(2*sin(t*12+a)),0,dark,2)
+  oval(0,-6,8,4,dark);oval(0,-7,7,3,'#ba6a35')
+  r(4,-13,5,8,wood);r(6,-15,2,3,dark);r(6,-13,7,5,wood);r(8,-12,1,1,cream)
+  r(-4,-10,7,4,red);line(-7,-8,-11,-4,dark,2)
+  r(-2,-16,5,6,'#175e76');r(-1,-19,4,4,'#ffb979');r(-3,-20,7,2,dark)
+ }else if(kind==='signal'){
+  r(-1,-12,3,14,ink);r(-3,-18,7,13,ink)
+  for(let i=0;i<3;i++)r(-1,-17+i*4,3,3,i===(Math.floor(t)%4<2?2:0)?i?'#62f598':'#ff6441':'#647370')
+ }else{
+  const train=kind==='rail',bus=kind==='bus',truck=kind==='truck',w=train?17:bus?13:truck?10:7,h=train?13:bus?12:truck?10:7
+  const body=train?red:bus?'#e7a42c':truck?'#368683':'#3e82bd'
+  oval(0,1,w+2,3,shade)
+  r(-w,-h,2*w+1,h,ink);r(1-w,1-h,2*w-1,h-3,body)
+  r(2-w,-h-1,2*w-3,2,cream)
+  if(truck){r(1-w,1-h,11,h-3,wood);r(2-w,2-h,9,h-5,'#e2af62')}
+  for(let i=w-5;i>=1-w;i-=5){r(i,2-h,4,h<9?2:4,glass);if(truck)break}
+  if(train||bus)r(1-w,-5,2*w-1,2,cream)
+  r(w-1,-4,2,2,gold)
+  for(const a of [3-w,w-3]){oval(a,-1,2,2,ink);r(a,-1,1,1,cream)}
+ }
+ c.restore()
+}
+function transportMap(s,heat=false){
+ const m=s.mobility
+ if(!m)return
+ if(heat){
+  for(const p of s.roads){
+   const k=Mobilitas.cell(p),v=Mobilitas.intensity(s,k)
+   oval(p.x,p.y,5,4,['#20b8ac','#7bce8a','#ffdf68','#f69b42','#d55b40'][Math.min(4,Math.floor(v/20))])
+  }
+ }
+ for(const l of m.lines){
+  const [a,b]=l.ends,train=l.kind==='rail',dx=b.x-a.x,dy=b.y-a.y
+  const d=Math.hypot(dx,dy),n=Math.ceil(d/6)
+  if(train){
+   c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(dy,dx))
+   for(let j=0;j<=n;j++)r(j*d/n,-4,3,9,wood)
+   for(const i of [-3,2]){r(0,i,d,2,'#303949');r(0,i,d,1,'#c6c3b9')}
+   c.restore()
+  }else if(!heat)for(let i=0;i<n;i++)r(a.x+dx*i/n,a.y+dy*i/n,3,1,cream)
+  for(const {x,y} of l.ends){
+   oval(x,y+1,10,3,shade)
+   r(x-6,y-12,13,13,dark);r(x-5,y-11,11,11,cream)
+   r(x-3,y-7,6,7,'#264253');r(x-8,y-14,17,4,train?'#b6462c':'#186c71')
+   if(train){r(x-5,y-17,11,3,'#dd7042');oval(x,y-12,3,3,cream);r(x,y-14,1,3,dark)}
+   else{r(x+8,y-12,2,13,dark);r(x+6,y-15,6,6,gold)}
+  }
+  const p=Mobilitas.position(l)
+  transitVehicle(l.kind,p.x,p.y,l.at===0?dx<0:dx>0)
+ }
+ if(heat)for(const o of s.objects)if(o.type==='Feu de circulation')transitVehicle('signal',o.x,o.y)
+}
 
 </script><script>
 // La limite ne concerne que le rendu. Le classement reste stable pendant les déplacements.
@@ -4242,6 +4584,7 @@ function draw(){
  if(a>.8)r(x+1,y+1,2,1,'#c7f7ec')
  }
  c.drawImage(land,0,0)
+ transportMap(S)
  if(!S.terra)for(let [x,y] of [[61,109],[78,115],[115,275],[536,265],[561,250],[547,89],[168,63],[474,72],[80,220]]){
  if(elevation(x,y)>-5)continue
  oval(x,y,13,5,'#58d4ce');oval(x,y,10,3,'#b3f3de');rock(x,y);r(x-7,y+1,14,2,'#69dfd4')
@@ -4263,6 +4606,7 @@ function draw(){
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
+ if(type==='Feu de circulation'){transitVehicle('signal',x,y,false,time);continue}
  if(type&&Energia.types.includes(type)){powerPlant(type,x,y,S.natura.event?.name==='Tempête'?0:time);continue}
  if(type&&Aqua.types.includes(type)){waterBuilding(type,x,y);continue}
  if(type&&Urbanus.furniture.includes(type)){streetProp(type,x,y);continue}
@@ -4274,16 +4618,19 @@ function draw(){
  else if(type&&Aetas.plans.some(p=>p.type===type))civic(o)
  else if(type)coastal(o,time,S)
  else if(!hero||o.uid!==hero.uid){
-  if(o.haul&&S.industry?.firms[o.factory]?.cargo&&(!o.phase||o.phase==='work')&&o.task!=='Rentre pour la nuit'){
+  if(['rail','bus'].includes(o.transit))continue
+  if(o.transit&&o.transit!=='wait'&&o.transit!=='cart'){transitVehicle(o.transit,x,y,o.path[0]?.x<x,time);continue}
+  if(o.haul&&(o.transit==='cart'||S.industry?.firms[o.factory]?.cargo||S.industry?.firms[o.factory]?.picked)&&(!o.phase||o.phase==='work')&&o.task!=='Rentre pour la nuit'){
    const dx=o.path[0]?.x<x?1:-1,u=round(x)+dx*10,v=round(y)
    oval(u,v,7,2,shade);line(u,v-3,round(x),v-5,wood,2)
-   if(S.industry.firms[o.factory].loaded){
+   if(S.industry.firms[o.factory]?.loaded||S.industry.firms[o.factory]?.picked){
     r(u-4,v-11,9,7,dark);r(u-3,v-10,7,6,['#f6c458','#c48143','#8193a6','#89cebb'][o.factory]);r(u,v-10,1,6,cream)
    }
    r(u-6,v-6,13,5,dark);r(u-5,v-5,11,2,wood)
    for(const a of [-4,4]){oval(u+a,v-1,2,2,dark);r(u+a,v-1,1,1,cream)}
   }
-  human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
+  if(o.transit==='cart')transitVehicle(o.transit,x,y,o.path[0]?.x<x,time)
+  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
   if(o.builder){r(x-4,y-16,9,3,gold);r(x-5,y-14,11,1,cream);if(o.task==='Travaille sur le chantier'){const a=round(4*sin(time*9));line(x+4,y-6,x+9,y-10+a,wood,2);r(x+7,y-11+a,6,3,dark)}}
  }
  }
@@ -4307,14 +4654,15 @@ function draw(){
  atmosphere(S,X,Y)
  if(typeof Harbour!=='undefined'&&selected>=7&&selected<=9)Harbour.guides()
  if(typeof waterTool!=='undefined'&&waterTool){
-  if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
+  if(transport)transportMap(S,true);else if(electric)powerMap(waterData);else waterOverlay(waterData,waterLayer)
   if(mouse&&!down){
    const {x,y}=mouse
-   const plan=(electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
-   const color=plan.error&&!((waterTool==='pipe'||waterTool==='line')&&!pipeStart)?'#ff6747':'#98ffae'
+   const plan=(transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)({kind:waterTool,...(pipeStart||mouse),x2:x,y2:y})
+   const color=plan.error&&!(['pipe','line','bus','rail'].includes(waterTool)&&!pipeStart)?'#ff6747':'#98ffae'
    if(pipeStart)line(pipeStart.x,pipeStart.y,x,y,color,3)
    oval(x,y,6,4,color)
-   if(plan.name)(electric?powerPlant:waterBuilding)(plan.name,x,y)
+   if(transport&&!plan.error&&plan.name)transitVehicle(waterTool,x,y,false,time)
+   else if(plan.name)(electric?powerPlant:waterBuilding)(plan.name,x,y)
   }
  }
  if(mouse&&!down&&typeof design!=='undefined'&&design){
@@ -7014,7 +7362,7 @@ const Persona=(()=>{
 </script><script>
 const UrbanView=(()=>{
  const dialog=$('city'),map=$('cityMap'),g=map.getContext('2d')
- const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité'}
+ const layers={density:'Densité',wealth:'Richesse',health:'Santé',joy:'Bonheur',education:'Instruction',cover:'Services',zone:'Quartiers',employment:'Emploi',water:'Eau potable',sewer:'Épuration',waste:'Déchets',air:'Air',electricity:'Électricité',traffic:'Circulation'}
  const colors=['#d55b40','#f69b42','#ffdf68','#7bce8a','#20b8ac']
  const levels=['0–19','20–39','40–59','60–79','80–100']
  const measure=h=>layer==='cover'?h.cover.filter(Boolean).length:h[layer]
@@ -7066,7 +7414,8 @@ const UrbanView=(()=>{
     if(o.type==='Chantier')scaffold(o.x,o.y,S.urban.sites[o.id]?.progress||0,0)
     else streetProp(o.type,o.x,o.y)
    }
-   if(layer==='electricity'){powerMap(power);for(const n of power.nodes)powerPlant(n.o.type,n.o.x,n.o.y)}
+   if(layer==='traffic')transportMap(S,true)
+  if(layer==='electricity'){powerMap(power);for(const n of power.nodes)powerPlant(n.o.type,n.o.x,n.o.y)}
   if(inks[layer]){
    if(layer!=='air')waterOverlay(data,layer)
    for(const {o} of data.nodes)if(Aqua.types.includes(o.type))waterBuilding(o.type,o.x,o.y);else civic(o)
@@ -7080,7 +7429,7 @@ const UrbanView=(()=>{
     r(x-2,y+2,5,6,dark)
    }
   }finally{c=prev}
-  const keys=layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
+  const keys=layer==='traffic'?['Saturé','Dense','Soutenu','Modéré','Fluide']:layer==='zone'?Object.values(Urbanus.zones):layer==='density'?['0–19','20–39','40–59','60–79','80+']:layer==='wealth'?['0–9','10–19','20–29','30–39','40+']:layer==='cover'?['0','1','2','3','4–5']:levels
   $('cityScale').replaceChildren()
   keys.forEach((text,i)=>add($('cityScale'),'span',text).style.setProperty('--tone',(layer==='zone'?palette:colors)[i]))
   if(layer!=='zone')add($('cityScale'),'span',layer==='employment'?'Sans bilan':'Vide').style.setProperty('--tone','#b4b8ad')
@@ -7089,6 +7438,7 @@ const UrbanView=(()=>{
   if(!h)return
   add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
   add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
+  if(layer==='traffic')add(lot,'small','Trafic proche · '+(100-h.traffic)+' % de saturation · Pollution routière '+Math.round(Mobilitas.air(S,h))+' / 24')
   if(layer==='electricity')add(lot,'small',h.electricity?'Prévision · Alimenté':'Prévision · Sans courant')
   if(inks[layer])add(lot,'small',layers[layer]+' · '+(h[layer]??0)+' % · Valeur du logement '+Aqua.price(S,h.id)+' pièces')
   if(layer==='density')add(lot,'small',h.density+' habitants dans un rayon de 60.')
@@ -7341,15 +7691,71 @@ const UrbanView=(()=>{
   if($('energyPanel').open&&S.aetas.age>=3)layer='electricity'
   update(true)
  }
+ for(const [kind,[name]] of Object.entries(Mobilitas.plans)){
+  const b=add($('mobTools'),'button','')
+  b.dataset.transport=kind
+  if(kind!=='remove'){
+   const el=make(38,32),old=c;c=el.getContext('2d')
+   try{transitVehicle(kind,19,24)}finally{c=old}
+   b.append(el)
+  }
+  add(b,'span',name);add(b,'small','')
+  b.onclick=()=>{
+   if(locked())return
+   dialog.close();select(0);transport=true;waterTool=kind
+   $('hint').textContent=name+' · '+(kind==='signal'?'Vise une route':kind==='remove'?'Vise un arrêt ou une gare':'Choisis le premier arrêt')+' · Observer pour annuler'
+   $('hint').style.display='block';world.style.cursor='crosshair'
+  }
+ }
+ for(const [value,name] of [['mixed','Trafic mixte'],['public','Sans voitures privées']]){
+  const b=add($('mobPolicy'),'button',name)
+  b.dataset.policy=value;b.onclick=()=>command({op:'mobilitas',kind:'policy',value})
+ }
+ function mobility(){
+  const m=S.mobility,v=m.today,history=m.history
+  $('mobilityTitle').textContent='Mobilitas · Transports · '+m.lines.length+' ligne'+(m.lines.length===1?'':'s')
+  for(const b of $('mobTools').children){
+   const kind=b.dataset.transport,[,age,w,p,cap]=Mobilitas.plans[kind]
+   b.disabled=locked()||S.aetas.age<age||S.wood<w||S.stone<p+(cap?2:0)||kind==='remove'&&!m.lines.length
+   b.lastChild.textContent=S.aetas.age<age?'Âge · '+Aetas.ages[age].name:cap?w+' bois · '+(p+2)+'–'+(p+8)+' pierres':w?'2 bois · 1 pierre':'Vise un arrêt'
+  }
+  for(const b of $('mobPolicy').children){
+   b.disabled=locked()||S.aetas.age<4;b.setAttribute('aria-pressed',String(m.policy===b.dataset.policy))
+  }
+  if(!$('mobility').open)return
+  const stats=$('mobStats')
+  stats.replaceChildren()
+  for(const [name,value] of [['Passages',v.road],['Bus',v.bus],['Train',v.rail],['Biens livrés',v.freight]])add(add(stats,'div',value),'small',name)
+  $('mobStatus').textContent=(v.road?Math.round(v.slow/v.road*100):0)+' % de passages ralentis · '+S.people.filter(p=>p.transit==='wait').length+' en attente'
+  const chart=$('mobChart').getContext('2d')
+  chart.clearRect(0,0,600,118);chart.lineWidth=1;chart.strokeStyle='#ffffff33'
+  for(let i=8;i<118;i+=25){chart.beginPath();chart.moveTo(0,i);chart.lineTo(600,i);chart.stroke()}
+  const peak=Math.max(1,...history.map(v=>v.road))
+  for(const [k,col] of [['road','#76e3d1'],['slow','#ffac73']]){
+   chart.beginPath();chart.lineWidth=4;chart.strokeStyle=col
+   history.forEach((v,i)=>chart.lineTo(4+592*i/Math.max(1,history.length-1),108-100*v[k]/peak))
+   chart.stroke()
+  }
+  const lines=$('mobLines');lines.replaceChildren()
+  for(const l of m.lines){
+   const [name,,,,cap]=Mobilitas.plans[l.kind]
+   const box=add(lines,'div',name+' '+l.id+' · '+l.passengers+' / '+cap+' places · '+l.trips+' montées')
+   if(l.kind==='rail')box.style.borderColor='#bd5836'
+  }
+ }
+ $('mobility').ontoggle=()=>{
+  if($('mobility').open)layer='traffic'
+  update(true)
+ }
  function update(force=false){
   if(!dialog.open)return
-  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
+  const stamp=[...Object.values(S.urban.sites).map(v=>Math.floor(100*v.progress)),S.aetas.age,S.populationLimit,S.uid,S.mobility.lines.length,S.mobility.policy,$('mobility').open?Math.floor(Date.now()/550):0,S.energy.lines.length,S.energy.priority,S.charge,S.aqua.pipes.length,S.objects.length,S.people.length,S.wood,S.stone,S.roads.length,day(),Math.floor(S.time/4),S.urban.auto,locked(),Date.now()<pending].join('/')
   if(!force&&last===stamp)return
   last=stamp
-  building()
+  building();mobility()
   power=Energia.analyse(S);electricity()
   data=Aqua.analyse(S);utilities()
-  rows=Urbanus.survey(S).map(h=>({...h,electricity:power.lots[h.id],...data.lots[h.id]}))
+  rows=Urbanus.survey(S).map(h=>({...h,traffic:100-Mobilitas.intensity(S,Mobilitas.cell(h)),electricity:power.lots[h.id],...data.lots[h.id]}))
   for(const h of rows){
    const adults=h.people.filter(p=>p.age>=18&&!p.voyaging&&p.unemployed!=null)
    h.employment=adults.length?Math.round(100*adults.filter(p=>!p.unemployed).length/adults.length):null
@@ -7511,7 +7917,7 @@ function profile(uid){
    $('trade').textContent=v.job+' · Instruction '+(v.education||0)+' %'+(v.mentor?' · Héritage '+v.mentor.job+' +'+v.mentor.skill:'')+(v.age>=16?' · Niveau '+(1+Math.floor(v.skill/3)):'')
    const deeds=Object.values(S.market.owners).filter(owner=>owner===v.uid).length
    $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')+(v.loan?' · Crédit '+Pecunia.label(v.loan.chain)+' · reste '+v.loan.due+' pièces'+(v.loan.late?' · retard '+v.loan.late+' j':''):'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.partner===v.uid?' · Investisseur · '+r.name:'').join('')+(v.factory!=null?' · '+(v.haul?'Transport':'Atelier')+' · '+Industria.chains[v.factory].name:'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.owner===v.uid?' · Propriétaire · '+r.name:'').join('')
-   $('job').textContent=v.task
+   $('job').textContent=v.task+(v.transit?' · '+({bus:'En bus',rail:'En train',car:'En voiture',truck:'En camion',horse:'À cheval',cart:'En charrette',wait:'À l’arrêt'})[v.transit]:'')
    $('routine').textContent=S.realHour==null?'':island.schedule(v,S.realHour).label
    for(const [,key] of fields){
      const m=$('life-'+key)
@@ -7588,16 +7994,16 @@ function inspect(p){
  focus=o;panel(o.type==='Maison'?Urbanus.names[Urbanus.survey(S).find(h=>h.id===o.id).tier]:o.type,{'Maison':(lot?Urbanus.zones[lot.zone]+' · '+lot.ageDays+' j'+(lot.empty?' · Vide depuis '+lot.empty+' j':'')+'<br>':'')+(S.hamlets[o.id]?.name||$('islandName').textContent)+' · '+island.age().beds+' places pour les familles.<p>'+S.people.filter(a=>a.home===o.id).map(a=>a.name).join(', ')+'</p>',Champ:'Fertilité '+island.soil(o.x,o.y).fertility+' %. Une récolte donne '+(island.soil(o.x,o.y).yield+Natura.crop(S)+Aetas.knows(S,'Semis')+Aetas.has(S,'Grenier'))+' vivres hors bonus de métier. Repousse en 16 secondes, ou 10 sous la pluie.',Moulin:'L’artisan fabrique '+(Aetas.has(S,'Forge')?4:2)+' outils avec deux bois et une pierre. Clique sur les vivres pour voir le stock.',Forêt:(o.ready-S.time>42?'Jeune pousse ou parcelle au repos. ':'')+'Les habitants y ramassent du bois. Les pommiers donnent aussi des fruits.',Rocher:(o.ready-S.time>36?'Gisement au repos. ':'')+'Utilise Retirer pour extraire 3 pierres. Une pierre permet de créer un îlot en eau profonde.'}[o.type])
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
-let electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
-function select(i){electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
+let transport=false,electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
+function select(i){transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(Persona.active)return Persona.go(p)
  if(waterTool){
-  if((waterTool==='pipe'||waterTool==='line')&&!pipeStart){
-   pipeStart={x:p.x,y:p.y};$('hint').textContent='Choisis l’arrivée à 120 unités maximum · Observer pour annuler';return
+  if(['pipe','line','bus','rail'].includes(waterTool)&&!pipeStart){
+   pipeStart={x:p.x,y:p.y};$('hint').textContent=transport?'Choisis le second arrêt à 40–240 unités · Observer pour annuler':'Choisis l’arrivée à 120 unités maximum · Observer pour annuler';return
   }
-  const action={command:'urban',op:electric?'energia':'aqua',kind:waterTool,...(pipeStart||p),x2:p.x,y2:p.y}
-  const error=(electric?island.powerPreview:island.waterPreview)(action).error
+  const action={command:'urban',op:transport?'mobilitas':electric?'energia':'aqua',kind:waterTool,...(pipeStart||p),x2:p.x,y2:p.y}
+  const error=(transport?island.transportPreview:electric?island.powerPreview:island.waterPreview)(action).error
   if(error)return toast(error)
   if(coop)online.enqueue(action)
   else{island.urban(action);paint();save()}

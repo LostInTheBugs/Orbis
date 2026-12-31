@@ -457,6 +457,20 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 #labourDay{width:100%;margin:4px 0;accent-color:#17665e}
 #labourGroups div{display:flex;justify-content:space-between;margin-bottom:6px;padding:4px 7px;border-radius:5px;font-size:14px}
 #labourHelp{line-height:1.45}
+#mobility{margin:10px 0;padding:10px 12px;border:1px solid #85b0ac;background:#eff8ed;border-radius:12px}
+#mobilityTitle{font-weight:bold;cursor:pointer;color:#125a52}
+#mobBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;background:#193b45;color:#fff4d2;padding:12px;border-radius:10px;margin:10px 0}
+#mobBoard>div{min-width:0}
+#mobChart{width:100%;display:block}
+#mobBoard small{color:#fff3ce}
+#mobStats,#mobPolicy,#mobLines{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+#mobStats>div{flex:auto;font-weight:bold;font-size:20px}
+#mobTools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#city #mobTools button{display:block;min-width:0;padding:6px;overflow-wrap:anywhere}
+#mobTools canvas{float:left;image-rendering:pixelated}
+#mobLines>div{background:#fffcf0;padding:7px 10px;border-left:4px solid #149388;flex:auto;border-radius:4px}
+#city #mobTools button:enabled:hover small{color:#fff}
+@media(max-width:680px){#mobBoard{grid-template-columns:1fr}#mobTools{grid-template-columns:1fr 1fr}#mobTools canvas{float:none;display:block;margin:auto}}
 #energyPanel{padding:10px 12px;border:1px solid #c89b56;background:#fff8e4;border-radius:12px;margin:10px 0}
 #energyTitle{font-weight:bold;cursor:pointer;color:#75421e}
 #powerBoard{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;background:#193b45;color:#fff4d2;padding:12px;border-radius:10px;margin:10px 0}
@@ -518,6 +532,11 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 </div></div>
 <small id="labourHelp"></small>
 </details>
+<details id="mobility"><summary id="mobilityTitle">Mobilitas · Transports</summary>
+<div id="mobBoard"><div><b>Circulation du jour</b><div id="mobStats"></div><small id="mobStatus"></small></div>
+<div><canvas id="mobChart" width="600" height="118" aria-label="Passages sur route et ralentissements quotidiens"></canvas><small>30 jours · <span style="color:#76e3d1">Passages</span> et <span style="color:#ffac73">ralentissements</span></small></div></div>
+<div id="mobTools"></div><div id="mobPolicy"></div><div id="mobLines"></div>
+<small>Relie deux points dégagés sur 40 à 240 unités. Les arrêts et la voie sont inclus. Un feu augmente la capacité du secteur. Les chevaux et charrettes apparaissent au Bourg, les voitures sur les routes pavées au Royaume. Le fret rejoint le marché par la route.</small></details>
 <details id="energyPanel"><summary id="energyTitle">Energia · Électricité</summary>
 <div id="powerBoard"><div><b id="powerStatus"></b><div id="powerStats"></div><small id="powerFuel"></small></div>
 <div><canvas id="powerChart" width="640" height="130" aria-label="Production, demande et consommation des trente derniers jours"></canvas><small id="powerLast"></small></div></div>
@@ -685,4 +704,4 @@ body.playing #compass :is(#openCivic,#openPeople){display:none}
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
