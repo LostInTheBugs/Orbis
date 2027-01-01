@@ -79,7 +79,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Diplomatie** — Négociez un accord pour installer une balise près d’une côte étrangère. Les secteurs déjà occupés restent protégés.
 - **Monde** — Réglez les plafonds des joueurs et des PNJ, autorisez l’expansion automatique ou suspendez les frontières sans perdre les balises.
 
-[Guide des frontières](README.md#imperium-ii-0460--frontières-et-contrôle-territorial) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.46.0](https://github.com/LostInTheBugs/Orbis/commit/2b6054b) · [Guide des frontières](README.md#imperium-ii-0460--frontières-et-contrôle-territorial) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-45-0"></a>
 
