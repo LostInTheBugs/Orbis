@@ -79,7 +79,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Missions** — Délogez des contrebandiers, libérez une carrière ou levez un blocus pour rapporter des ressources à votre île.
 - **Défis** — Affrontez un voisin avec son accord, sans perdre de soldats ni de territoire. L’administration du monde peut ouvrir les duels et régler séparément les missions.
 
-[Guide de Militia](README.md#militia-0470--armées-défense-et-conflits) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.47.0](https://github.com/LostInTheBugs/Orbis/commit/c238252) · [Guide de Militia](README.md#militia-0470--armées-défense-et-conflits) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-46-0"></a>
 
