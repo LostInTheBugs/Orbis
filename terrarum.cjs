@@ -7,7 +7,7 @@ function region(y){
 function geography(folder){
  const file=path.join(folder,'terrarum.json')
  let state=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):{nodes:[],points:{},seen:{}}
- function map(rows,home,player,arrived){
+ function map(rows,home,player,arrived,fogEnabled=true){
   let next=state
   function edit(){if(next===state)next=structuredClone(state);return next}
   const used=new Set(Object.values(state.points).map(p=>p.x+','+p.y))
@@ -26,9 +26,10 @@ function geography(folder){
     edit().points[port]=p;used.add(p.x+','+p.y);break
    }
   }
-  if(arrived&&next.points[arrived]&&!next.seen[player]?.includes(arrived)){
+  for(const port of Array.isArray(arrived)?arrived:[arrived]){
+   if(!port||!Object.hasOwn(next.points,port)||next.seen[player]?.includes(port))continue
    const seen=edit().seen
-   ;(seen[player]??=[]).push(arrived)
+   ;(seen[player]??=[]).push(port)
   }
   if(next!==state){
    fs.writeFileSync(file+'.tmp',JSON.stringify(next),{mode:0o600})
@@ -39,7 +40,7 @@ function geography(folder){
   return rows.map(p=>{
    const point=state.points[p.port],miles=distance(origin,point)
    const seconds=Math.min(60,8+Math.ceil(miles/45))
-   const fog=!p.port.endsWith('/port')&&miles>165&&!visited.some(v=>distance(v,point)<=165)
+   const fog=fogEnabled&&!p.port.endsWith('/port')&&miles>165&&!visited.some(v=>distance(v,point)<=165)
    const info=fog?{port:p.port,name:'Terre inconnue',visit:p.visit,shore:'',scene:''}:{...p,...region(point.y)}
    return {...info,...point,miles,seconds,fog}
   })

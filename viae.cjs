@@ -1,3 +1,4 @@
+const Survey=require('./exploratio.js')
 const fs=require('node:fs'),path=require('node:path')
 const {randomUUID}=require('node:crypto')
 const goods=['food','wood','stone']
@@ -52,11 +53,21 @@ function viae({folder,id,ledger,commit,getSea,ports,online,world,send,now=Date.n
   if(a.op==='view'){
    const letters=mail.filter(m=>m.from===key||m.to===key).slice(-60)
    const guests=present.map(([who,v])=>({who,port:v.port,hero:v.hero,offer:v.offer,inn:v.inn,walk:v.walk,at:v.at}))
-   const map=atlas(published(),origin,key,active?t.port:null)
+   const rows=published(),charts=new Set(Array.isArray(a.charts)?a.charts:[])
+   const seen=rows.filter(p=>charts.has(p.port)).map(p=>p.port)
+   if(active)seen.push(t.port)
+   const map=atlas(rows,origin,key,seen,a.fog!==false)
    const ships=Object.values(trips).filter(v=>!v.done&&(v.back||v.arrive)>stamp&&v.origin).map(v=>({from:v.origin,to:v.port,arrive:v.arrive,back:v.back,duration:v.duration}))
    return {ok:true,stamp,ports:map,origin,ships,letters,guests,clubs,blocked:blocks.filter(b=>b[0]===key).map(b=>b[1]),trip:t&&!t.done?t:null}
   }
-  if(a.op==='message'||a.op==='block'){
+  if(a.op==='readMap'){
+   const letter=mail.find(m=>m.id===a.id&&m.to===key&&m.chart)
+   if(!letter||blocked(key,letter.from)||blocked(letter.from,key))return refused
+   atlas(published(),origin,key,letter.chart)
+   letter.read=true
+   return save()
+  }
+  if(a.op==='message'||a.op==='block'||a.op==='shareMap'){
    const to=a.to
    if(typeof to!=='string'||to.split('/').length!==2||!valid(to.split('/')[1])||to===key||!online(to.split('/')[0]))return refused
    if(a.op==='block'){
@@ -64,9 +75,16 @@ function viae({folder,id,ledger,commit,getSea,ports,online,world,send,now=Date.n
     if(a.enabled===true)copy.blocks.push([key,to])
     return save()
    }
+   let chart
+   if(a.op==='shareMap'){
+    const p=atlas(published(),origin,key,null,a.fog!==false).find(v=>v.port===a.port&&!v.fog)
+    if(!p)return fail('Explore cette terre avant de partager sa carte.')
+    chart={id:randomUUID(),chart:p.port}
+    a.text='Carte marine · '+p.name+' ('+p.x+', '+p.y+')'
+   }
    if(blocked(to,key)||blocked(key,to)||typeof a.text!=='string'||!/^[^\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]{1,240}$/u.test(a.text)||!a.text.trim())return refused
    if(mail.filter(m=>m.from===key&&stamp-m.at<10000).length>=5)return fail('Patiente quelques secondes.')
-   mail.push({from:key,to,text:a.text.trim(),at:stamp})
+   mail.push({...chart,from:key,to,text:a.text.trim(),at:stamp})
    copy.mail=mail.slice(-5000)
    return save()
   }
@@ -177,11 +195,24 @@ function viae({folder,id,ledger,commit,getSea,ports,online,world,send,now=Date.n
   if(!home||user.role==='visitor'||!online(id)||busy.has(user.id))return fail('Viae nécessite une fédération active. Réessaie dans un instant.')
   busy.add(user.id)
   try{
-   const call=body=>send({...body,isle:home.id,name:user.name})
    const s=home.game.state
+   const rules=()=>getSea?.().mundus?.state.rules.exploration||Survey.defaults
+   const prefix='port:'+world()+':'
+   const call=body=>send({...body,isle:home.id,name:user.name,fog:rules().fog,
+    charts:body.op==='view'?s.maris?.survey?.known.filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length)):undefined})
+   if(a.op==='surveyPort'){
+    const view=await call({op:'view'})
+    const p=view.ports?.find(v=>v.port===a.port&&v.port!==view.origin)
+    if(!view.ok||!p||!int(p.miles,100000)||home.owner!==user.id||!home.rate||home.game.persona(user.id)||getSea().find(home.id)!==home||home.game.state!==s||prefix!=='port:'+world()+':')return refused
+    const dest={key:prefix+p.port,name:published().find(v=>v.port===p.port)?.name||'Terre cartographiée',miles:p.miles}
+    const error=Survey.order(s,{op:'sail',safe:a.safe},dest,rules(),uid=>home.game.controlled(uid)||home.residents?.has(uid))
+    if(error)return fail(error)
+    ledger.rev++
+    return commit()?{ok:true}:fail('Sauvegarde en attente.')
+   }
    const ticketFor=(uid,trip)=>tickets[uid]?.active&&tickets[uid].seq===trip?.seq&&tickets[uid].world===world()
    const provinces=getSea?.().imperium.provinces
-   const local=()=>({colonies:provinces?.report(home,user)||[],canRename:home.owner===user.id,me:id+'/'+user.name})
+   const local=()=>({survey:home.owner===user.id&&s.maris?.survey?{rules:rules(),left:s.maris.survey.trip?.left,last:s.maris.survey.journal[0]}:null,colonies:provinces?.report(home,user)||[],canRename:home.owner===user.id,me:id+'/'+user.name})
    if(a.op==='province'||a.op==='populate'){
     if(!provinces)return refused
     let error
@@ -246,7 +277,7 @@ function viae({folder,id,ledger,commit,getSea,ports,online,world,send,now=Date.n
     }
    }
    if(a.op==='depart')return {ok:true}
-   if(!ticket?.active&&!['view','message','block','join','found','leave'].includes(a.op))return refused
+   if(!ticket?.active&&!['view','message','block','shareMap','readMap','join','found','leave'].includes(a.op))return refused
    const r=await call({...a,seq:ticket?.seq})
    return a.op==='view'?{...r,...local()}:r
   }catch{return fail('Liaison interrompue. Rouvre Viae pour reprendre le voyage.')}

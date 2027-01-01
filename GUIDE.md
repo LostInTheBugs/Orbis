@@ -24,6 +24,8 @@ En solo, la partie est enregistrée dans le navigateur. Pour jouer hors connexio
 | Civitas → Religio | Dès le Bourg, consulter les croyances, bâtir un temple, choisir la laïcité ou financer une fête. Les pèlerins arrivent par les ports. |
 | Civitas → Justitia | Choisir le régime pénal, suivre les enquêtes et consulter les jugements. Construire le tribunal dans Urbanus → Sanitas. |
 | Maris | Installer un port sur la plage, puis un chantier naval. Préparer les expéditions, échanger des ressources et fonder une colonie. |
+| Maris → Exploratio | Dès 16 habitants, agrandir le chantier naval pour 12 bois et 4 pierres. Choisir un cap et envoyer un équipage de trois adultes. |
+| Monde → Ports | En fédération, relever les terres autour d’un port. Envoyer une carte à un autre joueur, puis la recevoir dans Courrier. |
 | Mode photo | Déplacer et zoomer la carte, masquer les commandes et enregistrer un PNG. Touchez la carte pour retrouver les commandes. |
 
 ## Jouer ensemble

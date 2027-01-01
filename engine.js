@@ -517,6 +517,7 @@ function routine(p,phase){
    const p=S.people.find(v=>v.uid===a.uid)
    if(!p||p.age<18)return 'Choisis un habitant adulte.'
    if(p.custody)return 'En détention jusqu’au jour '+p.custody.until+'.'
+   if(S.maris.survey?.trip?.crew.some(c=>c.uid===p.uid))return 'En expédition avec la capitainerie.'
    if(p.voyaging)return 'En voyage. Ouvre Viae pour rentrer.'
    if(controlled(p.uid))return 'Cet habitant est déjà incarné.'
    release(owner)
@@ -710,7 +711,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
- Marine.tick(S,day()!==old,record)
+ Marine.tick(S,day()!==old,record,elapsed)
  Urban.advance(S,travel,controlled)
  Rescue.advance(S,travel)
  const traffic=Transit.advance(S,travel,roadAt)

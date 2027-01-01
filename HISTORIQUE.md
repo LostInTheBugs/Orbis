@@ -6,11 +6,10 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Religio 0.43.0](#v0-43-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Exploratio 0.44.0](#v0-44-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.44.0 | **Exploratio** | Exploration et cartographie |
 | 0.45.0 | **Terra II** | Continents, biomes et géographie |
 | 0.46.0 | **Imperium II** | Frontières et contrôle territorial |
 | 0.47.0 | **Militia** | Armées, défense et conflits |
@@ -18,22 +17,13 @@ Ces pistes de développement peuvent encore évoluer. La dernière version publi
 | 0.49.0 | **Historia** | Chroniques et mémoire du monde |
 | 0.50.0 | **Persona II** | Une vie de personnage plus riche en mode citoyen |
 
-### Cap sur Exploratio 0.44.0
-
-Dans [Terrarum](#v0-27-0), chaque compte découvre déjà les terres proches de ses escales. Avec Exploratio, le village pourrait envoyer un équipage au-delà de cette zone et partager ses découvertes.
-
-- **Capitainerie** — Recruter des explorateurs, des navigateurs et des cartographes. Choisir un cap et embarquer les provisions nécessaires.
-- **Traversée** — Arbitrer entre une route courte et une exploration plus lointaine, avec des risques de tempête et de naufrage.
-- **Découvertes** — Inscrire sur la carte les îles, les ressources rares et les vestiges repérés par l’équipage.
-- **Premiers contacts** — Rencontrer des civilisations autonomes, nouer des relations et échanger des cartes entre joueurs.
-- **Administration du monde** — Régler le brouillard, la portée des expéditions, la fréquence et la gravité des incidents. Prévoir des limites d’expansion distinctes pour les joueurs et les PNJ.
-
 ## Versions publiées
 
 Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au code publié.
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.44.0](#v0-44-0) | **Exploratio** | Capitainerie, cartographie, tempêtes, premiers contacts et partage de cartes |
 | [0.43.0](#v0-43-0) | **Religio** | Croyances, temples, philosophie, pèlerinages et limites d’évolution du monde |
 | [0.42.0](#v0-42-0) | **Justitia** | Enquêtes, tribunaux et réinsertion |
 | [0.41.0](#v0-41-0) | **Politica** | Partis, campagnes et revendications citoyennes |
@@ -79,6 +69,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-44-0"></a>
+
+### 0.44.0 · Exploratio — Exploration et cartographie
+
+- **Capitainerie** — Dès 16 habitants, agrandissez le chantier naval et envoyez trois adultes explorer huit horizons. Quatre vestiges attendent les cartographes.
+- **Traversée** — Prévoyez des vivres pour une route prudente ou risquez une tempête. Même après un naufrage, l’équipage revient au village.
+- **Rencontres** — Le premier contact avec une civilisation autonome améliore les relations. Dans Viae, relevez les abords d’un port et partagez vos cartes par courrier.
+- **Monde** — Réglez le brouillard, la portée et les risques des expéditions, ainsi que les plafonds de colonies des joueurs et des PNJ.
+
+[Guide de la capitainerie](README.md#exploratio-0440--exploration-et-cartographie) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-43-0"></a>
 

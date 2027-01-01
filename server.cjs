@@ -24,7 +24,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const worldKey=web?.worldKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|maris|aetas|natura|anima|industria|mobilitas|cultura|scientia|religio|justitia|sanitas|aqua|energia|pecunia|mercatura|civitas|urbanus|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|exploratio|maris|aetas|natura|anima|industria|mobilitas|cultura|scientia|religio|justitia|sanitas|aqua|energia|pecunia|mercatura|civitas|urbanus|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -282,6 +282,16 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     }
   }
 
+  const survey=require('./exploratio.js')
+  function horizons(t){
+    if(!personal)return []
+    return sea.imperium.state.rules.diplomacy?sea.all.filter(b=>b!==t&&sea.mundus.nation(b)).map(b=>({id:b.id,name:sea.mundus.nation(b).name})):[]
+  }
+  function sail(t,a){
+    if(!t.rate)return 'Île en pause.'
+    const g=t.game,dest=survey.coasts(g.state,horizons(t)).find(d=>d.key===a.key)
+    return survey.order(g.state,a,dest,sea.mundus.state.rules.exploration,uid=>g.controlled(uid)||t.residents?.has(uid))
+  }
   function update(request,user) {
     const client=user.id
     const {actions,version} = request
@@ -328,7 +338,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       }
       if(island.persona(client)){errors.push('Reviens au mode civilisation pour gérer le village.');break}
       if(action?.command){
-        const error=action.command==='bank'?island.bank(action):action.command==='industry'?island.industry(action):action.command==='urban'?island.urban(action):personal&&action.command==='passage'?federation.queue(target,action):
+        const error=action.command==='survey'?sail(target,action):action.command==='bank'?island.bank(action):action.command==='industry'?island.industry(action):action.command==='urban'?island.urban(action):personal&&action.command==='passage'?federation.queue(target,action):
           personal&&action.command==='imperium'?sea.imperium.order(target,action):
           personal&&action.command==='autonomy'?sea.mundus.policy(target,action):
           personal&&action.command==='gift'?sea.mundus.gift(target,action.to):action.command==='politics'?island.politics(action):action.command==='propose'?island.propose(action.law):action.command==='families'?island.policy(action.enabled):action.command==='research'?island.research(action.tech):action.command==='explore'?island.explore():personal?sea.commerce(target,action):'Archipel requis.'
@@ -358,6 +368,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     const state = version === revision ? {...dynamic,...(request.mindDay===island.day()?{}:{anima}),ready:objects.map(o=>o.ready)} : island.state
     return {alerts:social.summary(client),bubbles:federation.bubbles(target),chat:federation.messages(user,home,request.chat),persona:island.persona(client),user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
       territory:personal?{id:target.id,home:home.id,writable,playable,resident,name:summary(target).name}:undefined,
+      survey:request.marine?{rules:sea.mundus.state.rules.exploration,nations:horizons(target)}:undefined,
       maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,
       clock:sea.mundus.state.rules.clock,years:sea.mundus.state.rules.years,
       federation:personal&&request.chart&&federation.ledger.enabled?federation.report(true,home):undefined,
@@ -433,6 +444,10 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         if(!user)return reject(403)
         if(!payload)return reject(400)
         if(req.url==='/account'&&payload?.action==='viae'&&personal){
+          if(['shareMap','message'].includes(payload.op)&&typeof payload.to==='string'&&payload.to.startsWith(federation.id+'/')){
+            const dest=users().find(v=>v.name===payload.to.split('/')[1]&&!v.banned)
+            if(!dest||social.blockedPair(user.id,dest.id))return reject(403)
+          }
           result=await federation.travel(user,sea.byOwner(user.citizenOf||user.id),payload)
         }else if(req.url==='/account'&&payload?.action==='social'){
           const home=personal?sea.byOwner(user.citizenOf||user.id):sea.capital
@@ -481,6 +496,14 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       if(t.game.state.uid!==before)t.revision++
       if(personal){
         const s=t.game.state
+        if(s.maris.survey?.contact){
+          const b=sea.find(s.maris.survey.contact)
+          delete s.maris.survey.contact
+          if(b&&sea.mundus.nation(b)&&sea.imperium.state.rules.diplomacy){
+            sea.mundus.adjust(t,b,5)
+            t.game.record('Premier contact · '+sea.mundus.nation(b).name+' · relations +5')
+          }
+        }
         if(s.maris.lastDecision!==t.game.day()){
           s.maris.lastDecision=t.game.day()
           if((t===sea.capital||sea.imperium.culture(t))&&(s.people.length>=10||sea.imperium.state.colonies[t.id])){

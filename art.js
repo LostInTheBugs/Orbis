@@ -376,6 +376,11 @@ function coastal(o,time,state){
    r(x+11,y-28,3,25,wood);r(x-2,y-28,18,3,dark)
    line(x+1,y-25,x+11,y-17,wood,2);r(x,y-25,1,12,dark)
    r(x-9,y-4,19,4,'#db9247');r(x-12,y-6,24,2,gold)
+   if(state?.maris?.survey){
+    r(x-14,y-25,10,14,dark);r(x-13,y-24,8,12,'#fcdfa4');r(x-12,y-22,6,5,'#216876')
+    for(let i=0;i<6;i++)r(x-15+i,y-25-i,13-i*2,1,'#166273')
+    r(x-9,y-36,1,7,dark);r(x-8,y-36,9,4,gold)
+   }
  }else{
    for(let j=0;j<24;j++){
      let w=7-Math.floor(j/7)

@@ -199,6 +199,14 @@ footer{padding:0 0 30px}
 <label>Un an de vie tous les<select id="yearDays"><option value="1">1 jour de jeu</option><option value="7">7 jours de jeu</option><option value="30">30 jours de jeu</option><option value="365">365 jours de jeu</option></select></label></div>
 <p class="muted">L’horloge s’applique à toutes les îles. En mode 24 h, le soleil et les activités suivent le fuseau choisi. En durée fixe, seule la pause reste disponible. Les vitesses précédentes reviennent en mode classique. Le serveur Internet continue de simuler le monde hors connexion.</p>
 <fieldset><legend>Limites d’évolution</legend><div id="caps"></div><p class="muted">Laissez vide pour ne pas ajouter de limite. Le plafond le plus bas entre le monde, le groupe et l’île s’applique. Les habitants, les âges et les connaissances acquis restent en place.</p></fieldset>
+<fieldset><legend>Exploratio · Routes et expansion</legend>
+<label><input id="ex-fog" type="checkbox"> Brouillard sur la carte des ports de Viae</label>
+<div class="row"><label>Portée en milles (0 = illimitée)<input id="ex-range" type="number" min="0" max="100000" required></label>
+<label>Tempêtes (%)<input id="ex-frequency" type="number" min="0" max="100" required></label>
+<label>Naufrage en cas de tempête (%)<input id="ex-severity" type="number" min="0" max="100" required></label></div>
+<div class="row"><label>Colonies par île de joueur<input id="ex-players" type="number" min="0" max="100" placeholder="Sans plafond"></label>
+<label>Colonies par civilisation PNJ<input id="ex-npc" type="number" min="0" max="100" placeholder="Sans plafond"></label></div>
+<p class="muted">Les risques et la portée s’appliquent aux départs de la capitainerie. Une route prudente divise le risque de tempête par deux. Les plafonds de colonies s’ajoutent aux règles d’Imperium et Colonia. Zéro interdit les nouvelles fondations. Les colonies existantes restent en place.</p></fieldset>
 <div id="nationSettings" class="row">
 <label>Limite de civilisations autonomes<input id="nationLimit" type="number" min="0" max="20" required></label>
 <label><input id="tradeEnabled" type="checkbox"> Commerce automatique</label>
@@ -295,7 +303,7 @@ footer{padding:0 0 30px}
 <footer class="muted">Cet espace est confidentiel. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script><script src="network.js"></script>
+<script src="terra.js"></script><script src="exploratio.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script><script src="network.js"></script>
 <script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
@@ -496,7 +504,11 @@ function readProgression(){
 let rulesKey
 $('worldForm').onsubmit=e=>{
   e.preventDefault()
-  const rules={progression:readProgression(),clock:$('worldClock').value,zone:$('worldZone').value.trim(),years:+$('yearDays').value,limit:+$('nationLimit').value,
+  const exploration=Object.fromEntries(Object.keys(Exploratio.defaults).map(k=>{
+    const el=$('ex-'+k)
+    return [k,k==='fog'?el.checked:el.value===''?null:Number(el.value)]
+  }))
+  const rules={exploration,progression:readProgression(),clock:$('worldClock').value,zone:$('worldZone').value.trim(),years:+$('yearDays').value,limit:+$('nationLimit').value,
     trade:$('tradeEnabled').checked,migration:$('migrationEnabled').checked}
   request('mundus',{rules},'Paramètres du monde enregistrés.')
 }
@@ -508,6 +520,11 @@ function showMundus({mundus:m,islands}){
   const r=m.rules,key=JSON.stringify(r)
   if(key!==rulesKey){
     rulesKey=key
+    for(const [k,v] of Object.entries(r.exploration||Exploratio.defaults)){
+      const el=$('ex-'+k)
+      if(k==='fog')el.checked=v
+      else el.value=v??''
+    }
     for(const group of Object.keys(scopes))for(const field of capFields)$('cap-'+group+'-'+field).value=r.progression?.[group]?.[field]??''
     $('worldClock').value=r.clock
     $('worldZone').value=r.zone

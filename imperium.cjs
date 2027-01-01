@@ -45,7 +45,9 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
   }
   return 'Libère une parcelle sur un terrain plat relié au village.'
  }
+ const capped=t=>require('./exploratio.js').limit(mundus.state.rules.exploration,t,colonies)
  function settle(t){
+  if(capped(t))return 'Limite de colonies atteinte.'
   const s=t.game.state
   if(!rules.colonies||colonies[t.id]||colony(t)||all.length>=1001)return 'Fondation indisponible.'
   if(!has(t,'Chantier naval')||!s.maris.routes)return 'Termine une expédition depuis Maris.'
@@ -120,7 +122,7 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
   state.treaties.push(talks.splice(i,1)[0])
   mundus.adjust(t,b,12);log(t,b,treaties[kind]+' · signature')
  }
- const provinces=require('./colonia.cjs').colonia({all,find,territory,colonies,rules,log,release})
+ const provinces=require('./colonia.cjs').colonia({capped,all,find,territory,colonies,rules,log,release})
  function daily(t){
   const s=t.game.state,day=t.game.day(),c=colonies[t.id]
   for(const p of s.people)if(p.guard&&(p.age>=65||!has(t,'Caserne')))delete p.guard

@@ -417,6 +417,6 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  })
  const timer=setInterval(()=>pulse(),10000)
  timer.unref()
- return {travel:routes.act,chat,messages,roster,bubbles,admin,totals,receive,pulse,ledger,queue,report,close(){closed=true;clearInterval(timer)}}
+ return {id,travel:routes.act,chat,messages,roster,bubbles,admin,totals,receive,pulse,ledger,queue,report,close(){closed=true;clearInterval(timer)}}
 }
 module.exports={federation}

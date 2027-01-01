@@ -1,4 +1,5 @@
 const Maris=(()=>{
+  const survey=typeof module==='undefined'?Exploratio:require('./exploratio.js')
   const plans=[
     {type:'Port',pop:10,day:3,wood:14,stone:0,use:'Une barque rapporte 3 poissons par jour. À placer sur la plage.'},
     {type:'Chantier naval',pop:12,day:5,wood:20,stone:3,requires:'Port',use:'Lance des expéditions et arme un navire marchand. À placer près du port.'},
@@ -56,20 +57,21 @@ const Maris=(()=>{
   }
   function remove(s,o){
     if(plans.some(p=>p.requires===o.type&&find(s,p.type)))return 'Retire d’abord le bâtiment qui en dépend.'
-    if(o.type==='Chantier naval'&&(s.maris.expedition||s.maris.cargo.length))return 'Attends le retour des navires.'
+    if(o.type==='Chantier naval'&&(s.maris.survey?.trip||s.maris.expedition||s.maris.cargo.length))return 'Attends le retour des navires.'
     const plan=plans.find(p=>p.type===o.type)
     if(plan){s.wood+=Math.floor(plan.wood/2);s.stone+=Math.floor(plan.stone/2)}
   }
   const duration=s=>(find(s,'Phare')?20:40)*(s.aetas?.known.includes('Navigation côtière')?.75:1)
   function explore(s,log){
     if(!find(s,'Chantier naval'))return 'Un chantier naval est nécessaire.'
-    if(s.maris.expedition)return 'Une expédition est déjà en mer.'
+    if(s.maris.expedition||s.maris.survey?.trip)return 'Une expédition est déjà en mer.'
     if(s.food<5||s.wood<3)return 'Il faut 5 vivres et 3 bois.'
     s.food-=5;s.wood-=3
     s.maris.expedition={start:s.time,end:s.time+duration(s)}
     log('La goélette part explorer les alentours.')
   }
-  function tick(s,newDay,log){
+  function tick(s,newDay,log,elapsed=0){
+    survey.tick(s,elapsed,log)
     const m=s.maris
     if(newDay){
       unlock(s,log)

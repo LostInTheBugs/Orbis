@@ -62,9 +62,10 @@ const Viae=(()=>{
    return
   }
   if(section==='Courrier'){
-   title('Courrier entre serveurs')
+   title('Courrier maritime')
    note('Les courriers transitent et restent en clair sur le coordinateur. Seuls les deux correspondants peuvent les lire en jeu.')
    const contacts=new Set(d.remote.flatMap(n=>n.players.map(([name])=>n.id+'/'+name)))
+   for(const p of d.contacts||[])if(!p.blocked)contacts.add(v.me.split('/')[0]+'/'+p.name)
    for(const m of v.letters)contacts.add(m.from===v.me?m.to:m.from)
    if(!contacts.size)return note('Aucun correspondant distant pour le moment.')
    if(!contacts.has(recipient)){recipient=[...contacts][0];draft=''}
@@ -77,6 +78,7 @@ const Viae=(()=>{
    for(const m of v.letters.filter(m=>[m.to,m.from].includes(recipient))){
     const line=add(thread,'article', (m.from===v.me?'Moi':short(m.from))+' · '+m.text)
     if(m.from===v.me)line.className='me'
+    else if(m.chart&&!m.read&&!blocked)btn(line,'Ajouter à ma carte',()=>run('readMap',{id:m.id}))
    }
    thread.scrollTop=thread.scrollHeight
    if(blocked)return
@@ -118,6 +120,28 @@ const Viae=(()=>{
   if(Number.isFinite(dest.x)){
    const detail=dest.fog?'Navigue à proximité pour découvrir le territoire.':(Terra.layouts[dest.layout]||'Île')+' · '+dest.climate+' · '+labels[dest.resource]+' · '+dest.pop+' hab.'
    row(dest.name+' · '+dest.miles+' milles · '+dest.seconds+' s',detail+' · '+Math.abs(dest.x)+(dest.x<0?' O':' E')+' / '+Math.abs(dest.y)+(dest.y>0?' S':' N'))
+  }
+  if(!t&&v.survey&&dest.port!==v.origin){
+   const {rules,left,last}=v.survey
+   const box=row('Exploratio · Capitainerie',left?'En mer · '+Math.ceil(left)+' s':last||'Le relevé dévoile les terres voisines, même sans débarquer.')
+   if(!left){
+    if(rules.range&&dest.miles>rules.range)add(box,'small','Hors de portée · '+rules.range+' milles maximum')
+    else for(const safe of [false,true]){
+     const q=Exploratio.plan(dest.miles,safe,rules)
+     btn(box,(safe?'Prudent':'Direct')+' · '+q.food+' vivres, '+q.wood+' bois · '+q.risk+' % de tempête',()=>run('surveyPort',{port,safe}))
+    }
+   }
+  }else if(!t&&v.canRename&&!v.survey)note('Pour envoyer un équipage, construis une capitainerie dans Maris.')
+  if(!t&&!dest.fog){
+   const contacts=new Set(d.remote.flatMap(n=>n.players.map(([name])=>n.id+'/'+name)))
+   for(const p of d.contacts||[])if(!p.blocked)contacts.add(v.me.split('/')[0]+'/'+p.name)
+   for(const m of v.letters)contacts.add(m.from===v.me?m.to:m.from)
+   contacts.delete(v.me)
+   if(contacts.size){
+    const box=row('Partager la carte · '+dest.name,'Le destinataire pourra la consulter dans Courrier.')
+    const who=pick(box,[...contacts].map(k=>[k,short(k)]),'Destinataire de la carte')
+    btn(box,'Envoyer la carte',()=>{recipient=who.value;section='Courrier';run('shareMap',{to:recipient,port})})
+   }
   }
   if(!t&&v.canRename)btn(bar,'Renommer mon île',()=>{
    const title=prompt('Nom de ton île',ports.find(p=>p.port===v.origin)?.name||'')

@@ -1,3 +1,4 @@
+const Exploration=require('./exploratio.js')
 const Religio=require('./religio.js')
 const Cultura=require('./cultura.js')
 const Maris=require('./maris.js')
@@ -56,6 +57,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   const next=input.zone??rules.zone
   if(typeof next!=='string'||next.length>64)return 'Fuseau inconnu.'
   try{new Intl.DateTimeFormat('fr-FR',{timeZone:next})}catch{return 'Fuseau inconnu.'}
+  if(input.exploration!==undefined&&!Exploration.valid(input.exploration))return 'Paramètres d’exploration invalides.'
   if(input.progression!==undefined){
    const caps={}
    for(const group of groups){
@@ -72,6 +74,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
    rules.progression=caps
    all.forEach(applyLimits)
   }
+  if(input.exploration)rules.exploration=Object.fromEntries(Object.keys(Exploration.defaults).map(k=>[k,input.exploration[k]]))
   for(const key of Object.keys(defaults))rules[key]=key==='zone'?next:input[key]
  }
  function harbour(t){

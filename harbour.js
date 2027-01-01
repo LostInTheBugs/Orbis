@@ -8,6 +8,78 @@ const Harbour=(()=>{
    $('marineNotice').textContent=text
    timer=setTimeout(()=>$('marineNotice').textContent='',4500)
  }
+ let settings,deskKey
+ function dispatch(op){
+   const a={command:'survey',op,key:$('heading').value,safe:$('course').value==='safe'}
+   if(coop)return online.enqueue(a)
+   const dest=Exploratio.coasts(S).find(d=>d.key===a.key)
+   const error=Exploratio.order(S,a,dest,undefined,island.controlled)
+   message(error||(op==='build'?'Capitainerie ouverte !':'L’équipage appareille.'))
+   update()
+ }
+ $('surveyPanel').ontoggle=()=>update()
+ $('buildSurvey').onclick=()=>dispatch('build')
+ $('sendCrew').onclick=()=>dispatch('sail')
+ $('course').onchange=$('heading').onchange=()=>update()
+ function compass(b,dest){
+   const c=$('windRose').getContext('2d')
+   const map=c.canvas
+   map.style.cursor=b.trip?'default':'pointer'
+   map.onclick=e=>{
+    if(S.maris.survey?.trip)return
+    const rect=map.getBoundingClientRect()
+    const x=(e.clientX-rect.left)*510/rect.width,y=(e.clientY-rect.top)*180/rect.height
+    const i=Exploratio.winds.findIndex((w,n)=>Math.hypot(x-255-194*Math.sin(n*Math.PI/4),y-90+62*Math.cos(n*Math.PI/4))<29)
+    if(i>=0){$('heading').value='wind-'+i;update()}
+   }
+   const sea=c.createLinearGradient(0,0,510,180)
+   sea.addColorStop(0,'#103945');sea.addColorStop(1,'#226568')
+   c.fillStyle=sea;c.fillRect(0,0,510,180)
+   c.strokeStyle='#ffffff21'
+   for(let i=0;i<510;i+=20){c.beginPath();c.moveTo(i,0);c.lineTo(i,180);c.stroke()}
+   for(let i=0;i<180;i+=20){c.beginPath();c.moveTo(0,i);c.lineTo(510,i);c.stroke()}
+   c.textAlign='center';c.font='bold 14px Georgia'
+   c.setLineDash([4,5])
+   for(let i=0;i<8;i++){
+     const a=i*Math.PI/4,x=255+Math.sin(a)*194,y=90-Math.cos(a)*62
+     const seen=b.known.includes('wind-'+i),chosen=dest.key==='wind-'+i
+     c.strokeStyle=chosen?'#ffd774':'#c5eddb6e';c.lineWidth=chosen?3:1
+     c.beginPath();c.moveTo(255,90);c.lineTo(x,y);c.stroke()
+     c.fillStyle=seen?'#8fcd9b':'#163b48'
+     c.beginPath();c.ellipse(x,y,26,13,0,0,7);c.fill();c.stroke()
+     c.fillStyle=seen?'#133e46':chosen?'#ffd774':'#f3f1cd'
+     c.fillText(Exploratio.winds[i]+(seen?'':' ?'),x,y+5)
+   }
+   c.fillStyle='#edb859';c.fillRect(237,99,36,5)
+   c.fillStyle='#fff0c8';c.beginPath();c.moveTo(255,68);c.lineTo(255,96);c.lineTo(238,96);c.fill()
+   c.fillStyle='#fa9961';c.beginPath();c.moveTo(258,73);c.lineTo(258,96);c.lineTo(273,96);c.fill()
+ }
+ function desk(locked,yard){
+   const b=S.maris.survey,t=b?.trip,r=settings?.rules||Exploratio.defaults
+   $('buildSurvey').hidden=!!b
+   $('buildSurvey').disabled=!!locked||!yard||S.people.length<16||S.wood<12||S.stone<4
+   $('surveyDesk').hidden=!b
+   $('surveyHint').textContent=!b?'Dès 16 habitants, ajoute la capitainerie au chantier naval pour envoyer trois adultes cartographier les horizons.':!yard?'Reconstruis le chantier naval pour reprendre la mer.':'Huit horizons à explorer'+(Ocean.enabled?' · Pour relever un port fédéré, ouvre Monde → Ports.':'')
+   if(!b)return
+   const sel=$('heading'),safe=$('course').value==='safe'
+   const key=JSON.stringify([b.known,b.journal,settings,sel.value,t?.key])
+   if(deskKey!==key){
+    const choices=Exploratio.coasts(S,settings?.nations),old=sel.value
+    sel.replaceChildren(...choices.map(d=>new Option(d.label,d.key)))
+    if(choices.some(p=>p.key===old))sel.value=old
+    compass(b,t||choices.find(d=>d.key===sel.value))
+    $('finds').textContent=b.known.length+(b.known.length===1?' carte':' cartes')+' · Vestiges '+b.relics.length+'/4'+(b.relics.length?' · '+b.relics.join(', '):'')
+    $('surveyJournal').replaceChildren(...b.journal.map(m=>{const el=document.createElement('li');el.textContent=m;return el}))
+    deskKey=key
+   }
+   $('surveyOrders').hidden=!!t
+   $('crewLog').textContent=t?(t.storm?'Tempête en mer':'En mer')+' · '+Math.ceil(t.left)+' s · '+t.crew.map(c=>c.role+' · '+c.name).join(' / '):''
+   if(t)return
+   const d=Exploratio.coasts(S,settings?.nations).find(v=>v.key===sel.value)
+   const q=Exploratio.plan(d.miles,safe,r),far=r.range>0&&d.miles>r.range
+   $('voyageCost').textContent=far?'Hors de portée · maximum '+r.range+' milles':q.food+' vivres · '+q.wood+' bois · '+q.duration+' s · Tempête '+q.risk+' % · Naufrage si tempête '+r.severity+' %'
+   $('sendCrew').disabled=!!locked||!yard||far||!!S.maris.expedition||S.wood<q.wood||S.food<q.food
+ }
  function open(){
    closePanel()
    select(0)
@@ -59,12 +131,13 @@ const Harbour=(()=>{
      button.disabled=!!problem||!!locked
      button.textContent=built?'Construit':ready?'Placer':'Verrouillé'
    })
+   if($('surveyPanel').open)desk(locked,yard)
    const underway=m.expedition||m.cargo.length
    $('fleetInfo').textContent=(locked?'Observation uniquement · ':'')+'Spécialité · '+Maris.goods[m.native]+
      (yard?' · '+Maris.rare.map(k=>Maris.goods[k]+' '+S[k]).join(' · '):'')+
      (underway?' · '+[m.expedition,...m.cargo].filter(Boolean).map(v=>(v.kind?'Marchand':'Exploration')+' '+Math.ceil(v.end-S.time)+' s').join(' · '):'')+
      (m.routes?' · '+m.routes+' expédition(s) achevée(s)':'')
-   $('expedition').disabled=!!locked||!yard||!!m.expedition||S.wood<3||S.food<5
+   $('expedition').disabled=!!locked||!yard||!!m.survey?.trip||!!m.expedition||S.wood<3||S.food<5
    $('seeMap').hidden=!Ocean.enabled
    $('commerce').hidden=!!locked||!Ocean.enabled||!yard
    if(!$('commerce').hidden)partnerInfo()
@@ -80,6 +153,7 @@ const Harbour=(()=>{
      (p.allied?'Alliés · Traversée deux fois plus rapide. ':'')+(p.id==='port'?'Belle-Rive accepte immédiatement si ses réserves le permettent.':'Le destinataire doit accepter. Les stocks sont vérifiés au moment de l’accord.')
  }
  function receive(data){
+   if(data.survey)settings=data.survey
    if(data.error)message(data.error)
    else if(dialog.open&&data.state.logs?.[0]!==S.logs[0])message(data.state.logs[0])
    if(!data.maritime)return

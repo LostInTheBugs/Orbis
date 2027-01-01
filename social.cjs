@@ -184,6 +184,6 @@ function social({folder,users,clients,now=Date.now}){
   }else return fail(blocked)
   return {ok:true,changed:true}
  }
- return {act,presence,summary}
+ return {act,presence,summary,blockedPair}
 }
 module.exports={social}

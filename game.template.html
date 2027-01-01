@@ -64,6 +64,13 @@ button:disabled{opacity:.55;cursor:default}
 @media(max-height:540px){#arch{top:137px;zoom:.78}#seaView{height:48dvh}}
 #maris{position:fixed;top:88px;left:calc(2% + 104px);font-size:13px;padding:7px 12px 10px;background:#ffe19b}
 #harbour{background:#fff0c8;color:inherit;width:min(610px,95vw);max-height:91dvh;overflow:auto;padding:5px 18px 16px;border:3px solid #482f29;border-radius:16px;box-shadow:0 6px #75422c}
+#surveyPanel{margin:12px 0;padding:12px;border-radius:12px;background:#fff9e8;border:1px solid #c79955}
+#surveyTitle{cursor:pointer;color:#17515b;font:bold 19px Georgia}
+#surveyPanel small{display:block;margin:7px 0}
+#surveyPanel canvas{display:block;width:100%;height:auto;border-radius:9px;margin:10px 0}
+#surveyPanel #sendCrew{background:#19515a;color:white;border-color:#173b40}
+#surveyPanel #sendCrew:disabled{opacity:.6}
+#surveyJournal{line-height:1.55;font-size:14px;padding-left:22px}
 #harbour::backdrop{background:#12333c94;backdrop-filter:blur(3px)}
 #harbour [hidden]{display:none}
 #harbour h3{margin:9px 0;font:700 19px Georgia}
@@ -827,6 +834,16 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <div id="plans"></div>
 <div id="fleetInfo"></div>
 <div id="fleetBtns"><button id="expedition">Explorer · 5 vivres et 3 bois</button><button id="seeMap">Archipel ↗</button></div>
+<details id="surveyPanel"><summary id="surveyTitle">Exploratio · Capitainerie</summary>
+<small id="surveyHint"></small>
+<button id="buildSurvey">Agrandir le chantier naval · 12 bois et 4 pierres</button>
+<section id="surveyDesk" hidden>
+<canvas id="windRose" width="510" height="180" aria-label="Carte des huit horizons"></canvas>
+<div id="surveyOrders"><label>Cap<select id="heading"></select></label>
+<label>Route<select id="course"><option value="direct">Directe</option><option value="safe">Prudente · 4 vivres et 10 s de plus</option></select></label>
+<small id="voyageCost"></small><button id="sendCrew">Envoyer l’équipage</button></div>
+<small id="crewLog" role="status"></small><b id="finds"></b><ol id="surveyJournal"></ol>
+</section></details>
 <section id="commerce" hidden>
 <h3>Commerce et alliances</h3>
 <label>Destination<select id="partner"></select></label>
@@ -861,4 +878,4 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="exploratio.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>

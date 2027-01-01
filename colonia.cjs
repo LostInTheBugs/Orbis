@@ -5,7 +5,7 @@ function color(id){
  const channel=offset=>Math.round(136+87*Math.cos((hue-offset)*Math.PI/180)).toString(16).padStart(2,'0')
  return '#'+channel(0)+channel(120)+channel(240)
 }
-function colonia({all,find,territory,colonies,rules,log,release}){
+function colonia({capped,all,find,territory,colonies,rules,log,release}){
  const adults=s=>s.people.filter(p=>p.age>=18&&!p.voyaging)
  function appoint(s,c){
   const pool=adults(s)
@@ -14,6 +14,7 @@ function colonia({all,find,territory,colonies,rules,log,release}){
   return p?.name
  }
  function found(home,user,reef){
+  if(capped?.(home))return 'Limite de colonies atteinte.'
   if(!rules.colonies||!home.rate||all.length>=1001||find(home.id)!==home)return 'Fondation indisponible.'
   const node=reef.port.split('/')[0],id='colonia-'+node
   if(!/^[a-f0-9-]{36}$/.test(node)||reef.port!==node+'/reef'||find(id)||!reef.frontier||reef.village)return 'Récif indisponible.'

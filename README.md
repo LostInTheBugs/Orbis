@@ -8,6 +8,25 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Exploratio 0.44.0 · Exploration et cartographie
+
+![Un équipage de retour à la capitainerie après la découverte du phare englouti](Exploratio.png)
+
+Dans **Village → Maris → Exploratio**, ajoutez une capitainerie au chantier naval dès 16 habitants. Cette extension coûte 12 bois et 4 pierres. Si vous démontez le chantier, vous gardez vos cartes et devez rebâtir le chantier pour repartir.
+
+1. Touchez un des huit caps de la rose des vents ou utilisez la liste. En ligne, les voiles inconnues signalent aussi les civilisations autonomes du serveur lorsque la diplomatie est ouverte.
+2. Choisissez la route directe ou prudente. Quatre vivres et dix secondes de plus divisent par deux le risque de tempête. Le coût affiché est prélevé au départ. Le village affecte trois adultes disponibles aux rôles d’explorateur, de cartographe et de navigateur pour cette traversée.
+3. Une tempête retarde la traversée de 15 secondes. En cas de naufrage, le village récupère son équipage sans cargaison. Sinon, le voyage rapporte de l’ambre, des perles ou du corail. Une première découverte par temps calme rapporte trois unités, les autres retours une seule.
+4. Les huit horizons sont des destinations de reconnaissance. Quatre abritent un vestige à collectionner. Le premier contact réussi avec une nation du serveur donne cinq points de relations si la diplomatie reste ouverte.
+
+### Relever un port fédéré
+
+Dans **Monde → Ports**, choisissez une destination autre que votre île. Depuis le mode civilisation, envoyez un équipage sans incarner de personnage. Au retour, ouvrez la carte de Viae pour révéler les terres à 165 milles du point relevé. Cela ne donne aucun droit de visite ou de construction. Les horizons de Maris et les ports de Viae sont deux cartes distinctes.
+
+Pour **partager une carte**, sélectionnez un port visible puis un correspondant. Dans **Courrier**, le destinataire choisit **Ajouter à ma carte** pour intégrer le relevé. Les courriers fédérés sont stockés en clair sur le coordinateur.
+
+Dans **Administration du monde → Mundus → Exploratio**, réglez le brouillard de Viae, la portée de la capitainerie (0 pour une portée illimitée), les risques de tempête et de naufrage (20 % puis 25 % par défaut). Le plafond facultatif de colonies par île mère distingue joueurs et PNJ. Zéro empêche de nouvelles colonies, une case vide conserve les règles habituelles. Ces paramètres sont propres au serveur. Ils ne suppriment aucune colonie ni découverte.
+
 ## Religio 0.43.0 · Croyances et philosophie
 
 Ouvrez **Village → Civitas → Religio**. À partir du Bourg, une tradition émerge au changement de jour avec au moins trois adultes. Les habitants peuvent rester sans croyance. Quatre traditions fictives peuvent se rencontrer au fil des échanges.
