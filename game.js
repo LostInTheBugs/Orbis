@@ -21,7 +21,7 @@ function center(){following=false;camX=320;camY=180;z=1;resize()}
 function zoom(f){if(!Persona.active&&coop&&Ocean.enabled&&z*f<.64&&!Worlds.active()){Ocean.open();return}z=Math.max(.65,Math.min(7,z*f));resize()}
 function resize(){
  world.width=innerWidth;world.height=innerHeight
- const wide=['archipelago','continent','magna'].includes(S.terra?.layout)
+ const wide=['archipelago','continent','magna','twins','fjords','delta'].includes(S.terra?.layout)
  scale=Math.min(innerWidth/(wide?652:590),S.terra?(innerHeight-172)/(wide?352:330):(innerHeight-142)/303)*z
  if(innerWidth<800)scale=Math.max(scale,Math.min(innerWidth/390,innerHeight/300)*z)
  scale=Math.max(.5,scale)

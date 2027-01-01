@@ -16,7 +16,7 @@ test('Le relief et les ressources sont reproductibles après éviction du cache'
     assert.throws(()=>Terra.recipe({...a.state.terra,...input}))
 })
 
-test('Le village, ses chemins et ses champs restent accessibles sur les quatre reliefs',()=>{
+test('Le village, ses chemins et ses champs restent accessibles sur chaque relief',()=>{
   for(const layout of Object.keys(Terra.layouts)){
     for(let i=0;i<24;i++){
       const a=world(layout,'Sauge-'+i)
@@ -58,4 +58,38 @@ test('La météo suit la graine et le temps de simulation',()=>{
   assert.equal(sky(33).night,1)
   assert.equal(sky(50).hours,8)
   assert.deepEqual(new Set(Array.from({length:24},(_,i)=>50*i).map(t=>sky(t).weather)),new Set(['Soleil','Pluie','Brume','Neige']))
+})
+
+test('Terra II · habitats, accessibilité et relevé après rechargement',()=>{
+  for(const [layout,zones] of [['twins',[10,3]],['fjords',[11,12]],['delta',[8,9,10]]]){
+    const g=world(layout,'Ambre-4512')
+    const before=structuredClone(g.state)
+    const sheet=Terra.survey(g)
+    assert.deepEqual(g.state,before)
+    assert.equal(sheet.cells.length,160*90)
+    for(const z of zones)assert.ok(sheet.counts[z]>0)
+    if(layout==='twins')assert.ok(sheet.linked<90)
+    if(layout==='delta'){
+      const i=sheet.cells.findIndex(c=>c.zone===8&&c.access)
+      assert.ok(i>=0)
+      assert.equal(g.soil(i%160*4,Math.floor(i/160)*4).yield,4)
+    }
+    assert.deepEqual(Terra.survey(createIsland(before)),sheet)
+  }
+})
+
+test('Terra II · choix du relief des nouveaux arrivants sans modifier les îles habitées',()=>{
+  const {archipelago}=require('./archipelago.cjs')
+  const a=archipelago(null,[{id:'one'}],true),m=a.mundus
+  const old=structuredClone(a.byOwner('one').game.state.terra)
+  for(const newLayout of ['constructor',{},['delta'],'glacier'])assert.ok(m.configure({...m.state.rules,newLayout}))
+  assert.equal(m.configure({...m.state.rules,newLayout:'delta'}),undefined)
+  const b=archipelago(a.snapshot(),[{id:'one'},{id:'two'}],true)
+  assert.deepEqual(b.byOwner('one').game.state.terra,old)
+  const g=b.byOwner('two')
+  assert.equal(g.game.state.terra.layout,'delta')
+  const preview=b.describe(g,[],new Map(),true)
+  assert.equal(preview.layout,'delta')
+  assert.match(preview.pixels,/^[0-8]+$/)
+  assert.ok(preview.habitats.includes(8))
 })

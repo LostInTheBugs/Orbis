@@ -40,6 +40,19 @@ function tree(x,y,t=0){
  r(x-a-1,b,2*a+3,2,green);r(x-a,b,2*a+1,1,i>10?'#226343':'#27814a');r(x-a,b,a+1,1,i>9?'#369647':'#60b946')
  }
  return}
+ if(t===4){
+  r(x-1,y-22,3,14,wood)
+  for(const sign of [-1,1])for(let j=0;j<3;j++){
+   const length=[9,15,12][j]
+   for(let i=0;i<length;i++){
+    const u=x+i*sign,v=y-21+Math.round(i*(.12+j*.7)-i*(length-i)*.112)
+    r(u-1,v,3,4,'#154b3d');r(u-1,v-1,3,3,j===1?'#31823a':'#188263')
+    r(u,v-1,2,1,j===1?'#b4d640':'#66c646')
+   }
+  }
+  r(x-2,y-19,3,3,'#b96527');r(x+1,y-18,3,3,'#f3bf4b')
+  return
+ }
  let colors=t==2?['#88602a','#ce842a','#eda934','#ffdc56']:['#23593b','#328239','#63ad32','#a0d637']
  for(let [a,b,s] of [[0,-15,10],[-6,-13,6],[6,-14,6],[0,-21,8],[-5,-19,6],[5,-20,5]]){
  oval(x+a,y+b,s,s-1,colors[0]);oval(x+a,y+b-1,s-1,s-2,colors[1]);oval(x+a-1,y+b-3,s-2,s-4,colors[2]);r(x+a-3,y+b-s+1,4,2,colors[3]);r(x+a-4,y+b-s+3,2,1,colors[3])
@@ -242,7 +255,9 @@ function drawTerrain(spec){
   const palette=[
     [],['#9dcc4d','#8cc145','#b9df5b'],['#72bb4b','#58a54a','#90cf51'],
     ['#edb75c','#dda051','#ffcf71'],['#dbf2ee','#a9d8e3','#fffdf1'],
-    ['#9abb49','#739544','#bbd85e'],['#93979b','#686f80','#b8bdbe'],[]
+    ['#9abb49','#739544','#bbd85e'],['#93979b','#686f80','#b8bdbe'],[],
+    ['#76b880','#498f78','#b4d479'],['#429659','#327451','#6bbf5c'],
+    ['#d3bd55','#bd9d45','#e9d76d'],['#689e83','#497c75','#9abb95'],['#acb8a7','#879f9e','#d1d9c6']
   ]
   const img=c.createImageData(640,360)
   const pixels=new Uint32Array(img.data.buffer)
@@ -262,7 +277,7 @@ function drawTerrain(spec){
       const river=region.biome[i-4]===7||region.biome[i+4]===7
       color=river?'#b9da73':h<2?'#f4cb83':h<10?'#ffe39a':'#d3ad60'
     }else{
-      const tones=palette[type]
+      const tones=palette[region.zones?.[i]??type]
       const a=region.fertility[i]
       color=h<14?'#82af45':tones[type===1&&a>73?1:0]
       if(type===5){
@@ -286,9 +301,13 @@ function drawTerrain(spec){
       if(h>4&&h<10&&rnd(4)===0)r(x,y,2,1,'#eebf74')
       continue
     }
-    const tones=palette[type]
+    const tones=palette[region.zones?.[i]??type]
     if(type!==5)oval(x,y,2+rnd(5),1+rnd(2),tones[rnd(3)])
-    if(type===3){
+    if(region.zones?.[i]===8){
+      r(x-1,y,6,2,'#589e98');r(x+1,y-2,1,3,'#467459');r(x+3,y-3,1,3,'#467459')
+    }else if(region.zones?.[i]===10){
+      r(x,y-2,1,3,'#a08634');r(x+2,y-1,1,2,'#a08634')
+    }else if(type===3){
       if(rnd(12)===0){
         line(x-5,y+1,x,y-1,tones[2]);line(x,y-1,x+6,y+1,tones[1])
       }

@@ -57,6 +57,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   const next=input.zone??rules.zone
   if(typeof next!=='string'||next.length>64)return 'Fuseau inconnu.'
   try{new Intl.DateTimeFormat('fr-FR',{timeZone:next})}catch{return 'Fuseau inconnu.'}
+  if(input.newLayout!==undefined&&input.newLayout!=='rotation'&&(typeof input.newLayout!=='string'||!Object.hasOwn(require('./terra.js').layouts,input.newLayout)))return 'Relief inconnu.'
   if(input.exploration!==undefined&&!Exploration.valid(input.exploration))return 'Paramètres d’exploration invalides.'
   if(input.progression!==undefined){
    const caps={}
@@ -74,6 +75,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
    rules.progression=caps
    all.forEach(applyLimits)
   }
+  if(input.newLayout!==undefined)rules.newLayout=input.newLayout
   if(input.exploration)rules.exploration=Object.fromEntries(Object.keys(Exploration.defaults).map(k=>[k,input.exploration[k]]))
   for(const key of Object.keys(defaults))rules[key]=key==='zone'?next:input[key]
  }

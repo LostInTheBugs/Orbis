@@ -73,7 +73,7 @@ const Terrarum=(()=>{
    for(const ship of v.ships)line(index.get(ship.from),index.get(ship.to),'#f8f6cd88')
    g.textAlign='center';g.font='bold 14px Trebuchet MS'
    for(const p of rows){
-    const u=Math.round(x(p)),w=Math.round(y(p)),k=Math.max(.36,z)*(p.layout==='continent'?1.5:1.15)
+    const u=Math.round(x(p)),w=Math.round(y(p)),k=Math.max(.36,z)*(['continent','magna','twins','fjords','delta'].includes(p.layout)?1.5:1.15)
     if(u< -180||w< -125||u>840||w>473)continue
     if(p.flag&&!p.fog){
      g.fillStyle=p.flag+'36';g.strokeStyle=p.flag;g.lineWidth=2;g.beginPath()

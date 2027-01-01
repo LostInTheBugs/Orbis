@@ -46,7 +46,8 @@ function createIsland(saved, notify=()=>{},options={layout:"island",seed:"Belle-
    const i=Math.floor(x)+640*Math.floor(y)
    const type=region?(region.height[i]<14&&h>=14?1:region.biome[i]):1
    const fertility=h<14?0:region?(region.height[i]<14?55:region.fertility[i]):60
-   return {type,name:h<0?(type===7?'Eau douce':'Mer'):h<14?'Rivage':Geography.labels[type],
+   const zone=region?.zones&&region.height[i]>=14?region.zones[i]:type
+   return {type,zone,name:h<0?(type===7?'Eau douce':'Mer'):h<14?'Rivage':Geography.labels[zone],
      fertility,yield:fertility>=72?4:fertility>=45?3:fertility>0?2:0}
  }
  const index=o=>round(o.y/4)*160+round(o.x/4)
@@ -88,11 +89,12 @@ function initial(){
  for(let [x,y,u,v] of [[216,190,258,179],[255,161,258,179],[258,179,308,186],[308,186,333,150],[333,150,334,137],[333,150,405,135],[308,186,375,185],[375,185,417,203],[375,185,367,227],[367,227,371,214],[367,227,292,246],[292,246,252,226],[252,226,258,179],[417,203,417,226]])road(x,y,u,v)
  for(let i=0;i<920;i++){
  let x=22+rnd(596),y=39+rnd(291)
- const type=soil(x,y).type
+ const {type,zone}=soil(x,y)
+ if((zone===8||zone===12||zone===10)&&rnd(4)!==0)continue
  if(type===6||type===3&&rnd(5)!==0||type===1&&rnd(3)===0)continue
  if((Math.abs(x-225)<40&&Math.abs(y-185)<26)||elevation(x,y)<18||hypot((x-322)*.61,y-180)<79||S.objects.some(o=>distance(o,{x,y})<(o.type=='Forêt'?14:34))||S.roads.some(p=>distance(p,{x,y})<15))continue
  const stone=type===3||rnd(type===5?2:10)===0
- add(stone?'Rocher':'Forêt',x,y,type===4?1:[0,0,1,1,2,3][rnd(6)])
+ add(stone?'Rocher':'Forêt',x,y,zone===11||type===4?1:zone===9?4:[0,0,1,1,2,3][rnd(6)])
  }
  for(let [x,y,t] of [[222,154,3],[283,149,0],[309,123,1],[344,217,3],[235,214,1],[282,239,3],[387,238,0],[420,232,1]])if(elevation(x,y)>12)add('Forêt',x,y,t)
  for(const [x,y] of [[300,210],[349,128],[278,157]]){
@@ -745,7 +747,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(p.path.length){
  if(p.path[0].via&&traffic.ride(p))continue
  const lane=roadAt(p)
- let b=p.path[0],d=distance(p,b),step=travel*traffic.speed(p,lane)*(p.haul&&S.industry.firms[p.factory]?.cargo&&(!live||p.phase==='work')?1.5:1)*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?pavedSpeed:lane?18:11)
+ const ground=soil(p.x,p.y)
+ const terrainSpeed=ground.type===5?.78:lane?1:(Geography.offroad[ground.zone]||100)/100
+ let b=p.path[0],d=distance(p,b),step=travel*traffic.speed(p,lane)*(p.haul&&S.industry.firms[p.factory]?.cargo&&(!live||p.phase==='work')?1.5:1)*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*terrainSpeed*(lane?.paved?pavedSpeed:lane?18:11)
  while(b.lane&&d<=step&&p.path.length>1){
    p.x=b.x;p.y=b.y;step-=d;p.path.shift();b=p.path[0];d=distance(p,b)
    if(!b.lane){step=0;break}

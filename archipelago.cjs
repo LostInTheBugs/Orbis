@@ -23,10 +23,14 @@ function territory({id='port',owner=null,world,rate=1,slot=0},spec){
 function chart(t){
   if(t.preview)return t.preview
   let pixels=''
+  const habitats=new Map()
   for(let y=2;y<360;y+=6)for(let x=2;x<640;x+=6){
     const h=t.game.elevation(x,y)
-    pixels+=h< -8?'0':h<0?'1':h<14?'2':String(2+t.game.soil(x,y).type)
+    const soil=t.game.soil(x,y)
+    pixels+=h< -8?'0':h<0?'1':h<14?'2':String(2+soil.type)
+    if(h>=14&&soil.zone>1)habitats.set(soil.zone,1+(habitats.get(soil.zone)||0))
   }
+  t.habitats=[...habitats].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([z])=>z)
   return t.preview=pixels
 }
 
@@ -41,7 +45,8 @@ function archipelago(saved,users,enabled){
     if(!enabled||byOwner(user.id))return false
     const slot=all.length
     const id=randomUUID()
-    const layout=['island','archipelago','island','continent'][(slot-1)%4]
+    const choice=mundus.state.rules.newLayout
+    const layout=choice&&choice!=='rotation'?choice:['island','archipelago','island','continent'][(slot-1)%4]
     const t=territory({id,owner:user.id,slot},{layout,seed:'Orbis-'+id.slice(0,12)})
     t.game.state.logs[0]='Jour 1 · Huit habitants ont fondé le village.'
     mundus.applyLimits(t)
@@ -151,7 +156,7 @@ function archipelago(saved,users,enabled){
       name:s.placeName||(nation?nation.name:t.id==='reef'?'Atoll des Brumes':t.owner?prefix+name:'Belle-Rive'),
       x:t.x,y:t.y,population:t.game.state.people.length,day:t.game.day(),rate:t.rate,
       players:[...clients.values()].filter(p=>p.isle===t.id).length,
-      ...(preview?{pixels:chart(t)}:{})}
+      ...(preview?{pixels:chart(t),layout:s.terra?.layout,habitats:t.habitats}:{})}
   }
   return {imperium,mundus,commerce,report,discover,clearDeals,capital,all,find,byOwner,provision,snapshot,describe}
 }

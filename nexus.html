@@ -199,6 +199,9 @@ footer{padding:0 0 30px}
 <label>Un an de vie tous les<select id="yearDays"><option value="1">1 jour de jeu</option><option value="7">7 jours de jeu</option><option value="30">30 jours de jeu</option><option value="365">365 jours de jeu</option></select></label></div>
 <p class="muted">L’horloge s’applique à toutes les îles. En mode 24 h, le soleil et les activités suivent le fuseau choisi. En durée fixe, seule la pause reste disponible. Les vitesses précédentes reviennent en mode classique. Le serveur Internet continue de simuler le monde hors connexion.</p>
 <fieldset><legend>Limites d’évolution</legend><div id="caps"></div><p class="muted">Laissez vide pour ne pas ajouter de limite. Le plafond le plus bas entre le monde, le groupe et l’île s’applique. Les habitants, les âges et les connaissances acquis restent en place.</p></fieldset>
+<fieldset><legend>Terra II · Géographie</legend>
+<label>Relief des nouveaux villages de joueurs<select id="newLayout"><option value="rotation">Rotation habituelle</option></select></label>
+<p class="muted">Les îles existantes, les colonies et les nations autonomes conservent leur relief. Chaque nouveau village reçoit sa propre graine.</p></fieldset>
 <fieldset><legend>Exploratio · Routes et expansion</legend>
 <label><input id="ex-fog" type="checkbox"> Brouillard sur la carte des ports de Viae</label>
 <div class="row"><label>Portée en milles (0 = illimitée)<input id="ex-range" type="number" min="0" max="100000" required></label>
@@ -501,6 +504,7 @@ function readProgression(){
   return [field,raw===''?null:Number(raw)]
  }))]))
 }
+for(const [id,title] of Object.entries(Terra.layouts))$('newLayout').add(new Option(title,id))
 let rulesKey
 $('worldForm').onsubmit=e=>{
   e.preventDefault()
@@ -508,7 +512,7 @@ $('worldForm').onsubmit=e=>{
     const el=$('ex-'+k)
     return [k,k==='fog'?el.checked:el.value===''?null:Number(el.value)]
   }))
-  const rules={exploration,progression:readProgression(),clock:$('worldClock').value,zone:$('worldZone').value.trim(),years:+$('yearDays').value,limit:+$('nationLimit').value,
+  const rules={newLayout:$('newLayout').value,exploration,progression:readProgression(),clock:$('worldClock').value,zone:$('worldZone').value.trim(),years:+$('yearDays').value,limit:+$('nationLimit').value,
     trade:$('tradeEnabled').checked,migration:$('migrationEnabled').checked}
   request('mundus',{rules},'Paramètres du monde enregistrés.')
 }
@@ -520,6 +524,7 @@ function showMundus({mundus:m,islands}){
   const r=m.rules,key=JSON.stringify(r)
   if(key!==rulesKey){
     rulesKey=key
+    $('newLayout').value=r.newLayout||'rotation'
     for(const [k,v] of Object.entries(r.exploration||Exploratio.defaults)){
       const el=$('ex-'+k)
       if(k==='fog')el.checked=v

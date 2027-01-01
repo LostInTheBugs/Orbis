@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.44.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.45.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -882,8 +882,8 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 // Toutes les cartes utilisent le même repère. Le relief dépend uniquement
 // de la recette, indépendamment des décisions ultérieures des habitants.
 const Terra = (() => {
-  const layouts = {small:'Petite île', island:'Grande île', archipelago:'Archipel', continent:'Continent',magna:'Magna'}
-  const labels = ['Mer','Prairie','Bois','Désert','Neiges','Collines','Montagne','Eau douce']
+  const layouts = {small:'Petite île', island:'Grande île', archipelago:'Archipel', continent:'Continent',magna:'Magna',fjords:'Fjords',delta:'Grand delta',twins:'Continents jumeaux'}
+  const labels = ['Mer','Prairie','Bois','Désert','Neiges','Collines','Montagne','Eau douce','Marais','Jungle','Savane','Taïga','Toundra']
   const {sin,cos,hypot,min,max,floor,round}=Math
   function hash(text){
     let h=2166136261
@@ -918,7 +918,9 @@ const Terra = (() => {
     const {layout,seed}=recipe(spec)
     const n=hash(seed), w=640*360
     const height=new Int16Array(w), biome=new Uint8Array(w), fertility=new Uint8Array(w)
-    const magna=layout==='magna',big=magna||layout==='continent', small=layout==='small', scattered=layout==='archipelago'
+    const twins=layout==='twins',delta=layout==='delta',fjords=layout==='fjords'
+    const zones=twins||delta||fjords?new Uint8Array(w):null
+    const magna=layout==='magna',big=!!zones||magna||layout==='continent', small=layout==='small', scattered=layout==='archipelago'
     const rx=magna?423:big?318:small?169:scattered?179:246
     const ry=magna?221:big?162:small?107:scattered?128:139
     const a=(n&255)/41,b=((n>>>8)&255)/41,e=((n>>>16)&255)/41
@@ -944,17 +946,42 @@ const Terra = (() => {
         let d=ry*(1-hypot(u/rx,v/ry))+warp*9+broad*19+8*sin(.04*y+e)
         for(const [sx,sy,ax,ay] of satellites)
           d=max(d,ay*(1-hypot((x-sx)/ax,(y-sy)/ay))+warp*5)
+        // Les nouveaux profils conservent une plaine autour des bâtiments de départ.
+        if(twins){
+          const main=157*(1-hypot((z+57)/231,v/161))+warp*8+16*broad
+          const far=145*(1-hypot((z-245)/72,(v+15*sin(b))/152))+warp*9+13*broad
+          const sound=182+12*sin(y*.039+a)+5*warp
+          d=max(min(main,(sound-10-z)*1.6),min(far,(z-sound-10)*1.6))
+        }
+        if(fjords){
+          const inlet=Math.abs(sin(x*.041+sin(y*.043+b)*.6+a))
+          const depth=32+89*inlet**4+12*cos(x*.021+e)+warp*7
+          d=min(d,(y-depth)*1.15,315-y-70*max(0,sin(x*.05+b))**4+warp*5)
+          d=max(d,129-hypot(u*.72,v*1.7)+6*warp)
+        }
+        if(delta){
+          d+=v*.21+18*sin(.03*x+e)
+          d=min(d,332-y+12*sin(x*.065+a)+warp*5)
+        }
         // Prairie centrale protégée pour les fermes, le moulin et les chemins.
         d=max(d,103-hypot(u*.64,v)+warp*3)
         d=min(d,x-7,632-x,y-9,350-y)
         const lake=hypot((z-riverX)*.82,y-lakeY)-18-3*warp
         const stream=hypot(z-river,min(0,y-lakeY))-6-1.6*sin(.08*y+a)
-        const fresh=min(lake,stream)
+        let fresh=min(lake,stream)
+        if(delta&&y>195){
+          // Deux bras divergent du cours principal avant de rejoindre la mer.
+          const spread=(y-195)*.62
+          for(const dir of [-1,1]){
+            const branch=river+dir*spread+7*sin((y-195)*.06)
+            fresh=min(fresh,Math.abs(z-branch)-4-1.6*warp)
+          }
+        }
         const margin=110+warp*2-max(0,Math.abs(v)-22)*.42
         const bank=max(fresh*2.9,(margin-z)*3)
         const water=d>0&&bank<d
         d=min(d,bank)
-        const mountains=hypot((x-ridgeX)*.49,y-ridgeY)+5*warp
+        const mountains=min(hypot((x-ridgeX)*.49,y-ridgeY),fjords?hypot((z+194)*.62,y-131+27*sin(.034*x+a)):Infinity)+5*warp
         const dry=hypot((z+rx*.64)*.58,(v-45)*.87)+10*warp
         const woodland=sin(x*.052+b)+cos(y*.072+e)+.75*broad
         const center=hypot(u*.62,v)<76+warp*4
@@ -971,12 +998,31 @@ const Terra = (() => {
         if(type===3||type===4)soil=17
         if(type===5)soil=38
         if(type===6||d<14)soil=0
+        // Le type de sol reste compatible avec la carte simplifiée des ports.
+        let zone=type
+        if(zones&&d>=14&&!center&&type!==6){
+          if(delta){
+            const wet=fresh<23||v>72+warp*10
+            if(wet){zone=8;type=1;soil=85+round(warp*6)}
+            else if(woodland>.25){zone=9;type=2;soil=68+round(broad*12)}
+            else{zone=10;type=1;soil=40+round(warp*6)}
+          }else if(fjords){
+            if(mountains<43||y<83+warp*10){zone=4;type=4;soil=17}
+            else if(woodland>-.6){zone=11;type=2;soil=49+round(broad*12)}
+            else{zone=12;type=4;soil=26}
+          }else if(z>180){
+            if(woodland>1){zone=10;type=1;soil=39}
+            else if(woodland<-.4){zone=5;type=5;soil=34}
+            else{zone=3;type=3;soil=17}
+          }else if(type===3&&woodland<.5){zone=10;type=1;soil=42}
+        }
         for(const i of [x+y*640,x+y*640+1,x+y*640+640,x+y*640+641]){
+          if(zones)zones[i]=zone
           height[i]=floor(d);biome[i]=type;fertility[i]=max(0,min(100,soil))
         }
       }
     }
-    return {height,biome,fertility}
+    return zones?{height,biome,fertility,zones}:{height,biome,fertility}
   }
   // Les trois dernières cartes restent en mémoire pendant les synchronisations.
   const cache=new Map()
@@ -988,7 +1034,37 @@ const Terra = (() => {
     }
     return cache.get(id)
   }
-  return {layouts,labels,recipe,randomSeed,hash,map,sky}
+  // Un échantillon par case de déplacement, remblais inclus.
+  function survey(game){
+    const cells=[],counts=new Uint32Array(labels.length+1)
+    let usable=0,rich=0,linked=0
+    for(let y=0;y<360;y+=4)for(let x=0;x<640;x+=4){
+      const h=game.elevation(x,y),s=game.soil(x,y)
+      const zone=h<0?(s.type===7?7:0):h<14?labels.length:s.zone
+      const access=h>=2&&s.type!==6&&game.reachable({x,y})
+      counts[zone]++
+      if(s.fertility>0){
+        usable++
+        if(access)linked++
+        if(access&&s.fertility>=72)rich++
+      }
+      cells.push({zone,access,fertility:s.fertility})
+    }
+    const percent=n=>Math.round(n*100/Math.max(1,usable))
+    return {cells,counts,linked:percent(linked),rich:percent(rich),land:Math.round(100*(1-(counts[0]+counts[7])/cells.length))}
+  }
+  const descriptions={
+    island:'Un bassin central entouré de bois et de rivages.',
+    small:'Peu de terres disponibles. Réservez les meilleurs sols aux champs.',
+    archipelago:'Des îlots séparés à relier par des remblais.',
+    continent:'De grandes plaines pour une ville étendue.',
+    magna:'Une vaste étendue de terre pour les métropoles.',
+    fjords:'Des bras de mer découpent la taïga et la toundra. Cherchez les prairies abritées.',
+    delta:'Trois bras de rivière traversent la jungle et les marais fertiles.',
+    twins:'Un détroit sépare la plaine habitée d’une seconde terre sèche et rocheuse.'
+  }
+  const offroad={8:70,9:85,12:90}
+  return {offroad,survey,descriptions,layouts,labels,recipe,randomSeed,hash,map,sky}
 })()
 if(typeof module!=='undefined')module.exports=Terra
 
@@ -4106,7 +4182,8 @@ function createIsland(saved, notify=()=>{},options={layout:"island",seed:"Belle-
    const i=Math.floor(x)+640*Math.floor(y)
    const type=region?(region.height[i]<14&&h>=14?1:region.biome[i]):1
    const fertility=h<14?0:region?(region.height[i]<14?55:region.fertility[i]):60
-   return {type,name:h<0?(type===7?'Eau douce':'Mer'):h<14?'Rivage':Geography.labels[type],
+   const zone=region?.zones&&region.height[i]>=14?region.zones[i]:type
+   return {type,zone,name:h<0?(type===7?'Eau douce':'Mer'):h<14?'Rivage':Geography.labels[zone],
      fertility,yield:fertility>=72?4:fertility>=45?3:fertility>0?2:0}
  }
  const index=o=>round(o.y/4)*160+round(o.x/4)
@@ -4148,11 +4225,12 @@ function initial(){
  for(let [x,y,u,v] of [[216,190,258,179],[255,161,258,179],[258,179,308,186],[308,186,333,150],[333,150,334,137],[333,150,405,135],[308,186,375,185],[375,185,417,203],[375,185,367,227],[367,227,371,214],[367,227,292,246],[292,246,252,226],[252,226,258,179],[417,203,417,226]])road(x,y,u,v)
  for(let i=0;i<920;i++){
  let x=22+rnd(596),y=39+rnd(291)
- const type=soil(x,y).type
+ const {type,zone}=soil(x,y)
+ if((zone===8||zone===12||zone===10)&&rnd(4)!==0)continue
  if(type===6||type===3&&rnd(5)!==0||type===1&&rnd(3)===0)continue
  if((Math.abs(x-225)<40&&Math.abs(y-185)<26)||elevation(x,y)<18||hypot((x-322)*.61,y-180)<79||S.objects.some(o=>distance(o,{x,y})<(o.type=='Forêt'?14:34))||S.roads.some(p=>distance(p,{x,y})<15))continue
  const stone=type===3||rnd(type===5?2:10)===0
- add(stone?'Rocher':'Forêt',x,y,type===4?1:[0,0,1,1,2,3][rnd(6)])
+ add(stone?'Rocher':'Forêt',x,y,zone===11||type===4?1:zone===9?4:[0,0,1,1,2,3][rnd(6)])
  }
  for(let [x,y,t] of [[222,154,3],[283,149,0],[309,123,1],[344,217,3],[235,214,1],[282,239,3],[387,238,0],[420,232,1]])if(elevation(x,y)>12)add('Forêt',x,y,t)
  for(const [x,y] of [[300,210],[349,128],[278,157]]){
@@ -4805,7 +4883,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(p.path.length){
  if(p.path[0].via&&traffic.ride(p))continue
  const lane=roadAt(p)
- let b=p.path[0],d=distance(p,b),step=travel*traffic.speed(p,lane)*(p.haul&&S.industry.firms[p.factory]?.cargo&&(!live||p.phase==='work')?1.5:1)*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*(soil(p.x,p.y).type===5?.78:1)*(lane?.paved?pavedSpeed:lane?18:11)
+ const ground=soil(p.x,p.y)
+ const terrainSpeed=ground.type===5?.78:lane?1:(Geography.offroad[ground.zone]||100)/100
+ let b=p.path[0],d=distance(p,b),step=travel*traffic.speed(p,lane)*(p.haul&&S.industry.firms[p.factory]?.cargo&&(!live||p.phase==='work')?1.5:1)*(p.health<50||p.hunger>=95?.72:1)*(snow?.84:1)*terrainSpeed*(lane?.paved?pavedSpeed:lane?18:11)
  while(b.lane&&d<=step&&p.path.length>1){
    p.x=b.x;p.y=b.y;step-=d;p.path.shift();b=p.path[0];d=distance(p,b)
    if(!b.lane){step=0;break}
@@ -5004,6 +5084,19 @@ function tree(x,y,t=0){
  r(x-a-1,b,2*a+3,2,green);r(x-a,b,2*a+1,1,i>10?'#226343':'#27814a');r(x-a,b,a+1,1,i>9?'#369647':'#60b946')
  }
  return}
+ if(t===4){
+  r(x-1,y-22,3,14,wood)
+  for(const sign of [-1,1])for(let j=0;j<3;j++){
+   const length=[9,15,12][j]
+   for(let i=0;i<length;i++){
+    const u=x+i*sign,v=y-21+Math.round(i*(.12+j*.7)-i*(length-i)*.112)
+    r(u-1,v,3,4,'#154b3d');r(u-1,v-1,3,3,j===1?'#31823a':'#188263')
+    r(u,v-1,2,1,j===1?'#b4d640':'#66c646')
+   }
+  }
+  r(x-2,y-19,3,3,'#b96527');r(x+1,y-18,3,3,'#f3bf4b')
+  return
+ }
  let colors=t==2?['#88602a','#ce842a','#eda934','#ffdc56']:['#23593b','#328239','#63ad32','#a0d637']
  for(let [a,b,s] of [[0,-15,10],[-6,-13,6],[6,-14,6],[0,-21,8],[-5,-19,6],[5,-20,5]]){
  oval(x+a,y+b,s,s-1,colors[0]);oval(x+a,y+b-1,s-1,s-2,colors[1]);oval(x+a-1,y+b-3,s-2,s-4,colors[2]);r(x+a-3,y+b-s+1,4,2,colors[3]);r(x+a-4,y+b-s+3,2,1,colors[3])
@@ -5206,7 +5299,9 @@ function drawTerrain(spec){
   const palette=[
     [],['#9dcc4d','#8cc145','#b9df5b'],['#72bb4b','#58a54a','#90cf51'],
     ['#edb75c','#dda051','#ffcf71'],['#dbf2ee','#a9d8e3','#fffdf1'],
-    ['#9abb49','#739544','#bbd85e'],['#93979b','#686f80','#b8bdbe'],[]
+    ['#9abb49','#739544','#bbd85e'],['#93979b','#686f80','#b8bdbe'],[],
+    ['#76b880','#498f78','#b4d479'],['#429659','#327451','#6bbf5c'],
+    ['#d3bd55','#bd9d45','#e9d76d'],['#689e83','#497c75','#9abb95'],['#acb8a7','#879f9e','#d1d9c6']
   ]
   const img=c.createImageData(640,360)
   const pixels=new Uint32Array(img.data.buffer)
@@ -5226,7 +5321,7 @@ function drawTerrain(spec){
       const river=region.biome[i-4]===7||region.biome[i+4]===7
       color=river?'#b9da73':h<2?'#f4cb83':h<10?'#ffe39a':'#d3ad60'
     }else{
-      const tones=palette[type]
+      const tones=palette[region.zones?.[i]??type]
       const a=region.fertility[i]
       color=h<14?'#82af45':tones[type===1&&a>73?1:0]
       if(type===5){
@@ -5250,9 +5345,13 @@ function drawTerrain(spec){
       if(h>4&&h<10&&rnd(4)===0)r(x,y,2,1,'#eebf74')
       continue
     }
-    const tones=palette[type]
+    const tones=palette[region.zones?.[i]??type]
     if(type!==5)oval(x,y,2+rnd(5),1+rnd(2),tones[rnd(3)])
-    if(type===3){
+    if(region.zones?.[i]===8){
+      r(x-1,y,6,2,'#589e98');r(x+1,y-2,1,3,'#467459');r(x+3,y-3,1,3,'#467459')
+    }else if(region.zones?.[i]===10){
+      r(x,y-2,1,3,'#a08634');r(x+2,y-1,1,2,'#a08634')
+    }else if(type===3){
       if(rnd(12)===0){
         line(x-5,y+1,x,y-1,tones[2]);line(x,y-1,x+6,y+1,tones[1])
       }
@@ -5941,7 +6040,7 @@ function draw(){
  if(type=='Maison'){const lot=lotsById.get(o.id);residence(x,y,t,lot);frontage(x,y,lot,time);if(S.society?.guilds.some(g=>g.hall===o.id)){r(x-7,y-42,1,18,dark);r(x-6,y-42,13,9,'#10585b');r(x-2,y-40,4,5,'#ffcd58')}if(lot?.people.length&&lot.zone!=='industrial')for(let i=0;i<3;i++){let v=(time*6+i*6+x)%18;oval(x+10+v*.45,y-36-v,1+Math.floor(v/6),2,'#fffae697')}}
  else if(type=='Champ')farm(x,y,1-(o.ready-S.time)/16)
  else if(type=='Moulin')mill(x,y,time)
- else if(type=='Forêt'){if(o.ready-S.time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1?2:t)}
+ else if(type=='Forêt'){if(o.ready-S.time>42){r(x,y-6,2,7,wood);oval(x,y-7,4,3,green);oval(x-1,y-8,3,2,'#65ad36')}else tree(x,y,Natura.season(S)===2&&t!==1&&t!==4?2:t)}
  else if(type=='Rocher'){rock(x,y);if(o.ready-S.time>36)line(x-4,y-7,x+2,y-2,dark,2)}
  else if(type&&Aetas.plans.some(p=>p.type===type))civic(o)
  else if(type)coastal(o,time,S)
@@ -6125,10 +6224,20 @@ const Worlds=(()=>{
   #worldMaker button:hover{background:#ffcf6d}
   #worldMaker button[aria-pressed=true],#worldMaker #generate{background:#ffbe50;border-color:#74391f;box-shadow:inset 0 -3px #eb8e31}
   #worldMaker input{background:#fffcf1;user-select:text;cursor:text;flex:1;min-width:100px}
-  #worldMaker #layouts{margin:15px 0 10px;gap:6px}
+  #worldMaker #layouts{display:grid;grid-template-columns:repeat(4,1fr);margin:10px 0;gap:6px}
+  #worldMaker #layouts button{padding:8px 3px;font-size:13px}
+  @media(max-width:700px){#worldMaker #layouts{grid-template-columns:repeat(2,minmax(0,1fr))}#worldMaker #layouts button{white-space:normal}}
   #layouts button{flex:1;white-space:nowrap}
   #worldMaker p{margin:10px 0}
   #worldMaker canvas{display:block;width:100%;margin:12px auto;border-radius:10px;image-rendering:pixelated;background:#32b6be;max-height:45dvh;object-fit:contain}
+  #worldMaker #preview{cursor:crosshair;max-height:none;max-width:80dvh;touch-action:manipulation;margin:8px auto}
+  #wmLayers{display:flex;flex-wrap:wrap;gap:4px}
+  #worldMaker #wmLayers button{flex:1;background:#f8efd3;padding:6px 9px}
+  #worldMaker #wmLayers button[aria-pressed=true]{background:#1b5663;border-color:#153e49;color:#fff4d6;box-shadow:none}
+  #wmProbe{font-weight:bold;font-size:14px;color:#164854;display:block;padding:7px 10px;background:#d6eadd;border-radius:8px}
+  #wmLegend{display:flex;gap:4px 11px;flex-wrap:wrap;font-size:13px;margin:6px 0}
+  #wmLegend i{display:inline-block;width:11px;height:11px;border:1px solid #0003;border-radius:3px;margin-right:4px}
+  #wmDetails,#wmStock,#wmDescription{font-size:13px}
   #worldMaker #wmError{color:#a73524}
   #worldMaker [hidden]{display:none}
   #worldMaker #wmClose{padding:5px 10px;font-size:18px}
@@ -6141,26 +6250,93 @@ const Worlds=(()=>{
   dialog.id='worldMaker'
   dialog.setAttribute('aria-labelledby','wmTitle')
   dialog.innerHTML=`
-    <div class="line"><h2 id="wmTitle">Orbis Terra</h2><button id="wmClose" aria-label="Fermer">×</button></div>
-    <p id="wmCurrent"></p>
+    <div class="line"><h2 id="wmTitle">Terra II · Géographie</h2><button id="wmClose" aria-label="Fermer">×</button></div>
+    <div class="line"><p id="wmCurrent"></p><button id="wmBack" hidden>Revoir mon territoire</button></div>
     <div class="line" id="layouts"></div>
     <div class="line" id="seedControls"><label for="wmSeed">Graine</label><input id="wmSeed" maxlength="40" autocomplete="off"><button id="dice">Au hasard</button></div>
-    <canvas id="preview" width="640" height="360"></canvas>
+    <p id="wmDescription"></p>
+    <div id="wmLayers"><button data-layer="landscape">Paysage</button><button data-layer="biomes">Biomes</button><button data-layer="fertility">Fertilité</button><button data-layer="access">Accès</button></div>
+    <canvas id="preview" width="640" height="360" tabindex="0" aria-label="Explorer le terrain avec les flèches ou en touchant un point"></canvas>
+    <div id="wmLegend"></div>
+    <output id="wmProbe"></output>
     <p id="wmDetails"></p>
     <div id="wmError" role="alert"></div>
     <div class="line"><span id="wmStock"></span><button id="generate">Créer ce monde</button></div>`
   document.body.append(dialog)
-  let layout,previewSpec,scheduled
+  let layer='landscape',sheet,base,game,point
+  const colors=['#154661','#a6cf54','#327849','#efb551','#e1f3fc','#928850','#7a7479','#42b9c9','#62af89','#185942','#d8cc71','#436e6a','#bcb7a1','#f5d992']
+  const names=[...Terra.labels,'Rivage']
+  const crop=['#88503d','#dea854','#a0c05e','#27845d']
+  const access=['#bd6848','#46a98b','#605760']
+  const area=$('preview')
+  function legend(items){
+    $('wmLegend').replaceChildren()
+    for(const [color,name] of items){
+      const label=document.createElement('span'),chip=document.createElement('i')
+      chip.style.background=color
+      label.append(chip,name)
+      $('wmLegend').append(label)
+    }
+  }
+  function drawLayer(){
+    if(!base)return
+    const ctx=area.getContext('2d')
+    for(const el of $('wmLayers').children)el.setAttribute('aria-pressed',String(el.dataset.layer===layer))
+    if(layer==='landscape'){
+      ctx.putImageData(base,0,0)
+      legend([])
+    }else{
+      const items=layer==='biomes'?colors.map((c,i)=>[c,names[i]]).filter((_,i)=>sheet.counts[i]):
+        layer==='fertility'?crop.map((c,i)=>[c,['Sol impropre','2 vivres','3 vivres','4 vivres'][i]]):
+        access.map((c,i)=>[c,['À relier','Accessible','Montagne'][i]])
+      legend(items)
+      for(let i=0;i<sheet.cells.length;i++){
+        const {zone,access:ok,fertility:f}=sheet.cells[i]
+        let color=colors[zone]
+        if(zone!==0&&zone!==7){
+          if(layer==='fertility')color=crop[f>=72?3:f>=45?2:f?1:0]
+          if(layer==='access')color=access[zone===6?2:ok?1:0]
+        }
+        ctx.fillStyle=color;ctx.fillRect(i%160*4,Math.floor(i/160)*4,4,4)
+      }
+      ctx.fillStyle='#482f29';ctx.fillRect(313,173,14,14)
+      ctx.fillStyle='#fff5cf';ctx.fillRect(316,176,8,8)
+    }
+    const {x,y}=point,s=game.soil(x,y),h=game.elevation(x,y)
+    ctx.beginPath();ctx.arc(x,y,9,0,2*Math.PI)
+    ctx.lineWidth=5;ctx.strokeStyle='#153647';ctx.stroke()
+    ctx.lineWidth=2;ctx.strokeStyle='#fff7ca';ctx.stroke()
+    $('wmProbe').textContent=[s.name,'X '+x+' · Y '+y,h>=2?(s.type===6?'Infranchissable':game.reachable(point)?'Accessible':'À relier'):'',Terra.offroad[s.zone]?'Hors route −'+(100-Terra.offroad[s.zone])+' %':'',s.fertility?'Fertilité '+s.fertility+' % · '+s.yield+' vivres par récolte':''].filter(Boolean).join(' · ')
+  }
+  for(const el of $('wmLayers').children)el.onclick=()=>{layer=el.dataset.layer;drawLayer()}
+  area.onclick=e=>{
+    const box=area.getBoundingClientRect()
+    point={x:Math.min(639,Math.floor((e.clientX-box.left)*640/box.width)),y:Math.min(359,Math.floor((e.clientY-box.top)*360/box.height))}
+    drawLayer()
+  }
+  area.onkeydown=e=>{
+    const step=e.shiftKey?20:4
+    const move={ArrowRight:[step,0],ArrowLeft:[-step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key]
+    if(!move)return
+    e.preventDefault()
+    point={x:Math.max(0,Math.min(639,point.x+move[0])),y:Math.max(0,Math.min(359,point.y+move[1]))}
+    drawLayer()
+  }
+  let layout,previewSpec,scheduled,editing
   const viewer=()=>!admin&&coop
   function active(){return dialog.open}
   function preview(){
     clearTimeout(scheduled)
     const canvas=$('preview')
     const ctx=canvas.getContext('2d')
-    const showExisting=viewer()||!previewSpec
-    const source=showExisting?S:createIsland(null,undefined,previewSpec).state
+    const showExisting=!previewSpec||!editing
+    game=showExisting?(admin?createIsland(structuredClone(S)):island):createIsland(null,undefined,previewSpec)
+    const source=game.state
+    sheet=Terra.survey(game)
+    point={x:320,y:180}
+    $('wmDescription').textContent=(showExisting?'Territoire actuel · ':'Aperçu · ')+(Terra.descriptions[source.terra?.layout]||'Belle-Rive classique')+' Sélectionne un point de la carte.'
     const prev=c
-    const savedSeed=seed
+    const savedSeed=seed,savedLights=streetLights
     const oldHeights=heights.slice()
     const original=land.getContext('2d').getImageData(0,0,640,360)
     try{
@@ -6176,19 +6352,23 @@ const Worlds=(()=>{
         if(type==='Champ')farm(x,y)
         if(type==='Moulin')mill(x,y,0)
         if(Aetas.plans.some(p=>p.type===type))civic(o)
-        if(Maris.plans.some(p=>p.type===type))coastal(o,0)
+        if(Maris.plans.some(p=>p.type===type))coastal(o,0,source)
       }
+      base=ctx.getImageData(0,0,640,360)
+      drawLayer()
       const trees=source.objects.filter(o=>o.type==='Forêt').length
       const stone=source.objects.filter(o=>o.type==='Rocher').length
-      $('wmDetails').textContent=trees+' arbres · '+stone+' gisements de granit · '+source.people.length+' habitants'
-      $('wmStock').textContent=viewer()?'Le monde est géré par l’hébergeur.':admin?'Une archive sera créée avant le changement.':'Tu pourras revenir au monde précédent.'
+      $('wmDetails').textContent=sheet.land+' % de terres · '+sheet.linked+' % des sols cultivables accessibles · '+sheet.rich+' % riches et accessibles · '+trees+' arbres · '+stone+' gisements'
+      $('wmStock').textContent=viewer()?'Aperçu local · Seule l’administration du monde peut changer le terrain.':admin?'Une archive sera créée avant le changement.':'Tu pourras revenir au monde précédent.'
     }finally{
       land.getContext('2d').putImageData(original,0,0)
       heights.set(oldHeights)
-      c=prev;seed=savedSeed
+      c=prev;seed=savedSeed;streetLights=savedLights
     }
   }
-  function change(){
+  function change(event){
+    if(event)editing=true
+    $('wmBack').hidden=!editing
     const value=$('wmSeed').value.trim()
     $('wmError').textContent=value?'':'Saisis une graine.'
     $('generate').disabled=!value
@@ -6201,16 +6381,21 @@ const Worlds=(()=>{
     const button=document.createElement('button')
     button.textContent=title
     button.dataset.layout=id
-    button.onclick=()=>{layout=id;change()}
+    button.onclick=()=>{layout=id;editing=true;change()}
     $('layouts').append(button)
   }
+  $('wmBack').onclick=()=>{
+    editing=false
+    layout=S.terra?.layout||'island'
+    $('wmSeed').value=S.terra?.seed||Terra.randomSeed()
+    change();preview()
+  }
   $('wmSeed').oninput=change
-  $('dice').onclick=()=>{$('wmSeed').value=Terra.randomSeed();change()}
+  $('dice').onclick=()=>{$('wmSeed').value=Terra.randomSeed();editing=true;change()}
   $('wmClose').onclick=()=>dialog.close()
-  dialog.onclose=()=>clearTimeout(scheduled)
+  dialog.onclose=()=>{clearTimeout(scheduled);game=base=sheet=null}
   $('generate').onclick=async()=>{
     if(!previewSpec||viewer())return
-    preview()
     const question=admin?'Archiver la partie et remplacer '+($('islandPicker')?.selectedOptions[0]?.textContent||'le monde')+' ? Les comptes seront conservés.':
       'Remplacer la partie actuelle ? Elle deviendra ta seule sauvegarde précédente.'
     if(!confirm(question))return
@@ -6228,11 +6413,13 @@ const Worlds=(()=>{
   }
   function open(){
     if(!admin)closePanel()
+    editing=false
+    layer='landscape'
     const spec=S.terra
     layout=spec?.layout||'island'
     $('wmCurrent').textContent=spec?'Monde actuel · '+Terra.layouts[layout]+' · '+spec.seed:'Monde actuel · Belle-Rive classique'
     $('wmSeed').value=spec?.seed||Terra.randomSeed()
-    for(const id of ['layouts','seedControls','generate'])$(id).hidden=viewer()
+    $('generate').hidden=viewer()
     change()
     preview()
     dialog.showModal()
@@ -6739,7 +6926,7 @@ const Ocean=(()=>{
      },entries,sail)
    }
    const n=r.nation,own=r.id===current.home
-   $('nationInfo').textContent=[n?'⚑ '+n.name:r.name,r.age,r.chief&&'Chef · '+r.chief,n?.specialty,n?.temper,n?.tradition].filter(Boolean).join(' · ')
+   $('nationInfo').textContent=[n?'⚑ '+n.name:r.name,Terra.layouts[r.layout],...(r.habitats||[]).map(k=>Terra.labels[k]),r.age,r.chief&&'Chef · '+r.chief,n?.specialty,n?.temper,n?.tradition].filter(Boolean).join(' · ')
    $('nationRelation').textContent=own?'Ton île · Choisis une destination pour consulter ses relations.':
      (r.allied?'Alliance':'Opinion')+' · '+(r.opinion>0?'+':'')+r.opinion+' / 100 · '+r.population+' habitants'
    if(r.parent)$('nationRelation').textContent+=' · Colonie de '+lookup(r.parent)?.name
@@ -8112,7 +8299,7 @@ const Terrarum=(()=>{
    for(const ship of v.ships)line(index.get(ship.from),index.get(ship.to),'#f8f6cd88')
    g.textAlign='center';g.font='bold 14px Trebuchet MS'
    for(const p of rows){
-    const u=Math.round(x(p)),w=Math.round(y(p)),k=Math.max(.36,z)*(p.layout==='continent'?1.5:1.15)
+    const u=Math.round(x(p)),w=Math.round(y(p)),k=Math.max(.36,z)*(['continent','magna','twins','fjords','delta'].includes(p.layout)?1.5:1.15)
     if(u< -180||w< -125||u>840||w>473)continue
     if(p.flag&&!p.fog){
      g.fillStyle=p.flag+'36';g.strokeStyle=p.flag;g.lineWidth=2;g.beginPath()
@@ -8320,7 +8507,7 @@ const Viae=(()=>{
   const canvas=add(body,'canvas'),bar=add(body,'article')
   Terrarum.chart(canvas,v,ports,dest,choose,bar,btn)
   if(Number.isFinite(dest.x)){
-   const detail=dest.fog?'Navigue à proximité pour découvrir le territoire.':(Terra.layouts[dest.layout]||'Île')+' · '+dest.climate+' · '+labels[dest.resource]+' · '+dest.pop+' hab.'
+   const detail=dest.fog?'Navigue à proximité pour découvrir le territoire.':(Terra.layouts[dest.layout]||'Île')+(dest.habitats?.length?' · '+dest.habitats.map(k=>Terra.labels[k]).join(' / '):'')+' · '+dest.climate+' · '+labels[dest.resource]+' · '+dest.pop+' hab.'
    row(dest.name+' · '+dest.miles+' milles · '+dest.seconds+' s',detail+' · '+Math.abs(dest.x)+(dest.x<0?' O':' E')+' / '+Math.abs(dest.y)+(dest.y>0?' S':' N'))
   }
   if(!t&&v.survey&&dest.port!==v.origin){
@@ -9662,7 +9849,7 @@ function center(){following=false;camX=320;camY=180;z=1;resize()}
 function zoom(f){if(!Persona.active&&coop&&Ocean.enabled&&z*f<.64&&!Worlds.active()){Ocean.open();return}z=Math.max(.65,Math.min(7,z*f));resize()}
 function resize(){
  world.width=innerWidth;world.height=innerHeight
- const wide=['archipelago','continent','magna'].includes(S.terra?.layout)
+ const wide=['archipelago','continent','magna','twins','fjords','delta'].includes(S.terra?.layout)
  scale=Math.min(innerWidth/(wide?652:590),S.terra?(innerHeight-172)/(wide?352:330):(innerHeight-142)/303)*z
  if(innerWidth<800)scale=Math.max(scale,Math.min(innerWidth/390,innerHeight/300)*z)
  scale=Math.max(.5,scale)

@@ -12,6 +12,10 @@ En solo, la partie est enregistrée dans le navigateur. Pour jouer hors connexio
 4. Surveillez les vivres. Chaque habitant consomme une ration par jour. Pour une naissance, il faut une place libre, au moins 70 % de bonheur et 12 vivres après le repas. Reliez les champs aux maisons avec des chemins.
 5. Ouvrez **Aetas** pour connaître les conditions du prochain âge. Sélectionnez un âge pour voir ses recherches et constructions. Les savoirs servent à financer les découvertes. Dans un monde en ligne, les plafonds du monde peuvent limiter la progression.
 
+## Choisir un terrain
+
+Dans **Village → Terra**, comparez les huit reliefs. Essayez **Grand delta** avec la graine **Ambre-4512**. La carte **Fertilité** montre les rendements de base. Passez sur **Accès** pour vérifier que les habitants peuvent rejoindre la parcelle. Un chemin aide les habitants à traverser les marais. En ligne, les aperçus ne modifient pas la partie.
+
 ## Faire vivre la cité
 
 | Menu | Décisions à prendre |

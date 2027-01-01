@@ -118,7 +118,7 @@ const Viae=(()=>{
   const canvas=add(body,'canvas'),bar=add(body,'article')
   Terrarum.chart(canvas,v,ports,dest,choose,bar,btn)
   if(Number.isFinite(dest.x)){
-   const detail=dest.fog?'Navigue à proximité pour découvrir le territoire.':(Terra.layouts[dest.layout]||'Île')+' · '+dest.climate+' · '+labels[dest.resource]+' · '+dest.pop+' hab.'
+   const detail=dest.fog?'Navigue à proximité pour découvrir le territoire.':(Terra.layouts[dest.layout]||'Île')+(dest.habitats?.length?' · '+dest.habitats.map(k=>Terra.labels[k]).join(' / '):'')+' · '+dest.climate+' · '+labels[dest.resource]+' · '+dest.pop+' hab.'
    row(dest.name+' · '+dest.miles+' milles · '+dest.seconds+' s',detail+' · '+Math.abs(dest.x)+(dest.x<0?' O':' E')+' / '+Math.abs(dest.y)+(dest.y>0?' S':' N'))
   }
   if(!t&&v.survey&&dest.port!==v.origin){

@@ -8,6 +8,29 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Terra II 0.45.0 · Continents, biomes et géographie
+
+Ouvrez **Village → Terra** pour examiner l’île actuelle. Sélectionnez une zone au doigt ou à la souris. Au clavier, utilisez les flèches sur la carte et maintenez Maj pour un déplacement plus long.
+
+![Carte du grand delta et de ses trois bras](Terra-II.png)
+
+| Relief | Où s’installer ? |
+|---|---|
+| Fjords | La taïga borde les bras de mer. Préservez les prairies pour les cultures et contournez les montagnes. |
+| Grand delta | Les marais produisent quatre vivres par récolte de base. Reliez-les au village pour raccourcir les trajets. |
+| Continents jumeaux | Un détroit sépare le village des terres sèches et rocheuses. Repérez le passage le plus étroit avant de remblayer. |
+
+Essayez **Grand delta** avec la graine **Ambre-4512** pour retrouver la carte ci-dessus.
+
+- **Paysage** montre le terrain, les ressources et les premières constructions.
+- **Biomes** distingue notamment marais, jungle, savane, taïga et toundra. Hors des chemins, les villageois marchent 30 % moins vite dans les marais, 15 % moins vite en jungle et 10 % moins vite dans la toundra.
+- **Fertilité** indique le rendement de base d’un champ, avant les effets des saisons, métiers et recherches. Les sols riches ont au moins 72 % de fertilité.
+- **Accès** distingue les terres reliées à la place centrale, les zones isolées et les montagnes. La carte et ses statistiques échantillonnent le terrain tous les quatre pixels. Sélectionnez une parcelle pour lire la valeur précise.
+
+En ligne, vous pouvez prévisualiser les huit reliefs et revenir à votre île avec **Revoir mon territoire**. Les aperçus restent locaux. L’archipel et les ports découverts dans Viae indiquent les principaux milieux naturels en dehors des prairies.
+
+Dans **Administration du monde → Mundus → Terra II**, choisissez le relief des prochains villages de joueurs ou conservez la rotation habituelle. Chaque nouveau village reçoit une graine distincte. Ce réglage laisse les parties existantes intactes. **Créer un monde** remplace en revanche la partie sélectionnée après confirmation et archivage.
+
 ## Exploratio 0.44.0 · Exploration et cartographie
 
 ![Un équipage de retour à la capitainerie après la découverte du phare englouti](Exploratio.png)

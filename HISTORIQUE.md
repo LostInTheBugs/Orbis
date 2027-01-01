@@ -6,11 +6,10 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Exploratio 0.44.0](#v0-44-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Terra II 0.45.0](#v0-45-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.45.0 | **Terra II** | Continents, biomes et géographie |
 | 0.46.0 | **Imperium II** | Frontières et contrôle territorial |
 | 0.47.0 | **Militia** | Armées, défense et conflits |
 | 0.48.0 | **Foedus II** | Alliances et fédérations politiques |
@@ -23,6 +22,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.45.0](#v0-45-0) | **Terra II** | Fjords, grand delta, continents jumeaux et cartes des sols |
 | [0.44.0](#v0-44-0) | **Exploratio** | Capitainerie, cartographie, tempêtes, premiers contacts et partage de cartes |
 | [0.43.0](#v0-43-0) | **Religio** | Croyances, temples, philosophie, pèlerinages et limites d’évolution du monde |
 | [0.42.0](#v0-42-0) | **Justitia** | Enquêtes, tribunaux et réinsertion |
@@ -69,6 +69,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-45-0"></a>
+
+### 0.45.0 · Terra II — Continents, biomes et géographie
+
+- **Reliefs** — Explorez les fjords, le grand delta et deux continents séparés par un détroit.
+- **Vie locale** — Les marais sont riches en vivres. Les chemins facilitent les déplacements dans les marais, la jungle et la toundra. La taïga et la savane complètent les nouveaux milieux.
+- **Géographie** — Comparez le paysage, les biomes, la fertilité et les accès. Sélectionnez une parcelle pour estimer le rendement d’un champ.
+- **Monde** — Les joueurs peuvent essayer les reliefs sans changer leur île. L’administration choisit le terrain des futurs villages.
+
+[Guide de Terra II](README.md#terra-ii-0450--continents-biomes-et-géographie) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-44-0"></a>
 
