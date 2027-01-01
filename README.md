@@ -2,7 +2,7 @@
 
 # Orbis
 
-[Guide de jeu](GUIDE.md) · [Historique complet des versions](HISTORIQUE.md)
+[Guide de jeu](GUIDE.md) · [Historique complet des versions](HISTORIQUE.md) · [Feuille de route](HISTORIQUE.md#feuille-de-route)
 
 Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois maisons et un moulin. Sur cette île en pixel art, les familles grandissent pendant que vous aménagez les chemins, les cultures et le littoral.
 
