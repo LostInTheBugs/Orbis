@@ -79,7 +79,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Géographie** — Comparez le paysage, les biomes, la fertilité et les accès. Sélectionnez une parcelle pour estimer le rendement d’un champ.
 - **Monde** — Les joueurs peuvent essayer les reliefs sans changer leur île. L’administration choisit le terrain des futurs villages.
 
-[Guide de Terra II](README.md#terra-ii-0450--continents-biomes-et-géographie) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.45.0](https://github.com/LostInTheBugs/Orbis/commit/c1e5bfb) · [Guide de Terra II](README.md#terra-ii-0450--continents-biomes-et-géographie) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-44-0"></a>
 
