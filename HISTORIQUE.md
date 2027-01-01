@@ -79,7 +79,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Pactes** — Votez une protection des convois et des renforts pour les missions Militia ou réduisez la durée des trajets commerciaux de 20 %.
 - **Entraide** — À l’unanimité, chaque autre membre donne 4 bois à l’île choisie. Le serveur vérifie tous les stocks avant le versement.
 
-[Guide des conseils](README.md#foedus-ii-0480--alliances-et-fédérations-politiques) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.48.0](https://github.com/LostInTheBugs/Orbis/commit/00dda5a) · [Guide des conseils](README.md#foedus-ii-0480--alliances-et-fédérations-politiques) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-47-0"></a>
 
