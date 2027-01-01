@@ -79,7 +79,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Rencontres** — Le premier contact avec une civilisation autonome améliore les relations. Dans Viae, relevez les abords d’un port et partagez vos cartes par courrier.
 - **Monde** — Réglez le brouillard, la portée et les risques des expéditions, ainsi que les plafonds de colonies des joueurs et des PNJ.
 
-[Guide de la capitainerie](README.md#exploratio-0440--exploration-et-cartographie) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.44.0](https://github.com/LostInTheBugs/Orbis/commit/58f4af9) · [Guide de la capitainerie](README.md#exploratio-0440--exploration-et-cartographie) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-43-0"></a>
 
