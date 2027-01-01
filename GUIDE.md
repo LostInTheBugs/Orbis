@@ -30,6 +30,7 @@ Dans **Village → Terra**, comparez les huit reliefs. Essayez **Grand delta** a
 | Maris | Installer un port sur la plage, puis un chantier naval. Préparer les expéditions, échanger des ressources et fonder une colonie. |
 | Maris → Exploratio | Dès 16 habitants, agrandir le chantier naval pour 12 bois et 4 pierres. Choisir un cap et envoyer un équipage de trois adultes. |
 | Monde → Ports | En fédération, relever les terres autour d’un port. Envoyer une carte à un autre joueur, puis la recevoir dans Courrier. |
+| Archipel → Frontières | En ligne, construisez un port puis posez une balise côtière pour 6 bois et 2 pierres. Une pêcherie produit 2 vivres par jour. Pour gagner le large, partez d’une balise côtière voisine. |
 | Mode photo | Déplacer et zoomer la carte, masquer les commandes et enregistrer un PNG. Touchez la carte pour retrouver les commandes. |
 
 ## Jouer ensemble

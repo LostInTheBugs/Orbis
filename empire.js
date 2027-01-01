@@ -156,6 +156,124 @@ const Empire=(()=>{
    return
   }
   if(!current.writable)element('p','Observation uniquement · Reviens sur ton île pour agir.')
+  if(tab==='borders'){
+   const data=m.borders
+   if(!data)return element('p','Lecture des frontières…')
+   const {cells,neighbors,count,limit,income,port}=data
+   const goods={food:'Pêcherie',wood:'Bois flotté',stone:'Récif de granit'}
+   const units={food:'vivres',wood:'bois',stone:'pierre'}
+   const desk=element('div')
+   desk.className='borderDesk'
+   const map=element('div',null,desk),panel=element('div',null,desk)
+   const canvas=element('canvas',null,map)
+   canvas.width=1280;canvas.height=1100
+   canvas.setAttribute('aria-label','Frontières maritimes · sélectionne un hexagone ou utilise la liste des secteurs')
+   const ctx=canvas.getContext('2d')
+   ctx.scale(2,2);ctx.translate(0,40)
+   const coords=({q,r})=>[320+88*(q+r/2),235+76.21*r]
+   const xy=cells.map(coords)
+   function hex(x,y,fill,edge,width=1.5){
+    ctx.beginPath()
+    for(let i=0;i<6;i++)ctx.lineTo(x+50*Math.sin(i*Math.PI/3),y-50*Math.cos(i*Math.PI/3))
+    ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.lineWidth=width;ctx.stroke()
+   }
+   function text(value,x,y,color,size=14,w=80){
+    ctx.font='bold '+size+'px "Trebuchet MS", sans-serif'
+    ctx.textAlign='center';ctx.fillStyle=color;ctx.fillText(value,x,y,w)
+   }
+   function island(v,x,y){
+    const row=lookup(v),pixels=row?.pixels
+    if(pixels){
+     const palette=['','#6abeb5','#ffe09c','#b3cd65','#589951','#e4ac52','#e5f4ed','#839646','#758095']
+     for(let i=0;i<pixels.length;i+=2){
+      const k=+pixels[i]
+      if(k){ctx.fillStyle=palette[k];ctx.fillRect(x-37+i%107*.69,y-27+Math.floor(i/107)*.68,1.6,1)}
+     }
+    }
+    text(name(v),x,y+21,'#fff7dd',14,84)
+   }
+   function paintMap(index){
+    const sea=ctx.createLinearGradient(0,0,640,470)
+    sea.addColorStop(0,'#102e46');sea.addColorStop(1,'#156979')
+    ctx.fillStyle=sea;ctx.fillRect(0,-40,640,550)
+    ctx.fillStyle='#baf7dd26'
+    for(let i=0;i<260;i++)ctx.fillRect((i*73+Math.sin(i)*17+660)%640,i*i*7%548-40,3+i%6,1.5)
+    text('N',39,30,'#f8e3ae',16)
+    text('✧',39,65,'#f8e3ae',38)
+    text('IMPERIUM  II',554,445,'#a8e7dc',16,132)
+    for(const n of neighbors)island(n.id,...coords(n))
+    hex(320,235,'#153e43','#dbeac0',3);island(home,320,235)
+    for(const [i,c] of cells.entries()){
+     const [x,y]=xy[i],mine=c.owner===home,other=c.owner&&!mine
+     const edge=i===index?'#ffda78':mine?'#9cf8bd':other?'#ffb49a':'#83cbd2'
+     hex(x,y,mine?'#126750':other?'#8a4743':c.coast?'#354e6e':'#165872',edge,i===index?5:1.5)
+     const gold=i===index?'#ffda78':'#fff4cf'
+     text(c.key,x,y-24,gold,13,52)
+     ctx.save();ctx.translate(x,y)
+     if(c.good==='food'){
+      ctx.fillStyle='#8fe9e8'
+      ctx.beginPath();ctx.ellipse(2,0,12,6,0,0,Math.PI*2);ctx.fill()
+      ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(-16,-7);ctx.lineTo(-16,7);ctx.closePath();ctx.fill()
+      ctx.fillStyle='#214764';ctx.fillRect(7,-3,3,3)
+     }else if(c.good==='wood'){
+      ctx.rotate(-.29)
+      for(const h of [-6,2]){
+       ctx.fillStyle='#874826';ctx.fillRect(-13,h,26,8)
+       ctx.fillStyle='#dc924b';ctx.fillRect(-13,h,26,5)
+       ctx.fillStyle='#ffe0a2';ctx.fillRect(-13,h,5,6)
+      }
+     }else{
+      for(const [u,v] of [[-13,1],[1,1],[-6,-7]]){
+       ctx.fillStyle='#90a2af';ctx.fillRect(u,v,12,8)
+       ctx.fillStyle='#d5e0dc';ctx.fillRect(u,v,11,4)
+      }
+     }
+     ctx.restore()
+     text(mine?'⚑ Chez toi':other?name(c.owner):c.coast?'Littoral':'Libre',x,y+24,gold,13,61)
+    }
+   }
+   element('small','Vert · tes balises   /   Rouge · autre île   /   Bleu · sans balise',map)
+   element('h3','Imperium II · Frontières',panel)
+   element('small',name(home)+' · '+count+' / '+limit+' secteurs',panel)
+   element('p','Par jour · +'+income.food+' vivres · +'+income.wood+' bois · +'+income.stone+(income.stone>1?' pierres':' pierre'),panel)
+   const select=element('select',null,panel)
+   select.setAttribute('aria-label','Secteur maritime')
+   for(const c of cells)select.add(new Option(c.key+' · '+goods[c.good]+(c.owner?' · '+name(c.owner):''),c.key))
+   const rememberedCell=cells.find(c=>c.key===previous)
+   select.value=(rememberedCell||cells.find(c=>!c.owner&&!c.reason)||cells[0]).key
+   const info=element('article',null,panel)
+   function choose(){
+    const c=cells[select.selectedIndex]
+    paintMap(select.selectedIndex)
+    info.replaceChildren()
+    element('strong',(c.ring===1?'Côte':'Large')+' · '+goods[c.good],info)
+    element('p','Potentiel · '+c.qty+' '+units[c.good]+' par jour',info)
+    if(c.owner)element('p','Contrôle · '+name(c.owner),info)
+    if(c.coast)element('p','Au large de '+name(c.coast),info)
+    if(c.reason)element('p',c.reason,info)
+    if(!c.owner||c.owner===home){
+     const b=element('button',c.owner?'Retirer la balise':'Baliser · 6 bois et 2 pierres',info)
+     b.disabled=!current.writable||!!c.reason
+     b.onclick=()=>{
+      if(c.owner&&!confirm('Libérer le secteur '+c.key+' sans remboursement ?'))return
+      b.disabled=true
+      send({op:c.owner?'withdraw':'claim',sector:c.key})
+     }
+    }
+   }
+   select.onchange=choose
+   canvas.onclick=e=>{
+    const rect=canvas.getBoundingClientRect()
+    const x=(e.clientX-rect.left)*640/rect.width,y=(e.clientY-rect.top)*550/rect.height-40
+    const index=xy.findIndex(([u,v])=>Math.abs(x-u)<=44&&Math.abs(y-v)+Math.abs(x-u)/Math.sqrt(3)<=50.8)
+    if(index>=0){select.selectedIndex=index;choose()}
+   }
+   choose()
+   if(!port)element('small','Sans port, les balises ne rapportent rien.',panel)
+   if(current.writable)element('small','Réserves · '+S.wood+' bois · '+S.stone+' pierres',panel)
+   element('small','Relie le large par une balise côtière. Pour baliser près d’une autre île habitée, signe un accord dans Diplomatie. Une rupture ne retire pas les balises existantes.',panel)
+   return
+  }
   if(tab==='talk'){
    element('h3',row.name+' · Réputation '+row.reputation+' / 100')
    if(!rules.diplomacy)return element('p','Diplomatie désactivée.')

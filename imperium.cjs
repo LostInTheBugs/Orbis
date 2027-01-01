@@ -17,8 +17,13 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
  const matches=(a,b,x)=>pair(a,b)===x.key
  const signed=(a,b,kind)=>rules.diplomacy&&state.treaties.some(v=>v.kind===kind&&matches(a,b,v))
  const colony=t=>Object.values(colonies).find(c=>!c.reef&&c.founder===t.id)
- function configure(input){
+ const borders=require('./frontiers.cjs').connect(state,{all,culture,has,log,signed,mundus})
+ function configure(input,options){
   if(!input||Object.keys(defaults).some(k=>typeof input[k]!=='boolean'))return 'Règles incomplètes.'
+  if(options!==undefined){
+   const error=borders.configure(options)
+   if(error)return error
+  }
   for(const k of Object.keys(defaults))rules[k]=input[k]
  }
  function log(a,b,text){
@@ -88,6 +93,7 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
  }
  function order(t,a){
   if(!enabled||!t.rate||t.id==='port')return 'Île indisponible.'
+  if(a.op==='claim'||a.op==='withdraw')return borders.order(t,a)
   if(a.op==='build')return build(t,a.index)
   if(a.op==='recruit')return recruit(t,a.uid)
   if(a.op==='settle')return settle(t)
@@ -126,6 +132,7 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
  function daily(t){
   const s=t.game.state,day=t.game.day(),c=colonies[t.id]
   for(const p of s.people)if(p.guard&&(p.age>=65||!has(t,'Caserne')))delete p.guard
+  borders.daily(t)
   if(c)provinces.daily(t,c)
   if(c?.parent){
    const parent=find(c.parent)
@@ -180,11 +187,11 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
  }
  function describe(t,home){
   const c=colonies[t.id],peers=all.filter(b=>b!==t&&b.id!=='port')
-  return {parent:c?.parent,request:c?.request,reputation:Math.round(peers.reduce((n,b)=>n+mundus.opinion(t,b),0)/Math.max(1,peers.length)),
+  return {sectors:home?borders.count(t):undefined,parent:c?.parent,request:c?.request,reputation:Math.round(peers.reduce((n,b)=>n+mundus.opinion(t,b),0)/Math.max(1,peers.length)),
    agreements:home?state.treaties.filter(v=>matches(t,home,v)).map(v=>v.kind):[]}
  }
- function report(t){
-  return {rules,history:rules.chronicle?history.slice(0,40):[],count:Object.keys(colonies).length,
+ function report(t,chart=true){
+  return {rules,borders:t?(chart?borders.inspect(t):undefined):borders.summary(),history:rules.chronicle?history.slice(0,40):[],count:Object.keys(colonies).length,
    ...(t?{plans:buildings.map(([name,pop,day,wood,stone])=>({name,pop,day,wood,stone,built:!!has(t,name)})),
    talks:talks.filter(v=>v.from===t.id||v.to===t.id),power:power(t),settled:!!colony(t)}:{})}
  }

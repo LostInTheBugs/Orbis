@@ -150,7 +150,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         access.log('Nexus','Archive manuelle créée')
         break
       case 'imperium': {
-        const error=sea.imperium.configure(body.rules)
+        const error=sea.imperium.configure(body.rules,body.borders)
         if(error)return {error}
         dirty=true;save()
         access.log(issuer,'Réglages d’Imperium mis à jour')
@@ -236,6 +236,11 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
           const archivedNations={...data.mundus?.nations,...data.imperium?.colonies}
           const retained=current.islands.filter(row=>(!current.mundus.nations[row.id]&&!current.imperium.colonies[row.id])||archivedNations[row.id])
           for(const row of data.islands||[])if(archivedNations[row.id]&&!retained.some(t=>t.id===row.id))retained.push(row)
+          // Garder les centres des îles de l’archive alignés sur leurs balises.
+          if(data.imperium?.borders&&data.islands){
+            const slots=new Map(data.islands.map(row=>[row.id,row.slot]))
+            retained.sort((a,b)=>(slots.get(a.id)??Infinity)-(slots.get(b.id)??Infinity))
+          }
           current.islands=retained.map((row,i)=>({...row,slot:i+1}))
           const archived=new Map((data.islands||[]).map(t=>[t.owner,t]))
           data.islands=current.islands.map(t=>{
@@ -372,7 +377,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       maritime:personal&&request.marine&&writable?sea.report(home,users()):undefined,
       clock:sea.mundus.state.rules.clock,years:sea.mundus.state.rules.years,
       federation:personal&&request.chart&&federation.ledger.enabled?federation.report(true,home):undefined,
-      imperium:personal&&request.mapOpen?sea.imperium.report(home):undefined,
+      imperium:personal&&request.mapOpen?sea.imperium.report(home,request.chart===true):undefined,
       mundus:personal&&request.mapOpen?sea.mundus.report(home):undefined,
       chart:personal&&request.chart===true?manifest(true,home):undefined,slot:peer.slot,version:revision,players:clients.size,error:errors[0],savingError}
   }

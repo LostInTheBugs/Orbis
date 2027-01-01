@@ -46,7 +46,7 @@ const Ocean=(()=>{
      },entries,sail)
    }
    const n=r.nation,own=r.id===current.home
-   $('nationInfo').textContent=[n?'⚑ '+n.name:r.name,Terra.layouts[r.layout],...(r.habitats||[]).map(k=>Terra.labels[k]),r.age,r.chief&&'Chef · '+r.chief,n?.specialty,n?.temper,n?.tradition].filter(Boolean).join(' · ')
+   $('nationInfo').textContent=[n?'⚑ '+n.name:r.name,r.sectors?r.sectors+' balise'+(r.sectors>1?'s':''):null,Terra.layouts[r.layout],...(r.habitats||[]).map(k=>Terra.labels[k]),r.age,r.chief&&'Chef · '+r.chief,n?.specialty,n?.temper,n?.tradition].filter(Boolean).join(' · ')
    $('nationRelation').textContent=own?'Ton île · Choisis une destination pour consulter ses relations.':
      (r.allied?'Alliance':'Opinion')+' · '+(r.opinion>0?'+':'')+r.opinion+' / 100 · '+r.population+' habitants'
    if(r.parent)$('nationRelation').textContent+=' · Colonie de '+lookup(r.parent)?.name
@@ -65,7 +65,7 @@ const Ocean=(()=>{
  }
  function switchTab(next){
    tab=next
-   map.classList.toggle('concordia',tab==='network')
+   map.classList.toggle('concordia',tab==='network'||tab==='borders')
    map.classList.toggle('realm',tab!=='map')
    $('mundus').hidden=tab!=='map'
    $('imperium').hidden=tab==='map'
@@ -177,7 +177,7 @@ const Ocean=(()=>{
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }
    if(!map.open||changed||!data.mundus||trip)return
-   world=data.mundus;empire={...data.imperium,network:data.federation||empire?.network}
+   world=data.mundus;empire={...data.imperium,borders:data.imperium.borders||empire?.borders,network:data.federation||empire?.network}
    if(data.error)$('mapNotice').textContent=data.error
    if(!data.chart){
      if(entries.length)lines()

@@ -187,6 +187,12 @@ footer{padding:0 0 30px}
 <section class="worldOnly" style="margin-bottom:20px">
 <details id="realmAdmin"><summary style="cursor:pointer;font-weight:bold">Imperium · Territoires et conflits</summary>
 <form id="realmForm"><div class="row" id="realmSettings"></div>
+<fieldset id="borderAdmin"><legend>Imperium II · Frontières maritimes</legend>
+<div class="row"><label><input id="borderEnabled" type="checkbox"> Activer les frontières et leurs ressources</label>
+<label><input id="borderAuto" type="checkbox"> Autoriser les balises automatiques des PNJ</label></div>
+<div class="row"><label>Secteurs par île de joueur<input id="borderPlayers" type="number" min="0" max="18" required></label>
+<label>Secteurs par île PNJ ou colonie<input id="borderNpc" type="number" min="0" max="18" required></label></div>
+<p class="muted">De 0 à 18 secteurs. Une limite plus basse bloque les nouvelles balises sans supprimer les anciennes. Suspendre les frontières conserve les balises et arrête les récoltes. Les territoires concernent cet archipel uniquement.</p></fieldset>
 <p class="muted">Les raids concernent uniquement les civilisations autonomes et nécessitent la défense. Les pirates peuvent aussi affecter les convois des joueurs. Suspendre les colonies conserve les territoires existants.</p>
 <button>Enregistrer les règles</button></form>
 <p id="realmStats"></p><ol id="worldEvents"></ol></details>
@@ -452,9 +458,14 @@ $('islandPicker').onchange=()=>{
 let realmKey
 const realmLabels={colonies:'Colonisation et contributions',independence:'Indépendance',diplomacy:'Ambassades et traités',defense:'Garde et fortifications',pirates:'Piraterie',war:'Raids entre civilisations autonomes',chronicle:'Histoire publique'}
 function showRealm({imperium:m,islands}){
-  const key=JSON.stringify(m.rules)
+  const key=JSON.stringify([m.rules,m.borders.options])
   if(key!==realmKey){
     realmKey=key
+    const opt=m.borders.options
+    $('borderEnabled').checked=opt.enabled
+    $('borderAuto').checked=opt.automatic
+    $('borderPlayers').value=opt.players
+    $('borderNpc').value=opt.npc
     $('realmSettings').replaceChildren(...Object.entries(realmLabels).map(([k,name])=>{
       const label=document.createElement('label'),input=document.createElement('input')
       input.type='checkbox';input.name=k;input.checked=m.rules[k]
@@ -462,7 +473,7 @@ function showRealm({imperium:m,islands}){
       return label
     }))
   }
-  $('realmStats').textContent=m.count+' territoires fondés'
+  $('realmStats').textContent=m.count+' colonies · '+m.borders.sectors+' secteurs balisés par '+m.borders.islands+' îles'
   const name=id=>islands?.find(t=>t.id===id)?.name||'…'
   $('worldEvents').replaceChildren(...m.history.slice(0,8).map(v=>{
     const li=document.createElement('li')
@@ -473,7 +484,8 @@ function showRealm({imperium:m,islands}){
 $('realmForm').onsubmit=e=>{
   e.preventDefault()
   const rules=Object.fromEntries([...$('realmSettings').querySelectorAll('input')].map(i=>[i.name,i.checked]))
-  request('imperium',{rules},'Règles enregistrées.')
+  const borders={enabled:$('borderEnabled').checked,automatic:$('borderAuto').checked,players:+$('borderPlayers').value,npc:+$('borderNpc').value}
+  request('imperium',{rules,borders},'Règles enregistrées.')
 }
 $('zones').replaceChildren(...['UTC',...(Intl.supportedValuesOf?.('timeZone')||['Europe/Paris'])].map(z=>new Option(z,z)))
 const scopes={all:'Ensemble du monde',players:'Îles des joueurs',npc:'PNJ · nations et colonies'}

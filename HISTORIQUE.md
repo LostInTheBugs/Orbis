@@ -6,11 +6,10 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Terra II 0.45.0](#v0-45-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Imperium II 0.46.0](#v0-46-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.46.0 | **Imperium II** | Frontières et contrôle territorial |
 | 0.47.0 | **Militia** | Armées, défense et conflits |
 | 0.48.0 | **Foedus II** | Alliances et fédérations politiques |
 | 0.49.0 | **Historia** | Chroniques et mémoire du monde |
@@ -22,6 +21,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.46.0](#v0-46-0) | **Imperium II** | Frontières maritimes, balises, récoltes et accords de voisinage |
 | [0.45.0](#v0-45-0) | **Terra II** | Fjords, grand delta, continents jumeaux et cartes des sols |
 | [0.44.0](#v0-44-0) | **Exploratio** | Capitainerie, cartographie, tempêtes, premiers contacts et partage de cartes |
 | [0.43.0](#v0-43-0) | **Religio** | Croyances, temples, philosophie, pèlerinages et limites d’évolution du monde |
@@ -69,6 +69,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-46-0"></a>
+
+### 0.46.0 · Imperium II — Frontières et contrôle territorial
+
+- **Carte maritime** — Choisissez parmi six secteurs côtiers et douze secteurs au large. Les voisins voient les mêmes frontières dans leur archipel.
+- **Ressources** — Reliez des pêcheries, des récifs de granit et des zones de bois flotté au port de votre île.
+- **Diplomatie** — Négociez un accord pour installer une balise près d’une côte étrangère. Les secteurs déjà occupés restent protégés.
+- **Monde** — Réglez les plafonds des joueurs et des PNJ, autorisez l’expansion automatique ou suspendez les frontières sans perdre les balises.
+
+[Guide des frontières](README.md#imperium-ii-0460--frontières-et-contrôle-territorial) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-45-0"></a>
 

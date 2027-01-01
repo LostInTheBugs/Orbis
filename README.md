@@ -8,6 +8,25 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Imperium II 0.46.0 · Frontières et contrôle territorial
+
+En ligne, ouvrez **Archipel → Frontières** depuis votre île. Chaque île dispose de six secteurs côtiers et de douze secteurs au large. Les cartes des voisins se recouvrent. Une même paire de coordonnées désigne le même secteur dans tout l’archipel du serveur.
+
+![Jade contrôle trois secteurs maritimes et partage une frontière avec Opale](Imperium-II.png)
+
+1. Construisez un **port** dans Maris. Sélectionnez un hexagone sur la carte ou choisissez ses coordonnées dans la liste.
+2. Placez une balise pour **6 bois et 2 pierres**. Le vert indique vos secteurs, le rouge ceux des voisins et le bleu les secteurs sans balise. Pour aller au large, il faut une balise voisine sur votre côte.
+3. Chaque jour de jeu, une pêcherie rapporte **2 vivres**, un secteur de bois flotté **1 bois** et un récif de granit **1 pierre**. Si vous démontez le port, les balises restent en place et la récolte attend sa reconstruction.
+4. Pour libérer un secteur, choisissez **Retirer la balise**. L’opération ne rembourse pas les matériaux. Si une balise du large en dépend encore, retirez-la en premier ou fournissez une autre liaison côtière.
+
+### Des frontières communes
+
+Pour baliser au contact du littoral d’une autre île, établissez une alliance, un pacte de non-agression ou un traité commercial. L’île mère et sa colonie bénéficient déjà de ce droit. La rupture d’un accord préserve les balises existantes. Personne ne peut s’emparer d’une balise occupée. Les abords directs du port public restent libres. La navigation et les voyages dans la fédération restent ouverts selon leurs règles habituelles.
+
+Dans **Administration du monde → Imperium**, le plafond par défaut est de six secteurs par île de joueur et de trois par île autonome ou colonie. Chaque limite est réglable de 0 à 18. Réduire une limite préserve les balises existantes. Suspendre les frontières arrête les récoltes et les changements de contrôle.
+
+L’expansion des PNJ est facultative et désactivée par défaut. Si elle est autorisée, une nation ou une colonie peut installer une balise tous les cinq jours avec un port et au moins 36 bois et 10 pierres en réserve. Elle paie le même prix qu’un joueur.
+
 ## Terra II 0.45.0 · Continents, biomes et géographie
 
 Ouvrez **Village → Terra** pour examiner l’île actuelle. Sélectionnez une zone au doigt ou à la souris. Au clavier, utilisez les flèches sur la carte et maintenez Maj pour un déplacement plus long.

@@ -1,0 +1,80 @@
+const {host}=require('./server.cjs')
+const {chromium}=require('playwright')
+const {archipelago}=require('./archipelago.cjs')
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
+const {once}=require('node:events')
+;(async()=>{
+ const folder=fs.mkdtempSync(path.join(os.tmpdir(),'orbis-coasts-'))
+ const auth=require('./access.cjs').access(folder,()=>'private',()=>{},Date.now,true)
+ const password='orbis-frontiers-test'
+ for(const name of ['Jade','Opale','Lilas','Corail','Ambre','Sauge']){
+  const res=await auth.auth({name,password,action:'register',invite:auth.issue('player',1).code},name,true)
+  assert.ok(res.token)
+ }
+ const sea=archipelago(null,auth.report().users,true)
+ for(const t of sea.all){
+  t.game.add('Port',48,152)
+  Object.assign(t.game.state,{wood:80,stone:35})
+ }
+ const [,a,b]=sea.all
+ for(const [t,sector] of [[a,'2:1'],[b,'0:2'],[b,'1:2']])assert.equal(sea.imperium.order(t,{op:'claim',sector}),undefined)
+ fs.writeFileSync(path.join(folder,'village.json'),JSON.stringify({format:3,...sea.snapshot()}))
+ const browser=await chromium.launch({channel:'msedge',headless:true})
+ const server=host({folder,port:0})
+ try{
+  await once(server,'listening')
+  const errors=[]
+  async function join(name){
+   const p=await browser.newPage({viewport:{width:1280,height:840}})
+   p.setDefaultTimeout(7500)
+   p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+   await p.goto(server.invite)
+   await p.fill('#nickname',name);await p.fill('#pass',password);await p.click('#signin')
+   await p.click('#arch');await p.click('[data-tab=borders]')
+   await p.waitForSelector('.borderDesk canvas')
+   return p
+  }
+  const p=await join('Jade')
+  await p.selectOption('.borderDesk select','4:0')
+  await p.locator('.borderDesk button',{hasText:'Baliser'}).click()
+  await p.locator('.borderDesk button',{hasText:'Retirer'}).waitFor()
+  await p.selectOption('.borderDesk select','5:0')
+  await p.locator('.borderDesk button',{hasText:'Baliser'}).click()
+  await p.locator('.borderDesk button',{hasText:'Retirer'}).waitFor()
+  await p.locator('.borderDesk canvas').evaluate(el=>{
+   const rect=el.getBoundingClientRect()
+   el.dispatchEvent(new MouseEvent('click',{clientX:rect.left+408*rect.width/640,clientY:rect.top+rect.height/2}))
+  })
+  assert.equal(await p.inputValue('.borderDesk select'),'4:0')
+  assert.ok(await p.isDisabled('.borderDesk button'))
+  await p.selectOption('.borderDesk select','5:0')
+  if(process.env.IMPERIUM_II_PREVIEW)await p.locator('#ocean').screenshot({path:'Imperium-II.png'})
+  const guest=await join('Opale')
+  await guest.selectOption('.borderDesk select','2:1')
+  assert.match(await guest.innerText('.borderDesk article'),/Jade/)
+  assert.equal(await guest.locator('.borderDesk button').count(),0)
+  await p.setViewportSize({width:390,height:844})
+  assert.ok(await p.locator('#ocean').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+  p.on('dialog',d=>d.accept())
+  await p.locator('.borderDesk button').click()
+  await p.locator('.borderDesk button',{hasText:'Baliser'}).waitFor()
+  const admin=await browser.newPage()
+  await admin.goto(server.monde)
+  await admin.click('#realmAdmin summary')
+  await admin.fill('#borderPlayers','2')
+  await admin.check('#borderAuto')
+  await admin.click('#realmForm button')
+  await admin.getByText('Règles enregistrées.').waitFor()
+  await admin.reload()
+  await admin.click('#realmAdmin summary')
+  assert.equal(await admin.inputValue('#borderPlayers'),'2')
+  assert.ok(await admin.isChecked('#borderAuto'))
+  assert.deepEqual(errors,[])
+  console.log('Imperium II · deux joueurs, carte, balises, contrôle, mobile et administration OK')
+ }finally{
+  await browser.close()
+  await new Promise(resolve=>server.close(resolve))
+  fs.rmSync(folder,{recursive:true,force:true})
+ }
+})()
