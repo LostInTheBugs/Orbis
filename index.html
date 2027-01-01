@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.46.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.47.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -282,6 +282,25 @@ body #coop{top:88px}
 #imperium .borderDesk h3{margin:0}
 #imperium .borderDesk p{margin:0}
 @media(max-width:680px){#imperium .borderDesk{grid-template-columns:1fr;gap:6px}#imperium .borderDesk article{margin:2px 0}}
+#imperium .warRoom{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}
+#imperium .warRoom>*{min-width:0}
+#imperium .warRoom canvas{width:100%;border-radius:10px;display:block;image-rendering:pixelated}
+#imperium .warRoom article{align-items:center;margin:5px 0;padding:8px}
+#imperium .warRoom h3{margin:5px 0}
+#imperium .warRoom small{display:block;font-size:13px;line-height:1.35}
+#imperium .warRoom span{flex-basis:100%;font-size:13px}
+#imperium .warRoom .unitCommands{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#imperium .warRoom select{min-width:0;max-width:100%;padding:6px}
+#imperium .warRoom button{padding:7px}
+#imperium .warRoom button:disabled{opacity:.55}
+#imperium .warRoom button.primary:enabled{color:#fff8dc;background:#16565a;border-color:#153e41}
+#imperium .warRoom .orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
+#imperium .warRoom .orders select{width:100%;display:block}
+#imperium .warRoom .orders label{font-size:12px;font-weight:bold}
+#imperium .warRoom .report{background:#154f56;color:#fff4d5;padding:10px;border-radius:8px;margin:6px 0}
+#imperium .warRoom .report div{font-size:14px;display:flex;justify-content:space-between;border-top:1px solid #ffffff36;padding:3px 0}
+#imperium .warRoom .report b{color:#ffdc81}
+@media(max-width:725px){#imperium .warRoom{grid-template-columns:minmax(0,1fr);gap:4px}}
 #imperium .chronicle{border-left:3px solid #b57816;padding:4px 10px}
 #ocean.concordia :is(#seaView,#seaView+.seaRow,#voyage){display:none}
 #imperium .remoteVillage{margin:0;width:100%;text-align:center;font-size:13px}
@@ -868,7 +887,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <div class="seaRow"><h2 id="oceanTitle">Mundus</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
 <div id="seaView"><div id="waters"><canvas id="routes"></canvas><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
 <div class="seaRow"><button id="seaMinus" aria-label="Réduire">−</button><button id="seaPlus" aria-label="Agrandir">+</button><select aria-label="Destination" id="ports"></select><button id="explore">Naviguer</button></div>
-<nav id="realmTabs" aria-label="Archipel"><button data-tab="map" aria-pressed="true">Carte</button><button data-tab="empire">Imperium</button><button data-tab="borders">Frontières</button><button data-tab="talk">Diplomatie</button><button data-tab="history">Histoire</button><button data-tab="network" id="networkTab" hidden>Concordia</button></nav>
+<nav id="realmTabs" aria-label="Archipel"><button data-tab="map" aria-pressed="true">Carte</button><button data-tab="empire">Imperium</button><button data-tab="borders">Frontières</button><button data-tab="militia">Militia</button><button data-tab="talk">Diplomatie</button><button data-tab="history">Histoire</button><button data-tab="network" id="networkTab" hidden>Concordia</button></nav>
 <p id="mapNotice" role="status"></p><div id="imperium" hidden></div>
 <div id="mundus">
 <p id="nationInfo"></p><p id="nationRelation"></p>
@@ -4394,6 +4413,15 @@ function fishingSpot(p){
 }
 function work(p){
  if(p.energy<soul.threshold(p)){p.task='Reprend des forces';p.wait=5;return}
+ if(p.guard&&p.watchDay!==day()&&S.food>S.people.length){
+   p.watchDay=day()
+   const post=Marine.find(S,['Caserne','Tour de garde','Port'][p.corps||0])||Marine.find(S,'Caserne')
+   if(post){
+    p.path=route(p,post)
+    p.task='Patrouille · '+post.type
+    if(p.path.length)return
+   }
+ }
  const mind=soul.mind(p)
  if(mind.plan==='visit'&&p.lastVisit!==day()){
    p.lastVisit=day()
@@ -5281,6 +5309,21 @@ function human(x,y,id,time=0,kid=false){
  r(x-3,b-12,6,3,id%3?'#81422c':'#d48231');r(x-3,b-12,3,1,'#ffb451')
  if(id%3==0){r(x-5,b-11,10,2,wood);r(x-3,b-14,6,3,gold);r(x-5,b-11,10,1,cream)}
 }
+function soldier(x,y,unit=0,rank=0){
+ const color=['#1b7781','#478338','#aa4536'][unit]
+ r(x-4,y-15,8,3,dark);r(x-3,y-16,6,3,'#90a5ab')
+ r(x-4,y-14,8,1,'#e1e9d8');r(x-1,y-18,3,3,color)
+ r(x-3,y-8,6,5,color);r(x-3,y-5,6,1,gold)
+ if(unit===1){
+  for(let i=-5;i<=5;i++)r(x+7-round(i*i/9),y-7+i,2,1,wood)
+  line(x+4,y-12,x+4,y-2,cream,1)
+ }else if(unit===2){
+  line(x+3,y-5,x+9,y-14,'#e0e5e6',2);line(x+2,y-9,x+7,y-6,gold,2)
+ }else{
+  oval(x+4,y-6,4,5,dark);oval(x+4,y-6,3,4,gold);oval(x+4,y-6,2,3,color);r(x+3,y-7,2,2,cream)
+ }
+ for(let i=0;i<rank;i++)r(x-3+i*3,y-8,2,2,gold)
+}
 function icon(name,size=32){
  let prev=c,el=make(40,40);el.style.width=size+'px';el.style.maxWidth='100%';c=el.getContext('2d')
  switch(name){
@@ -6069,6 +6112,7 @@ function draw(){
   }
   if(o.transit==='cart')transitVehicle(o.transit,x,y,o.path[0]?.x<x,time)
   else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
+  if(o.guard&&o.transit!=='cart')soldier(round(x),round(y),o.corps,o.drill)
   if(o.builder){r(x-4,y-16,9,3,gold);r(x-5,y-14,11,1,cream);if(o.task==='Travaille sur le chantier'){const a=round(4*sin(time*9));line(x+4,y-6,x+9,y-10+a,wood,2);r(x+7,y-11+a,6,3,dark)}}
  }
  }
@@ -6672,6 +6716,158 @@ const accounts=(()=>{
 })()
 
 </script><script>
+const Militia=(()=>{
+ const corps=['Pavoisiers','Archers','Éclaireurs'],moves=['Boucliers','Volée','Charge']
+ const goods={food:'vivres',wood:'bois',stone:'pierres'}
+ let home,plan,target,member,recruit
+ function banner(canvas,data){
+  const prev=c
+  canvas.width=300;canvas.height=103
+  canvas.setAttribute('aria-label','Garnison · '+data.members.length+' gardes sur six')
+  try{
+   c=canvas.getContext('2d')
+   const sky=c.createLinearGradient(0,0,0,85)
+   sky.addColorStop(0,'#1c4963');sky.addColorStop(1,'#f3bf80')
+   r(0,0,300,103,sky);oval(230,33,15,15,'#ffdb85')
+   for(let x=0;x<300;x+=3)r(x,44+9*sin(x*.05)+6*cos(x*.11),3,36,'#416677')
+   r(0,62,300,41,'#628b54');r(0,73,300,25,'#b9935b')
+   for(let i=0;i<38;i++)r((i*71)%300,74+i%22,5,1,'#dbaf6d')
+   for(const x of [2,276]){
+    r(x,28,22,44,'#423d43');r(x+2,29,18,42,'#838389')
+    for(let i=0;i<4;i++)r(x+i*6,24,4,8,'#aaa59a')
+    r(x+9,38,4,12,'#423d43');r(x+11,5,1,20,dark)
+    r(x+12,5,10,7,'#c24d34');r(x+12,7,5,3,gold)
+   }
+   for(let i=0;i<6;i++){
+    const p=data.members[i],x=52+i*39
+    oval(x,87,14,3,shade)
+    if(!p){r(x-4,86,9,1,cream);continue}
+    c.save();c.translate(x,86);c.scale(2,2)
+    if(!p.ready)c.globalAlpha=.5
+    human(0,0,i);soldier(0,0,p.unit,p.rank)
+    c.restore()
+   }
+   r(35,6,171,19,'#153e4c')
+   c.fillStyle='#ffebae';c.font='bold 11px Georgia'
+   c.fillText('MILITIA   ·   JOUR '+data.day,44,19)
+  }finally{c=prev}
+ }
+ function draw({root,element,m,name,entries,current,send}){
+  const data=m.militia
+  if(!data)return element('p','Lecture de la garnison…')
+  if(!m.rules.defense)return element('p','Défense suspendue dans l’administration du monde.')
+  if(home!==current.home){home=current.home;plan=[0,1,2];target=member=recruit=null}
+  const desk=element('div',null,root);desk.className='warRoom'
+  const left=element('div',null,desk),right=element('div',null,desk)
+  const title=(box,text)=>element('h3',text,box)
+  const note=(box,text)=>element('small',text,box)
+  const card=(box,text)=>{
+   const el=element('article',null,box)
+   element('strong',text,el)
+   return el
+  }
+  function button(box,label,action,disabled=false){
+   const b=element('button',label,box)
+   b.disabled=!current.writable||disabled
+   b.onclick=()=>{b.disabled=true;send(action())}
+   return b
+  }
+  const action=(box,label,kind,values,off)=>button(box,label,()=>({op:'militia',kind,...values()}),off)
+  function pick(box,label,options,selected,onchange){
+   const sel=element('select',null,box)
+   sel.setAttribute('aria-label',label)
+   for(const [id,title] of options)sel.add(new Option(title,id))
+   if(options.some(([k])=>k===selected))sel.value=selected
+   sel.onchange=()=>onchange(sel.value)
+   return sel
+  }
+  const ready=data.members.some(p=>p.ready)
+  banner(element('canvas',null,left),data)
+  title(left,'Garnison · '+data.members.length+'/6 · Défense '+m.power)
+  if(current.writable)note(left,Math.floor(S.food)+' vivres · '+S.wood+' bois · '+S.stone+' pierres')
+  if(!m.plans[1].built){
+   const box=card(left,'Caserne · 20 habitants et jour 12')
+   button(box,'Construire · 16 bois et 5 pierres',()=>({op:'build',index:1}))
+  }else if(current.writable&&data.members.length<6){
+   const pool=S.people.filter(p=>p.age>=18&&p.age<65&&!p.guard&&!p.voyaging&&!p.custody)
+   if(pool.length){
+    const box=card(left,'Recrutement')
+    const who=pick(box,'Nouvelle recrue',pool.map(p=>[p.uid,p.name+' · '+p.age+' ans']),recruit,v=>recruit=+v)
+    button(box,'Recruter · 5 vivres',()=>({op:'recruit',uid:+who.value,expected:false}))
+   }else note(left,'Aucun adulte disponible de 18 à 64 ans.')
+  }
+  if(data.members.length){
+   const box=card(left,'Affectation')
+   const who=pick(box,'Garde',data.members.map(p=>[p.uid,p.name+' · '+['Recrue','Rang II','Vétéran'][p.rank]]),member,v=>{member=+v;refresh()})
+   const detail=element('span',null,box);detail.className='unitCommands'
+   function refresh(){
+    detail.replaceChildren()
+    const p=data.members.find(v=>v.uid===+who.value)
+    const unit=pick(detail,'Corps',corps.map((v,i)=>[i,v]),p.unit,()=>{})
+    action(detail,'Affecter','unit',()=>({uid:p.uid,unit:+unit.value}),!p.ready)
+    action(detail,'Former · 3 vivres et 2 bois','drill',()=>({uid:p.uid}),!p.ready||p.rank>=2)
+    button(detail,'Libérer',()=>({op:'recruit',uid:p.uid,expected:true}))
+    if(!p.ready)note(detail,'Indisponible pour les opérations.')
+   }
+   refresh()
+  }
+  note(left,'Les gardes gagnent un point de défense par entraînement. Chaque corps renforce une tactique.')
+  const last=data.entries[0]
+  if(last){
+   const box=element('div',null,left);box.className='report'
+   element('b','J'+last.day+' · '+last.title+' · '+['Repli','Égalité','Victoire'][last.result+1],box)
+   for(const r of last.rounds){
+    const line=element('div',null,box)
+    element('small',moves[r.move],line)
+    element('b',r.us+' – '+r.them,line)
+    element('small',moves[r.opponent],line)
+   }
+   if(last.reward)note(box,'Butin · +'+last.reward.qty+' '+goods[last.reward.good])
+   note(box,'Tes ordres à gauche · '+data.wins+(data.wins>1?' victoires':' victoire')+' au total')
+  }
+  title(right,'Ordres de bataille')
+  note(right,corps.map((v,i)=>v+' '+data.force[i]).join(' · '))
+  const orders=element('div',null,right);orders.className='orders'
+  for(let i=0;i<3;i++){
+   const label='Manche '+(i+1)
+   pick(element('label',label,orders),label,moves.map((v,k)=>[k,v]),plan[i],v=>plan[i]=+v)
+  }
+  note(right,'Les boucliers arrêtent la volée, la volée brise la charge et la charge déborde les boucliers. L’avantage vaut 4 points. Le plus de manches gagnées l’emporte.')
+  if(data.options.missions){
+   title(right,'Défendre l’île')
+   note(right,'Une tentative par mission et par jour. Conserve deux jours de vivres. La tour de garde révèle le deuxième ordre adverse.')
+   for(const [index,v] of data.missions.entries()){
+    const box=card(right,v.name)
+    action(box,v.done?'Terminée':'Engager · 3 vivres','mission',()=>({index,day:data.day,plan:[...plan]}),!ready||v.done).className='primary'
+    element('span','Force '+v.strength+' · '+[0,1,2].map(i=>moves[v.intel[i]]||'?').join(' → ')+' · Gain '+v.qty+' '+goods[v.good],box)
+   }
+  }
+  title(right,'Défis amicaux')
+  if(!data.options.duels)note(right,'Les duels sont désactivés dans ce monde.')
+  else{
+   note(right,'Trois ordres secrets, sans perte de troupes ni de ressources. Les défis expirent après trois jours de l’île qui les envoie.')
+   for(const o of data.offers){
+    const incoming=o.to===home,box=card(right,(incoming?'Défi de ':'En attente · ')+name(incoming?o.from:o.to))
+    if(incoming)action(box,'Accepter avec ces ordres','accept',()=>({id:o.id,plan:[...plan]}),!ready)
+    action(box,incoming?'Refuser':'Annuler','cancel',()=>({id:o.id}))
+   }
+   const choices=entries.filter(v=>v.id!==home&&v.id!=='port'&&v.id!=='reef'&&!v.nation&&v.rate)
+   if(choices.length&&!data.offers.some(o=>o.from===home)){
+    const box=element('article',null,right)
+    const dest=pick(box,'Adversaire',choices.map(v=>[v.id,v.name]),target,v=>target=v)
+    action(box,'Envoyer un défi','challenge',()=>({to:dest.value,plan:[...plan]}),!ready)
+   }
+  }
+  if(data.entries.length>1){
+   const history=element('details',null,right)
+   element('summary','Bilans précédents',history)
+   for(const h of data.entries.slice(1))note(history,'J'+h.day+' · '+h.title+' · '+['Repli','Égalité','Victoire'][h.result+1]+' · '+h.rounds.map(r=>r.us+'–'+r.them).join(' / '))
+  }
+ }
+ return {draw}
+})()
+
+</script><script>
 const Empire=(()=>{
  let observing=''
  function observe(v,canvas,colors){
@@ -6830,6 +7026,7 @@ const Empire=(()=>{
    return
   }
   if(!current.writable)element('p','Observation uniquement · Reviens sur ton île pour agir.')
+  if(tab==='militia')return Militia.draw({root,element,m,name,entries,current,send})
   if(tab==='borders'){
    const data=m.borders
    if(!data)return element('p','Lecture des frontières…')
@@ -7047,6 +7244,7 @@ const Ocean=(()=>{
    if(!r||!world)return
    if(empire){
      $('realmTabs').querySelector('[data-tab=talk]').textContent='Diplomatie'+(empire.talks.some(v=>v.to===current.home)?' •':'')
+     $('realmTabs').querySelector('[data-tab=militia]').textContent='Militia'+(empire.militia?.offers.some(v=>v.to===current.home)?' •':'')
      if(tab!=='map')Empire.draw(tab,empire,r,current,lookup,a=>{
        if(actionPending)return
        actionPending=a.kind||true;load=true
@@ -7074,7 +7272,7 @@ const Ocean=(()=>{
  }
  function switchTab(next){
    tab=next
-   map.classList.toggle('concordia',tab==='network'||tab==='borders')
+   map.classList.toggle('concordia',tab==='network'||tab==='borders'||tab==='militia')
    map.classList.toggle('realm',tab!=='map')
    $('mundus').hidden=tab!=='map'
    $('imperium').hidden=tab==='map'
@@ -7186,7 +7384,7 @@ const Ocean=(()=>{
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }
    if(!map.open||changed||!data.mundus||trip)return
-   world=data.mundus;empire={...data.imperium,borders:data.imperium.borders||empire?.borders,network:data.federation||empire?.network}
+   world=data.mundus;empire={...data.imperium,militia:data.imperium.militia||empire?.militia,borders:data.imperium.borders||empire?.borders,network:data.federation||empire?.network}
    if(data.error)$('mapNotice').textContent=data.error
    if(!data.chart){
      if(entries.length)lines()

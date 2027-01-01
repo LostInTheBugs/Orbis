@@ -12,19 +12,22 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
  const culture=t=>mundus.nation(t)||colonies[t.id]?.culture
  const has=(t,name)=>Maris.find(t.game.state,name)
  const guards=t=>has(t,'Caserne')?t.game.state.people.filter(p=>p.guard):[]
- const power=t=>rules.defense?guards(t).length+2*!!has(t,'Tour de garde')+4*!!has(t,'Fortifications'):0
+ const power=t=>rules.defense?guards(t).length+army.bonus(t)+2*!!has(t,'Tour de garde')+4*!!has(t,'Fortifications'):0
  const pair=(a,b)=>[a.id,b.id].sort().join('/')
  const matches=(a,b,x)=>pair(a,b)===x.key
  const signed=(a,b,kind)=>rules.diplomacy&&state.treaties.some(v=>v.kind===kind&&matches(a,b,v))
  const colony=t=>Object.values(colonies).find(c=>!c.reef&&c.founder===t.id)
  const borders=require('./frontiers.cjs').connect(state,{all,culture,has,log,signed,mundus})
- function configure(input,options){
+ const army=require('./militia.cjs').connect(state,{find,guards,has,culture,log})
+ function configure(input,options,military){
+  if(military!==undefined&&(typeof military?.missions!=='boolean'||typeof military.duels!=='boolean'))return 'Règles militaires incomplètes.'
   if(!input||Object.keys(defaults).some(k=>typeof input[k]!=='boolean'))return 'Règles incomplètes.'
   if(options!==undefined){
    const error=borders.configure(options)
    if(error)return error
   }
   for(const k of Object.keys(defaults))rules[k]=input[k]
+  army.configure(military)
  }
  function log(a,b,text){
   a.game.record(text)
@@ -72,11 +75,13 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
   c.parent=null;c.request=false;c.auto=false;c.tax=0;c.culture.color=require('./colonia.cjs').color(b.id)
   mundus.adjust(t,b,15);log(t,b,'Indépendance de '+c.culture.name)
  }
- function recruit(t,uid){
+ function recruit(t,uid,expected){
   if(!rules.defense||!has(t,'Caserne'))return 'Une caserne est nécessaire.'
   const s=t.game.state,p=s.people.find(p=>p.uid===uid)
   if(!p||p.age<18)return 'Choisis un adulte.'
+  if(expected!==undefined&&!!p.guard!==expected)return 'Garnison déjà modifiée.'
   if(p.guard){delete p.guard;return}
+  if(p.voyaging||p.custody||t.game.controlled(p.uid))return 'Habitant indisponible.'
   if(p.age>=65||guards(t).length>=6||s.food<5)return 'Six gardes maximum, de 18 à 64 ans. Formation à 5 vivres.'
   s.food-=5;p.guard=true
   t.game.record(p.name+' rejoint la garde.')
@@ -93,9 +98,10 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
  }
  function order(t,a){
   if(!enabled||!t.rate||t.id==='port')return 'Île indisponible.'
+  if(a.op==='militia')return army.order(t,a)
   if(a.op==='claim'||a.op==='withdraw')return borders.order(t,a)
   if(a.op==='build')return build(t,a.index)
-  if(a.op==='recruit')return recruit(t,a.uid)
+  if(a.op==='recruit')return recruit(t,a.uid,a.expected)
   if(a.op==='settle')return settle(t)
   const b=find(a.to)
   if(!b||b===t||!b.rate||b.id==='port')return 'Destination indisponible.'
@@ -191,7 +197,7 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
    agreements:home?state.treaties.filter(v=>matches(t,home,v)).map(v=>v.kind):[]}
  }
  function report(t,chart=true){
-  return {rules,borders:t?(chart?borders.inspect(t):undefined):borders.summary(),history:rules.chronicle?history.slice(0,40):[],count:Object.keys(colonies).length,
+  return {rules,militia:chart?army.report(t):undefined,borders:t?(chart?borders.inspect(t):undefined):borders.summary(),history:rules.chronicle?history.slice(0,40):[],count:Object.keys(colonies).length,
    ...(t?{plans:buildings.map(([name,pop,day,wood,stone])=>({name,pop,day,wood,stone,built:!!has(t,name)})),
    talks:talks.filter(v=>v.from===t.id||v.to===t.id),power:power(t),settled:!!colony(t)}:{})}
  }

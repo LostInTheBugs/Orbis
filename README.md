@@ -8,6 +8,22 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Militia 0.47.0 · Armées, défense et conflits
+
+En ligne, ouvrez **Archipel → Militia** depuis votre île. Dès le jour 12 avec 20 habitants, vous pouvez construire la caserne pour 16 bois et 5 pierres. Recrutez jusqu’à six gardes de 18 à 64 ans pour 5 vivres chacun. Vous pouvez changer leur spécialité gratuitement. Chaque garde peut suivre deux entraînements pour 3 vivres et 2 bois par séance. Chaque séance ajoute un point à son corps et renforce la défense des convois.
+
+![Garnison et choix des ordres dans Militia](Militia.png)
+
+**Préparez trois ordres.** Les boucliers des pavoisiers arrêtent la volée des archers. La volée bat la charge des éclaireurs, qui perce les boucliers. L’avantage rapporte 4 points en plus de la force du corps choisi et du tiers de la force totale, arrondi à l’entier inférieur. Le camp qui gagne le plus de manches l’emporte. Les huit derniers rapports détaillent les scores.
+
+**Pour votre première mission**, commencez par le Bois des contrebandiers. Si l’adversaire annonce une volée, ouvrez avec les boucliers. La tour de garde révèle aussi le deuxième ordre. Les fortifications ajoutent un point par manche en mission, et le port un point supplémentaire contre le blocus.
+
+Chaque mission est disponible une fois par jour de jeu. Le départ coûte 3 vivres et doit laisser deux jours de réserves. Une victoire rapporte 6 bois au Bois des contrebandiers, 3 pierres à la Carrière assiégée ou 12 vivres au Blocus des vivres.
+
+**Défis amicaux.** Deux joueurs du même serveur peuvent s’affronter avec leur garnison, sans frais, pertes ni conquête. Les ordres restent secrets jusqu’à l’acceptation. Le destinataire peut refuser et l’expéditeur peut annuler son unique défi en attente. Il expire au bout de trois jours de jeu sur l’île de l’expéditeur.
+
+Dans **Administration du monde → Imperium → Militia**, les missions sont activées par défaut et les duels désactivés. Couper les duels ou la défense annule les défis en attente.
+
 ## Imperium II 0.46.0 · Frontières et contrôle territorial
 
 En ligne, ouvrez **Archipel → Frontières** depuis votre île. Chaque île dispose de six secteurs côtiers et de douze secteurs au large. Les cartes des voisins se recouvrent. Une même paire de coordonnées désigne le même secteur dans tout l’archipel du serveur.

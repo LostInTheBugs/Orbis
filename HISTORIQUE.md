@@ -6,11 +6,10 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Imperium II 0.46.0](#v0-46-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Militia 0.47.0](#v0-47-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.47.0 | **Militia** | Armées, défense et conflits |
 | 0.48.0 | **Foedus II** | Alliances et fédérations politiques |
 | 0.49.0 | **Historia** | Chroniques et mémoire du monde |
 | 0.50.0 | **Persona II** | Une vie de personnage plus riche en mode citoyen |
@@ -21,6 +20,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.47.0](#v0-47-0) | **Militia** | Garnison, entraînement, missions défensives et duels amicaux |
 | [0.46.0](#v0-46-0) | **Imperium II** | Frontières maritimes, balises, récoltes et accords de voisinage |
 | [0.45.0](#v0-45-0) | **Terra II** | Fjords, grand delta, continents jumeaux et cartes des sols |
 | [0.44.0](#v0-44-0) | **Exploratio** | Capitainerie, cartographie, tempêtes, premiers contacts et partage de cartes |
@@ -69,6 +69,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-47-0"></a>
+
+### 0.47.0 · Militia — Armées, défense et conflits
+
+- **Garnison** — Spécialisez vos gardes en pavoisiers, archers ou éclaireurs et suivez leurs patrouilles dans le village.
+- **Tactique** — Anticipez les ordres adverses sur trois manches et comparez les scores dans les huit derniers rapports.
+- **Missions** — Délogez des contrebandiers, libérez une carrière ou levez un blocus pour rapporter des ressources à votre île.
+- **Défis** — Affrontez un voisin avec son accord, sans perdre de soldats ni de territoire. L’administration du monde peut ouvrir les duels et régler séparément les missions.
+
+[Guide de Militia](README.md#militia-0470--armées-défense-et-conflits) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-46-0"></a>
 

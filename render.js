@@ -147,6 +147,7 @@ function draw(){
   }
   if(o.transit==='cart')transitVehicle(o.transit,x,y,o.path[0]?.x<x,time)
   else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
+  if(o.guard&&o.transit!=='cart')soldier(round(x),round(y),o.corps,o.drill)
   if(o.builder){r(x-4,y-16,9,3,gold);r(x-5,y-14,11,1,cream);if(o.task==='Travaille sur le chantier'){const a=round(4*sin(time*9));line(x+4,y-6,x+9,y-10+a,wood,2);r(x+7,y-11+a,6,3,dark)}}
  }
  }

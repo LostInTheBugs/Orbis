@@ -156,6 +156,7 @@ const Empire=(()=>{
    return
   }
   if(!current.writable)element('p','Observation uniquement · Reviens sur ton île pour agir.')
+  if(tab==='militia')return Militia.draw({root,element,m,name,entries,current,send})
   if(tab==='borders'){
    const data=m.borders
    if(!data)return element('p','Lecture des frontières…')

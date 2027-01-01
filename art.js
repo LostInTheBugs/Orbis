@@ -226,6 +226,21 @@ function human(x,y,id,time=0,kid=false){
  r(x-3,b-12,6,3,id%3?'#81422c':'#d48231');r(x-3,b-12,3,1,'#ffb451')
  if(id%3==0){r(x-5,b-11,10,2,wood);r(x-3,b-14,6,3,gold);r(x-5,b-11,10,1,cream)}
 }
+function soldier(x,y,unit=0,rank=0){
+ const color=['#1b7781','#478338','#aa4536'][unit]
+ r(x-4,y-15,8,3,dark);r(x-3,y-16,6,3,'#90a5ab')
+ r(x-4,y-14,8,1,'#e1e9d8');r(x-1,y-18,3,3,color)
+ r(x-3,y-8,6,5,color);r(x-3,y-5,6,1,gold)
+ if(unit===1){
+  for(let i=-5;i<=5;i++)r(x+7-round(i*i/9),y-7+i,2,1,wood)
+  line(x+4,y-12,x+4,y-2,cream,1)
+ }else if(unit===2){
+  line(x+3,y-5,x+9,y-14,'#e0e5e6',2);line(x+2,y-9,x+7,y-6,gold,2)
+ }else{
+  oval(x+4,y-6,4,5,dark);oval(x+4,y-6,3,4,gold);oval(x+4,y-6,2,3,color);r(x+3,y-7,2,2,cream)
+ }
+ for(let i=0;i<rank;i++)r(x-3+i*3,y-8,2,2,gold)
+}
 function icon(name,size=32){
  let prev=c,el=make(40,40);el.style.width=size+'px';el.style.maxWidth='100%';c=el.getContext('2d')
  switch(name){

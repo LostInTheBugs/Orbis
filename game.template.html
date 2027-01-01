@@ -282,6 +282,25 @@ body #coop{top:88px}
 #imperium .borderDesk h3{margin:0}
 #imperium .borderDesk p{margin:0}
 @media(max-width:680px){#imperium .borderDesk{grid-template-columns:1fr;gap:6px}#imperium .borderDesk article{margin:2px 0}}
+#imperium .warRoom{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}
+#imperium .warRoom>*{min-width:0}
+#imperium .warRoom canvas{width:100%;border-radius:10px;display:block;image-rendering:pixelated}
+#imperium .warRoom article{align-items:center;margin:5px 0;padding:8px}
+#imperium .warRoom h3{margin:5px 0}
+#imperium .warRoom small{display:block;font-size:13px;line-height:1.35}
+#imperium .warRoom span{flex-basis:100%;font-size:13px}
+#imperium .warRoom .unitCommands{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+#imperium .warRoom select{min-width:0;max-width:100%;padding:6px}
+#imperium .warRoom button{padding:7px}
+#imperium .warRoom button:disabled{opacity:.55}
+#imperium .warRoom button.primary:enabled{color:#fff8dc;background:#16565a;border-color:#153e41}
+#imperium .warRoom .orders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
+#imperium .warRoom .orders select{width:100%;display:block}
+#imperium .warRoom .orders label{font-size:12px;font-weight:bold}
+#imperium .warRoom .report{background:#154f56;color:#fff4d5;padding:10px;border-radius:8px;margin:6px 0}
+#imperium .warRoom .report div{font-size:14px;display:flex;justify-content:space-between;border-top:1px solid #ffffff36;padding:3px 0}
+#imperium .warRoom .report b{color:#ffdc81}
+@media(max-width:725px){#imperium .warRoom{grid-template-columns:minmax(0,1fr);gap:4px}}
 #imperium .chronicle{border-left:3px solid #b57816;padding:4px 10px}
 #ocean.concordia :is(#seaView,#seaView+.seaRow,#voyage){display:none}
 #imperium .remoteVillage{margin:0;width:100%;text-align:center;font-size:13px}
@@ -868,7 +887,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <div class="seaRow"><h2 id="oceanTitle">Mundus</h2><button id="dock">Mon île</button><button id="dismissSea" aria-label="Fermer la carte">×</button></div>
 <div id="seaView"><div id="waters"><canvas id="routes"></canvas><div id="sailboat" hidden aria-hidden="true"><svg width="35" height="38" viewBox="0 0 35 38" shape-rendering="crispEdges"><path fill="#fff3ba" d="M1 34h29v2H1z"/><path fill="#573e32" d="M3 26h31l-6 7H9zM16 2h2v26h-2z"/><path fill="#fffae7" d="M15 5v19H3zm5 3 10 16H20z"/><path fill="#dd4927" d="M18 1h11v5H18z"/></svg></div></div></div>
 <div class="seaRow"><button id="seaMinus" aria-label="Réduire">−</button><button id="seaPlus" aria-label="Agrandir">+</button><select aria-label="Destination" id="ports"></select><button id="explore">Naviguer</button></div>
-<nav id="realmTabs" aria-label="Archipel"><button data-tab="map" aria-pressed="true">Carte</button><button data-tab="empire">Imperium</button><button data-tab="borders">Frontières</button><button data-tab="talk">Diplomatie</button><button data-tab="history">Histoire</button><button data-tab="network" id="networkTab" hidden>Concordia</button></nav>
+<nav id="realmTabs" aria-label="Archipel"><button data-tab="map" aria-pressed="true">Carte</button><button data-tab="empire">Imperium</button><button data-tab="borders">Frontières</button><button data-tab="militia">Militia</button><button data-tab="talk">Diplomatie</button><button data-tab="history">Histoire</button><button data-tab="network" id="networkTab" hidden>Concordia</button></nav>
 <p id="mapNotice" role="status"></p><div id="imperium" hidden></div>
 <div id="mundus">
 <p id="nationInfo"></p><p id="nationRelation"></p>
@@ -889,4 +908,4 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="exploratio.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="exploratio.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="militia.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="game.js"></script></body></html>

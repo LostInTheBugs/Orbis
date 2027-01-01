@@ -247,6 +247,15 @@ function fishingSpot(p){
 }
 function work(p){
  if(p.energy<soul.threshold(p)){p.task='Reprend des forces';p.wait=5;return}
+ if(p.guard&&p.watchDay!==day()&&S.food>S.people.length){
+   p.watchDay=day()
+   const post=Marine.find(S,['Caserne','Tour de garde','Port'][p.corps||0])||Marine.find(S,'Caserne')
+   if(post){
+    p.path=route(p,post)
+    p.task='Patrouille · '+post.type
+    if(p.path.length)return
+   }
+ }
  const mind=soul.mind(p)
  if(mind.plan==='visit'&&p.lastVisit!==day()){
    p.lastVisit=day()
