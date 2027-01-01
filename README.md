@@ -8,6 +8,19 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Historia 0.49.0 · Chroniques et mémoire du monde
+
+En solo ou en ligne, ouvrez **Village → Historia**, ou passez par le **Journal**. Chaque île conserve ses propres archives. Si deux civilisations signent un traité, chacune le date selon son calendrier.
+
+![Frise et détail d’un pacte de défense dans Historia](Historia.png)
+
+- **Frise** — Choisissez une catégorie, puis cliquez sur une entrée ou déplacez le curseur. Retrouvez les changements d’âge, découvertes, élections, alliances, conflits et commémorations. La frise conserve jusqu’à 240 événements et privilégie les fondations, les âges et les découvertes.
+- **Dynasties** — Consultez les élus et les habitants qui ont réalisé leur rêve de maîtrise professionnelle. Comparez les mandats, retrouvez parents et enfants et suivez les élus d’une même lignée. Le numéro identifie chaque personne, même en cas d’homonymie. La liste conserve jusqu’à 120 distinctions.
+- **Courbes** — Choisissez la population, les vivres, le trésor public, la masse monétaire ou le PIB estimé. Cliquez sur la courbe ou faites glisser le curseur pour comparer les cinq valeurs d’un même jour. Les 180 derniers relevés sont conservés.
+- **Stèles** — Sélectionnez un événement, cliquez sur **Élever une stèle**, puis choisissez une clairière accessible. Chaque stèle coûte 4 pierres et 2 bois. Une île peut en accueillir six, une par événement. Cliquez sur une stèle pour consulter les inscriptions ou utilisez **Localiser** pour la retrouver sur la carte. Son inscription reste lisible même si l’événement sort de la frise.
+
+Un état des lieux au jour de la mise à jour indique la population et le nombre de recherches acquises. Les anciennes sauvegardes reprennent les traces datées encore disponibles dans le journal, les carnets, les élections, les recensements et les relevés bancaires. Un tiret indique une valeur inconnue. Les savoirs déjà acquis restent consultables même si leur date de découverte a disparu.
+
 ## Foedus II 0.48.0 · Alliances et fédérations politiques
 
 Depuis votre île en ligne, ouvrez **Archipel → Foedus II**. Construisez une ambassade dès le jour 10 avec 16 habitants, 12 bois et 3 pierres. Invitez une autre île de joueur du même serveur disposant d’une ambassade. Son accord fonde un conseil. Chaque île ne peut appartenir qu’à un conseil de deux à six membres. Les alliances maritimes de Maris restent indépendantes.

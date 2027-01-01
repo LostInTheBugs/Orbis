@@ -104,7 +104,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
    for(let j=0;j<125;j++)g.tick(.4)
    harbour(t)
   }
-  g.state.logs=['Jour 7 · Fondation de '+name+'.']
+  g.state.logs=[];g.record('Fondation de '+name+'.')
   nations[id]={name,color,specialty,temper,resource,tradition}
   all.push(t)
  }

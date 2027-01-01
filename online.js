@@ -77,7 +77,7 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,away:Societas.away,chat:Chat.query(),mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
+        body:JSON.stringify({actions,version,away:Societas.away,chat:Chat.query(),archiveSeq:S.historia?.seq,mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
@@ -85,7 +85,7 @@ const online = (()=>{
         Persona.receive(null)
         badge.textContent='Déconnecté'
         Ocean.reset()
-        $("harbour").close();$("anima").close();$("council").close();$("city").close()
+        $("harbour").close();Annals.cancel();$("archives").close();$("anima").close();$("council").close();$("city").close()
         Chat.reset();Societas.reset()
         accounts.expired()
         return
@@ -106,7 +106,7 @@ const online = (()=>{
         connected=false
         lastLog=null
         queue.length=0
-        $("anima").close();$("council").close()
+        Annals.cancel();$("archives").close();$("anima").close();$("council").close()
         here=destination=next
         closePanel()
       }

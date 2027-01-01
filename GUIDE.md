@@ -31,6 +31,7 @@ Dans **Village → Terra**, comparez les huit reliefs. Essayez **Grand delta** a
 | Maris → Exploratio | Dès 16 habitants, agrandir le chantier naval pour 12 bois et 4 pierres. Choisir un cap et envoyer un équipage de trois adultes. |
 | Monde → Ports | En fédération, relever les terres autour d’un port. Envoyer une carte à un autre joueur, puis la recevoir dans Courrier. |
 | Archipel → Frontières | En ligne, construisez un port puis posez une balise côtière pour 6 bois et 2 pierres. Une pêcherie produit 2 vivres par jour. Pour gagner le large, partez d’une balise côtière voisine. |
+| Village → Historia | Parcourez les grandes dates de votre île, les lignées et les courbes. Choisissez un événement de la frise pour élever une stèle avec 4 pierres et 2 bois. [Guide des archives](README.md#historia-0490--chroniques-et-mémoire-du-monde). |
 | Archipel → Foedus II | Construisez une ambassade, invitez une île de joueur du même serveur et votez la défense mutuelle, le libre-échange ou une aide en bois. [Guide des conseils](README.md#foedus-ii-0480--alliances-et-fédérations-politiques). |
 | Archipel → Militia | En ligne, formez six gardes au maximum et choisissez trois ordres par mission. Les boucliers battent la volée, la volée bat la charge et la charge bat les boucliers. [Voir les récompenses et les défis](README.md#militia-0470--armées-défense-et-conflits). |
 | Mode photo | Déplacer et zoomer la carte, masquer les commandes et enregistrer un PNG. Touchez la carte pour retrouver les commandes. |

@@ -120,6 +120,14 @@ function draw(){
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
  if(type&&Object.hasOwn(Cultura.venues,type)){cultureBuilding(type,x,y,time);continue}
+ if(type==='Stèle'){
+  oval(x,y,13,4,shade)
+  for(const [w,h,color] of [[11,3,'#635059'],[9,6,'#a3907e'],[7,8,'#efd6a0'],[6,23,'#594655'],[5,22,'#ddbc89'],[3,25,'#f8e4ae']])r(x-w,y-h,w*2,h,color)
+  r(x-4,y-19,8,10,'#235564');r(x-1,y-18,2,6,'#f9cd64');r(x-3,y-16,6,2,'#ffec9d')
+  r(x-7,y-6,14,2,'#a37655');r(x-10,y-2,20,2,'#ffdf9c')
+  for(const k of [-1,1]){oval(x+8*k,y-3,3,2,'#3f7439');r(x+8*k,y-5,2,2,'#ec6944')}
+  continue
+ }
  if(type==='Laboratoire'){laboratory(x,y);continue}
  if(type&&Sanitas.types.includes(type)){healthBuilding(type,x,y,o);continue}
  if(type==='Feu de circulation'){transitVehicle('signal',x,y,false,time);continue}

@@ -33,8 +33,9 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
   army.configure(military)
  }
  function log(a,b,text){
-  a.game.record(text)
-  if(b)b.game.record(text)
+  const label=t=>t.game.state.placeName||culture(t)?.name||'Île №'+t.slot
+  a.game.record(text,undefined,b?label(b):undefined)
+  if(b)b.game.record(text,undefined,label(a))
   if(rules.chronicle){
    history.unshift({a:a.id,b:b?.id,day:a.game.day(),text})
    history.length=Math.min(120,history.length)

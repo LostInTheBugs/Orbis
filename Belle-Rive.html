@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.48.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.49.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -657,6 +657,39 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 #cityPolicy>div{flex:1;min-width:230px}
 #cityNotice{margin:6px 0 0;color:#92411e}
 @media(max-width:740px){#city{padding:10px;font-size:14px}#cityGrid{grid-template-columns:1fr}#cityMetrics{padding:8px}#cityMetrics div{font-size:16px;min-width:29%}#city button{padding:7px;font-size:13px}#city h2{font-size:22px}#cityMap{min-width:0}#cityScale{gap:5px}#city small{font-size:12px}}
+#archives{padding:0;width:min(830px,96vw);max-height:92dvh;background:#fff0cb;border:3px solid #553724;color:#452f24;border-radius:17px;box-shadow:0 12px 0 #44281550;overflow:auto}
+#archives::backdrop{background:#102d38a8}
+#archives button,#archives select{color:#523725;background:#ffdd92;display:inline-flex;justify-content:center;align-items:center;font:bold 14px "Trebuchet MS",sans-serif;border:1px solid #bc8443;border-radius:8px;padding:8px 11px;cursor:pointer;max-width:100%;white-space:normal;height:auto}
+#archives button[aria-pressed=true],#archives button.ink{background:#155561;color:#fff4d4;border-color:#123d4c}
+#archives button:hover{filter:brightness(.93)}
+#archives button:disabled{opacity:.55}
+#archiveCover{position:relative;background:#173849;padding:22px;color:#ffebaf;overflow:hidden}
+#archiveCover canvas{width:100%;height:100%;position:absolute;inset:0;image-rendering:pixelated}
+#archiveCover h2,#archiveCover small{position:relative;margin:0;text-shadow:1px 2px #122d3c}
+#archiveCover h2{font: bold 32px Georgia;letter-spacing:1px}
+#archiveCover small{font-size:14px}
+#archives #archiveClose{position:absolute;right:12px;top:12px;font-size:20px;line-height:1}
+#archiveTabs,#archiveTools{display:flex;gap:6px;flex-wrap:wrap}
+#archiveTabs{background:#edd39e;padding:9px 14px}
+#archiveTabs button{flex:1}
+#archiveBody{padding:15px}
+#archiveBody h3{margin:0 0 9px;font: bold 21px Georgia}
+#archiveBody p{margin:8px 0;font:15px/1.45 "Trebuchet MS",sans-serif;overflow-wrap:anywhere}
+#archiveBody small{display:block;color:#80552f;font-size:13px;margin:6px 0}
+#archiveBody input{width:100%;accent-color:#147078;margin:10px 0}
+#archiveBody .folio{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#archiveBody .folio>div{min-width:0}
+#archiveBody .folio aside{background:#fffae7;border:1px solid #d5b478;border-radius:12px;padding:16px;align-self:start;min-width:0;overflow-wrap:anywhere}
+#archiveList{max-height:300px;overflow:auto;padding-right:6px}
+#archives #archiveList button{width:100%;display:flex;gap:9px;justify-content:flex-start;text-align:left;background:transparent;border:0;border-bottom:1px solid #dfc49b;border-radius:0;padding:10px 6px;overflow-wrap:anywhere}
+#archives #archiveList button[aria-pressed=true]{background:#1b5b5e;border-radius:7px}
+#archiveList b{white-space:nowrap;color:#945127}
+#archiveList [aria-pressed=true] b{color:#ffdc89}
+#archiveBody .series{width:100%;display:block;border-radius:9px;cursor:crosshair;margin-top:12px}
+#archiveBody .readings{display:flex;flex-wrap:wrap;gap:8px}
+#archiveBody .readings div{flex:1;background:#ffe4ab;border-radius:8px;padding:9px;min-width:98px}
+#archiveBody .readings strong{font:bold 20px Georgia;color:#185560}
+@media(max-width:620px){#archiveBody .folio{grid-template-columns:minmax(0,1fr);gap:10px}#archiveList{max-height:155px}#archiveTabs button{padding:8px 5px}#archiveCover{padding:15px}#archiveBody{padding:10px}}
 </style></head>
 <body>
 <dialog id="city" aria-labelledby="cityTitle">
@@ -768,6 +801,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <button id="civicBadge" data-info="Élections et lois">Civitas</button>
 <button id="marketButton" data-info="Prix, ventes et patrimoine">Mercatura</button>
 <button id="cityButton" data-info="Quartiers et services">Urbanus</button>
+<button id="openHistory" data-info="Frise, dynasties et stèles" onclick="Annals.open()">Historia</button>
 <button id="photoMode" data-info="Cadrer et enregistrer">Mode photo</button>
 <button id="menuLife" data-info="Familles et carnets" onclick="villagers()">Population</button>
 <button id="menuHelp" data-info="Aide et options" onclick="menu()">Ma partie</button>
@@ -810,6 +844,10 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <details id="history"><summary>Chronique du village</summary><div id="decisions"></div></details>
 </div></dialog>
 
+<dialog id="archives" aria-labelledby="archiveHeading">
+<div id="archiveCover"><canvas width="410" height="55" aria-hidden="true"></canvas><h2 id="archiveHeading">Historia</h2><small id="archivePlace"></small><button aria-label="Fermer Historia" id="archiveClose">×</button></div>
+<nav id="archiveTabs" aria-label="Archives"><button>Frise</button><button>Dynasties</button><button>Courbes</button><button>Stèles</button></nav>
+<section id="archiveBody"></section></dialog>
 <dialog id="anima" aria-labelledby="lifeName">
 <div id="animaTop"><canvas id="portrait" width="32" height="32"></canvas><div><small>ANIMA · CARNET DE VIE</small><h2 id="lifeName"></h2><div id="lifeRole"></div></div><button id="leaveLife">Fermer</button></div>
 <div id="animaInfo"><div id="traits"></div><p id="reflection"></p><div id="aspire"></div><div id="relations"></div>
@@ -4167,6 +4205,106 @@ const Urbanus=(()=>{
 if(typeof module!=='undefined')module.exports=Urbanus
 
 </script><script>
+const Historia=(()=>{
+ const categories={era:'Fondations et âges',discovery:'Découvertes',people:'Figures et population',pact:'Diplomatie',war:'Conflits',stone:'Monuments'}
+ function category(text){
+  if(/fondé |^Fondation |Nouvel âge|^Indépendance/i.test(text))return 'era'
+  if(/découverte|^Ouverture du laboratoire|^Expédition/i.test(text))return 'discovery'
+  if(/prend la tête|^Cap de |^Élection|^Révolte/i.test(text))return 'people'
+  if(/^(Militia|Raid|Pirates|Convoi protégé|Rivalité territoriale)/i.test(text))return 'war'
+  if(/^(Foedus|Alliance|Fin d’une alliance|Traité|Pacte|Accord|Rupture|Frontière)/i.test(text))return 'pact'
+ }
+ function remember(s,day,text,type=category(text),peer){
+  const h=s.historia
+  if(!h||!type)return
+  const last=h.events.at(-1)
+  if(last?.day===day&&last.text===text&&last.peer===peer)return
+  h.events.push({id:++h.seq,day,text,type,...(peer?{peer}:{})})
+  if(h.events.length>240){
+   const i=h.events.findIndex(e=>e.type!=='era'&&e.type!=='discovery')
+   h.events.splice(i<0?1:i,1)
+  }
+ }
+ function figure(s,id,day,role){
+  const h=s.historia
+  if(!s.family[id]||h.figures.some(f=>f.id===id&&f.day===day&&f.role===role))return
+  h.figures.push({id,day,role})
+  if(h.figures.length>120)h.figures.shift()
+ }
+ function sample(s,day){
+  const h=s.historia
+  const row=s.bank.history[0]
+  const point={day,total:s.people.length,treasury:s.civitas.treasury,food:s.food}
+  if(row?.day===day)Object.assign(point,{money:row.money,gdp:row.gdp})
+  if(h.rows.at(-1)?.day===day)Object.assign(h.rows.at(-1),point)
+  else h.rows.push(point)
+  if(h.rows.length>180)h.rows.shift()
+  const e=s.civitas.election
+  if(e?.day===day&&s.civitas.chief)figure(s,s.civitas.chief,day,'Élection')
+  for(const p of s.people)if(!s.family[p.uid]?.origin&&s.anima[p.uid]?.achieved===day&&s.anima[p.uid].dream===0){
+   figure(s,p.uid,day,'Maîtrise · '+p.job)
+   remember(s,day,p.name+' réalise son rêve de maîtrise · '+p.job,'people')
+  }
+ }
+ function init(s,day){
+  if(s.historia)return
+  const h=s.historia={seq:0,events:[],figures:[],rows:[],since:day}
+  const rows=new Map()
+  for(const {day,total} of s.urban.census)rows.set(day,{day,total})
+  for(const {day,gdp,money} of s.bank.history)rows.set(day,{...rows.get(day),day,gdp,money})
+  h.rows=[...rows.values()].sort((a,b)=>a.day-b.day).slice(-180)
+  const records=[]
+  for(const [d,text] of s.civitas.history||[]){
+   if(typeof text==='string'&&Number.isInteger(d)&&d>0&&d<=day&&category(text))records.push({day:d,text})
+  }
+  for(const line of s.logs.slice().reverse()){
+   const m=/^Jour (\d+) · (.+)$/.exec(line)
+   if(m&&Number(m[1])>0&&Number(m[1])<=day)records.push({day:Number(m[1]),text:m[2].startsWith('Huit habitants ont fondé')?'Huit habitants ont fondé le village.':m[2]})
+  }
+  const seen=new Set()
+  for(const row of records.sort((a,b)=>a.day-b.day)){
+   const key=row.day+'/'+row.text
+   if(!seen.has(key))remember(s,row.day,row.text)
+   seen.add(key)
+  }
+  if(day>1)remember(s,day,'Ouverture des archives · '+s.people.length+' habitants · '+s.aetas.known.length+' recherches acquises','era')
+  const e=s.civitas.election
+  if(e?.results?.length)figure(s,e.results[0].id,e.day,'Élection')
+  for(const [id,m] of Object.entries(s.anima)){
+   if(s.family[id]?.origin)continue
+   for(const [d,kind] of m.history||[])if(kind==='elected'&&d<=day)figure(s,Number(id),d,'Élection')
+   if(m.dream===0&&m.achieved&&m.achieved<day)figure(s,Number(id),m.achieved,'Maîtrise')
+  }
+  h.figures.sort((a,b)=>a.day-b.day)
+  sample(s,day)
+ }
+ function relatives(s,id){
+  const family=s.family,parents=family[id]?.parents||[]
+  const children=Object.keys(family).map(Number).filter(k=>family[k].parents.includes(id))
+  const ancestors=new Set([id])
+  for(const key of ancestors)for(const parent of family[key]?.parents||[])ancestors.add(parent)
+  const dynasty=[...new Set(s.historia.figures.filter(f=>f.role==='Élection'&&ancestors.has(f.id)).map(f=>f.id))]
+  return {parents,children,dynasty}
+ }
+ function monument(s,a,{add,elevation,soil,reachable,record}){
+  const e=s.historia.events.find(v=>v.id===a.event)
+  if(!e||e.type==='stone')return 'Événement indisponible.'
+  const stones=s.objects.filter(v=>v.type==='Stèle')
+  if(stones.length>=6||stones.some(v=>v.event===e.id))return 'Six stèles maximum, une par événement.'
+  if(s.stone<4||s.wood<2)return 'Prévois 4 pierres et 2 bois.'
+  const {x,y}=a
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<20||x>620||y<30||y>340||elevation(x,y)<14||soil(x,y).type===6||!reachable({x,y}))return 'Choisis une clairière accessible.'
+  if(s.objects.some(o=>Math.abs(o.x-x)<21&&Math.abs(o.y-y)<18))return 'Il manque de la place ici.'
+  s.stone-=4;s.wood-=2
+  Object.assign(add('Stèle',x,y),{event:e.id,inscription:e.text+(e.peer?' · '+e.peer:''),when:e.day})
+  record('Stèle élevée en mémoire du jour '+e.day,'stone')
+ }
+ return {categories,init,sample,remember,relatives,monument}
+})()
+if(typeof module!=='undefined')module.exports=Historia
+
+</script><script>
+const Archives=typeof module==='undefined'?Historia:require('./historia.js')
 const Faith=typeof module==='undefined'?Religio:require('./religio.js')
 const Courts=typeof module==='undefined'?Justitia:require('./justitia.js')
 const Arts=typeof module==='undefined'?Cultura:require('./cultura.js')
@@ -4273,7 +4411,7 @@ function initial(){
 }
 function road(x,y,u,v){let n=Math.ceil(hypot(x-u,y-v)/3)||1;for(let i=0;i<=n;i++)S.roads.push({x:round(x+(u-x)*i/n),y:round(y+(v-y)*i/n)})}
 
- function record(msg){S.logs.unshift('Jour '+day()+' · '+msg);S.logs.length=Math.min(35,S.logs.length);notify(msg)}
+ function record(msg,category,peer){Archives.remember(S,day(),msg,category,peer);S.logs.unshift('Jour '+day()+' · '+msg);S.logs.length=Math.min(35,S.logs.length);notify(msg)}
 
  function choose(arr){return arr[Math.floor(random()*arr.length)]}
 let roadList,roadCount
@@ -4888,6 +5026,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  Urban.census(S,day())
  Civil.advance(S,record)
+ Archives.sample(S,day())
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
@@ -5079,7 +5218,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Rescue.init(S)
  Education.init(S);Arts.init(S)
  const assembly=Politics.connect(S,day,record,soul)
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ Archives.init(S,day())
+ return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -6088,6 +6228,14 @@ function draw(){
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
  if(type&&Object.hasOwn(Cultura.venues,type)){cultureBuilding(type,x,y,time);continue}
+ if(type==='Stèle'){
+  oval(x,y,13,4,shade)
+  for(const [w,h,color] of [[11,3,'#635059'],[9,6,'#a3907e'],[7,8,'#efd6a0'],[6,23,'#594655'],[5,22,'#ddbc89'],[3,25,'#f8e4ae']])r(x-w,y-h,w*2,h,color)
+  r(x-4,y-19,8,10,'#235564');r(x-1,y-18,2,6,'#f9cd64');r(x-3,y-16,6,2,'#ffec9d')
+  r(x-7,y-6,14,2,'#a37655');r(x-10,y-2,20,2,'#ffdf9c')
+  for(const k of [-1,1]){oval(x+8*k,y-3,3,2,'#3f7439');r(x+8*k,y-5,2,2,'#ec6944')}
+  continue
+ }
  if(type==='Laboratoire'){laboratory(x,y);continue}
  if(type&&Sanitas.types.includes(type)){healthBuilding(type,x,y,o);continue}
  if(type==='Feu de circulation'){transitVehicle('signal',x,y,false,time);continue}
@@ -7643,7 +7791,7 @@ const online = (()=>{
       const response=await fetch('/sync',{
         method:'POST',signal:AbortSignal.timeout(4500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+accounts.session},
-        body:JSON.stringify({actions,version,away:Societas.away,chat:Chat.query(),mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
+        body:JSON.stringify({actions,version,away:Societas.away,chat:Chat.query(),archiveSeq:S.historia?.seq,mindDay:day(),pointer:mouse,isle:destination,mapOpen:Ocean.active,chart:Ocean.load,marine:Harbour.active})
       })
       if(response.status===403){
         connected=false
@@ -7651,7 +7799,7 @@ const online = (()=>{
         Persona.receive(null)
         badge.textContent='Déconnecté'
         Ocean.reset()
-        $("harbour").close();$("anima").close();$("council").close();$("city").close()
+        $("harbour").close();Annals.cancel();$("archives").close();$("anima").close();$("council").close();$("city").close()
         Chat.reset();Societas.reset()
         accounts.expired()
         return
@@ -7672,7 +7820,7 @@ const online = (()=>{
         connected=false
         lastLog=null
         queue.length=0
-        $("anima").close();$("council").close()
+        Annals.cancel();$("archives").close();$("anima").close();$("council").close()
         here=destination=next
         closePanel()
       }
@@ -10282,6 +10430,206 @@ const UrbanView=(()=>{
 })()
 
 </script><script>
+const Annals=(()=>{
+ const modal=$('archives'),body=$('archiveBody'),tabs=[...$('archiveTabs').children]
+ let tab,filter,mark,person,event,metric,index,stone
+ function el(tag,parent,text,cls){
+  const node=document.createElement(tag)
+  if(text!=null)node.textContent=text
+  if(cls)node.className=cls
+  parent.append(node);return node
+ }
+ function button(box,text,fn,selected){
+  const b=el('button',box,text);b.onclick=fn
+  if(selected!==undefined)b.setAttribute('aria-pressed',selected)
+  return b
+ }
+ function cover(){
+  const ctx=modal.querySelector('canvas').getContext('2d')
+  const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+  const sky=ctx.createLinearGradient(0,0,0,52)
+  sky.addColorStop(0,'#1c374d');sky.addColorStop(.64,'#df8a63');sky.addColorStop(1,'#ffd979')
+  rect(0,0,410,55,sky)
+  for(let i=0;i<46;i++)rect(i*79%410,i*37%24,1,1,'#ffecb4')
+  for(let i=-12;i<=12;i++){
+   const w=Math.round(Math.sqrt(144-i*i));rect(307-w,28+i,w*2+1,1,'#ffed9c')
+  }
+  for(let i=0;i<410;i++)rect(i,35+Math.round(4*Math.sin(i/18)+3*Math.cos(i/8)),1,21,'#79565a')
+  rect(0,40,410,15,'#36747d')
+  for(let i=0;i<60;i++)rect(i*71%410,41+i*3%13,8,1,'#679797')
+  for(let i=0;i<6;i++)rect(299+i*7%12,41+i*2,12-i,1,'#ffd48a')
+  for(const x of [215,238,364,392]){
+   rect(x-6,21,12,23,'#203c48')
+   for(let i=0;i<9;i++)rect(x-i,12+i,1+2*i,1,'#183648')
+   rect(x-1,24,2,5,'#ffce87');rect(x,6,1,9,'#173846');rect(x+1,6,7,4,'#e06542')
+  }
+  for(const x of [201,352]){rect(x,34,58,12,'#173846');for(let i=0;i<10;i++)rect(x+i*6,31,3,4,'#173846')}
+  const fade=ctx.createLinearGradient(0,0,252,0)
+  fade.addColorStop(0,'#123545');fade.addColorStop(.55,'#16394bef');fade.addColorStop(1,'#17394a00')
+  rect(0,0,410,55,fade)
+ }
+ function pick(box,label,options,value,fn){
+  const sel=el('select',box);sel.setAttribute('aria-label',label)
+  for(const [k,v] of options)sel.add(new Option(v,k))
+  sel.value=value;sel.onchange=()=>fn(sel.value)
+ }
+ function folio(){
+  const box=el('div',body,null,'folio'),left=el('div',box)
+  left.id='archiveList'
+  return [left,el('aside',box)]
+ }
+ function slider(box,size,i,label,cb){
+  const input=el('input',box);input.type='range';input.min=0;input.max=size-1;input.value=i
+  input.setAttribute('aria-label',label);input.disabled=size<2
+  input.oninput=()=>cb(+input.value)
+  return input
+ }
+ const stones=()=>S.objects.filter(o=>o.type==='Stèle')
+ function timeline(h){
+  const tools=el('div',body);tools.id='archiveTools'
+  pick(tools,'Filtrer la frise',[['','Tous les événements'],...Object.entries(Historia.categories)],filter,v=>{filter=v;mark=null;draw()})
+  const events=h.events.filter(e=>!filter||e.type===filter)
+  if(!events.length)el('p',body,'Aucun événement conservé dans cette catégorie.')
+  else{
+   let i=events.findIndex(e=>e.id===mark)
+   if(i<0)i=events.length-1
+   const label=el('small',tools)
+   const range=slider(body,events.length,i,'Parcourir la frise',show)
+   const [list,detail]=folio(),buttons=[]
+   function show(n){
+    const e=events[n];mark=e.id;range.value=n
+    label.textContent='Jour '+e.day+' · '+(n+1)+' / '+events.length
+    buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===n))
+    list.scrollTop=buttons[n].offsetTop-buttons.at(-1).offsetTop-list.clientHeight/2
+    detail.replaceChildren()
+    el('small',detail,Historia.categories[e.type].toUpperCase())
+    el('h3',detail,'Jour '+e.day)
+    el('p',detail,e.text)
+    if(e.peer)el('small',detail,'Autre territoire · '+e.peer)
+    const row=h.rows.find(r=>r.day===e.day)
+    if(row)el('small',detail,[row.total!=null?row.total+' habitants':'',row.treasury!=null?row.treasury+' pièces au trésor':''].filter(Boolean).join(' · '))
+    const existing=stones().find(o=>o.event===e.id)
+    if(existing)button(detail,'Voir la stèle',()=>locate(existing))
+    else if(e.type!=='stone'&&!Persona.active&&(!coop||!Ocean.readonly)){
+     const b=button(detail,'Élever une stèle',()=>{
+      modal.close();select(0);event=e.id
+      $('hint').textContent='Stèle · Choisis une clairière · Observer pour annuler'
+      $('hint').style.display='block';world.style.cursor='crosshair'
+     })
+     b.className='ink';b.disabled=stones().length>=6||S.stone<4||S.wood<2
+     el('small',detail,'4 pierres et 2 bois · '+stones().length+'/6 stèles')
+    }
+   }
+   for(let n=events.length-1;n>=0;n--){
+    const e=events[n],b=buttons[n]=button(list,e.text,()=>show(n))
+    const date=document.createElement('b');date.textContent='J'+e.day;b.prepend(date)
+   }
+   show(i)
+  }
+  if(h.since>1)el('small',body,'Archives ouvertes au jour '+h.since+'. Les événements antérieurs proviennent du journal et des registres conservés.')
+  if(S.aetas.known.length)el('small',body,'Savoirs acquis · '+S.aetas.known.join(' · '))
+ }
+ function figures(h){
+  const ids=[...new Set(h.figures.map(f=>f.id).reverse())]
+  if(!ids.includes(person))person=ids[0]
+  if(!person)return el('p',body,'Les premiers élus et les habitants qui réalisent leur rêve de maîtrise seront inscrits ici.')
+  const [list,detail]=folio()
+  const name=id=>(S.family[id]?.name||'Inconnu')+' №'+id
+  for(const id of ids){
+   const last=h.figures.findLast(f=>f.id===id)
+   button(list,name(id)+' · J'+last.day+' · '+last.role,()=>{person=id;draw()},person===id)
+  }
+  const f=S.family[person],r=Historia.relatives(S,person)
+  el('h3',detail,name(person))
+  if(f?.died)el('small',detail,'Décès au jour '+f.died)
+  for(const v of h.figures.filter(f=>f.id===person))el('p',detail,'Jour '+v.day+' · '+v.role)
+  for(const [label,group] of [['Parents',r.parents],['Enfants',r.children],['Élus de la lignée directe',r.dynasty]]){
+   el('small',detail,label)
+   if(!group.length)el('p',detail,'Aucun nom conservé')
+   for(const id of group)if(ids.includes(id)&&id!==person)button(detail,name(id),()=>{person=id;draw()})
+   else el('span',detail,name(id)+'  ')
+  }
+ }
+ function graphs(h){
+  const rows=h.rows,fields={total:'Population',food:'Vivres',treasury:'Trésor',money:'Masse monétaire',gdp:'PIB estimé'}
+  if(!rows.length)return
+  pick(body,'Indicateur',Object.entries(fields),metric,v=>{metric=v;draw()})
+  const plot=el('canvas',body,null,'series'),ctx=plot.getContext('2d')
+  plot.width=740;plot.height=190
+  plot.setAttribute('aria-label',fields[metric]+' par jour')
+  const values=rows.map(r=>r[metric]).filter(Number.isFinite)
+  const min=Math.min(0,...values),max=Math.max(1,...values)
+  const x=i=>48+660*i/Math.max(1,rows.length-1),y=v=>150-125*(v-min)/(max-min)
+  const range=slider(body,rows.length,0,'Jour du relevé',show)
+  const title=el('h3',body),cards=el('div',body,null,'readings')
+  function show(i){
+   range.value=index=i
+   ctx.fillStyle='#153f4d';ctx.fillRect(0,0,740,190)
+   ctx.font='bold 14px sans-serif';ctx.fillStyle='#fff0c8'
+   for(let n=0;n<3;n++){
+    const v=min+(max-min)*n/2
+    ctx.fillText(Math.round(v),4,y(v)+5,40)
+    ctx.fillStyle='#ffffff36';ctx.fillRect(48,y(v),660,1);ctx.fillStyle='#fff0c8'
+   }
+   ctx.fillText('J'+rows[0].day,48,176);ctx.fillText('J'+rows.at(-1).day,664,176)
+   ctx.strokeStyle='#7edcca';ctx.lineWidth=3;ctx.beginPath()
+   rows.forEach((r,j)=>{
+    if(!Number.isFinite(r[metric]))return
+    const a=x(j),b=y(r[metric])
+    if(Number.isFinite(rows[j-1]?.[metric])&&rows[j-1].day===r.day-1)ctx.lineTo(a,b)
+    else ctx.moveTo(a,b)
+    ctx.fillRect(a-2,b-2,4,4)
+   })
+   ctx.stroke();ctx.fillStyle='#ffd176';ctx.fillRect(x(i)-1,12,2,143)
+   const row=rows[i]
+   if(Number.isFinite(row[metric]))ctx.fillRect(x(i)-5,y(row[metric])-5,10,10)
+   title.textContent='Jour '+row.day;cards.replaceChildren()
+   for(const [key,label] of Object.entries(fields)){
+    const card=el('div',cards);el('small',card,label);el('strong',card,Number.isFinite(row[key])?Math.round(row[key]):'—')
+   }
+  }
+  plot.onclick=e=>show(Math.max(0,Math.min(rows.length-1,Math.round((e.offsetX*740/plot.clientWidth-48)*(rows.length-1)/660))))
+  show(Math.min(index??rows.length-1,rows.length-1))
+  el('small',body,'Jusqu’à 180 relevés quotidiens · Un tiret indique une donnée absente.')
+ }
+ function locate(o){
+  modal.close();select(0);camX=o.x;camY=o.y-10;z=2.5;resize()
+  toast('Jour '+o.when+' · '+o.inscription)
+ }
+ function monuments(){
+  el('h3',body,'Stèles de l’île · '+stones().length+'/6')
+  if(!stones().length)el('p',body,'Choisis un événement dans la frise pour lui consacrer une stèle.')
+  for(const o of stones()){
+   const p=el('p',body,'Jour '+o.when+' · '+o.inscription+' ')
+   button(p,'Localiser',()=>locate(o),o.id===stone)
+  }
+ }
+ function draw(){
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
+  body.replaceChildren()
+  ;[timeline,figures,graphs,monuments][tab](S.historia)
+ }
+ function open(o){
+  closePanel();filter='';mark=person=index=null;metric='total';stone=o?.id;tab=stone?3:0
+  $('archivePlace').textContent=$('islandName').textContent+' · Jour '+day()
+  modal.showModal();cover();draw()
+ }
+ tabs.forEach((b,i)=>b.onclick=()=>{tab=i;draw()})
+ $('archiveClose').onclick=()=>modal.close()
+ function place({x,y}){
+  const action={command:'urban',op:'historia',event,x,y}
+  if(coop)online.enqueue(action)
+  else{
+   const error=island.urban(action)
+   if(error)return toast(error)
+   save()
+  }
+  select(0)
+ }
+ return {open,read:open,place,cancel(){event=null},get event(){return event}}
+})()
+
+</script><script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360), key='bellerive1'
 const tips=['Clique sur un habitant ou un bâtiment pour découvrir son histoire.','Maison · 12 bois · 4 places. Choisis une clairière.','Champ · 6 bois · Produit des vivres.','Plante un arbre sur l’herbe. Il grandira en deux jours.','Clique ou fais glisser sur l’herbe. Les habitants y marchent plus vite.','Clique sur le rivage pour agrandir l’île.','Retire un arbre, un chemin ou un bâtiment. Un bâtiment rend la moitié du bois.']
 let following=false,rate=1,selected=0,focus=null,camX=320,camY=180,z=1,scale,mouse,down,moved,timer,refresh,water=0
@@ -10349,7 +10697,7 @@ function restoreSolo(){
  }catch{toast('Restauration impossible.')}
 }
 function goal(){return S.level<3?'Objectif · '+[12,20,30][S.level]+' habitants (+15 bois)':Ages.goal()}
-function logbook(){closePanel();panel('Journal du village','<b>'+goal()+'</b><hr>'+S.logs.map(m=>'<p>'+m+'</p>').join(''))}
+function logbook(){closePanel();panel('Journal du village','<button onclick="Annals.open()">Historia · Archives de l’île</button><b>'+goal()+'</b><hr>'+S.logs.map(m=>'<p>'+m+'</p>').join(''))}
 function villagers(){
  closePanel()
  panel('Les habitants','<small>'+S.people.length+' habitants · '+island.capacity()+' places</small><p>'+goal()+'</p><label>Habitants visibles <select id="crowd"><option value="15">15</option><option value="40">40</option><option value="80">80</option><option value="0">Tous</option></select></label><div id="roster"></div>')
@@ -10462,6 +10810,7 @@ function inspect(p){
    toast(site.name+(site.fertility?' · Fertilité '+site.fertility+' % · '+site.yield+' vivres par récolte':'')+access)
    return
  }
+ if(o.type==='Stèle')return Annals.read(o)
  if(o.type==='Chantier'){
   const job=S.urban.sites[o.id]
   if(job)return toast('Chantier · '+Math.floor(job.progress*100)+' % · '+(S.family[job.worker]?.name||'En attente d’un adulte disponible'))
@@ -10482,9 +10831,10 @@ function inspect(p){
 }
 function locate(){following=!following;if(following){z=2;resize()}$("panel").querySelector(".lifeActions button").textContent=following?"Arrêter le suivi":"Suivre"}
 let templeFaith=null,cultureTool=false,studyTool=false,medical=false,transport=false,electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
-function select(i){templeFaith=null;cultureTool=studyTool=medical=transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
+function select(i){Annals.cancel();templeFaith=null;cultureTool=studyTool=medical=transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
  if(Persona.active)return Persona.go(p)
+ if(Annals.event)return Annals.place(p)
  if(waterTool){
   if(['pipe','line','bus','rail'].includes(waterTool)&&!pipeStart){
    pipeStart={x:p.x,y:p.y};$('hint').textContent=transport?'Choisis le second arrêt à 40–240 unités · Observer pour annuler':'Choisis l’arrivée à 120 unités maximum · Observer pour annuler';return
@@ -10570,7 +10920,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if(document.body.classList.contains('photo')){if(e.key==='Escape')photoMode(false);return}if($('city').open||$('chatWindow').open||$('socialView').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if(document.body.classList.contains('photo')){if(e.key==='Escape')photoMode(false);return}if($('archives').open||$('city').open||$('chatWindow').open||$('socialView').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)

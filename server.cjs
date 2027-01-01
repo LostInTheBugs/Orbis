@@ -24,7 +24,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const worldKey=web?.worldKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|exploratio|maris|aetas|natura|anima|industria|mobilitas|cultura|scientia|religio|justitia|sanitas|aqua|energia|pecunia|mercatura|civitas|urbanus|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|exploratio|maris|aetas|natura|anima|industria|mobilitas|cultura|scientia|religio|justitia|sanitas|aqua|energia|pecunia|mercatura|civitas|urbanus|historia|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -366,11 +366,11 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
       save()
       access.log(user.name,[...applied].join(', '))
     }
-    const {objects,roads,fill,anima,...dynamic} = island.state
+    const {objects,roads,fill,anima,historia,...dynamic} = island.state
     // Les constructions autonomes et les plantations incrémentent aussi la révision.
     // Les dates de repousse sont incluses dans chaque mise à jour.
     const revision=target.id+'/'+target.revision
-    const state = version === revision ? {...dynamic,...(request.mindDay===island.day()?{}:{anima}),ready:objects.map(o=>o.ready)} : island.state
+    const state = version === revision ? {...dynamic,...(request.archiveSeq===historia.seq&&request.mindDay===island.day()?{}:{historia}),...(request.mindDay===island.day()?{}:{anima}),ready:objects.map(o=>o.ready)} : island.state
     return {alerts:social.summary(client),bubbles:federation.bubbles(target),chat:federation.messages(user,home,request.chat),persona:island.persona(client),user:access.publicUser(user),name:config.name,state,rate:target.rate,peers,
       territory:personal?{id:target.id,home:home.id,writable,playable,resident,name:summary(target).name}:undefined,
       survey:request.marine?{rules:sea.mundus.state.rules.exploration,nations:horizons(target)}:undefined,

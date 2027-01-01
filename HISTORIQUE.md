@@ -6,11 +6,10 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Foedus II 0.48.0](#v0-48-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Historia 0.49.0](#v0-49-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.49.0 | **Historia** | Chroniques et mémoire du monde |
 | 0.50.0 | **Persona II** | Une vie de personnage plus riche en mode citoyen |
 
 ## Versions publiées
@@ -19,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.49.0](#v0-49-0) | **Historia** | Frise chronologique, dynasties, courbes et stèles commémoratives |
 | [0.48.0](#v0-48-0) | **Foedus II** | Conseils diplomatiques, défense mutuelle, libre-échange et entraide |
 | [0.47.0](#v0-47-0) | **Militia** | Garnison, entraînement, missions défensives et duels amicaux |
 | [0.46.0](#v0-46-0) | **Imperium II** | Frontières maritimes, balises, récoltes et accords de voisinage |
@@ -69,6 +69,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-49-0"></a>
+
+### 0.49.0 · Historia — Chroniques et mémoire du monde
+
+- **Frise** — Filtrez les grandes dates de votre île, des premières découvertes aux accords diplomatiques et aux batailles.
+- **Dynasties** — Retrouvez les élus et les maîtres de métier, leurs enfants et leurs ancêtres élus.
+- **Archives** — Comparez la population, les réserves et les finances sur 180 relevés. Les anciennes parties récupèrent leurs données encore disponibles.
+- **Commémorations** — Choisissez un événement et érigez une stèle sur la carte pour en conserver la mémoire.
+
+[Guide des archives](README.md#historia-0490--chroniques-et-mémoire-du-monde) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-48-0"></a>
 
