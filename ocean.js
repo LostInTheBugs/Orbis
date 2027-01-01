@@ -38,6 +38,8 @@ const Ocean=(()=>{
    if(!r||!world)return
    if(empire){
      $('realmTabs').querySelector('[data-tab=talk]').textContent='Diplomatie'+(empire.talks.some(v=>v.to===current.home)?' •':'')
+     const council=empire.league
+     $('realmTabs').querySelector('[data-tab=league]').textContent='Foedus II'+(council?.incoming||council?.own?.vote?' •':'')
      $('realmTabs').querySelector('[data-tab=militia]').textContent='Militia'+(empire.militia?.offers.some(v=>v.to===current.home)?' •':'')
      if(tab!=='map')Empire.draw(tab,empire,r,current,lookup,a=>{
        if(actionPending)return
@@ -66,7 +68,7 @@ const Ocean=(()=>{
  }
  function switchTab(next){
    tab=next
-   map.classList.toggle('concordia',tab==='network'||tab==='borders'||tab==='militia')
+   map.classList.toggle('concordia',tab==='network'||tab==='borders'||tab==='militia'||tab==='league')
    map.classList.toggle('realm',tab!=='map')
    $('mundus').hidden=tab!=='map'
    $('imperium').hidden=tab==='map'
@@ -178,7 +180,7 @@ const Ocean=(()=>{
      if(!t.writable)toast('Observation uniquement · '+t.name)
    }
    if(!map.open||changed||!data.mundus||trip)return
-   world=data.mundus;empire={...data.imperium,militia:data.imperium.militia||empire?.militia,borders:data.imperium.borders||empire?.borders,network:data.federation||empire?.network}
+   world=data.mundus;empire={...data.imperium,league:data.imperium.league||empire?.league,militia:data.imperium.militia||empire?.militia,borders:data.imperium.borders||empire?.borders,network:data.federation||empire?.network}
    if(data.error)$('mapNotice').textContent=data.error
    if(!data.chart){
      if(entries.length)lines()

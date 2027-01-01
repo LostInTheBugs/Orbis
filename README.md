@@ -8,6 +8,20 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Foedus II 0.48.0 · Alliances et fédérations politiques
+
+Depuis votre île en ligne, ouvrez **Archipel → Foedus II**. Construisez une ambassade dès le jour 10 avec 16 habitants, 12 bois et 3 pierres. Invitez une autre île de joueur du même serveur disposant d’une ambassade. Son accord fonde un conseil. Chaque île ne peut appartenir qu’à un conseil de deux à six membres. Les alliances maritimes de Maris restent indépendantes.
+
+![Conseil de deux îles avec défense mutuelle active](FoedusII.png)
+
+**Délibérer.** Chaque île dispose d’une voix. La proposition compte comme vote favorable, sans possibilité de modifier son vote. La majorité absolue de tous les membres suffit pour inviter une île ou adopter ou abroger un pacte. À quatre îles, trois voix sont donc nécessaires. Un seul scrutin ou une seule invitation à la fois. Chacun expire après cinq jours de jeu sur l’île qui en prend l’initiative.
+
+- **Défense mutuelle** — Si au moins une autre île du conseil a un garde disponible, vos convois sont protégés des pirates et vous gagnez un point par manche de mission Militia. Les duels restent inchangés.
+- **Libre-échange** — Les nouveaux trajets commerciaux entre membres durent 20 % de moins. Ce gain se cumule avec les accords maritimes existants.
+- **Entraide** — Choisissez une île bénéficiaire. Si toutes les îles approuvent, chacune des autres verse 4 bois. À trois îles, cela représente 8 bois pour le bénéficiaire. Si un stock est insuffisant au dernier vote, personne ne paie.
+
+Le registre conserve les huit dernières décisions et ouvertures de scrutin. Un départ annule les délibérations et invitations en cours. Le conseil se dissout sous deux membres. Dans **Administration du monde → Imperium → Foedus II**, vous pouvez suspendre les conseils et leurs effets. Les délais continuent de courir et les membres restent libres de partir.
+
 ## Militia 0.47.0 · Armées, défense et conflits
 
 En ligne, ouvrez **Archipel → Militia** depuis votre île. Dès le jour 12 avec 20 habitants, vous pouvez construire la caserne pour 16 bois et 5 pierres. Recrutez jusqu’à six gardes de 18 à 64 ans pour 5 vivres chacun. Vous pouvez changer leur spécialité gratuitement. Chaque garde peut suivre deux entraînements pour 3 vivres et 2 bois par séance. Chaque séance ajoute un point à son corps et renforce la défense des convois.

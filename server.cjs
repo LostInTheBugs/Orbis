@@ -150,7 +150,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
         access.log('Nexus','Archive manuelle créée')
         break
       case 'imperium': {
-        const error=sea.imperium.configure(body.rules,body.borders,body.militia)
+        const error=sea.imperium.configure(body.rules,body.borders,body.militia,body.leagues)
         if(error)return {error}
         dirty=true;save()
         access.log(issuer,'Réglages d’Imperium mis à jour')

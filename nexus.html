@@ -187,6 +187,9 @@ footer{padding:0 0 30px}
 <section class="worldOnly" style="margin-bottom:20px">
 <details id="realmAdmin"><summary style="cursor:pointer;font-weight:bold">Imperium · Territoires et conflits</summary>
 <form id="realmForm"><div class="row" id="realmSettings"></div>
+<fieldset><legend>Foedus II · Fédérations politiques</legend>
+<label><input id="leagueEnabled" type="checkbox"> Autoriser les conseils et leurs pactes entre joueurs du serveur</label>
+<p class="muted" id="leagueStats"></p></fieldset>
 <fieldset><legend>Militia · Armées et défense</legend>
 <label><input id="armyMissions" type="checkbox"> Missions défensives contre des adversaires simulés</label>
 <label><input id="armyDuels" type="checkbox"> Défis amicaux entre joueurs du serveur, sur acceptation</label>
@@ -462,9 +465,10 @@ $('islandPicker').onchange=()=>{
 let realmKey
 const realmLabels={colonies:'Colonisation et contributions',independence:'Indépendance',diplomacy:'Ambassades et traités',defense:'Garde et fortifications',pirates:'Piraterie',war:'Raids entre civilisations autonomes',chronicle:'Histoire publique'}
 function showRealm({imperium:m,islands}){
-  const key=JSON.stringify([m.rules,m.borders.options,m.militia.options])
+  const key=JSON.stringify([m.rules,m.borders.options,m.militia.options,m.league.enabled])
   if(key!==realmKey){
     realmKey=key
+    $('leagueEnabled').checked=m.league.enabled
     $('armyMissions').checked=m.militia.options.missions
     $('armyDuels').checked=m.militia.options.duels
     const opt=m.borders.options
@@ -479,6 +483,7 @@ function showRealm({imperium:m,islands}){
       return label
     }))
   }
+  $('leagueStats').textContent=m.league.count+' fédération(s) · '+m.league.votes+' vote(s) en cours. La suspension conserve les conseils. Les délais continuent de courir.'
   $('realmStats').textContent=m.count+' colonies · '+m.borders.sectors+' secteurs balisés par '+m.borders.islands+' îles · Militia · '+m.militia.won+' victoires · '+m.militia.pending+' défis en attente'
   const name=id=>islands?.find(t=>t.id===id)?.name||'…'
   $('worldEvents').replaceChildren(...m.history.slice(0,8).map(v=>{
@@ -492,7 +497,7 @@ $('realmForm').onsubmit=e=>{
   const rules=Object.fromEntries([...$('realmSettings').querySelectorAll('input')].map(i=>[i.name,i.checked]))
   const borders={enabled:$('borderEnabled').checked,automatic:$('borderAuto').checked,players:+$('borderPlayers').value,npc:+$('borderNpc').value}
   const militia={missions:$('armyMissions').checked,duels:$('armyDuels').checked}
-  request('imperium',{rules,borders,militia},'Règles enregistrées.')
+  request('imperium',{rules,borders,militia,leagues:$('leagueEnabled').checked},'Règles enregistrées.')
 }
 $('zones').replaceChildren(...['UTC',...(Intl.supportedValuesOf?.('timeZone')||['Europe/Paris'])].map(z=>new Option(z,z)))
 const scopes={all:'Ensemble du monde',players:'Îles des joueurs',npc:'PNJ · nations et colonies'}

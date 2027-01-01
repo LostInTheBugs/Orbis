@@ -40,6 +40,7 @@ const Militia=(()=>{
   if(!m.rules.defense)return element('p','Défense suspendue dans l’administration du monde.')
   if(home!==current.home){home=current.home;plan=[0,1,2];target=member=recruit=null}
   const desk=element('div',null,root);desk.className='warRoom'
+  if(m.league?.support)element('small','Foedus II · Renfort allié actif, +1 par manche en mission.')
   const left=element('div',null,desk),right=element('div',null,desk)
   const title=(box,text)=>element('h3',text,box)
   const note=(box,text)=>element('small',text,box)

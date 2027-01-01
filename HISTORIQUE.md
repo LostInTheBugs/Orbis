@@ -6,11 +6,10 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Militia 0.47.0](#v0-47-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Foedus II 0.48.0](#v0-48-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.48.0 | **Foedus II** | Alliances et fédérations politiques |
 | 0.49.0 | **Historia** | Chroniques et mémoire du monde |
 | 0.50.0 | **Persona II** | Une vie de personnage plus riche en mode citoyen |
 
@@ -20,6 +19,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.48.0](#v0-48-0) | **Foedus II** | Conseils diplomatiques, défense mutuelle, libre-échange et entraide |
 | [0.47.0](#v0-47-0) | **Militia** | Garnison, entraînement, missions défensives et duels amicaux |
 | [0.46.0](#v0-46-0) | **Imperium II** | Frontières maritimes, balises, récoltes et accords de voisinage |
 | [0.45.0](#v0-45-0) | **Terra II** | Fjords, grand delta, continents jumeaux et cartes des sols |
@@ -69,6 +69,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-48-0"></a>
+
+### 0.48.0 · Foedus II — Alliances et fédérations politiques
+
+- **Conseil** — Réunissez deux à six îles de joueurs du même serveur. Chaque nouvel invité décide de son adhésion.
+- **Scrutins** — Chaque membre a une voix et cinq jours de jeu pour se prononcer. Suivez les résultats dans le registre du conseil.
+- **Pactes** — Votez une protection des convois et des renforts pour les missions Militia ou réduisez la durée des trajets commerciaux de 20 %.
+- **Entraide** — À l’unanimité, chaque autre membre donne 4 bois à l’île choisie. Le serveur vérifie tous les stocks avant le versement.
+
+[Guide des conseils](README.md#foedus-ii-0480--alliances-et-fédérations-politiques) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-47-0"></a>
 

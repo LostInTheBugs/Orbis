@@ -18,8 +18,10 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
  const signed=(a,b,kind)=>rules.diplomacy&&state.treaties.some(v=>v.kind===kind&&matches(a,b,v))
  const colony=t=>Object.values(colonies).find(c=>!c.reef&&c.founder===t.id)
  const borders=require('./frontiers.cjs').connect(state,{all,culture,has,log,signed,mundus})
- const army=require('./militia.cjs').connect(state,{find,guards,has,culture,log})
- function configure(input,options,military){
+ const league=require('./league.cjs').connect(state,{find,all,culture,has,guards,log})
+ const army=require('./militia.cjs').connect(state,{find,guards,has,culture,log,support:league.support})
+ function configure(input,options,military,leagues){
+  if(leagues!==undefined&&typeof leagues!=='boolean')return 'Réglage des conseils invalide.'
   if(military!==undefined&&(typeof military?.missions!=='boolean'||typeof military.duels!=='boolean'))return 'Règles militaires incomplètes.'
   if(!input||Object.keys(defaults).some(k=>typeof input[k]!=='boolean'))return 'Règles incomplètes.'
   if(options!==undefined){
@@ -27,6 +29,7 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
    if(error)return error
   }
   for(const k of Object.keys(defaults))rules[k]=input[k]
+  if(leagues!==undefined)state.leagues.enabled=leagues
   army.configure(military)
  }
  function log(a,b,text){
@@ -98,6 +101,7 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
  }
  function order(t,a){
   if(!enabled||!t.rate||t.id==='port')return 'Île indisponible.'
+  if(a.op==='league')return league.order(t,a)
   if(a.op==='militia')return army.order(t,a)
   if(a.op==='claim'||a.op==='withdraw')return borders.order(t,a)
   if(a.op==='build')return build(t,a.index)
@@ -185,9 +189,10 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
   }
  }
  function voyage(t,b,cargo){
+  if(league.trade(t,b))cargo.end=cargo.start+(cargo.end-cargo.start)*.8
   if(signed(t,b,'market'))cargo.end=cargo.start+(cargo.end-cargo.start)*.75
   if(!rules.pirates||cargo.qty<2||Math.random()>=.15)return
-  if(power(t)+power(b)>=3){log(t,b,'Convoi protégé par la garde');return}
+  if(power(t)+power(b)>=3||league.support(t)||league.support(b)){log(t,b,'Convoi protégé par la garde');return}
   cargo.qty-=Math.ceil(cargo.qty/2)
   log(b,t,'Pirates · cargaison interceptée en partie')
  }
@@ -197,7 +202,7 @@ function connect(saved,{all,find,territory,mundus,discover,enabled}){
    agreements:home?state.treaties.filter(v=>matches(t,home,v)).map(v=>v.kind):[]}
  }
  function report(t,chart=true){
-  return {rules,militia:chart?army.report(t):undefined,borders:t?(chart?borders.inspect(t):undefined):borders.summary(),history:rules.chronicle?history.slice(0,40):[],count:Object.keys(colonies).length,
+  return {rules,league:chart?league.report(t):undefined,militia:chart?army.report(t):undefined,borders:t?(chart?borders.inspect(t):undefined):borders.summary(),history:rules.chronicle?history.slice(0,40):[],count:Object.keys(colonies).length,
    ...(t?{plans:buildings.map(([name,pop,day,wood,stone])=>({name,pop,day,wood,stone,built:!!has(t,name)})),
    talks:talks.filter(v=>v.from===t.id||v.to===t.id),power:power(t),settled:!!colony(t)}:{})}
  }

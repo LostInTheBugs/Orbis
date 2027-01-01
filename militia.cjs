@@ -23,7 +23,7 @@ function battle(left,right,a,b,bonus=0){
 function reverse({rounds,result}){
  return {result:-result,rounds:rounds.map(r=>({move:r.opponent,opponent:r.move,us:r.them,them:r.us}))}
 }
-function connect(state,{find,guards,has,culture,log}){
+function connect(state,{find,guards,has,culture,log,support=()=>false}){
  const db=state.militia??={options:{missions:true,duels:false},books:{},offers:[]}
  const rules=state.rules
  const book=t=>db.books[t.id]??={entries:[],done:[],wins:0}
@@ -57,7 +57,7 @@ function connect(state,{find,guards,has,culture,log}){
   if(s.food<3+s.people.length*2)return 'Prévois 3 vivres en plus de deux jours de réserve.'
   const plan=enemy(t,i),opponent=Array(3).fill(Math.floor(m.strength/3))
   for(let n=0;n<m.strength%3;n++)opponent[plan[n]]++
-  const bonus=Number(!!has(t,'Fortifications'))+Number(i===2&&!!has(t,'Port'))
+  const bonus=Number(support(t))+Number(!!has(t,'Fortifications'))+Number(i===2&&!!has(t,'Port'))
   const outcome=battle(force(t,guards),opponent,a.plan,plan,bonus)
   k.done[i]=day;s.food-=3
   if(outcome.result>0)s[m.good]+=m.qty
