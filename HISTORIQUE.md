@@ -79,7 +79,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Archives** — Comparez la population, les réserves et les finances sur 180 relevés. Les anciennes parties récupèrent leurs données encore disponibles.
 - **Commémorations** — Choisissez un événement et érigez une stèle sur la carte pour en conserver la mémoire.
 
-[Guide des archives](README.md#historia-0490--chroniques-et-mémoire-du-monde) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.49.0](https://github.com/LostInTheBugs/Orbis/commit/2416a79) · [Guide des archives](README.md#historia-0490--chroniques-et-mémoire-du-monde) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-48-0"></a>
 
