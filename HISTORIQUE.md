@@ -84,7 +84,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Concours** — Votez pour un exposant et consultez les rubans d’or des huit dernières foires.
 - **Archipel** — Accueillez les délégations des îles partenaires. L’administration du monde peut régler la fréquence, le premier jour et les visites commerciales.
 
-[Guide de Nundinae](README.md#nundinae-0540--foires-artisanales-étals-et-concours-de-village) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.54.0](https://github.com/LostInTheBugs/Orbis/commit/03ddad3) · [Guide de Nundinae](README.md#nundinae-0540--foires-artisanales-étals-et-concours-de-village) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-53-0"></a>
 
