@@ -98,8 +98,10 @@ function access(folder, mode, disconnect, now=Date.now,personal=false) {
     if(!game)return
     if(user.resident&&game.state.people.some(v=>v.uid===user.resident&&v.age>=18))return user.resident
     const taken=new Set(data.users.filter(v=>v.citizenOf===user.citizenOf).map(v=>v.resident))
-    const free=game.state.people.filter(p=>p.age>=18&&!taken.has(p.uid)&&!game.controlled(p.uid)&&!p.bag&&p.uid!==game.state.civitas.chief)
-    const p=free.sort((a,b)=>a.age-b.age)[0]
+    const next=require('./familia.js').successor(game.state,user.resident)
+    const heir=next&&game.state.people.find(v=>v.uid===next&&v.age>=18&&!taken.has(v.uid)&&!game.controlled(v.uid)&&!v.founderHero)
+    const free=game.state.people.filter(p=>p.age>=18&&!p.heirOf&&!p.legacyFrom&&!p.founderHero&&!taken.has(p.uid)&&!game.controlled(p.uid)&&!p.bag&&p.uid!==game.state.civitas.chief)
+    const p=heir||free.sort((a,b)=>a.age-b.age)[0]
     if(!p)return
     user.resident=p.uid
     if(!fresh)commit(data)

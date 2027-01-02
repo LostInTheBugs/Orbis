@@ -8,6 +8,30 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Familia 0.51.0 · Vie de famille et transmission entre générations
+
+Incarnez un adulte, cliquez sur son prénom, puis ouvrez **Famille**. Vous pouvez aussi passer par **Carnet → Ma vie → Famille**. Le menu propose trois vues.
+
+![Arbre familial de Lison sur trois générations](Familia.png)
+
+### Foyer
+
+Choisissez un adulte célibataire sans ancêtre commun connu. Passez du temps avec un voisin disponible pour renforcer votre lien une fois par jour. Pour vous rapprocher d’un autre joueur, utilisez aussi les dialogues du village. Avec un lien de 8, vous pouvez former un couple. À 16, vous pouvez vous marier. Entre personnages de joueurs actifs ou réservés, la demande doit être acceptée dans les cinq jours de jeu. Une séparation annule le projet de naissance et conserve la filiation.
+
+Un couple peut lancer un **Projet d’enfant** sans être marié. Entre joueurs, l’accord des deux est nécessaire. Le village examine les projets chaque matin, en commençant par les plus anciens. Il faut une place libre dans les limites du monde, 70 % de bonheur, 12 vivres et deux parents disponibles avec au moins 50 % de santé. La naissance coûte 4 vivres. Tant que les conditions manquent, le projet reste en attente et peut être annulé.
+
+Avant les 16 ans d’un enfant, l’un des parents peut lui donner une leçon par jour. Elle coûte 1 pièce et 5 points d’énergie, apporte jusqu’à 5 points d’instruction et transmet un point de savoir-faire dans le métier enseigné, jusqu’à 10 et sans dépasser le niveau du parent. Un apprentissage déjà engagé dans un autre métier est préservé.
+
+### Arbre
+
+Cliquez sur un portrait pour suivre les parents, le partenaire et les enfants de cette personne. **Revenir à moi** recentre l’arbre. Les anciennes sauvegardes conservent leurs liens connus. Les mariages, les naissances demandées et les successions de personnages apparaissent dans **Historia → Famille**.
+
+### Transmission
+
+Consultez les propriétés, les entreprises et les huit derniers héritages en pièces. Une fois les dettes réglées, les enfants présents sur l’île se partagent les pièces. À défaut, le partenaire hérite, puis le village. Le choix du prochain personnage ne change pas cette répartition.
+
+Dans **Transmission**, désignez un descendant adulte de l’île qui n’a jamais été incarné et qui est disponible. La réservation est révocable. Après le décès, un citoyen invité retrouve son descendant avec **Citoyen**. En solo ou comme fondateur, ouvrez **Population** puis **Retrouver** ou **Prendre la relève**. Le descendant conserve son métier, ses relations et son patrimoine. Les droits du compte restent les mêmes.
+
 ## Persona II 0.50.0 · Vie de personnage et carrière citoyenne
 
 En solo ou comme fondateur, ouvrez **Village → Population → Créer mon personnage**. Choisissez un prénom, une tunique, des cheveux, une coiffe et un métier. Le nouvel habitant arrive à 18 ans. Il faut une place libre et 12 vivres en plus de deux jours de réserves. Une île peut accueillir un personnage créé de cette façon à la fois. Pour le retrouver, ouvrez la population puis choisissez **Retrouver**.

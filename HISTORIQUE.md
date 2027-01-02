@@ -6,11 +6,11 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Persona II 0.50.0](#v0-50-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Familia 0.51.0](#v0-51-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.51.0 | **Familia** | Vie de famille et transmission entre générations |
+| 0.52.0 | **Domus** | Maisons personnalisables, mobilier et vie du foyer |
 
 ## Versions publiées
 
@@ -18,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.51.0](#v0-51-0) | **Familia** | Couples, mariage, enfants, arbre familial et succession |
 | [0.50.0](#v0-50-0) | **Persona II** | Création de personnage, métiers, logement, entraide et carrière politique |
 | [0.49.0](#v0-49-0) | **Historia** | Frise chronologique, dynasties, courbes et stèles commémoratives |
 | [0.48.0](#v0-48-0) | **Foedus II** | Conseils diplomatiques, défense mutuelle, libre-échange et entraide |
@@ -70,6 +71,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-51-0"></a>
+
+### 0.51.0 · Familia — Vie de famille et transmission entre générations
+
+- **Foyer** — Rencontrez des adultes du village, formez un couple, mariez-vous ou séparez-vous. Les décisions communes entre personnages de joueurs passent par une demande.
+- **Enfants** — Préparez une naissance selon la capacité du village et enseignez votre métier aux enfants avant leurs 16 ans.
+- **Arbre familial** — Passez d’un portrait à l’autre pour parcourir les générations et retrouvez les grandes dates dans Historia.
+- **Succession** — Consultez les héritages et réservez un descendant adulte pour continuer à jouer après le décès du parent.
+
+[Guide de Familia](README.md#familia-0510--vie-de-famille-et-transmission-entre-générations) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-50-0"></a>
 

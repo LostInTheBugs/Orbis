@@ -1,3 +1,4 @@
+const Kin=typeof module==='undefined'?Familia:require('./familia.js')
 const Careers=typeof module==='undefined'?Career:require('./career.js')
 const Archives=typeof module==='undefined'?Historia:require('./historia.js')
 const Faith=typeof module==='undefined'?Religio:require('./religio.js')
@@ -215,11 +216,12 @@ function lifeDay(){
    p.joy=clamp(round(.5*p.joy+.3*p.health+.2*p.energy+(fed?6+5*castle:-32)+Math.min(5,company)+(p.partner?3:0)))
  }
  for(const p of adults){
-   if(p.partner)continue
+   if(p.proposal?.until<=day())delete p.proposal
+   if(p.partner||guided(p)||p.singleUntil>day())continue
    const kin=kinOf(p)
    let mate,bestBond=-1,bestScore=-Infinity,bestDistance=Infinity
    candidates:for(const v of adults){
-     if(v.partner||v===p)continue
+     if(v.partner||v===p||guided(v)||v.singleUntil>day())continue
      const bond=p.bonds[v.uid]||0
      if(bond<0||bond<bestBond)continue
      for(const id of kinOf(v))if(kin.has(id))continue candidates
@@ -382,7 +384,8 @@ function routine(p,phase){
  if(!p.path.length)p.wait=4
 }
 // Le joueur occupe une place temporaire. Seul le sac appartient à la sauvegarde.
- const seats=new Map(),pilots=new Map()
+ const seats=new Map(),pilots=new Map(),residents=new Set()
+ const guided=p=>p.familyManual||p.founderHero||residents.has(p.uid)||controlled(p.uid)
  const controlled=uid=>pilots.has(uid)
  const goods={food:'vivres',wood:'bois',stone:'pierre'}
  const resource=type=>type==='Champ'?'food':type==='Forêt'?'wood':type==='Rocher'?'stone':null
@@ -472,7 +475,7 @@ function routine(p,phase){
   if(!seat)return null
   const p=S.people.find(v=>v.uid===seat.uid)
   if(!p){release(owner);return null}
-  return {room:seat.room,trip:seat.trip,offers:offers(p),uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
+  return {reserved:[...residents,...pilots.keys()],room:seat.room,trip:seat.trip,offers:offers(p),uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
  }
  function arrive(p,h){
   if(h.casting){
@@ -546,6 +549,7 @@ function routine(p,phase){
    if(p.custody)return 'En détention jusqu’au jour '+p.custody.until+'.'
    if(S.maris.survey?.trip?.crew.some(c=>c.uid===p.uid))return 'En expédition avec la capitainerie.'
    if(p.voyaging)return 'En voyage. Ouvre Viae pour rentrer.'
+   if(p.heirOf)return 'Cette personne est réservée pour une succession.'
    if(controlled(p.uid))return 'Cet habitant est déjà incarné.'
    release(owner)
    const h={uid:p.uid,path:[],notice:'Clique sur la carte ou déplace-toi avec les flèches ou ZQSD.'}
@@ -585,6 +589,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
+  if(a.op==='family')return Kin.actions(S,p,h,a,{day,record,soul,controlled,residents})
   if(['customize','profession','lesson','saving','rent','buyHouse','errand','dropErrand','assist','stand','rally','ballot'].includes(a.op)){
    if(p.custody||p.voyaging)return 'Personnage indisponible.'
    return Careers.act(S,p,h,a,{day:day(),beds:age().beds,assembly,account,record,soul,distance})
@@ -677,6 +682,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(S.people.length<=4)break
  if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
  for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
+ Kin.beforeDeath(S,elder,residents,record)
  Bank.succession(S,elder)
  Factory.inherit(S,elder)
  Economy.inherit(S,elder)
@@ -714,9 +720,17 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
- const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
+ const availableParents=new Map(S.people.map(v=>[v.uid,v]))
+ const couples=S.people.filter(p=>{
+  const mate=availableParents.get(p.partner)
+  return mate&&p.uid<mate.uid&&mate.partner===p.uid&&p.age>=18&&mate.age>=18&&
+   !p.voyaging&&!mate.voyaging&&!p.custody&&!mate.custody&&p.health>=50&&mate.health>=50&&
+   (p.project||!guided(p)&&!guided(mate))
+ })
+ const planned=couples.filter(p=>p.project).sort((a,b)=>a.project-b.project)
+
  // Un village isolé peut finir par ne compter qu’une seule lignée.
- if(!couples.length&&S.people.length<capacity()&&availableHouse()&&S.people.filter(p=>p.age>=16).length>0){
+ if(!S.people.some(v=>v.partner)&&S.people.length<capacity()&&availableHouse()&&S.people.filter(p=>p.age>=16).length>0){
    const h=availableHouse()
    person(h.x,h.y+4)
    const newcomer=S.people.at(-1)
@@ -726,17 +740,20 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  for(let n=0;n<age().growth&&couples.length&&S.mood>=70&&S.food>=12&&S.people.length<capacity();n++){
  let h=availableHouse()
- const parent=couples.splice(rnd(couples.length),1)[0]
+ const parent=couples.splice(planned.length?couples.indexOf(planned.shift()):rnd(couples.length),1)[0]
  person(h.x,h.y+4,true)
  S.people.at(-1).home=h.id
  identity(S.people.at(-1),[parent.uid,parent.partner])
  const mate=S.people.find(p=>p.uid===parent.partner)
  const baby=S.people.at(-1)
+ S.family[baby.uid].born=day()
+ const requested=!!parent.project
+ delete parent.project;delete mate.project
  soul.init(baby,'born')
  for(const v of [parent,mate]){soul.remember(v,'child',baby.name);soul.mind(v).parent=true}
  const teacher=[parent,mate].sort((a,b)=>b.skill-a.skill)[0]
  if(teacher.skill>=4&&S.personId%3!==0)S.people.at(-1).mentor={job:teacher.job,skill:Math.min(10,Math.floor(teacher.skill/4))*(Civil.has(S,'Académie')?2:1)}
- S.food-=4;record('Bienvenue à '+S.people.at(-1).name+' ! Une naissance au village.')
+ S.food-=4;record(requested?'Naissance de '+baby.name+' · '+parent.name+' et '+mate.name+' accueillent un enfant.':'Bienvenue à '+baby.name+' ! Une naissance au village.',requested?'family':undefined)
  }
  Urban.census(S,day())
  Civil.advance(S,record)
@@ -934,6 +951,6 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Education.init(S);Arts.init(S)
  const assembly=Politics.connect(S,day,record,soul)
  Archives.init(S,day())
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,residents,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

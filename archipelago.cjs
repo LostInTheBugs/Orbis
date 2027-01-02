@@ -17,7 +17,8 @@ function position(n){
 }
 
 function territory({id='port',owner=null,world,rate=1,slot=0},spec){
-  return {id,owner,slot,rate,revision:0,residents:new Set(),game:createIsland(world,undefined,spec),...position(slot)}
+  const game=createIsland(world,undefined,spec)
+  return {id,owner,slot,rate,revision:0,residents:game.residents,game,...position(slot)}
 }
 
 function chart(t){
@@ -39,7 +40,8 @@ function archipelago(saved,users,enabled){
   const all=[capital,...(saved?.islands||[]).map(row=>territory(row))]
   function provision(user){
     if(user.citizenOf){
-      if(user.resident)byOwner(user.citizenOf)?.residents.add(user.resident)
+      const home=byOwner(user.citizenOf)
+      if(home&&user.resident)home.residents.add(require('./familia.js').successor(home.game.state,user.resident))
       return false
     }
     if(!enabled||byOwner(user.id))return false

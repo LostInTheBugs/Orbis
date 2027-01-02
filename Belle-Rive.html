@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.50.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.51.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -722,6 +722,17 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 #heroName::after{content:" ↗";font-size:12px}
 #lifeOpen{margin:8px 0}
 @media(max-width:570px){#lifeBody{grid-template-columns:minmax(0,1fr);padding:10px;gap:8px}#lifeHead{padding:9px;gap:9px}#lifeArt{width:85px}#lifeHead h2{font-size:20px}#lifeSummary{font-size:12px}#lifeTabs button{flex:1 1 28%;padding:7px 5px}#persona .box:first-child>div{min-width:0}#heroName{font-size:13px}}
+#lifeBody .familyNav{display:flex;gap:6px;grid-column:1/-1;flex-wrap:wrap}
+#lifeBody .familyNav button{flex:1}
+#lifeBody .familyTree{background:#e8d5a5;border-radius:10px;padding:6px;max-height:51dvh;overflow:auto}
+#lifeBody .branch{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;position:relative;padding:4px 0}
+#lifeBody .branch+.branch{margin-top:12px}
+#lifeBody .branch+.branch:before{content:'';position:absolute;top:-12px;left:50%;height:13px;border-left:3px solid #986d42}
+#lifeBody .branch small{flex:0 0 100%;text-align:center;text-transform:uppercase;letter-spacing:1.6px;font-size:10px;color:#68442c}
+#lifeBody .branch button{display:flex;flex-direction:column;margin:0;gap:3px;font-size:14px;min-width:90px;padding:6px 9px}
+#lifeBody .branch span{font-size:12px}
+#lifeBody .branch canvas{width:47px;image-rendering:pixelated;border-radius:5px}
+@media(max-width:700px){#lifeTabs button{flex:1 1 22%}}
 </style></head>
 <body>
 <dialog id="city" aria-labelledby="cityTitle">
@@ -793,7 +804,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <p id="cityNotice" role="status"></p></dialog>
 <dialog id="lifeBook" aria-labelledby="lifeTitle">
 <div id="lifeHead"><canvas width="96" height="74" id="lifeArt" aria-label="Portrait du personnage"></canvas><div><small>PERSONA II</small><h2 id="lifeTitle">Mon personnage</h2><div id="lifeSummary"></div></div><button id="lifeClose" aria-label="Fermer ma fiche">×</button></div>
-<nav id="lifeTabs" aria-label="Vie du personnage"><button>Portrait</button><button>Métier</button><button>Budget</button><button>Logement</button><button>Voisins</button><button>Politique</button></nav>
+<nav id="lifeTabs" aria-label="Vie du personnage"><button>Portrait</button><button>Métier</button><button>Budget</button><button>Logement</button><button>Voisins</button><button>Politique</button><button>Famille</button></nav>
 <section id="lifeBody"></section><div id="lifeStatus" role="status"></div>
 </dialog>
 <dialog id="missions" aria-labelledby="bookTitle">
@@ -1717,7 +1728,7 @@ const Anima=(()=>{
  const texts={
   rite:'Célébration ·',sentence:'Condamnation ·',release:'Sortie de prison',march:'Manifestation ·',celebration:'Fête du village ·',appointment:'Prise de poste ·',retirement:'Fin de carrière ·',enrol:'Entrée à l’université ·',diploma:'Diplôme obtenu ·',
   migration:'Arrivée depuis',elected:'Élection à la tête du village ·',start:'Début de mon carnet',born:'Ma naissance',arrival:'Arrivée du continent',
-  love:'En couple avec',friend:'Nouvelle amitié avec',rival:'Dispute avec',loss:'Décès de',
+  wedding:'Mariage avec',lesson:'Leçon reçue de',love:'En couple avec',friend:'Nouvelle amitié avec',rival:'Dispute avec',loss:'Décès de',
   child:'Naissance de',job:'Début dans le métier de',change:'Reconversion professionnelle',
   move:'Installation à',settle:'Fondation du hameau',help:'Aide apportée à',care:'Coup de main de',
   danger:'Épreuve traversée',goal:'Rêve réalisé',harvest:'Récolte collective',timber:'Coupe de bois collective'
@@ -3655,11 +3666,22 @@ const Mercatura=(()=>{
   const heirs=children.length?children:s.people.filter(v=>v.uid===p.partner)
   if(heirs.length){
    const share=Math.floor(p.coins/heirs.length)
-   heirs.forEach((v,i)=>{v.coins+=share+Number(i<p.coins%heirs.length)})
+   heirs.forEach((v,i)=>{
+    const amount=share+Number(i<p.coins%heirs.length)
+    v.coins+=amount
+    if(amount){
+     const rows=v.legacies??=[]
+     rows.unshift({from:p.uid,coins:amount,day:1+Math.floor(s.time/50)})
+     rows.length=Math.min(8,rows.length)
+    }
+   })
    if(p.coins)note(s,p.name+' transmet '+p.coins+' pièces à '+heirs.length+' héritier(s).')
   }else s.civitas.treasury+=p.coins
   for(const [house,owner] of Object.entries(m.owners))if(owner===p.uid){
-   if(heirs.length)m.owners[house]=heirs[0].uid
+   if(heirs.length){
+    m.owners[house]=heirs[0].uid
+    if(heirs[0].home===+house)heirs[0].deed=+house
+   }
    else delete m.owners[house]
   }
  }
@@ -4251,7 +4273,7 @@ if(typeof module!=='undefined')module.exports=Urbanus
 
 </script><script>
 const Historia=(()=>{
- const categories={era:'Fondations et âges',discovery:'Découvertes',people:'Figures et population',pact:'Diplomatie',war:'Conflits',stone:'Monuments'}
+ const categories={family:'Famille',era:'Fondations et âges',discovery:'Découvertes',people:'Figures et population',pact:'Diplomatie',war:'Conflits',stone:'Monuments'}
  function category(text){
   if(/fondé |^Fondation |Nouvel âge|^Indépendance/i.test(text))return 'era'
   if(/découverte|^Ouverture du laboratoire|^Expédition/i.test(text))return 'discovery'
@@ -4468,6 +4490,146 @@ const Career=(()=>{
 if(typeof module!=='undefined')module.exports=Career
 
 </script><script>
+const Familia=(()=>{
+ const person=(s,id)=>s.people.find(p=>p.uid===id)
+ const adult=p=>!!p&&p.age>=18&&!p.custody&&!p.voyaging
+ function ancestors(s,id){
+  const ids=new Set([id])
+  for(const key of ids)for(const parent of s.family[key]?.parents||[])ids.add(parent)
+  return ids
+ }
+ function unrelated(s,a,b){
+  const kin=ancestors(s,a)
+  for(const id of ancestors(s,b))if(kin.has(id))return false
+  return true
+ }
+ function children(s,id){
+  return Object.keys(s.family).map(Number).filter(k=>s.family[k].parents.includes(id))
+ }
+ function descendants(s,id){
+  const branches=new Map()
+  for(const [k,f] of Object.entries(s.family))for(const parent of f.parents){
+   if(!branches.has(parent))branches.set(parent,[])
+   branches.get(parent).push(+k)
+  }
+  const ids=new Set([id])
+  for(const k of ids)for(const child of branches.get(k)||[])ids.add(child)
+  ids.delete(id)
+  return ids
+ }
+ function successor(s,id){
+  const seen=new Set()
+  while(s.family[id]?.died&&s.family[id].successor&&!seen.has(id)){
+   seen.add(id);id=s.family[id].successor
+  }
+  return id
+ }
+ function available(s,v,p){
+  return adult(v)&&!v.founderHero&&(!v.heirOf||v.heirOf===p.uid)&&!v.legacyFrom&&!v.bag
+ }
+ function actions(s,p,h,a,{day,record,soul,controlled,residents}){
+  const other=person(s,a.target),d=day()
+  if(!adult(p))return 'Personnage indisponible.'
+  const reserved=v=>residents.has(v.uid)||controlled(v.uid)||v.founderHero||v.citizenLegacy
+  const tell=(text)=>{h.notice=text;record(text,'family')}
+  if(a.kind==='heir'){
+   if(a.target!==null&&(!available(s,other,p)||reserved(other)||!descendants(s,p.uid).has(other.uid)))return 'Choisis un descendant adulte disponible sur cette île.'
+   const prev=person(s,p.heir)
+   if(prev?.heirOf===p.uid)delete prev.heirOf
+   if(other){p.heir=other.uid;other.heirOf=p.uid;h.notice=other.name+' pourra prendre la relève.'}
+   else{delete p.heir;h.notice='Choix de succession retiré.'}
+   return
+  }
+  if(a.kind==='teach'){
+   if(!other||other.age>=16||!s.family[other.uid].parents.includes(p.uid)||other.voyaging)return 'Choisis ton enfant de moins de 16 ans.'
+   if(other.taught===d||p.coins<1||p.energy<5)return 'Une leçon par enfant et par jour · 1 pièce et 5 points d’énergie.'
+   if(other.education>=100&&((other.mentor&&other.mentor.job!==p.job)||(other.mentor?.skill||0)>=Math.min(10,p.skill)))return 'Apprentissage terminé.'
+   p.coins--;p.savings=Math.min(p.savings||0,p.coins);s.civitas.treasury++;p.energy-=5
+   other.taught=d;other.education=Math.min(100,(other.education||0)+5)
+   const level=other.mentor?.skill||0
+   if(level<Math.min(10,p.skill)&&(!other.mentor||other.mentor.job===p.job))other.mentor={job:p.job,skill:level+1}
+   soul.remember(other,'lesson',p.name)
+   h.notice='Leçon donnée à '+other.name+' · instruction '+other.education+' %';return
+  }
+  if(a.kind==='withdraw'){
+   delete p.proposal;h.notice='Demande retirée.';return
+  }
+  if(a.kind==='refuse'&&other?.proposal?.to===p.uid){
+   delete other.proposal;h.notice='Demande refusée.';return
+  }
+  if(!other||other===p)return 'Personne introuvable.'
+  const pair=p.partner===other.uid&&other.partner===p.uid
+  if(a.kind==='separate'){
+   if(!pair)return 'Couple introuvable.'
+   for(const v of [p,other]){
+    delete v.partner;delete v.married;delete v.project;delete v.proposal
+    v.singleUntil=d+3
+   }
+   p.familyManual=true
+   tell(p.name+' et '+other.name+' se séparent.');return
+  }
+  if(!adult(other)||!unrelated(s,p.uid,other.uid))return 'Rencontre indisponible.'
+  const bond=p.bonds[other.uid]||0
+  if(a.kind==='meet'){
+   if(!pair&&(p.partner||other.partner)||p.dateDay===d||bond<0||reserved(other)&&!pair)return 'Rencontre indisponible aujourd’hui.'
+   p.dateDay=d
+   p.bonds[other.uid]=other.bonds[p.uid]=Math.min(100,bond+8)
+   p.familyManual=true
+   if(!pair)other.singleUntil=d+2
+   h.notice='Moment partagé avec '+other.name+' · lien '+p.bonds[other.uid];return
+  }
+  if(a.kind==='cancelChild'&&pair){
+   delete p.project;delete other.project
+   h.notice='Projet de naissance annulé.';return
+  }
+  if(a.kind==='couple'){
+   if(p.partner||other.partner||bond<8)return 'Deux adultes célibataires et un lien de 8 sont nécessaires.'
+  }else if(a.kind==='marry'){
+   if(!pair||p.married||bond<16)return 'Il faut être en couple et avoir un lien de 16.'
+  }else if(a.kind==='child'){
+   if(!pair||p.project||other.project)return 'Projet indisponible.'
+  }else return 'Décision inconnue.'
+  const ok=other.proposal?.to===p.uid&&other.proposal.kind===a.kind&&other.proposal.until>d
+  if(reserved(other)&&!ok){
+   p.proposal={to:other.uid,kind:a.kind,until:d+5}
+   p.familyManual=true;h.notice='Demande envoyée pour cinq jours.';return
+  }
+  for(const v of [p,other])delete v.proposal
+  p.familyManual=true
+  if(a.kind==='couple'){
+   p.partner=other.uid;other.partner=p.uid
+   soul.remember(p,'love',other.name);soul.remember(other,'love',p.name)
+   tell(p.name+' et '+other.name+' forment un couple.')
+  }else if(a.kind==='marry'){
+   p.married=other.married=d
+   soul.remember(p,'wedding',other.name);soul.remember(other,'wedding',p.name)
+   tell('Mariage de '+p.name+' et '+other.name+'.')
+  }else{
+   p.project=other.project=d
+   h.notice='Projet enregistré. Le village vérifiera les conditions chaque matin.'
+  }
+ }
+ function beforeDeath(s,p,residents,record){
+  const mate=person(s,p.partner)
+  if(mate){delete mate.married;delete mate.project;delete mate.proposal}
+  const prior=person(s,p.heirOf)
+  if(prior?.heir===p.uid)delete prior.heir
+  const next=person(s,p.heir)
+  if(!next||next.heirOf!==p.uid)return
+  delete next.heirOf
+  if(next.age<18||residents.has(next.uid)||next.founderHero||!ancestors(s,next.uid).has(p.uid))return
+  s.family[p.uid].successor=next.uid
+  next.legacyFrom=p.uid
+  if(p.founderHero)next.founderHero=true
+  if(residents.has(p.uid)){residents.add(next.uid);next.citizenLegacy=true}
+  record(next.name+' prend la relève de '+p.name+'.','family')
+ }
+ return {children,descendants,successor,unrelated,available,actions,beforeDeath}
+})()
+if(typeof module!=='undefined')module.exports=Familia
+
+</script><script>
+const Kin=typeof module==='undefined'?Familia:require('./familia.js')
 const Careers=typeof module==='undefined'?Career:require('./career.js')
 const Archives=typeof module==='undefined'?Historia:require('./historia.js')
 const Faith=typeof module==='undefined'?Religio:require('./religio.js')
@@ -4685,11 +4847,12 @@ function lifeDay(){
    p.joy=clamp(round(.5*p.joy+.3*p.health+.2*p.energy+(fed?6+5*castle:-32)+Math.min(5,company)+(p.partner?3:0)))
  }
  for(const p of adults){
-   if(p.partner)continue
+   if(p.proposal?.until<=day())delete p.proposal
+   if(p.partner||guided(p)||p.singleUntil>day())continue
    const kin=kinOf(p)
    let mate,bestBond=-1,bestScore=-Infinity,bestDistance=Infinity
    candidates:for(const v of adults){
-     if(v.partner||v===p)continue
+     if(v.partner||v===p||guided(v)||v.singleUntil>day())continue
      const bond=p.bonds[v.uid]||0
      if(bond<0||bond<bestBond)continue
      for(const id of kinOf(v))if(kin.has(id))continue candidates
@@ -4852,7 +5015,8 @@ function routine(p,phase){
  if(!p.path.length)p.wait=4
 }
 // Le joueur occupe une place temporaire. Seul le sac appartient à la sauvegarde.
- const seats=new Map(),pilots=new Map()
+ const seats=new Map(),pilots=new Map(),residents=new Set()
+ const guided=p=>p.familyManual||p.founderHero||residents.has(p.uid)||controlled(p.uid)
  const controlled=uid=>pilots.has(uid)
  const goods={food:'vivres',wood:'bois',stone:'pierre'}
  const resource=type=>type==='Champ'?'food':type==='Forêt'?'wood':type==='Rocher'?'stone':null
@@ -4942,7 +5106,7 @@ function routine(p,phase){
   if(!seat)return null
   const p=S.people.find(v=>v.uid===seat.uid)
   if(!p){release(owner);return null}
-  return {room:seat.room,trip:seat.trip,offers:offers(p),uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
+  return {reserved:[...residents,...pilots.keys()],room:seat.room,trip:seat.trip,offers:offers(p),uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
  }
  function arrive(p,h){
   if(h.casting){
@@ -5016,6 +5180,7 @@ function routine(p,phase){
    if(p.custody)return 'En détention jusqu’au jour '+p.custody.until+'.'
    if(S.maris.survey?.trip?.crew.some(c=>c.uid===p.uid))return 'En expédition avec la capitainerie.'
    if(p.voyaging)return 'En voyage. Ouvre Viae pour rentrer.'
+   if(p.heirOf)return 'Cette personne est réservée pour une succession.'
    if(controlled(p.uid))return 'Cet habitant est déjà incarné.'
    release(owner)
    const h={uid:p.uid,path:[],notice:'Clique sur la carte ou déplace-toi avec les flèches ou ZQSD.'}
@@ -5055,6 +5220,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
+  if(a.op==='family')return Kin.actions(S,p,h,a,{day,record,soul,controlled,residents})
   if(['customize','profession','lesson','saving','rent','buyHouse','errand','dropErrand','assist','stand','rally','ballot'].includes(a.op)){
    if(p.custody||p.voyaging)return 'Personnage indisponible.'
    return Careers.act(S,p,h,a,{day:day(),beds:age().beds,assembly,account,record,soul,distance})
@@ -5147,6 +5313,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(S.people.length<=4)break
  if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
  for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
+ Kin.beforeDeath(S,elder,residents,record)
  Bank.succession(S,elder)
  Factory.inherit(S,elder)
  Economy.inherit(S,elder)
@@ -5184,9 +5351,17 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Bank.report(S)
  Urban.expand(S,{day:day(),capacity:capacity(),elevation,reachable,soil,add,record})
  S.mood=round(S.people.reduce((sum,p)=>sum+p.joy,0)/S.people.length)
- const couples=S.people.filter(p=>p.partner&&p.uid<p.partner&&p.health>=50)
+ const availableParents=new Map(S.people.map(v=>[v.uid,v]))
+ const couples=S.people.filter(p=>{
+  const mate=availableParents.get(p.partner)
+  return mate&&p.uid<mate.uid&&mate.partner===p.uid&&p.age>=18&&mate.age>=18&&
+   !p.voyaging&&!mate.voyaging&&!p.custody&&!mate.custody&&p.health>=50&&mate.health>=50&&
+   (p.project||!guided(p)&&!guided(mate))
+ })
+ const planned=couples.filter(p=>p.project).sort((a,b)=>a.project-b.project)
+
  // Un village isolé peut finir par ne compter qu’une seule lignée.
- if(!couples.length&&S.people.length<capacity()&&availableHouse()&&S.people.filter(p=>p.age>=16).length>0){
+ if(!S.people.some(v=>v.partner)&&S.people.length<capacity()&&availableHouse()&&S.people.filter(p=>p.age>=16).length>0){
    const h=availableHouse()
    person(h.x,h.y+4)
    const newcomer=S.people.at(-1)
@@ -5196,17 +5371,20 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  for(let n=0;n<age().growth&&couples.length&&S.mood>=70&&S.food>=12&&S.people.length<capacity();n++){
  let h=availableHouse()
- const parent=couples.splice(rnd(couples.length),1)[0]
+ const parent=couples.splice(planned.length?couples.indexOf(planned.shift()):rnd(couples.length),1)[0]
  person(h.x,h.y+4,true)
  S.people.at(-1).home=h.id
  identity(S.people.at(-1),[parent.uid,parent.partner])
  const mate=S.people.find(p=>p.uid===parent.partner)
  const baby=S.people.at(-1)
+ S.family[baby.uid].born=day()
+ const requested=!!parent.project
+ delete parent.project;delete mate.project
  soul.init(baby,'born')
  for(const v of [parent,mate]){soul.remember(v,'child',baby.name);soul.mind(v).parent=true}
  const teacher=[parent,mate].sort((a,b)=>b.skill-a.skill)[0]
  if(teacher.skill>=4&&S.personId%3!==0)S.people.at(-1).mentor={job:teacher.job,skill:Math.min(10,Math.floor(teacher.skill/4))*(Civil.has(S,'Académie')?2:1)}
- S.food-=4;record('Bienvenue à '+S.people.at(-1).name+' ! Une naissance au village.')
+ S.food-=4;record(requested?'Naissance de '+baby.name+' · '+parent.name+' et '+mate.name+' accueillent un enfant.':'Bienvenue à '+baby.name+' ! Une naissance au village.',requested?'family':undefined)
  }
  Urban.census(S,day())
  Civil.advance(S,record)
@@ -5404,7 +5582,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Education.init(S);Arts.init(S)
  const assembly=Politics.connect(S,day,record,soul)
  Archives.init(S,day())
- return {state:S,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,residents,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -9737,9 +9915,144 @@ const Chat=(()=>{
 })()
 
 </script><script>
+const Kinship=(()=>{
+ let focus,selected,section
+ const labels={couple:'Former un couple',marry:'Se marier',child:'Accueillir un enfant'}
+ const get=id=>S.people.find(v=>v.uid===id)
+ function reset(){focus=selected=null;section=0}
+ function signature(p,reserved){
+  return [reserved,p.heir,p.partner,p.married,p.project,p.proposal,p.dateDay,p.bonds[selected||p.partner],
+   S.people.filter(v=>v.proposal?.to===p.uid).map(v=>[v.uid,v.proposal.kind,v.proposal.until]),S.people.length]
+ }
+ function draw({p,reserved,el,note,card,button,pick,line,send,refresh}){
+  const cmd=(kind,target)=>send('family',{kind,target})
+  const name=id=>S.family[id]?.name||'Inconnu'
+  const title=v=>v.name+' №'+v.uid+' · '+v.age+' ans'
+  const mate=get(p.partner)
+  const codes=['Foyer','Arbre','Transmission']
+  const nav=el($('lifeBody'),'div',null,'familyNav')
+  codes.forEach((text,i)=>{
+   const b=button(nav,text,()=>{section=i;refresh()},false,i===section)
+   b.setAttribute('aria-pressed',String(i===section))
+  })
+  function portrait(box,id){
+   const v=get(id),canvas=el(box,'canvas')
+   canvas.width=34;canvas.height=27;canvas.setAttribute('aria-hidden','true')
+   const prev=c
+   try{
+    c=canvas.getContext('2d')
+    r(0,0,34,27,v?'#90cfc3':'#d6c6a9')
+    oval(26,6,4,4,'#ffe7a0');oval(16,28,25,9,v?'#78a24a':'#a89879')
+    if(v)human(17,24,v.id,0,v.age<16,v.look)
+    else {r(13,9,8,14,'#897560');r(14,7,6,15,'#f9dfad');r(11,21,12,2,'#76614c');r(16,11,2,6,'#ae8052')}
+   }finally{c=prev}
+  }
+  if(section===1){
+   const box=card('Arbre de '+name(focus||p.uid),true)
+   const id=focus||p.uid,f=S.family[id],v=get(id)
+   const tree=el(box,'div',null,'familyTree')
+   function branch(label,ids){
+    const row=el(tree,'div',null,'branch')
+    el(row,'small',label)
+    if(!ids.length)el(row,'span','Aucun nom enregistré')
+    for(const k of ids){
+     const n=get(k),info=S.family[k]
+     const b=button(row,'',()=>{focus=k;refresh()},false,k===id)
+     b.setAttribute('aria-label',name(k)+' №'+k)
+     portrait(b,k)
+     el(b,'strong',name(k))
+     el(b,'span',n?n.age+' ans':info?.died?'† J'+info.died:'Ailleurs')
+    }
+   }
+   branch('Parents',f.parents)
+   branch(v?.partner?'Couple':'Personne',[id,...(v?.partner?[v.partner]:[])])
+   branch('Enfants',Familia.children(S,id))
+   note(box,['№'+id,f.born?'Naissance au jour '+f.born:'',v?.married?'Mariage au jour '+v.married:'',f.died?'Décès au jour '+f.died:'',f.successor?'Relève · '+name(f.successor):''].filter(Boolean).join(' · '))
+   if(id!==p.uid)button(box,'Revenir à moi',()=>{focus=null;refresh()})
+   return
+  }
+  if(section===2){
+   const box=card('Patrimoine')
+   line(box,'Bourse',p.coins+' pièces')
+   const houses=Object.keys(S.market.owners).filter(k=>S.market.owners[k]===p.uid)
+   line(box,'Maisons',houses.length?houses.map(k=>'№'+k).join(', '):'Aucune')
+   line(box,'Entreprises',Object.values(S.industry.firms).filter(f=>f.owner===p.uid).length)
+   if(p.legacyFrom)note(box,'Tu as pris la relève de '+name(p.legacyFrom)+'.')
+   for(const row of p.legacies||[])line(box,'J'+row.day+' · '+name(row.from),'+'+row.coins+' p.')
+   note(box,'Après les dettes, les enfants présents se partagent les pièces. Sans enfant sur l’île, le partenaire hérite, puis le village à défaut de partenaire.')
+   const choice=card('Qui incarner ensuite ?')
+   note(choice,'Réserve un descendant adulte encore libre. Ce choix ne modifie pas le partage des biens.')
+   const ids=Familia.descendants(S,p.uid)
+   const list=S.people.filter(v=>ids.has(v.uid)&&!reserved.includes(v.uid)&&Familia.available(S,v,p))
+   if(p.heir){
+    line(choice,'Relève',name(p.heir))
+    button(choice,'Retirer mon choix',()=>cmd('heir',null))
+   }
+   if(list.length){
+    const sel=pick(choice,'Descendant',list.map(v=>[v.uid,title(v)]),p.heir)
+    button(choice,'Désigner',()=>cmd('heir',+sel.value),false,true)
+   }else if(!p.heir)note(choice,'Aucun descendant adulte disponible sur cette île.')
+   return
+  }
+  for(const v of S.people.filter(v=>v.proposal?.to===p.uid&&v.proposal.until>day())){
+   const inbox=card('Demande de '+v.name,true)
+   note(inbox,labels[v.proposal.kind]+' · avant le jour '+v.proposal.until)
+   button(inbox,'Accepter',()=>cmd(v.proposal.kind,v.uid),false,true)
+   button(inbox,'Refuser',()=>cmd('refuse',v.uid))
+  }
+  const box=card(mate?p.married?'Mariage · jour '+p.married:'Vie de couple':'Rencontres')
+  if(p.proposal?.until>day()){
+   note(box,labels[p.proposal.kind]+' · réponse de '+name(p.proposal.to)+' attendue avant le jour '+p.proposal.until+'.')
+   button(box,'Retirer la demande',()=>cmd('withdraw',null))
+  }
+  let who=mate
+  if(!mate){
+   const list=S.people.filter(v=>v!==p&&!v.partner&&!v.custody&&!v.voyaging&&v.age>=18&&Familia.unrelated(S,p.uid,v.uid)).sort((a,b)=>(p.bonds[b.uid]||0)-(p.bonds[a.uid]||0))
+   who=list.find(v=>v.uid===selected)||list[0]
+   if(who){
+    selected=who.uid
+    const sel=pick(box,'Adulte célibataire',list.map(v=>[v.uid,title(v)]),selected)
+    sel.onchange=()=>{selected=+sel.value;refresh()}
+   }else note(box,'Aucun adulte célibataire sans ancêtre commun connu.')
+  }
+  if(who){
+   const bond=p.bonds[who.uid]||0
+   line(box,who.name,'Lien '+bond)
+   const bar=el(box,'progress');bar.max=16;bar.value=Math.max(0,bond)
+   if(!mate&&(reserved.includes(who.uid)||who.founderHero))note(box,'Parlez-vous au village pour développer ce lien.')
+   else button(box,'Passer du temps ensemble',()=>cmd('meet',who.uid),p.dateDay===day()||bond<0)
+   if(!mate){
+    note(box,'Lien de 8 pour former un couple, 16 pour se marier.')
+    button(box,'Former un couple',()=>cmd('couple',who.uid),bond<8,false)
+   }else{
+    if(!p.married)button(box,'Se marier · lien 16',()=>cmd('marry',who.uid),bond<16,true)
+    button(box,p.project?'Annuler le projet':'Projet d’enfant',()=>cmd(p.project?'cancelChild':'child',who.uid),false,true)
+    if(p.project)note(box,'Projet en attente depuis le jour '+p.project+'.')
+    note(box,'Au matin, il faut une place, 70 % de bonheur, 12 vivres et deux parents disponibles en bonne santé. Une naissance coûte 4 vivres.')
+    button(box,'Se séparer',()=>{if(confirm('Se séparer de '+mate.name+' et annuler le projet en cours ?'))cmd('separate',mate.uid)})
+   }
+  }
+  const kids=Familia.children(S,p.uid),school=card('Enfants · '+kids.length)
+  if(!kids.length)note(school,'Les enfants du foyer apparaîtront ici. L’arbre permet de visiter les autres générations.')
+  for(const id of kids){
+   const v=get(id)
+   line(school,name(id),v?v.age+' ans':S.family[id].died?'Décédé':'Ailleurs')
+   if(!v)continue
+   if(v.age<16){
+    note(school,'Instruction '+v.education+' %'+(v.mentor?' · '+v.mentor.job+' +'+v.mentor.skill:''))
+    button(school,'Enseigner à '+v.name,()=>cmd('teach',id),p.coins<1||p.energy<5||v.taught===day(),true)
+   }else note(school,v.job+' · savoir-faire '+v.skill)
+  }
+  if(kids.some(id=>get(id)?.age<16))note(school,'Une leçon par enfant et par jour · 1 pièce et 5 points d’énergie. Le métier appris débute à 16 ans.')
+  button(school,'Voir mon arbre',()=>{section=1;focus=null;refresh()})
+ }
+ return {draw,reset,signature}
+})()
+
+</script><script>
 const Life=(()=>{
  const modal=$('lifeBook'),body=$('lifeBody'),tabs=[...$('lifeTabs').children]
- let creating,tab,stamp,preview,portraitStamp
+ let creating,tab,stamp,preview,portraitStamp,reserved=[]
  const el=(parent,tag,text,cls)=>{
   const e=document.createElement(tag);parent.append(e)
   if(text!=null)e.textContent=text
@@ -9917,16 +10230,21 @@ const Life=(()=>{
    else if(council.choices?.[p.uid]===v.uid)note(ballot,'Ton choix')
   }
  }
+ function family(p){
+  Kinship.draw({p,reserved,el,note,card,button,pick,line,send,refresh:()=>render(Persona.player)})
+ }
  function render(p){
+  $('lifeHead').querySelector('small').textContent=tab===6?'FAMILIA':'PERSONA II'
   body.replaceChildren()
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
-  ;[identity,profession,budget,housing,neighbors,politics][tab](p,p?.adventure)
+  ;[identity,profession,budget,housing,neighbors,politics,family][tab](p,p?.adventure)
  }
  function update(p,h){
   paintHero(p)
+  reserved=h.reserved||[]
   if(!modal.open||creating)return
   const a=p.adventure
-  const key=JSON.stringify([day(),p.name,p.job,p.skill,p.coins,p.home,p.look,a,h.notice,S.civitas.slate,S.civitas.politics.declared,S.civitas.choices])
+  const key=JSON.stringify([tab===6?Kinship.signature(p,reserved):null,day(),p.name,p.job,p.skill,p.coins,p.home,p.look,a,h.notice,S.civitas.slate,S.civitas.politics.declared,S.civitas.choices])
   if(key===stamp)return
   stamp=key
   $('lifeTitle').textContent=p.name
@@ -9936,7 +10254,7 @@ const Life=(()=>{
  }
  function close(){modal.close()}
  function open(create=false){
-  creating=create;tab=0;stamp=''
+  Kinship.reset();creating=create;tab=0;stamp=''
   const p=create?null:Persona.player
   if(!create&&!p)return
   preview={...(p?.look||{color:4,hair:0,hat:1})}
@@ -10093,7 +10411,7 @@ const Persona=(()=>{
   $('heroName').textContent=p.name+' · '+p.job
   $('heroLife').textContent='Énergie '+Math.round(p.energy)+' % · Faim '+Math.round(p.hunger)+' % · '+p.coins+' pièces'
   $('heroPack').textContent='Sac '+(b.food+b.wood+b.stone)+'/12 · '+b.food+' vivres · '+b.wood+' bois · '+b.stone+' pierre'
-  $('heroNotice').textContent=h.notice
+  $('heroNotice').textContent=S.people.some(v=>v.proposal?.to===p.uid&&v.proposal.until>day())?'Demande reçue · Ma vie → Famille':h.notice
   const o=S.objects.find(v=>v.id===h.site)
   if(h.trip)voyage(p,h.trip)
   else if(h.inside&&o)interior(o,p)
@@ -11123,6 +11441,12 @@ function villagers(){
   b.textContent=hero?'Retrouver '+hero.name:'Créer mon personnage'
   b.onclick=()=>hero?Persona.play(hero.uid):Life.open(true)
   $('roster').before(b)
+  for(const v of S.people.filter(p=>p.legacyFrom&&!p.founderHero&&!p.heirOf&&!p.citizenLegacy)){
+   const heir=document.createElement('button')
+   heir.textContent='Prendre la relève · '+v.name
+   heir.onclick=()=>Persona.play(v.uid)
+   $('roster').before(heir)
+  }
  }
  $('crowd').value=String(Crowd.limit)
  $('crowd').onchange=()=>Crowd.set(Number($('crowd').value))
@@ -11158,7 +11482,7 @@ function profile(uid){
    $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')+(v.loan?' · Crédit '+Pecunia.label(v.loan.chain)+' · reste '+v.loan.due+' pièces'+(v.loan.late?' · retard '+v.loan.late+' j':''):'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.partner===v.uid?' · Investisseur · '+r.name:'').join('')+(v.factory!=null?' · '+(v.haul?'Transport':'Atelier')+' · '+Industria.chains[v.factory].name:'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.owner===v.uid?' · Propriétaire · '+r.name:'').join('')
    $('job').textContent=v.task+(v.transit?' · '+({bus:'En bus',rail:'En train',car:'En voiture',truck:'En camion',horse:'À cheval',cart:'En charrette',wait:'À l’arrêt'})[v.transit]:'')
    const record=$('criminalRecord')
-   $('incarnate').disabled=!!v.custody
+   $('incarnate').disabled=!!v.custody||!!v.heirOf
    const expanded=record.firstChild?.open
    record.replaceChildren()
    if(v.age>=18){

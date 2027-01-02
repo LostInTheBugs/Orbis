@@ -123,11 +123,22 @@ const Mercatura=(()=>{
   const heirs=children.length?children:s.people.filter(v=>v.uid===p.partner)
   if(heirs.length){
    const share=Math.floor(p.coins/heirs.length)
-   heirs.forEach((v,i)=>{v.coins+=share+Number(i<p.coins%heirs.length)})
+   heirs.forEach((v,i)=>{
+    const amount=share+Number(i<p.coins%heirs.length)
+    v.coins+=amount
+    if(amount){
+     const rows=v.legacies??=[]
+     rows.unshift({from:p.uid,coins:amount,day:1+Math.floor(s.time/50)})
+     rows.length=Math.min(8,rows.length)
+    }
+   })
    if(p.coins)note(s,p.name+' transmet '+p.coins+' pièces à '+heirs.length+' héritier(s).')
   }else s.civitas.treasury+=p.coins
   for(const [house,owner] of Object.entries(m.owners))if(owner===p.uid){
-   if(heirs.length)m.owners[house]=heirs[0].uid
+   if(heirs.length){
+    m.owners[house]=heirs[0].uid
+    if(heirs[0].home===+house)heirs[0].deed=+house
+   }
    else delete m.owners[house]
   }
  }

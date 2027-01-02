@@ -75,6 +75,12 @@ function villagers(){
   b.textContent=hero?'Retrouver '+hero.name:'Créer mon personnage'
   b.onclick=()=>hero?Persona.play(hero.uid):Life.open(true)
   $('roster').before(b)
+  for(const v of S.people.filter(p=>p.legacyFrom&&!p.founderHero&&!p.heirOf&&!p.citizenLegacy)){
+   const heir=document.createElement('button')
+   heir.textContent='Prendre la relève · '+v.name
+   heir.onclick=()=>Persona.play(v.uid)
+   $('roster').before(heir)
+  }
  }
  $('crowd').value=String(Crowd.limit)
  $('crowd').onchange=()=>Crowd.set(Number($('crowd').value))
@@ -110,7 +116,7 @@ function profile(uid){
    $('fortune').textContent=v.coins+' pièces dont '+(v.savings||0)+' en banque'+(v.age>=18?' · '+Mercatura.classes[Mercatura.standing(v)]+(v.unemployed?' · Sans emploi depuis '+v.unemployed+' j':v.salary?' · Salaire '+v.salary+' · Impôt '+(v.tax||0):'')+(v.rent?' · Loyer −'+v.rent:'')+(v.received?' · Loyers +'+v.received:'')+(v.moved?' · Déménagement J'+v.moved:''):'')+(deeds?' · Propriétaire de '+deeds+' maison(s)':'')+(v.service?' · '+v.service:'')+(v.loan?' · Crédit '+Pecunia.label(v.loan.chain)+' · reste '+v.loan.due+' pièces'+(v.loan.late?' · retard '+v.loan.late+' j':''):'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.partner===v.uid?' · Investisseur · '+r.name:'').join('')+(v.factory!=null?' · '+(v.haul?'Transport':'Atelier')+' · '+Industria.chains[v.factory].name:'')+Industria.chains.map((r,i)=>S.industry.firms[i]?.owner===v.uid?' · Propriétaire · '+r.name:'').join('')
    $('job').textContent=v.task+(v.transit?' · '+({bus:'En bus',rail:'En train',car:'En voiture',truck:'En camion',horse:'À cheval',cart:'En charrette',wait:'À l’arrêt'})[v.transit]:'')
    const record=$('criminalRecord')
-   $('incarnate').disabled=!!v.custody
+   $('incarnate').disabled=!!v.custody||!!v.heirOf
    const expanded=record.firstChild?.open
    record.replaceChildren()
    if(v.age>=18){

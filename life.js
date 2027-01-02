@@ -1,6 +1,6 @@
 const Life=(()=>{
  const modal=$('lifeBook'),body=$('lifeBody'),tabs=[...$('lifeTabs').children]
- let creating,tab,stamp,preview,portraitStamp
+ let creating,tab,stamp,preview,portraitStamp,reserved=[]
  const el=(parent,tag,text,cls)=>{
   const e=document.createElement(tag);parent.append(e)
   if(text!=null)e.textContent=text
@@ -178,16 +178,21 @@ const Life=(()=>{
    else if(council.choices?.[p.uid]===v.uid)note(ballot,'Ton choix')
   }
  }
+ function family(p){
+  Kinship.draw({p,reserved,el,note,card,button,pick,line,send,refresh:()=>render(Persona.player)})
+ }
  function render(p){
+  $('lifeHead').querySelector('small').textContent=tab===6?'FAMILIA':'PERSONA II'
   body.replaceChildren()
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
-  ;[identity,profession,budget,housing,neighbors,politics][tab](p,p?.adventure)
+  ;[identity,profession,budget,housing,neighbors,politics,family][tab](p,p?.adventure)
  }
  function update(p,h){
   paintHero(p)
+  reserved=h.reserved||[]
   if(!modal.open||creating)return
   const a=p.adventure
-  const key=JSON.stringify([day(),p.name,p.job,p.skill,p.coins,p.home,p.look,a,h.notice,S.civitas.slate,S.civitas.politics.declared,S.civitas.choices])
+  const key=JSON.stringify([tab===6?Kinship.signature(p,reserved):null,day(),p.name,p.job,p.skill,p.coins,p.home,p.look,a,h.notice,S.civitas.slate,S.civitas.politics.declared,S.civitas.choices])
   if(key===stamp)return
   stamp=key
   $('lifeTitle').textContent=p.name
@@ -197,7 +202,7 @@ const Life=(()=>{
  }
  function close(){modal.close()}
  function open(create=false){
-  creating=create;tab=0;stamp=''
+  Kinship.reset();creating=create;tab=0;stamp=''
   const p=create?null:Persona.player
   if(!create&&!p)return
   preview={...(p?.look||{color:4,hair:0,hat:1})}

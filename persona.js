@@ -137,7 +137,7 @@ const Persona=(()=>{
   $('heroName').textContent=p.name+' · '+p.job
   $('heroLife').textContent='Énergie '+Math.round(p.energy)+' % · Faim '+Math.round(p.hunger)+' % · '+p.coins+' pièces'
   $('heroPack').textContent='Sac '+(b.food+b.wood+b.stone)+'/12 · '+b.food+' vivres · '+b.wood+' bois · '+b.stone+' pierre'
-  $('heroNotice').textContent=h.notice
+  $('heroNotice').textContent=S.people.some(v=>v.proposal?.to===p.uid&&v.proposal.until>day())?'Demande reçue · Ma vie → Famille':h.notice
   const o=S.objects.find(v=>v.id===h.site)
   if(h.trip)voyage(p,h.trip)
   else if(h.inside&&o)interior(o,p)

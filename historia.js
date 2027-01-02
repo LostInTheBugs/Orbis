@@ -1,5 +1,5 @@
 const Historia=(()=>{
- const categories={era:'Fondations et âges',discovery:'Découvertes',people:'Figures et population',pact:'Diplomatie',war:'Conflits',stone:'Monuments'}
+ const categories={family:'Famille',era:'Fondations et âges',discovery:'Découvertes',people:'Figures et population',pact:'Diplomatie',war:'Conflits',stone:'Monuments'}
  function category(text){
   if(/fondé |^Fondation |Nouvel âge|^Indépendance/i.test(text))return 'era'
   if(/découverte|^Ouverture du laboratoire|^Expédition/i.test(text))return 'discovery'
