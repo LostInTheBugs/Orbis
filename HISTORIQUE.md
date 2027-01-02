@@ -80,7 +80,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Entraide** — Apportez aux voisins les ressources demandées pour tisser des liens et gagner en réputation.
 - **Politique** — Défendez un programme dès 8 points de réputation, organisez des réunions et participez aux élections du village.
 
-[Guide de Persona II](README.md#persona-ii-0500--vie-de-personnage-et-carrière-citoyenne) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.50.0](https://github.com/LostInTheBugs/Orbis/commit/8518019) · [Guide de Persona II](README.md#persona-ii-0500--vie-de-personnage-et-carrière-citoyenne) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-49-0"></a>
 
