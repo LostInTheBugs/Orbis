@@ -8,6 +8,19 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Nundinae 0.54.0 · Foires artisanales, étals et concours de village
+
+Ouvrez **Menu du village → Foire** pour connaître la prochaine date. Pendant la foire, **Voir la place** centre la carte sur les étals. Cliquez sur une toile pour consulter les ventes. Les habitants viennent discuter, acheter et rapporter leurs emplettes à la maison.
+
+![Foire artisanale au moulin et étal de Lison](Nundinae.png)
+
+- **Calendrier** — Par défaut, la première foire a lieu le jour 2, puis tous les 7 jours de jeu. Chaque édition dure un jour sur l’île. Les étals s’installent près du marché, à défaut près du moulin ou d’une maison.
+- **Exposer** — Incarnez un adulte et ouvrez **Atelier → Foire**. Choisissez un objet du stock, une des quatre couleurs de toile et un prix parmi les trois proposés. Un personnage peut tenir un seul étal. Retirez l’objet pour le réutiliser dans Officina. Les invendus sont libérés à la clôture.
+- **Acheter** — Les achats rejoignent votre stock Officina. Les artisans autonomes utilisent les matériaux disponibles au-delà des réserves du village. Les voisins non joueurs conservent au moins 10 pièces après un achat.
+- **Concours** — Un vote par personnage pour un autre exposant local. Chaque création reçoit 1 point, plus 3 par niveau de qualité au-dessus de simple, 2 si elle est vendue et 1 par vote. À égalité, la qualité puis le plus ancien identifiant départagent les artisans. Le ruban d’or ajoute 3 points de réputation commerciale. Le palmarès conserve les huit dernières éditions.
+- **Délégations** — Dans un même archipel, deux îles actives ouvertes au commerce et en bons termes peuvent échanger à la foire. Les caisses des marchés financent les achats. Les réserves de matériaux et de pièces déterminent si un étal invité peut ouvrir.
+- **Administration** — Dans **Monde → Mundus → Nundinae**, choisissez le premier jour et une fréquence de 3, 7, 14 ou 30 jours. Vous pouvez couper les délégations ou désactiver les foires. La désactivation clôt immédiatement les concours en cours.
+
 ## Officina 0.53.0 · Artisanat, ateliers et commandes sur mesure
 
 Incarnez un adulte, puis ouvrez **Chez moi → Atelier**. Vous pouvez aussi cliquer sur son prénom et choisir **Atelier** pour consulter les commandes depuis le village.

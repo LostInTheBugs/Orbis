@@ -24,7 +24,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const worldKey=web?.worldKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|exploratio|maris|aetas|natura|anima|industria|mobilitas|cultura|scientia|religio|justitia|sanitas|aqua|energia|pecunia|mercatura|civitas|urbanus|historia|career|familia|domus|officina|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|exploratio|maris|aetas|natura|anima|industria|mobilitas|cultura|scientia|religio|justitia|sanitas|aqua|energia|pecunia|mercatura|civitas|urbanus|historia|career|familia|domus|officina|nundinae|engine|art|fairview|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()

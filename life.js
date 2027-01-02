@@ -216,9 +216,9 @@ const Life=(()=>{
   $('lifeTitle').textContent=create?'Créer mon personnage':p.name
   $('lifeSummary').textContent=create?'Un nouvel habitant sur ton île':p.job+' · '+p.coins+' pièces · Réputation '+p.adventure.rep
   $('lifeTabs').hidden=create
-  error('');modal.showModal();render(p);modal.scrollTop=0
+  error('');modal.showModal();if(tab&&currentSeat)update(p,currentSeat);else render(p);modal.scrollTop=0
  }
- tabs.forEach((b,i)=>b.onclick=()=>{tab=i;error('');render(Persona.player);portrait(Persona.player,tab===0?preview:Persona.player.look)})
+ tabs.forEach((b,i)=>b.onclick=()=>{tab=i;error('');stamp='';if(tab)update(Persona.player,currentSeat);else{render(Persona.player);portrait(Persona.player,preview)}})
  $('lifeClose').onclick=close
  $('lifeOpen').onclick=()=>{$('missions').close();open()}
  $('heroName').onclick=()=>open()

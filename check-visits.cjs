@@ -8,6 +8,7 @@ const {once}=require('node:events')
   const browser=await chromium.launch({channel:'msedge',headless:true})
   const folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'orbis-edge-'))
   const world=require('./engine.js').createIsland().state
+  world.time=50.1
   world.people[0].coins=70;world.people[4].coins=40;world.people[0].bag={food:0,wood:4,stone:0}
   fs.writeFileSync(path.join(folder,'village.json'),JSON.stringify({world,format:1,rate:1}))
   const server=host({folder,port:0})
@@ -69,6 +70,11 @@ const {once}=require('node:events')
     await b.getByText('Stock · 1/12').click()
     await b.getByText('Création de Lison').waitFor()
     await a.getByText('Stock · 0/12').waitFor()
+    await b.locator('#lifeBody').getByText('Foire',{exact:true}).click()
+    await b.getByText('Ouvrir mon étal').click()
+    await a.locator('#lifeBody').getByText('Foire',{exact:true}).click()
+    await a.locator('#fairBody section').filter({hasText:'Alma · Bibliothèque'}).getByText('Acheter · 10 pièces').click()
+    await b.locator('#fairBody').getByText('Vendu à Lison · 10 pièces').waitFor()
     assert.deepEqual(errors,[])
     console.log('Domus · visite en coopération, chambre et commande entre deux joueurs OK')
   }finally{

@@ -6,11 +6,11 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Officina 0.53.0](#v0-53-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Nundinae 0.54.0](#v0-54-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.54.0 | **Nundinae** | Foires artisanales, étals et concours de village |
+| 0.55.0 | **Emporium** | Boutiques personnelles, vitrines et clientèle fidèle |
 
 ## Versions publiées
 
@@ -18,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.54.0](#v0-54-0) | **Nundinae** | Foires artisanales, étals et concours de village |
 | [0.53.0](#v0-53-0) | **Officina** | Artisanat, ateliers et commandes sur mesure |
 | [0.52.0](#v0-52-0) | **Domus** | Intérieurs, mobilier, chambres des enfants et invitations |
 | [0.51.0](#v0-51-0) | **Familia** | Couples, mariage, enfants, arbre familial et succession |
@@ -73,6 +74,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-54-0"></a>
+
+### 0.54.0 · Nundinae — Foires artisanales, étals et concours de village
+
+- **Place du village** — Observez les artisans qui exposent leurs créations et les habitants qui discutent, achètent et rentrent avec leurs emplettes.
+- **Étals** — Choisissez une création Officina, une toile et un tarif. Chaque vente améliore votre réputation commerciale.
+- **Concours** — Votez pour un exposant et consultez les rubans d’or des huit dernières foires.
+- **Archipel** — Accueillez les délégations des îles partenaires. L’administration du monde peut régler la fréquence, le premier jour et les visites commerciales.
+
+[Guide de Nundinae](README.md#nundinae-0540--foires-artisanales-étals-et-concours-de-village) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-53-0"></a>
 

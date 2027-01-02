@@ -1,0 +1,46 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+;(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true})
+ try{
+  const p=await b.newPage({viewport:{width:1280,height:840}})
+  p.setDefaultTimeout(5800)
+  const errors=[]
+  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
+  p.on('dialog',d=>d.accept())
+  await p.goto(pathToFileURL(process.cwd()+'/index.html').href)
+  await p.evaluate(()=>{
+   speed(0);initial(createIsland().state)
+   S.time=49.99;S.wood=55;S.stone=30
+   S.people[0].coins=70
+   S.people[0].workshop={xp:[1,2,3,4],sales:2,serial:1,stock:[{id:1,item:'clock',grade:2,maker:'Lison'}]}
+   island.tick(.02);paint();hud()
+  })
+  await p.click('#villageMenu');await p.click('#menuFair')
+  const btn=t=>p.locator('#fairBody').getByText(t,{exact:true}).click()
+  await btn('Voir la place')
+  await p.evaluate(()=>clickMap(S.fair.points[0]))
+  await btn('Voir la place')
+  await p.click('#stats button:first-child');await p.click('#roster button:first-child');await p.click('#incarnate')
+  await p.evaluate(()=>speed(0))
+  await p.locator('#heroActions').getByText('Foire').click()
+  await p.selectOption('[aria-label="Toile"]','3')
+  await p.selectOption('[aria-label="Prix"]','2')
+  await btn('Ouvrir mon étal')
+  await btn('Voter')
+  await p.locator('#fairBody').getByText(/^Acheter/).first().click()
+  assert.equal(await p.evaluate(()=>Persona.player.workshop.stock.length),2)
+  await p.getByText('Vendu à Lison · 10 pièces').waitFor()
+  await p.evaluate(()=>{for(let i=0;i<320;i++)island.tick(.05);hud()})
+  if(process.env.FAIR_PREVIEW)await p.locator('#fairBook').screenshot({path:'Nundinae.png'})
+  await p.setViewportSize({width:375,height:720})
+  assert.ok(await p.locator('#fairBook').evaluate(n=>n.scrollWidth<=n.clientWidth))
+  await p.evaluate(()=>{island.tick(50);hud();save()})
+  await p.locator('#fairBody').getByText(/Jour 2 · Lison/).waitFor()
+  await p.reload()
+  assert.equal(await p.evaluate(()=>S.people[0].ribbons),1)
+  assert.deepEqual(errors,[])
+  console.log('Nundinae · place, étal, tarif, vote, achat, palmarès mobile et sauvegarde OK')
+ }finally{await b.close()}
+})()

@@ -1,3 +1,4 @@
+const Nundinae=require('./nundinae.js')
 const Exploration=require('./exploratio.js')
 const Religio=require('./religio.js')
 const Cultura=require('./cultura.js')
@@ -29,6 +30,8 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
  const groups=['all','players','npc']
  const bounds={age:[0,5],population:[8,1000],research:[0,require('./aetas.js').techs.length]}
  function applyLimits(t){
+  if(rules.fairs)t.game.state.fairRules={...rules.fairs}
+  else delete t.game.state.fairRules
   const a=t.game.state.aetas,group=/^(nation|colony)-/.test(t.id)?'npc':'players'
   const caps={}
   for(const key of Object.keys(bounds)){
@@ -59,6 +62,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   try{new Intl.DateTimeFormat('fr-FR',{timeZone:next})}catch{return 'Fuseau inconnu.'}
   if(input.newLayout!==undefined&&input.newLayout!=='rotation'&&(typeof input.newLayout!=='string'||!Object.hasOwn(require('./terra.js').layouts,input.newLayout)))return 'Relief inconnu.'
   if(input.exploration!==undefined&&!Exploration.valid(input.exploration))return 'Paramètres d’exploration invalides.'
+  if(input.fairs!==undefined&&!Nundinae.valid(input.fairs))return 'Calendrier des foires invalide.'
   if(input.progression!==undefined){
    const caps={}
    for(const group of groups){
@@ -74,6 +78,14 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
    }
    rules.progression=caps
    all.forEach(applyLimits)
+  }
+  if(input.fairs!==undefined){
+   const {every,first,guests}=input.fairs
+   rules.fairs={every,first,guests}
+   for(const t of all){
+    applyLimits(t)
+    if(!every)Nundinae.close(t.game.state,t.game.record)
+   }
   }
   if(input.newLayout!==undefined)rules.newLayout=input.newLayout
   if(input.exploration)rules.exploration=Object.fromEntries(Object.keys(Exploration.defaults).map(k=>[k,input.exploration[k]]))
@@ -134,7 +146,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   if(!crisis)return false
   const home=b.game.houses().find(h=>d.people.filter(p=>p.home===h.id).length<b.game.beds(h.id))
   if(!home)return false
-  const p=s.people.find(v=>!v.workshop?.order&&!v.custody&&!v.legal&&!s.justice.cases.some(f=>!f.closed&&f.uid===v.uid)&&!v.loan&&v.factory==null&&!Object.values(s.industry.firms).some(f=>f.owner===v.uid||f.partner===v.uid)&&!v.founderHero&&!v.heirOf&&!v.heir&&!v.legacyFrom&&!v.voyaging&&!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
+  const p=s.people.find(v=>!s.fair?.stalls.some(l=>l.uid===v.uid)&&!v.workshop?.order&&!v.custody&&!v.legal&&!s.justice.cases.some(f=>!f.closed&&f.uid===v.uid)&&!v.loan&&v.factory==null&&!Object.values(s.industry.firms).some(f=>f.owner===v.uid||f.partner===v.uid)&&!v.founderHero&&!v.heirOf&&!v.heir&&!v.legacyFrom&&!v.voyaging&&!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
     !['Berger','Forestier'].includes(v.job)&&!v.migrated&&
     (v.joy<65||v.hunger>=95||s.anima[v.uid].traits.includes('Curiosité'))&&
     !s.people.some(child=>child.age<18&&s.family[child.uid].parents.includes(v.uid)))
@@ -195,6 +207,11 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
     s.religio.lastDiplomacy=day
     for(const b of guests)if(b.game.state.religio?.policy==='open'&&b.game.state.religio.origin===s.religio.origin)adjust(t,b,1)
    }
+  }
+  if(guests.length&&s.fair&&!s.fair.guest&&s.fairRules?.guests!==false){
+   const b=guests[day%guests.length]
+   Nundinae.welcome(s,b.game.state,b.game.state.placeName||nation(b)?.name||'Île '+b.slot)
+   b.revision++
   }
   if(guests.length)Cultura.tourism(s,guests.map(b=>({state:b.game.state,name:b.game.state.placeName||nation(b)?.name||'Île '+b.slot})))
   if(day%3===0&&opts(t).migration){

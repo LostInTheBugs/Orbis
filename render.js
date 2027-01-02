@@ -15,7 +15,7 @@ const Crowd=(()=>{
  function list(s,selected){
   const active=s.people.filter(p=>!p.voyaging&&(p.task!=='Dort à la maison'||p.uid===selected))
   if(!limit||active.length<=limit)return active
-  const priority=p=>p.uid===selected?-2:p.uid===s.civitas.chief?-1:p.haul||p.builder?0:rank(p)
+  const priority=p=>p.uid===selected?-2:p.uid===s.civitas.chief?-1:p.fairTrip||p.parcel||p.haul||p.builder?0:rank(p)
   return active.sort((a,b)=>priority(a)-priority(b)).slice(0,limit)
  }
  return {list,set,get limit(){return limit}}
@@ -113,10 +113,11 @@ function draw(){
  const active=Crowd.list(S,marker?.uid)
  drawnPeople=coop?active.map(online.position):active
  const visiblePeople=drawnPeople
- let items=[...streetLights,...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
+ let items=[...FairView.places(S),...streetLights,...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
  for(let o of items){
  let {x,y,type,t}=o
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
+ if(o.kiosk){FairView.stand(x,y,o.kiosk,time,o.guest);continue}
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
  if(type&&Object.hasOwn(Cultura.venues,type)){cultureBuilding(type,x,y,time);continue}
@@ -155,6 +156,8 @@ function draw(){
   }
   if(o.transit==='cart')transitVehicle(o.transit,x,y,o.path[0]?.x<x,time)
   else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16,o.look)
+  if(o.parcel){r(x+3,y-7,7,6,dark);r(x+4,y-6,5,4,'#e89344');r(x+6,y-6,1,4,cream)}
+  if(o.task==='Discute à la foire'){r(x-6,y-24,13,6,cream);for(let i=-1;i<2;i++)r(x+i*3,y-22,1,2,dark)}
   if(o.guard&&o.transit!=='cart')soldier(round(x),round(y),o.corps,o.drill)
   if(o.builder){r(x-4,y-16,9,3,gold);r(x-5,y-14,11,1,cream);if(o.task==='Travaille sur le chantier'){const a=round(4*sin(time*9));line(x+4,y-6,x+9,y-10+a,wood,2);r(x+7,y-11+a,6,3,dark)}}
  }

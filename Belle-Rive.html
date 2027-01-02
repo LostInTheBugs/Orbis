@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.53.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.54.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -747,6 +747,23 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 #lifeTabs:not([hidden]){display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
 #lifeTabs button{padding-inline:1px;font-size:12px}
 @media(max-width:680px){#lifeTabs:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+#fairBook{padding:0;width:min(670px,94vw);max-height:92dvh;border:3px solid #482f29;border-radius:16px;background:#ffedc5;color:#482f29;font-size:14px}
+#fairBook::backdrop{background:#102e36ac}
+#fairBook .fairHead{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;color:#ffefc4;background:#153e41}
+#fairBook small{color:#ffd27b;font-weight:bold;letter-spacing:3px}
+#fairBook h2,#fairBook h3{margin:2px 0 6px;font:bold 24px Georgia}
+#fairBook h3{color:#165458;font-size:18px}
+#fairArt{image-rendering:pixelated;width:100%;display:block}
+#fairBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
+#fairBody section{border:1px solid #e6ad65;border-radius:10px;background:#fff9e8;padding:11px;overflow-wrap:anywhere}
+#fairBody .wide{grid-column:1/-1}
+#fairBody p{margin:5px 0 8px;line-height:1.4}
+#fairBook button,#fairBook select{padding:8px;margin:2px;border-radius:7px;border:1px solid #a3693e;background:#ffda90;color:#462e29;font-weight:bold;max-width:100%}
+#fairBook button.primary{background:#19585b;color:#fff4d5;border-color:#153e41}
+#fairBook button:disabled{opacity:.55}
+#fairNotice:not(:empty){position:sticky;bottom:0;background:#153e41;color:#fff4d5;padding:10px 16px}
+@media(max-width:540px){#fairBody{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 <dialog id="city" aria-labelledby="cityTitle">
@@ -816,6 +833,11 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <details id="demography" style="margin:12px 0"><summary style="cursor:pointer">Démographie · 180 derniers jours</summary><canvas id="censusChart" width="900" height="170" style="width:100%;background:#fffaf0;border-radius:10px;margin-top:8px"></canvas><input id="censusDay" type="range" min="0" style="width:100%" aria-label="Jour du recensement"><small id="censusValue"></small><label id="soloCap">Plafond en solo <select id="soloLimit"><option>360</option><option>500</option><option>750</option><option>1000</option></select></label></details>
 <div id="cityPolicy"><div><b>Voirie</b><small id="cityRoads"></small><button id="cityPave">Paver les chemins</button></div><div><b>Nouveaux quartiers</b><small id="cityGrowth"></small><button id="cityAuto"></button></div></div>
 <p id="cityNotice" role="status"></p></dialog>
+<dialog id="fairBook" aria-labelledby="fairTitle">
+<div class="fairHead"><div><small>NUNDINAE</small><h2 id="fairTitle">Foire artisanale</h2></div><button aria-label="Fermer la foire" onclick="this.closest('dialog').close()">×</button></div>
+<canvas id="fairArt" width="300" height="66" aria-label="Étals sur la place du village"></canvas>
+<div id="fairBody"></div><div id="fairNotice" role="status"></div>
+</dialog>
 <dialog id="lifeBook" aria-labelledby="lifeTitle">
 <div id="lifeHead"><canvas width="96" height="74" id="lifeArt" aria-label="Portrait du personnage"></canvas><div><small>PERSONA II</small><h2 id="lifeTitle">Mon personnage</h2><div id="lifeSummary"></div></div><button id="lifeClose" aria-label="Fermer ma fiche">×</button></div>
 <nav id="lifeTabs" aria-label="Vie du personnage"><button>Portrait</button><button>Métier</button><button>Budget</button><button>Logement</button><button>Voisins</button><button>Politique</button><button>Famille</button><button>Domus</button><button>Atelier</button></nav>
@@ -865,6 +887,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <button id="cityButton" data-info="Quartiers et services">Urbanus</button>
 <button id="openHistory" data-info="Frise, dynasties et stèles" onclick="Annals.open()">Historia</button>
 <button id="photoMode" data-info="Cadrer et enregistrer">Mode photo</button>
+<button id="menuFair" data-info="Calendrier et concours" onclick="FairView.open()">Foire</button>
 <button id="menuLife" data-info="Familles et carnets" onclick="villagers()">Population</button>
 <button id="menuHelp" data-info="Aide et options" onclick="menu()">Ma partie</button>
 </nav>
@@ -4860,6 +4883,7 @@ const Officina=(()=>{
   }
   const i=w.stock.findIndex(x=>x.id===a.id),x=w.stock[i]
   if(!x)return 'Objet indisponible.'
+  if(s.fair?.stalls.some(l=>l.uid===p.uid&&!l.sold&&l.stockId===x.id))return 'Retire d’abord cet objet de la foire.'
   if(a.kind==='install'){
    if(!home)return 'Rentre chez toi.'
    const d=homes.room(s,p.home)
@@ -4893,6 +4917,157 @@ const Officina=(()=>{
 if(typeof module!=='undefined')module.exports=Officina
 
 </script><script>
+const Nundinae=(()=>{
+ const O=typeof module==='undefined'?Officina:require('./officina.js')
+ const defaults={every:7,first:2,guests:true}
+ const colors=['Garance','Lagune','Safran','Prune']
+ const valid=r=>r&&[0,3,7,14,30].includes(r.every)&&Number.isInteger(r.first)&&r.first>=1&&r.first<=365&&typeof r.guests==='boolean'
+ function next(s,d){
+  const {every,first}=s.fairRules||defaults
+  return every?first+Math.max(0,Math.ceil((d-first)/every))*every:null
+ }
+ const score=l=>1+3*l.grade+Number(!!l.sold)*2+l.votes
+ const rep=p=>(p.workshop?.sales||0)+(p.fairSales||0)+3*(p.ribbons||0)
+ const fee=(lot,margin)=>O.price(lot.item,lot.grade)+margin
+ function close(s,record){
+  const f=s.fair
+  if(!f)return
+  const winner=f.stalls.filter(l=>l.uid&&s.people.some(p=>p.uid===l.uid)).sort((a,b)=>score(b)-score(a)||b.grade-a.grade||a.uid-b.uid)[0]
+  if(winner){
+   const p=s.people.find(v=>v.uid===winner.uid)
+   p.ribbons=(p.ribbons||0)+1;p.joy=Math.min(100,p.joy+6)
+   if(p.adventure)p.adventure.rep+=3
+  }
+  const row={day:f.day,visits:f.visits,sales:f.sales,total:f.total,winner:winner?.name,model:winner?.item,points:winner&&score(winner)}
+  ;(s.fairHistory??=[]).unshift(row);s.fairHistory.length=Math.min(8,s.fairHistory.length)
+  record('Foire · '+f.sales+' ventes'+(winner?' · ruban d’or pour '+winner.name:''),'people')
+  s.fair=null
+  for(const p of s.people){delete p.fairTrip;delete p.parcel}
+ }
+ function open(s,d,{walk,reachable,controlled,residents,record}){
+  if(s.fair&&s.fair.day!==d)close(s,record)
+  if(s.fair||next(s,d)!==d||s.fairHistory?.[0]?.day===d)return
+  const place=['Marché','Moulin','Maison'].map(type=>s.objects.find(o=>o.type===type&&reachable(o))).find(Boolean)
+  if(!place)return
+  const points=[]
+  outer:for(const dy of [29,0,-29,51,-51])for(const dx of [0,-34,34,-66,66]){
+   const x=place.x+dx,y=place.y+dy
+   if(x<20||y<36||x>620||y>342||!walk(x,y)||!walk(x-12,y)||!walk(x+12,y)||!reachable({x,y}))continue
+   if(s.objects.some(o=>Math.abs(o.x-x)<25&&Math.abs(o.y-y)<21))continue
+   points.push({x,y})
+   if(points.length>=5)break outer
+  }
+  if(!points.length)points.push({x:place.x,y:place.y})
+  const f=s.fair={day:d,venue:place.type,points:points.slice(0,5),stalls:[],visits:0,sales:0,total:0,version:0,serial:0}
+  const artisans=s.people.filter(p=>p.job==='Artisan'&&p.age>=18&&!p.custody&&!p.voyaging&&!p.adventure&&!p.heirOf&&!controlled(p.uid)&&!residents.has(p.uid))
+  for(let i=0;i<Math.min(3,artisans.length);i++){
+   const p=artisans[(d+i)%artisans.length]
+   const item=O.items.map((_,j)=>O.items[(p.uid+d+j)%O.items.length]).find(k=>{
+    const [,wood,stone]=O.recipes[k]
+    return s.wood>=wood+16&&(!stone||s.stone>=stone+3)
+   })
+   if(!item||p.energy<10)continue
+   const [,wood,stone]=O.recipes[item]
+   s.wood-=wood;s.stone-=stone;p.energy-=5
+   const grade=Math.min(2,Math.floor(p.skill/10))
+   p.skill++
+   f.stalls.push({id:++f.serial,uid:p.uid,name:p.name,item,grade,color:(p.uid+d)%4,votes:0,price:O.price(item,grade)})
+  }
+  record('Jour de foire · rendez-vous au '+place.type.toLowerCase()+' !')
+ }
+ function sale(s,l,buyer){
+  const f=s.fair,p=s.people.find(v=>v.uid===l.uid)
+  if(l.sold||l.uid&&!p)return false
+  if(l.stockId){
+   const w=p.workshop,i=w.stock.findIndex(x=>x.id===l.stockId)
+   if(i<0)return false
+   w.stock.splice(i,1);w.sales++;p.adventure.rep++
+  }else if(p)p.fairSales=(p.fairSales||0)+1
+  if(p)p.coins+=l.price
+  else s.market.till+=l.price
+  s.market.turnover+=l.price;f.sales++;f.total+=l.price;f.version++;l.sold=buyer
+  return true
+ }
+ // Les deux marchés règlent les échanges à l’arrivée, sans dette entre sauvegardes.
+ function welcome(s,other,name){
+  const f=s.fair
+  if(!f||f.guest||!(s.fairRules||defaults).guests)return
+  f.guest=name;f.visits++;f.version++
+  const lot=f.stalls.find(l=>!l.sold&&!l.stockId&&other.market.till>=l.price+20)
+  if(lot&&sale(s,lot,name)){other.market.till-=lot.price;other.market.imports++;s.market.exports++}
+  const item=O.items[(f.day+name.length)%8],price=O.price(item,1)
+  const [,wood,stone]=O.recipes[item]
+  if(s.market.till<price+20||other.wood<wood+24||other.stone<stone+8)return
+  other.wood-=wood;other.stone-=stone
+  s.market.till-=price;other.market.till+=price;s.market.imports++;other.market.exports++
+  f.stalls.push({id:++f.serial,name,item,grade:1,price:price+2,color:3,votes:0})
+ }
+ function visit(s,p,route,hour){
+  const f=s.fair
+  if(!f||p.fairDay===f.day||hour<8||hour>=21||p.hunger>=90||p.summons||p.haul||p.builder||p.prayer||p.outing||f.visits>=32)return false
+  const own=f.stalls.findIndex(l=>l.uid===p.uid)
+  if(own<0&&s.people.length>30&&(p.uid+f.day)%Math.ceil(s.people.length/24)!==0)return false
+  const point=f.points[(own<0?p.uid:own)%f.points.length]
+  const path=route(p,point)
+  if(!path.length)return false
+  p.fairDay=f.day;p.path=path;p.task=own<0?'Va à la foire':'Rejoint son étal'
+  p.fairTrip={day:f.day,x:point.x,y:point.y}
+  return true
+ }
+ function arrive(s,p,residents,route){
+  const f=s.fair,t=p.fairTrip
+  if(!t)return
+  delete p.fairTrip
+  if(!f||t.day!==f.day||Math.hypot(p.x-t.x,p.y-t.y)>5)return
+  f.visits++;f.version++;p.joy=Math.min(100,p.joy+2)
+  p.task='Discute à la foire';p.wait=2+p.uid%3
+  const friend=s.people.find(v=>v!==p&&!v.voyaging&&!v.custody&&v.fairDay===f.day&&Math.hypot(v.x-p.x,v.y-p.y)<15)
+  if(friend){
+   p.bonds[friend.uid]=Math.min(100,(p.bonds[friend.uid]||0)+1)
+   friend.bonds[p.uid]=Math.min(100,(friend.bonds[p.uid]||0)+1)
+  }
+  const own=f.stalls.find(l=>l.uid===p.uid)
+  if(own){p.task='Présente ses créations';p.wait=6;return}
+  if(!p.adventure&&!residents.has(p.uid)&&p.age>=18&&!p.heirOf&&p.purchaseDay!==f.day){
+   const lots=f.stalls.filter(l=>!l.sold&&p.coins>=l.price+10)
+   const l=lots[(p.uid+f.day)%lots.length]
+   if(l&&sale(s,l,p.name)){
+    p.coins-=l.price;p.savings=Math.min(p.savings||0,p.coins)
+    p.purchaseDay=f.day;p.joy=Math.min(100,p.joy+4+l.grade)
+    p.task='Rapporte ses achats';p.parcel=f.day
+   }
+  }
+  const home=s.objects.find(o=>o.id===p.home)
+  if(home)p.path=route(p,home)
+ }
+ function act(s,p,h,a){
+  const f=s.fair
+  if(!f||f.day!==a.day||p.custody||p.voyaging)return 'La foire est terminée.'
+  const w=O.read(p),mine=f.stalls.find(l=>l.uid===p.uid),l=f.stalls.find(l=>l.id===a.id)
+  if(a.kind==='list'){
+   const x=w.stock.find(x=>x.id===a.stockId)
+   if(mine||!x||!Number.isInteger(a.color)||!colors[a.color]||![-1,0,2].includes(a.margin))return 'Choisis un objet, une toile et un prix. Un étal par personne.'
+   f.stalls.push({id:++f.serial,uid:p.uid,name:p.name,item:x.item,grade:x.grade,maker:x.maker,stockId:x.id,color:a.color,price:fee(x,a.margin),votes:0})
+   h.notice='Étal ouvert · inscription au concours.'
+  }else if(a.kind==='withdraw'){
+   if(!mine||l!==mine||l.sold||!l.stockId)return 'Retrait impossible.'
+   f.stalls.splice(f.stalls.indexOf(l),1);h.notice='Objet retiré de la foire.'
+  }else if(a.kind==='vote'){
+   if(!l?.uid||l.uid===p.uid||p.fairVote===f.day)return 'Un vote par personnage, pour un autre artisan.'
+   p.fairVote=f.day;l.votes++;h.notice='Vote enregistré.'
+  }else if(a.kind==='buy'){
+   if(!l||l.uid===p.uid||l.sold||p.coins<l.price||w.stock.length+Number(!!w.order)>=12||!sale(s,l,p.name))return 'Vente impossible. Vérifie le stock et les pièces.'
+   p.coins-=l.price;p.savings=Math.min(p.savings||0,p.coins)
+   w.stock.push({id:++w.serial,item:l.item,grade:l.grade,maker:l.maker||l.name});p.workshop=w;h.notice='Achat ajouté au stock de l’atelier.'
+  }else return 'Action inconnue.'
+  f.version++
+ }
+ return {defaults,valid,colors,next,score,rep,fee,open,close,welcome,visit,arrive,act}
+})()
+if(typeof module!=='undefined')module.exports=Nundinae
+
+</script><script>
+const Fairs=typeof module==='undefined'?Nundinae:require('./nundinae.js')
 const Workshops=typeof module==='undefined'?Officina:require('./officina.js')
 const Homes=typeof module==='undefined'?Domus:require('./domus.js')
 const Kin=typeof module==='undefined'?Familia:require('./familia.js')
@@ -5454,6 +5629,7 @@ function routine(p,phase){
    if(controlled(p.uid))return 'Cet habitant est déjà incarné.'
    release(owner)
    const h={uid:p.uid,path:[],notice:'Clique sur la carte ou déplace-toi avec les flèches ou ZQSD.'}
+   delete p.fairTrip;delete p.parcel
    seats.set(owner,h);pilots.set(p.uid,h)
    p.adventure??={xp:{food:0,wood:0,stone:0,fish:0,sail:0},gear:[],rep:0,completed:0}
    p.adventure.balance??=p.coins
@@ -5492,6 +5668,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
+  if(a.op==='fair')return Fairs.act(S,p,h,a)
   if(a.op==='officina')return Workshops.act(S,p,h,a,{day:day(),controlled,residents,record})
   if(a.op==='domus')return rooms.act(p,h,a,(site,q)=>control(owner,{op:'walk',uid:p.uid,site},account,q))
   if(a.op==='family')return Kin.actions(S,p,h,a,{day,record,soul,controlled,residents})
@@ -5572,6 +5749,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  const sky=Geography.sky(S)
  nature.move(travel)
  if(day()!=old){
+ Fairs.close(S,record)
  S.aging=(S.aging||0)+1/years
  const birthday=S.aging>=1-1e-9
  if(birthday)S.aging=0
@@ -5672,6 +5850,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
+ if(!S.fair&&Fairs.next(S,day())===day())Fairs.open(S,day(),{walk,reachable,controlled,residents,record})
  Marine.tick(S,day()!==old,record,elapsed)
  Urban.advance(S,travel,controlled)
  Rescue.advance(S,travel)
@@ -5713,11 +5892,11 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    p.x=b.x;p.y=b.y;step-=d;p.path.shift();b=p.path[0];d=distance(p,b)
    if(!b.lane){step=0;break}
  }
- if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose';if(p.prayer)Faith.arrive(S,p,soul.remember);if(p.outing)Arts.arrive(S,p,soul.remember)}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
+ if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose';if(p.fairTrip)Fairs.arrive(S,p,residents,route);else delete p.parcel;if(p.prayer)Faith.arrive(S,p,soul.remember);if(p.outing)Arts.arrive(S,p,soul.remember)}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;if(p.summons&&Courts.interview(S,p,route))continue;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
+ else{p.target=null;if(S.fair&&(!live||p.phase!=='sleep')&&Fairs.visit(S,p,route,sky.hours))continue;if(p.summons&&Courts.interview(S,p,route))continue;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
  }
  }}
 
@@ -6767,7 +6946,7 @@ const Crowd=(()=>{
  function list(s,selected){
   const active=s.people.filter(p=>!p.voyaging&&(p.task!=='Dort à la maison'||p.uid===selected))
   if(!limit||active.length<=limit)return active
-  const priority=p=>p.uid===selected?-2:p.uid===s.civitas.chief?-1:p.haul||p.builder?0:rank(p)
+  const priority=p=>p.uid===selected?-2:p.uid===s.civitas.chief?-1:p.fairTrip||p.parcel||p.haul||p.builder?0:rank(p)
   return active.sort((a,b)=>priority(a)-priority(b)).slice(0,limit)
  }
  return {list,set,get limit(){return limit}}
@@ -6865,10 +7044,11 @@ function draw(){
  const active=Crowd.list(S,marker?.uid)
  drawnPeople=coop?active.map(online.position):active
  const visiblePeople=drawnPeople
- let items=[...streetLights,...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
+ let items=[...FairView.places(S),...streetLights,...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
  for(let o of items){
  let {x,y,type,t}=o
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
+ if(o.kiosk){FairView.stand(x,y,o.kiosk,time,o.guest);continue}
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
  if(type&&Object.hasOwn(Cultura.venues,type)){cultureBuilding(type,x,y,time);continue}
@@ -6907,6 +7087,8 @@ function draw(){
   }
   if(o.transit==='cart')transitVehicle(o.transit,x,y,o.path[0]?.x<x,time)
   else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16,o.look)
+  if(o.parcel){r(x+3,y-7,7,6,dark);r(x+4,y-6,5,4,'#e89344');r(x+6,y-6,1,4,cream)}
+  if(o.task==='Discute à la foire'){r(x-6,y-24,13,6,cream);for(let i=-1;i<2;i++)r(x+i*3,y-22,1,2,dark)}
   if(o.guard&&o.transit!=='cart')soldier(round(x),round(y),o.corps,o.drill)
   if(o.builder){r(x-4,y-16,9,3,gold);r(x-5,y-14,11,1,cream);if(o.task==='Travaille sur le chantier'){const a=round(4*sin(time*9));line(x+4,y-6,x+9,y-10+a,wood,2);r(x+7,y-11+a,6,3,dark)}}
  }
@@ -8416,6 +8598,7 @@ const online = (()=>{
     if(error&&$('council').open)$('politicalNotice').textContent=error
     if(error&&$('city').open)$('cityNotice').textContent=error
     else if(error&&$('council').open)$('civicMessage').textContent=error
+    else if(error&&$('fairBook').open)$('fairNotice').textContent=error
     else if(error&&$('lifeBook').open)Life.error(error)
     else if(error&&$('missions').open)$('bookStatus').textContent=error
     else if(error)toast(error)
@@ -10330,6 +10513,141 @@ const Lounge=(()=>{
 })()
 
 </script><script>
+const FairView=(()=>{
+ const N=Nundinae,O=Officina,inks=['#c34638','#197676','#e79827','#814671']
+ let stamp,stockId,color,margin
+ function places(s){
+  const f=s.fair
+  if(!f)return []
+  const list=f.stalls.length?f.stalls:[{color:1}]
+  return f.points.slice(0,list.length).map((pt,i)=>({...pt,kiosk:list[i],guest:i===0&&f.guest}))
+ }
+ function stand(x,y,l,t,guest){
+  const shade=inks[l.color],post='#70392a',ivory='#ffedb9'
+  oval(x,y,16,4,'#35221950')
+  r(x-14,y-20,28,17,'#5d3830')
+  for(const a of [-13,11]){r(x+a,y-20,3,20,post);r(x+a,y-20,1,18,'#e5a159')}
+  r(x-12,y-19,24,12,'#96523e')
+  r(x-1,y-36,2,12,post);r(x,y-35,9,5,shade);r(x+8,y-35+Math.round(Math.sin(t*4)),3,4,shade)
+  for(let i=0;i<7;i++){
+   const k=i%2?ivory:shade
+   for(let j=0;j<7;j++)r(x-14+i*4+(i-3)*j/7,y-28+j,j>3?5:4,1,k)
+   r(x-17+i*5,y-21,5,3,k);r(x-16+i*5,y-18,3,1,k)
+  }
+  r(x-14,y-7,29,6,post);r(x-15,y-8,31,2,'#ffb960')
+  r(x-10,y-5,21,3,shade)
+  if(!l.sold)for(let i=-1;i<=1;i++){
+   const u=x+i*7
+   oval(u,y-11,3,3,['#e9b151','#79ae58','#df6c41'][i+1]);r(u-1,y-14,2,2,ivory)
+  }
+  else{r(x-6,y-15,13,6,ivory);r(x-4,y-13,9,2,shade)}
+  if(guest){
+   const u=x+Math.round(11*Math.sin(t*.6))
+   human(u,y+7,5,t)
+   r(u-5,y-10,11,3,'#824775');r(u-3,y-12,7,2,'#ac7395');r(u-5,y-10,11,1,'#ffda80')
+  }
+ }
+ function banner(f){
+  const prev=c;c=$('fairArt').getContext('2d')
+  try{
+   r(0,0,300,66,'#8bd2d6');oval(244,14,12,12,'#fff1a3')
+   for(const x of [22,110,184,275]){oval(x,14,18,3,'#fff4cd');oval(x-4,12,9,5,'#fff4cd')}
+   for(let i=0;i<19;i++){oval(i*18,39,14,12+i%4*3,'#56855a');oval(i*18,35,12,10+i%4*3,'#8ba858')}
+   r(0,41,300,25,'#a9b953');oval(150,60,173,13,'#e5ae61')
+   for(let i=0;i<32;i++)r((i*73)%300,52+i%12,4,1,'#ffce87')
+   for(let j=0;j<3;j++)for(let i=0;i<100;i++){
+    const y=2+Math.round(Math.sin(Math.PI*i/100)*10),x=j*100+i
+    r(x,y,1,1,'#613c35')
+    if(i%12===6)for(let n=0;n<6;n++)r(x-3+n/2,y+n,7-n,1,inks[(j+Math.floor(i/12))%4])
+   }
+   for(let i=0;i<4;i++){
+    const x=34+i*76,l=f?.stalls[i]||{color:i}
+    stand(x,49,l,0);human(x-21,54,i+4,0)
+    if(l.item){c.save();c.translate(x,42);c.scale(.48,.48);Lounge.furniture(l.item,0,0,'#2d7b87');c.restore()}
+    human(x+16,60,i+2,0,i===2)
+   }
+  }finally{c=prev}
+ }
+ function node(box,tag,text,cls){
+  const n=document.createElement(tag);if(cls)n.className=cls
+  if(text!=null)n.textContent=text
+  box.append(n);return n
+ }
+ function button(box,label,fn,off=false,primary=false){
+  const b=node(box,'button',label,primary?'primary':'');b.disabled=off;b.onclick=fn
+ }
+ function select(box,label,items,value,change){
+  const el=node(box,'select');el.setAttribute('aria-label',label)
+  for(const [k,v] of items)el.add(new Option(v,k))
+  el.value=value;el.onchange=()=>{change(+el.value);stamp='';update()}
+ }
+ function open(){
+  stamp='';stockId=null;color=0;margin=0
+  $('fairNotice').textContent='';$('fairBook').showModal();update();$('fairBook').scrollTop=0
+ }
+ function update(){
+  const f=S.fair,d=day(),next=N.next(S,d+(f?1:0))
+  const infoText=f?'En cours · '+f.venue:next?'Prochaine · jour '+next:'Foires suspendues'
+  if($('menuFair').dataset.info!==infoText)$('menuFair').dataset.info=infoText
+  if(!$('fairBook').open)return
+  const p=Persona.player,w=p&&O.read(p),rules=S.fairRules||N.defaults
+  const key=JSON.stringify([d,f?.version,p?.uid,p?.coins,p?.fairVote,w,rules])
+  if(key===stamp)return
+  stamp=key
+  const body=$('fairBody');body.replaceChildren();banner(f)
+  const card=(title,wide=false)=>{
+   const a=node(body,'section',null,wide?'wide':'');node(a,'h3',title);return a
+  }
+  const note=(a,t)=>node(a,'p',t)
+  const send=(kind,params)=>{Persona.send('fair',{kind,day:d,...params});if(!coop){save();update()}}
+  const info=card(f?'Jour '+d+' · '+f.venue+' · '+f.visits+(f.visits>1?' visites · ':' visite · ')+f.sales+(f.sales>1?' ventes · ':' vente · ')+f.total+' pièces':next?'Prochaine foire · jour '+next:'Foires suspendues',true)
+  if(next)note(info,'Tous les '+rules.every+' jours de jeu'+(f?' · Prochaine édition au jour '+next:' · Prépare ton stock dans Atelier.'))
+  if(f){
+   const {x,y}=f.points[0]
+   if(f.guest)note(info,'Délégation de '+f.guest)
+   if(p)button(info,'Aller à la foire',()=>{$('fairBook').close();Persona.send('walk',{x,y})},false,true)
+   else{
+    button(info,'Voir la place',()=>{$('fairBook').close();closePanel();camX=x;camY=y-10;z=2.4;resize()},false,true)
+    note(info,'Incarne un adulte pour acheter, ouvrir un étal et voter.')
+   }
+  }
+  if(p){
+   note(info,p.coins+' pièces · Réputation commerciale '+N.rep(p)+' · '+(p.ribbons||0)+' rubans')
+   button(info,'Mon atelier',()=>{$('fairBook').close();Life.open(false,8)})
+  }
+  if(p&&f&&!f.stalls.some(l=>l.uid===p.uid)){
+   const box=card('Mon étal',true)
+   if(!w.stock.length)note(box,'Fabrique un objet dans ton atelier pour participer au concours.')
+   else{
+    const x=w.stock.find(v=>v.id===stockId)||w.stock[0]
+    select(box,'Création',w.stock.map(v=>[v.id,O.name(v.item)+' · '+O.grades[v.grade]]),x.id,v=>stockId=v)
+    select(box,'Toile',N.colors.map((v,i)=>[i,v]),color,v=>color=v)
+    select(box,'Prix',[-1,0,2].map(n=>[n,N.fee(x,n)+' pièces']),margin,v=>margin=v)
+    button(box,'Ouvrir mon étal',()=>send('list',{stockId:x.id,color,margin}),false,true)
+    box.style.borderLeft='6px solid '+inks[color]
+   }
+  }
+  if(f){
+   note(info,'Concours · 1 point de participation, 3 par niveau de qualité, 2 pour une vente et 1 par vote. Ruban à la clôture.')
+   for(const l of f.stalls){
+    const mine=p&&l.uid===p.uid,b=card(l.name+' · '+O.name(l.item))
+    b.style.borderTop='5px solid '+inks[l.color]
+    note(b,O.grades[l.grade]+' · '+(l.uid?N.score(l)+' pts · '+l.votes+(l.votes>1?' votes':' vote'):'Étal invité'))
+    if(l.sold)note(b,'Vendu à '+l.sold+' · '+l.price+' pièces')
+    else if(!p||mine)note(b,l.price+' pièces')
+    else button(b,'Acheter · '+l.price+' pièces',()=>send('buy',{id:l.id}),p.coins<l.price||w.stock.length+Number(!!w.order)>=12,true)
+    if(p&&!mine&&l.uid)button(b,'Voter',()=>send('vote',{id:l.id}),p.fairVote===d)
+    if(mine&&!l.sold&&l.stockId)button(b,'Retirer mon objet',()=>send('withdraw',{id:l.id}))
+   }
+  }
+  const history=card('Palmarès',true)
+  if(!S.fairHistory?.length)note(history,'Les résultats seront annoncés à la fin de la première foire.')
+  for(const row of S.fairHistory||[])note(history,'Jour '+row.day+' · '+(row.winner?row.winner+' · '+O.name(row.model)+' · '+row.points+' pts':'Sans lauréat')+' · '+row.sales+' ventes · '+row.total+' pièces')
+ }
+ return {places,stand,open,update}
+})()
+
+</script><script>
 const Atelier=(()=>{
  const O=Officina
  let page,item,grade
@@ -10337,7 +10655,7 @@ const Atelier=(()=>{
  const orders=p=>S.people.filter(v=>v!==p&&v.workshop?.order).map(v=>({target:v.uid,name:v.name,...v.workshop.order}))
  const kids=p=>S.people.filter(v=>v.age<16&&S.family[v.uid]?.parents.includes(p.uid))
  function signature(p,h,reserved){
-  return [p.workshop,p.bag,h.inside,!!h.goal,!!h.trip,Math.floor(p.energy),page===1?S.market.till:null,page===2?[orders(p),O.clients(S,p,day(),new Set(reserved))]:null,page===3?kids(p).map(v=>[v.uid,v.taught,v.workshop]):null]
+  return [S.fair?.version,p.workshop,p.bag,h.inside,!!h.goal,!!h.trip,Math.floor(p.energy),page===1?S.market.till:null,page===2?[orders(p),O.clients(S,p,day(),new Set(reserved))]:null,page===3?kids(p).map(v=>[v.uid,v.taught,v.workshop]):null]
  }
  function art(canvas,k){
   canvas.width=240;canvas.height=64
@@ -10374,6 +10692,7 @@ const Atelier=(()=>{
   const top=card((w.pro?'Atelier professionnel':'Atelier personnel')+' · '+w.sales+' ventes',true)
   const nav=el(top,'div',null,'craftNav')
   ;['Fabriquer','Stock · '+w.stock.length+'/12','Commandes','Transmettre'].forEach((label,i)=>button(nav,label,()=>{page=i;refresh()},false,page===i))
+  button(nav,'Foire',()=>{close();FairView.open()})
   const go=(box,label,site)=>button(box,label,()=>{close();send('walk',{site})},!site||!!h.goal||!!h.trip,true)
   const choose=b=>{
    const sel=pick(b,'Modèle',O.items.map(k=>[k,O.trades[O.recipes[k][0]]+' · '+O.name(k)]),item)
@@ -10408,6 +10727,7 @@ const Atelier=(()=>{
    for(const {item:k,grade:g,id,maker} of w.stock){
     const b=card(O.name(k)+' · '+O.grades[g]),price=O.price(k,g)
     note(b,'Création de '+maker)
+    if(S.fair?.stalls.some(l=>l.uid===p.uid&&l.stockId===id)){note(b,'En vente à la foire');continue}
     button(b,'Ranger dans Domus',()=>act('install',{id}),!home||Object.hasOwn(Domus.room(S,p.home).items,k))
     button(b,'Vendre · '+price+' pièces',()=>act('sell',{id}),!shop||S.market.till<price)
    }
@@ -10429,7 +10749,7 @@ const Atelier=(()=>{
    const requests=[...orders(p),...O.clients(S,p,day(),new Set(reserved))]
    if(!requests.length)note(a,'Aucune demande disponible pour le moment.')
    for(const req of requests){
-    const x=w.stock.filter(z=>z.item===req.item&&z.grade>=(req.grade||0)).sort((l,r)=>l.grade-r.grade)[0]
+    const x=w.stock.filter(z=>!S.fair?.stalls.some(l=>l.uid===p.uid&&l.stockId===z.id)&&z.item===req.item&&z.grade>=(req.grade||0)).sort((l,r)=>l.grade-r.grade)[0]
     line(a,req.name,O.name(req.item))
     note(a,req.uid?'Voisin · aujourd’hui':O.grades[req.grade]+' minimum · avant le jour '+req.until)
     if(x)button(a,'Livrer · '+req.fee+' pièces',()=>act(req.uid?'local':'deliver',{id:x.id,target:req.uid||req.target,order:req.id,day:day()}),false,true)
@@ -10878,9 +11198,9 @@ const Life=(()=>{
   $('lifeTitle').textContent=create?'Créer mon personnage':p.name
   $('lifeSummary').textContent=create?'Un nouvel habitant sur ton île':p.job+' · '+p.coins+' pièces · Réputation '+p.adventure.rep
   $('lifeTabs').hidden=create
-  error('');modal.showModal();render(p);modal.scrollTop=0
+  error('');modal.showModal();if(tab&&currentSeat)update(p,currentSeat);else render(p);modal.scrollTop=0
  }
- tabs.forEach((b,i)=>b.onclick=()=>{tab=i;error('');render(Persona.player);portrait(Persona.player,tab===0?preview:Persona.player.look)})
+ tabs.forEach((b,i)=>b.onclick=()=>{tab=i;error('');stamp='';if(tab)update(Persona.player,currentSeat);else{render(Persona.player);portrait(Persona.player,preview)}})
  $('lifeClose').onclick=close
  $('lifeOpen').onclick=()=>{$('missions').close();open()}
  $('heroName').onclick=()=>open()
@@ -10891,7 +11211,7 @@ const Life=(()=>{
 </script><script>
 const Persona=(()=>{
  const held=new Set(),directions={z:[0,-1],w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],q:[-1,0],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}
- let state=null,stamp='',next=0,previousView
+ let lastFairNotice,state=null,stamp='',next=0,previousView
  const player=()=>state&&S.people.find(v=>v.uid===state.uid)
  function enter(h){
   const before=state
@@ -10915,7 +11235,8 @@ const Persona=(()=>{
   const a={command:'persona',uid:state?.uid,op,...params}
   if(coop)return online.enqueue(a)
   const error=island.control('solo',a)
-  if(error&&$('lifeBook').open)Life.error(error)
+  if(error&&$('fairBook').open)$('fairNotice').textContent=error
+  else if(error&&$('lifeBook').open)Life.error(error)
   else if(error&&$('missions').open)$('bookStatus').textContent=error
   else if(error)toast(error)
   update()
@@ -11028,6 +11349,8 @@ const Persona=(()=>{
   if(!p)return
   const h=state,b=p.bag,a=p.adventure
   book()
+  if($('fairBook').open&&h.notice&&h.notice!==lastFairNotice)$('fairNotice').textContent=h.notice
+  lastFairNotice=h.notice
   Life.update(p,h)
   $('heroName').textContent=p.name+' · '+p.job
   $('heroLife').textContent='Énergie '+Math.round(p.energy)+' % · Faim '+Math.round(p.hunger)+' % · '+p.coins+' pièces'
@@ -11036,7 +11359,7 @@ const Persona=(()=>{
   const o=S.objects.find(v=>v.id===h.site)
   if(h.trip)voyage(p,h.trip)
   else if(h.inside&&o)interior(o,p)
-  const key=[h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  const key=[S.fair?.day,h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
   if(stamp===key)return
   stamp=key
   const row=$('heroActions')
@@ -11047,6 +11370,7 @@ const Persona=(()=>{
   }
   $('room').hidden=!h.trip&&!(h.inside&&o)
   if(h.trip)return
+  if(S.fair&&!h.goal)btn('Foire',()=>FairView.open())
   if(h.domus?.invitation&&!h.goal){
    const {from}=h.domus.invitation
    btn('Visiter '+S.people.find(v=>v.uid===from)?.name,()=>send('domus',{kind:'accept',from}))
@@ -12209,6 +12533,7 @@ function locate(){following=!following;if(following){z=2;resize()}$("panel").que
 let templeFaith=null,cultureTool=false,studyTool=false,medical=false,transport=false,electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
 function select(i){Annals.cancel();templeFaith=null;cultureTool=studyTool=medical=transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
+ if(S.fair&&!selected&&!waterTool&&!design&&!Annals.event&&FairView.places(S).some(o=>Math.abs(p.x-o.x)<17&&p.y>=o.y-29&&p.y<=o.y+2))return FairView.open()
  if(Persona.active)return Persona.go(p)
  if(Annals.event)return Annals.place(p)
  if(waterTool){
@@ -12251,7 +12576,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){Persona.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();UrbanView.update();Diary.update();Council.update()}
+function hud(){Persona.update();FairView.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();UrbanView.update();Diary.update();Council.update()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 const photoMode=on=>{
  select(0);toggleVillage(false);document.body.classList.toggle('photo',on)

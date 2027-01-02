@@ -211,6 +211,11 @@ footer{padding:0 0 30px}
 <label>Fuseau du cycle de 24 h<input id="worldZone" list="zones" required maxlength="64" placeholder="Europe/Paris"><datalist id="zones"></datalist></label>
 <label>Un an de vie tous les<select id="yearDays"><option value="1">1 jour de jeu</option><option value="7">7 jours de jeu</option><option value="30">30 jours de jeu</option><option value="365">365 jours de jeu</option></select></label></div>
 <p class="muted">L’horloge s’applique à toutes les îles. En mode 24 h, le soleil et les activités suivent le fuseau choisi. En durée fixe, seule la pause reste disponible. Les vitesses précédentes reviennent en mode classique. Le serveur Internet continue de simuler le monde hors connexion.</p>
+<fieldset><legend>Nundinae · Foires artisanales</legend>
+<div class="row"><label>Fréquence<select id="fairEvery"><option value="0">Désactivées</option><option value="3">Tous les 3 jours</option><option value="7">Tous les 7 jours</option><option value="14">Tous les 14 jours</option><option value="30">Tous les 30 jours</option></select></label>
+<label>Premier jour de jeu<input id="fairFirst" type="number" min="1" max="365" required value="2"></label></div>
+<label><input type="checkbox" id="fairGuests"> Accueillir les délégations commerciales</label>
+<p class="muted">Chaque île suit son calendrier de jeu. Le commerce doit être ouvert des deux côtés. Désactiver les foires clôt immédiatement les concours en cours.</p></fieldset>
 <fieldset><legend>Limites d’évolution</legend><div id="caps"></div><p class="muted">Laissez vide pour ne pas ajouter de limite. Le plafond le plus bas entre le monde, le groupe et l’île s’applique. Les habitants, les âges et les connaissances acquis restent en place.</p></fieldset>
 <fieldset><legend>Terra II · Géographie</legend>
 <label>Relief des nouveaux villages de joueurs<select id="newLayout"><option value="rotation">Rotation habituelle</option></select></label>
@@ -319,7 +324,7 @@ footer{padding:0 0 30px}
 <footer class="muted">Cet espace est confidentiel. Utilise « Inviter » pour partager le jeu.</footer>
 </div>
 </main><div role="status" id="notice"></div>
-<script src="terra.js"></script><script src="exploratio.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="historia.js"></script><script src="career.js"></script><script src="familia.js"></script><script src="domus.js"></script><script src="officina.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script><script src="network.js"></script>
+<script src="terra.js"></script><script src="exploratio.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="historia.js"></script><script src="career.js"></script><script src="familia.js"></script><script src="domus.js"></script><script src="officina.js"></script><script src="nundinae.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="members.js"></script><script src="fairview.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="dashboard.js"></script><script src="network.js"></script>
 <script>
 const world=$('world'), screenCtx=world.getContext('2d'), view=make(640,360)
 const camX=320,camY=180,coop=false,focus=null,following=false,mouse=null
@@ -536,7 +541,7 @@ $('worldForm').onsubmit=e=>{
     const el=$('ex-'+k)
     return [k,k==='fog'?el.checked:el.value===''?null:Number(el.value)]
   }))
-  const rules={newLayout:$('newLayout').value,exploration,progression:readProgression(),clock:$('worldClock').value,zone:$('worldZone').value.trim(),years:+$('yearDays').value,limit:+$('nationLimit').value,
+  const rules={fairs:{every:+$('fairEvery').value,first:+$('fairFirst').value,guests:$('fairGuests').checked},newLayout:$('newLayout').value,exploration,progression:readProgression(),clock:$('worldClock').value,zone:$('worldZone').value.trim(),years:+$('yearDays').value,limit:+$('nationLimit').value,
     trade:$('tradeEnabled').checked,migration:$('migrationEnabled').checked}
   request('mundus',{rules},'Paramètres du monde enregistrés.')
 }
@@ -548,6 +553,10 @@ function showMundus({mundus:m,islands}){
   const r=m.rules,key=JSON.stringify(r)
   if(key!==rulesKey){
     rulesKey=key
+    const fairs=r.fairs||Nundinae.defaults
+    $('fairEvery').value=fairs.every
+    $('fairFirst').value=fairs.first
+    $('fairGuests').checked=fairs.guests
     $('newLayout').value=r.newLayout||'rotation'
     for(const [k,v] of Object.entries(r.exploration||Exploratio.defaults)){
       const el=$('ex-'+k)

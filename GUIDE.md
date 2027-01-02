@@ -31,6 +31,7 @@ Dans **Village → Terra**, comparez les huit reliefs. Essayez **Grand delta** a
 | Maris → Exploratio | Dès 16 habitants, agrandir le chantier naval pour 12 bois et 4 pierres. Choisir un cap et envoyer un équipage de trois adultes. |
 | Monde → Ports | En fédération, relever les terres autour d’un port. Envoyer une carte à un autre joueur, puis la recevoir dans Courrier. |
 | Archipel → Frontières | En ligne, construisez un port puis posez une balise côtière pour 6 bois et 2 pierres. Une pêcherie produit 2 vivres par jour. Pour gagner le large, partez d’une balise côtière voisine. |
+| Menu du village → Foire | Consultez le calendrier, observez les visiteurs et retrouvez le palmarès. Incarnez un adulte pour ouvrir un étal, acheter et voter. [Guide de Nundinae](README.md#nundinae-0540--foires-artisanales-étals-et-concours-de-village). |
 | Chez moi → Atelier | Fabriquez du mobilier, livrez des commandes et transmettez votre savoir-faire aux enfants. [Guide d’Officina](README.md#officina-0530--artisanat-ateliers-et-commandes-sur-mesure). |
 | Chez moi → Domus | Aménagez la maison, ajoutez une chambre, partagez un repas et invitez un autre joueur de votre île. [Guide de Domus](README.md#domus-0520--maisons-personnalisables-et-vie-du-foyer). |
 | Carnet → Ma vie → Famille | Formez un couple, lancez un projet d’enfant, enseignez un métier et explorez l’arbre familial. Dans Transmission, réservez un descendant adulte pour la relève. [Guide de Familia](README.md#familia-0510--vie-de-famille-et-transmission-entre-générations). |

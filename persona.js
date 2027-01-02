@@ -1,6 +1,6 @@
 const Persona=(()=>{
  const held=new Set(),directions={z:[0,-1],w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],q:[-1,0],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}
- let state=null,stamp='',next=0,previousView
+ let lastFairNotice,state=null,stamp='',next=0,previousView
  const player=()=>state&&S.people.find(v=>v.uid===state.uid)
  function enter(h){
   const before=state
@@ -24,7 +24,8 @@ const Persona=(()=>{
   const a={command:'persona',uid:state?.uid,op,...params}
   if(coop)return online.enqueue(a)
   const error=island.control('solo',a)
-  if(error&&$('lifeBook').open)Life.error(error)
+  if(error&&$('fairBook').open)$('fairNotice').textContent=error
+  else if(error&&$('lifeBook').open)Life.error(error)
   else if(error&&$('missions').open)$('bookStatus').textContent=error
   else if(error)toast(error)
   update()
@@ -137,6 +138,8 @@ const Persona=(()=>{
   if(!p)return
   const h=state,b=p.bag,a=p.adventure
   book()
+  if($('fairBook').open&&h.notice&&h.notice!==lastFairNotice)$('fairNotice').textContent=h.notice
+  lastFairNotice=h.notice
   Life.update(p,h)
   $('heroName').textContent=p.name+' · '+p.job
   $('heroLife').textContent='Énergie '+Math.round(p.energy)+' % · Faim '+Math.round(p.hunger)+' % · '+p.coins+' pièces'
@@ -145,7 +148,7 @@ const Persona=(()=>{
   const o=S.objects.find(v=>v.id===h.site)
   if(h.trip)voyage(p,h.trip)
   else if(h.inside&&o)interior(o,p)
-  const key=[h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  const key=[S.fair?.day,h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
   if(stamp===key)return
   stamp=key
   const row=$('heroActions')
@@ -156,6 +159,7 @@ const Persona=(()=>{
   }
   $('room').hidden=!h.trip&&!(h.inside&&o)
   if(h.trip)return
+  if(S.fair&&!h.goal)btn('Foire',()=>FairView.open())
   if(h.domus?.invitation&&!h.goal){
    const {from}=h.domus.invitation
    btn('Visiter '+S.people.find(v=>v.uid===from)?.name,()=>send('domus',{kind:'accept',from}))

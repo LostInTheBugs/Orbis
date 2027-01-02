@@ -5,7 +5,7 @@ const Atelier=(()=>{
  const orders=p=>S.people.filter(v=>v!==p&&v.workshop?.order).map(v=>({target:v.uid,name:v.name,...v.workshop.order}))
  const kids=p=>S.people.filter(v=>v.age<16&&S.family[v.uid]?.parents.includes(p.uid))
  function signature(p,h,reserved){
-  return [p.workshop,p.bag,h.inside,!!h.goal,!!h.trip,Math.floor(p.energy),page===1?S.market.till:null,page===2?[orders(p),O.clients(S,p,day(),new Set(reserved))]:null,page===3?kids(p).map(v=>[v.uid,v.taught,v.workshop]):null]
+  return [S.fair?.version,p.workshop,p.bag,h.inside,!!h.goal,!!h.trip,Math.floor(p.energy),page===1?S.market.till:null,page===2?[orders(p),O.clients(S,p,day(),new Set(reserved))]:null,page===3?kids(p).map(v=>[v.uid,v.taught,v.workshop]):null]
  }
  function art(canvas,k){
   canvas.width=240;canvas.height=64
@@ -42,6 +42,7 @@ const Atelier=(()=>{
   const top=card((w.pro?'Atelier professionnel':'Atelier personnel')+' · '+w.sales+' ventes',true)
   const nav=el(top,'div',null,'craftNav')
   ;['Fabriquer','Stock · '+w.stock.length+'/12','Commandes','Transmettre'].forEach((label,i)=>button(nav,label,()=>{page=i;refresh()},false,page===i))
+  button(nav,'Foire',()=>{close();FairView.open()})
   const go=(box,label,site)=>button(box,label,()=>{close();send('walk',{site})},!site||!!h.goal||!!h.trip,true)
   const choose=b=>{
    const sel=pick(b,'Modèle',O.items.map(k=>[k,O.trades[O.recipes[k][0]]+' · '+O.name(k)]),item)
@@ -76,6 +77,7 @@ const Atelier=(()=>{
    for(const {item:k,grade:g,id,maker} of w.stock){
     const b=card(O.name(k)+' · '+O.grades[g]),price=O.price(k,g)
     note(b,'Création de '+maker)
+    if(S.fair?.stalls.some(l=>l.uid===p.uid&&l.stockId===id)){note(b,'En vente à la foire');continue}
     button(b,'Ranger dans Domus',()=>act('install',{id}),!home||Object.hasOwn(Domus.room(S,p.home).items,k))
     button(b,'Vendre · '+price+' pièces',()=>act('sell',{id}),!shop||S.market.till<price)
    }
@@ -97,7 +99,7 @@ const Atelier=(()=>{
    const requests=[...orders(p),...O.clients(S,p,day(),new Set(reserved))]
    if(!requests.length)note(a,'Aucune demande disponible pour le moment.')
    for(const req of requests){
-    const x=w.stock.filter(z=>z.item===req.item&&z.grade>=(req.grade||0)).sort((l,r)=>l.grade-r.grade)[0]
+    const x=w.stock.filter(z=>!S.fair?.stalls.some(l=>l.uid===p.uid&&l.stockId===z.id)&&z.item===req.item&&z.grade>=(req.grade||0)).sort((l,r)=>l.grade-r.grade)[0]
     line(a,req.name,O.name(req.item))
     note(a,req.uid?'Voisin · aujourd’hui':O.grades[req.grade]+' minimum · avant le jour '+req.until)
     if(x)button(a,'Livrer · '+req.fee+' pièces',()=>act(req.uid?'local':'deliver',{id:x.id,target:req.uid||req.target,order:req.id,day:day()}),false,true)
