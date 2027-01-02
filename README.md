@@ -8,6 +8,14 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Hospitium 0.57.1 · Renouvellement des générations
+
+Dans **Administration du monde → Population et activité**, comparez les effectifs et les rythmes de chaque serveur. Une alerte signale les différences de durée du jour ou de vieillissement. Les réglages restent propres à chaque serveur.
+
+Le premier recensement après la mise à jour affiche pour l’île sélectionnée les naissances, décès et arrivées du continent. Les transferts entre îles sont distincts. Le total fédéré additionne les serveurs en ligne.
+
+Les PNJ qui atteignent leur fin de vie, voyagent ou sont en détention ne forment plus de nouveau couple automatiquement. Les couples existants et la généalogie sont conservés. Quand les décès dépassent les naissances et que le quota de naissances de l’âge en cours reste disponible, un adulte peut rejoindre le village après les naissances. Il faut un moral de 70 ou plus, un vivre par habitant et douze de réserve, un logement et une place sous le plafond. La règle de secours des villages sans couple reste en vigueur. Les deux règles réunies accueillent au plus un adulte du continent par jour.
+
 ## Hospitium 0.57.0 · Auberges, chambres personnalisées et séjours de voyageurs
 
 Dans **Menu du village → Séjours**, consultez les établissements de votre île. Incarnez un adulte pour réserver ou prendre la direction d’un bâtiment libre. Sur la carte, cliquez sur le **H** de l’établissement.

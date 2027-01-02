@@ -67,7 +67,7 @@ const Dashboard=(()=>{
   return m=>{data=m;render()}
  }
  let plots
- function show({metrics:m,config,atlas,federation:f},world){
+ function show({metrics:m,config,atlas,federation:f,world:isle,mundus},world){
   const fed=world&&f?.active
   const live=f?.nodes.filter(v=>v.online)||[]
   const sum=k=>live.reduce((total,v)=>total+v[k],0)
@@ -107,8 +107,20 @@ const Dashboard=(()=>{
    const box=add(nodes,'div')
    add(box,'b',name);add(box,'span',detail)
   }
-  node(m.name+(f?.active?' · '+f.id.slice(0,8):'')+' · Serveur local',fmt(n.players)+' en ligne · '+fmt(n.tick)+' ms/pas · CPU '+fmt(n.cpu)+' % · '+size(n.memory)+' · Actif depuis '+Math.floor(m.uptime/3600)+' h '+Math.floor(m.uptime%3600/60)+' min'+estimate(n.population,n.tick))
-  if(f?.active)for(const v of f.nodes)if(v.id!==f.id)node('Foedus · '+v.name+' · '+v.id.slice(0,8),v.online?v.total+' îles · '+v.pop+' habitants · '+v.players+' en ligne · '+fmt(v.tick)+' ms/pas'+estimate(v.pop,v.tick):'Hors connexion')
+  function rhythm(v){
+   if(!v?.clock||!v.years)return ''
+   const mode={classic:'classique',hour:'1 h par jour',real:'temps réel'}[v.clock]
+   return ' · '+mode+' · Vieillissement de 1 an '+(v.years===1?'par jour':'tous les '+v.years+' jours')+' de jeu'
+  }
+  if(world){
+   const row=isle?.historia?.rows.at(-1),d=row?.demography
+   if(d)node('Île sélectionnée · Jour '+row.day+' · '+row.total+' habitants au recensement',
+    'Naissances '+d.births+' · Décès '+d.deaths+' · Arrivées du continent '+d.arrivals+' · Hors transferts entre îles')
+   if(fed&&new Set(live.filter(v=>v.clock&&v.years).map(v=>v.clock+'/'+v.years)).size>1)
+    node('Rythmes différents','Les serveurs ne font pas avancer les jours ou les âges au même rythme.')
+  }
+  node(m.name+(f?.active?' · '+f.id.slice(0,8):'')+' · Serveur local',fmt(n.population)+' habitants'+rhythm(mundus?.rules||f?.nodes.find(v=>v.id===f.id))+' · '+fmt(n.players)+' en ligne · '+fmt(n.tick)+' ms/pas · CPU '+fmt(n.cpu)+' % · '+size(n.memory)+' · Actif depuis '+Math.floor(m.uptime/3600)+' h '+Math.floor(m.uptime%3600/60)+' min'+estimate(n.population,n.tick))
+  if(f?.active)for(const v of f.nodes)if(v.id!==f.id)node('Foedus · '+v.name+' · '+v.id.slice(0,8),v.online?v.total+' îles · '+v.pop+' habitants'+rhythm(v)+' · '+v.players+' en ligne · '+fmt(v.tick)+' ms/pas'+estimate(v.pop,v.tick):'Hors connexion')
   for(const p of m.peers)node('Atlas · '+p.name+' · '+p.url,(p.online?'Actif':'Sans signal')+' · '+p.players+'/'+p.capacity+' en ligne · '+fmt(p.population)+' habitants · '+fmt(p.tickMs)+' ms/pas · '+clock(p.lastSeen))
   for(const a of atlas?.targets||[])node('Annuaire · '+a.origin,a.state+(a.ms==null?'':' · '+a.ms+' ms par annonce'))
   $('nodeNote').textContent=(fed?'Les totaux incluent les serveurs Foedus en ligne. ':'Les compteurs concernent le serveur local. ')+'Atlas référence des mondes distincts. Les courbes Foedus cumulent les serveurs en ligne. Les autres indicateurs économiques et de performance sont locaux.'

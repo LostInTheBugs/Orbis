@@ -65,7 +65,8 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
  function local(){
   const sea=getSea(),c=counts()
   const islands=sea.all.filter(t=>t!==sea.capital).map(coast)
-  return {id,chat:true,port:coast(sea.capital),market:economy.metrics(sea.all),memory:c.memory,custos:cleanVersion(custos?.advertise()),name:c.name,players:c.players,pop:c.population,accounts:c.accounts,total:sea.all.length,
+  const {clock,years}=sea.mundus.state.rules
+  return {id,chat:true,clock,years,port:coast(sea.capital),market:economy.metrics(sea.all),memory:c.memory,custos:cleanVersion(custos?.advertise()),name:c.name,players:c.players,pop:c.population,accounts:c.accounts,total:sea.all.length,
    tick:c.tick,latency,islands,seen:now(),online:on()}
  }
  function list(){
@@ -189,7 +190,9 @@ function federation({folder,id,url,getSea,summary,counts,commit,saved,active,cus
   const port=n.port?.id==='port'&&label(n.port.name)&&number(n.port.pop)?readCoast(n.port):undefined
   const keys=['coins','savings','turnover','imports','exports']
   const market=keys.every(k=>number(n.market?.[k],1e14))?Object.fromEntries(keys.map(k=>[k,n.market[k]])):undefined
-  return {name,id,chat:n.chat===true,port,market,memory:number(n.memory)?n.memory:null,custos:cleanVersion(n.custos),players,pop,accounts,total,latency:number(n.latency,60000)?n.latency:null,tick:number(n.tick,60000)?n.tick:null,
+  const clock=['real','hour','classic'].includes(n.clock)?n.clock:undefined
+  const years=[1,7,30,365].includes(n.years)?n.years:undefined
+  return {name,id,clock,years,chat:n.chat===true,port,market,memory:number(n.memory)?n.memory:null,custos:cleanVersion(n.custos),players,pop,accounts,total,latency:number(n.latency,60000)?n.latency:null,tick:number(n.tick,60000)?n.tick:null,
    islands:n.islands.map(readCoast)}
  }
  // Le chat n’entre ni dans les sauvegardes ni dans les journaux de la simulation.

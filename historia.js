@@ -24,10 +24,11 @@ const Historia=(()=>{
   h.figures.push({id,day,role})
   if(h.figures.length>120)h.figures.shift()
  }
- function sample(s,day){
+ function sample(s,day,demography){
   const h=s.historia
   const row=s.bank.history[0]
   const point={day,total:s.people.length,treasury:s.civitas.treasury,food:s.food}
+  if(demography)point.demography=demography
   if(row?.day===day)Object.assign(point,{money:row.money,gdp:row.gdp})
   if(h.rows.at(-1)?.day===day)Object.assign(h.rows.at(-1),point)
   else h.rows.push(point)

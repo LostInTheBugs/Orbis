@@ -115,9 +115,12 @@ const {once}=require('node:events')
   await p.locator('#networkState',{hasText:'active'}).waitFor()
   assert.equal(await p.isVisible('#memberID'),false)
   const totals=await p.evaluate(()=>{
-   const f={active:true,id:'local',nodes:[{id:'local',online:true,total:9,accounts:3},{id:'remote',online:true,total:1,accounts:1},{id:'offline',online:false,total:8,accounts:9}]}
+   const f={active:true,id:'local',nodes:[{id:'local',clock:'real',years:365,online:true,total:9,accounts:3},{id:'remote',clock:'classic',years:1,online:true,total:1,accounts:1},{id:'offline',online:false,total:8,accounts:9}]}
    const now={at:Date.now(),servers:1,members:2,fedPlayers:4,fedPopulation:901}
-   Dashboard.show({config:{},federation:f,metrics:{now,history:[],minutes:15,peers:[]}},true)
+   const world={historia:{rows:[{day:286,total:305,demography:{births:6,deaths:7,arrivals:1}}]}}
+   Dashboard.show({world,config:{},federation:f,metrics:{now,history:[],minutes:15,peers:[]}},true)
+   const details=document.querySelector('#nodes').textContent
+   for(const phrase of ['Rythmes différents','365 jours','1 an par jour','Naissances 6','Décès 7','Arrivées du continent 1'])if(!details.includes(phrase))throw Error(phrase)
    return Array.from(document.querySelectorAll('#pulseCards b'),el=>el.textContent).slice(0,3)
   })
   assert.deepEqual(totals,['4','901','2'])

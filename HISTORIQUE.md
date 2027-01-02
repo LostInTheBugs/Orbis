@@ -6,7 +6,7 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Hospitium 0.57.0](#v0-57-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Hospitium 0.57.1](#v0-57-1).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
@@ -18,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.57.1](#v0-57-1) | **Hospitium** | Renouvellement des générations et suivi de la population |
 | [0.57.0](#v0-57-0) | **Hospitium** | Auberges, chambres personnalisées et séjours de voyageurs |
 | [0.56.0](#v0-56-0) | **Culina** | Recettes, spécialités locales et restaurants de village |
 | [0.55.0](#v0-55-0) | **Emporium** | Boutiques personnelles, vitrines et clientèle fidèle |
@@ -77,6 +78,16 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-57-1"></a>
+
+### 0.57.1 · Hospitium — Renouvellement des générations et suivi de la population
+
+- **Familles** — Les rencontres automatiques excluent les habitants arrivés en fin de vie, en voyage ou en détention.
+- **Équilibre** — Un village qui perd des habitants peut accueillir un adulte du continent après les naissances, selon les réserves, le moral et les places disponibles.
+- **Administration** — Comparez la population et les rythmes des serveurs. Consultez les naissances, décès et arrivées du dernier recensement de votre île.
+
+[Guide démographique](README.md#hospitium-0571--renouvellement-des-générations) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-57-0"></a>
 

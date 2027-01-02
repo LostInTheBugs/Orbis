@@ -268,6 +268,8 @@ test('Relais entre membres · migration volontaire, conservation et détection d
  assert.equal(b.home.game.state.people.at(-1).education,100)
  assert.equal(b.home.game.state.people.at(-1).name,p.name)
  assert.equal(s.reserved,0)
+ assert.equal(hub.f.report().nodes[1].clock,'classic')
+ assert.equal(hub.f.report().nodes[1].years,1)
  time+=36000
  assert.ok(!hub.f.report().nodes[1].online)
 })

@@ -200,6 +200,7 @@ function settlements(){
  }
 }
 
+const endOfLife=p=>p.age>=(p.longevity||80)
 function lifeDay(){
  const lineage=new Map()
  const kinOf=p=>{
@@ -207,7 +208,7 @@ function lifeDay(){
    return lineage.get(p)
  }
  const well=Civil.has(S,'Puits'),castle=Civil.has(S,'Château')
- const adults=S.people.filter(p=>p.age>=18)
+ const adults=S.people.filter(p=>p.age>=18&&!endOfLife(p)&&!p.voyaging&&!p.custody)
  // Alterner la priorité des repas quand les réserves sont basses.
  for(let i=0;i<S.people.length;i++){
    const p=S.people[(i+day())%S.people.length]
@@ -703,7 +704,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Civil.daily(S)
  lifeDay()
  let deaths=0
- for(const elder of S.people.filter(p=>!p.voyaging&&p.age>=(p.longevity||80))){
+ for(const elder of S.people.filter(p=>!p.voyaging&&endOfLife(p))){
  if(S.people.length<=4)break
  if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
  for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
@@ -755,15 +756,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  })
  const planned=couples.filter(p=>p.project).sort((a,b)=>a.project-b.project)
 
- // Un village isolé peut finir par ne compter qu’une seule lignée.
- if(!S.people.some(v=>v.partner)&&S.people.length<capacity()&&availableHouse()&&S.people.filter(p=>p.age>=16).length>0){
-   const h=availableHouse()
-   person(h.x,h.y+4)
-   const newcomer=S.people.at(-1)
-   newcomer.home=h.id
-   identity(newcomer);soul.init(newcomer,'arrival')
-   record(newcomer.name+' arrive du continent et rejoint le village.')
- }
+ let births=0,arrivals=0
  for(let n=0;n<age().growth&&couples.length&&S.mood>=70&&S.food>=12&&S.people.length<capacity();n++){
  let h=availableHouse()
  const parent=couples.splice(planned.length?couples.indexOf(planned.shift()):rnd(couples.length),1)[0]
@@ -775,6 +768,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  identity(S.people.at(-1),[parent.uid,parent.partner])
  const mate=S.people.find(p=>p.uid===parent.partner)
  const baby=S.people.at(-1)
+ births++
  S.family[baby.uid].born=day()
  const requested=!!parent.project
  delete parent.project;delete mate.project
@@ -784,6 +778,17 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(teacher.skill>=4&&S.personId%3!==0)S.people.at(-1).mentor={job:teacher.job,skill:Math.min(10,Math.floor(teacher.skill/4))*(Civil.has(S,'Académie')?2:1)}
  S.food-=4;record(requested?'Naissance de '+baby.name+' · '+parent.name+' et '+mate.name+' accueillent un enfant.':'Bienvenue à '+baby.name+' ! Une naissance au village.',requested?'family':undefined)
  }
+ // Un village isolé peut finir par ne compter qu’une seule lignée.
+ const shortage=deaths>births&&births<age().growth&&S.mood>=70&&S.food>=S.people.length+12
+ if((shortage||!S.people.some(v=>v.partner))&&S.people.length<capacity()&&availableHouse()&&S.people.filter(p=>p.age>=16).length>0){
+   const h=availableHouse()
+   person(h.x,h.y+4)
+   const newcomer=S.people.at(-1)
+   arrivals++
+   newcomer.home=h.id
+   identity(newcomer);soul.init(newcomer,'arrival')
+   record(newcomer.name+' arrive du continent et rejoint le village.')
+ }
  Urban.census(S,day())
  Civil.advance(S,record)
  Stores.daily(S,controlled,record)
@@ -791,7 +796,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Lodging.daily(S,controlled,record,direct)
  Workshops.daily(S,day())
  Careers.daily(S,day())
- Archives.sample(S,day())
+ Archives.sample(S,day(),{births,deaths,arrivals})
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
