@@ -87,7 +87,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Équilibre** — Un village qui perd des habitants peut accueillir un adulte du continent après les naissances, selon les réserves, le moral et les places disponibles.
 - **Administration** — Comparez la population et les rythmes des serveurs. Consultez les naissances, décès et arrivées du dernier recensement de votre île.
 
-[Guide démographique](README.md#hospitium-0571--renouvellement-des-générations) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.57.1](https://github.com/LostInTheBugs/Orbis/commit/8d71044) · [Guide démographique](README.md#hospitium-0571--renouvellement-des-générations) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-57-0"></a>
 
