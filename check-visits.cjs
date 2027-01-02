@@ -7,7 +7,7 @@ const {once}=require('node:events')
 ;(async()=>{
   const browser=await chromium.launch({channel:'msedge',headless:true})
   const folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'orbis-edge-'))
-  const game=require('./engine.js').createIsland();game.add('Auberge',316,206);const world=game.state
+  const game=require('./engine.js').createIsland();game.add('Auberge',316,206);game.add('Musée',300,190);const world=game.state
   world.time=50.1
   world.people[0].coins=110;world.people[4].coins=60;world.people[0].bag={food:4,wood:4,stone:0}
   fs.writeFileSync(path.join(folder,'village.json'),JSON.stringify({world,format:1,rate:1}))
@@ -55,7 +55,16 @@ const {once}=require('node:events')
     await b.locator('#innBody button').getByText('Réserver',{exact:true}).first().click()
     await a.getByText('En séjour · Alma').waitFor()
     await b.getByText('Rejoindre ma chambre').waitFor()
-    for(const p of pages)await p.getByLabel('Fermer les séjours').click()
+    await a.locator('#innTabs').getByText('Circuits').click()
+    await a.getByText('Publier le circuit').click()
+    await b.locator('#innTabs').getByText('Circuits').click()
+    await b.getByText('Commencer la visite').click()
+    await b.getByText('Ouvrir mon carnet').click()
+    await b.getByText('Rejoindre · Moulin').click()
+    await act(b,'Étape 2 · Musée').click()
+    await b.waitForFunction(()=>Persona.player.passport?.length===1)
+    await act(b,'Sortir').click()
+    await a.getByLabel('Fermer les séjours').click()
     await act(a,'Chez moi').click()
     await act(a,'Cuisine').click()
     const food=(p,t)=>p.locator('#kitchen').getByText(t,{exact:true})

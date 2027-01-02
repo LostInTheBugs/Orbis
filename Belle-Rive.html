@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.57.1"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.58.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -778,6 +778,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 
 #kitchenBody .cuisineLine{border-top:1px solid #e8c891;padding:6px 0;display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
 #kitchenBody .cuisineLine b{margin-right:auto}
+#innTabs{flex-wrap:wrap}#innBody .routeLine{font:bold 16px Georgia;color:#155658;line-height:1.55}#innBody .itinerary{border:2px solid #6a452e;box-sizing:border-box}#innBody .routeStops{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}#innBody .routeStops label{color:#88452d;font-weight:bold}#innBody .postmark{display:inline-block;border:2px dashed #17716c;color:#155658;background:#e8f4e3;margin:4px;padding:8px;border-radius:20px;font:bold 14px Georgia;transform:rotate(-3deg)}#innBody input[aria-label="Nom du circuit"]{width:min(90%,320px)}@media(max-width:530px){#innTabs button{flex-basis:28%}}
 #innBody button{display:inline-block}#innBody canvas{display:block;width:100%;border-radius:6px;margin-bottom:8px}#innBody canvas.room{image-rendering:pixelated}#innBody input{width:140px;padding:8px;border:1px solid #bc8748;border-radius:6px}#innBody select{max-width:95%}#innBody progress{width:100%;accent-color:#197573}
 #kitchenBody progress{width:100%;accent-color:#197573}
 #kitchenBody .spice{border-top:4px solid #bc5936}
@@ -5121,7 +5122,7 @@ const Emporium=(()=>{
  const base=x=>O.price(x.item,x.grade)
  const exposed=(s,p,id)=>s.fair?.stalls.some(l=>l.uid===p.uid&&!l.sold&&l.stockId===id)
  const available=(s,p)=>O.read(p).stock.filter(x=>!x.display&&!exposed(s,p,x.id))
- const eligible=(s,v)=>v.age>=18&&!v.voyaging&&!v.custody&&!v.adventure&&!v.heirOf&&!v.guard&&!v.legal&&!v.builder&&!v.haul&&v.factory==null&&!employee(s,v)&&!Object.values(s.inns||{}).some(b=>b.desk?.uid===v.uid||b.maid?.uid===v.uid)&&!Object.values(s.dining||{}).some(b=>b.chef?.uid===v.uid||b.waiter?.uid===v.uid)
+ const eligible=(s,v)=>v.age>=18&&!v.voyaging&&!v.custody&&!v.adventure&&!v.heirOf&&!v.guard&&!v.legal&&!v.builder&&!v.haul&&v.factory==null&&!employee(s,v)&&!Object.values(s.inns||{}).some(b=>b.desk?.uid===v.uid||b.guide?.uid===v.uid||b.maid?.uid===v.uid)&&!Object.values(s.dining||{}).some(b=>b.chef?.uid===v.uid||b.waiter?.uid===v.uid)
  const sites=(s,p)=>s.objects.filter(o=>!s.shops?.[o.id]&&(o.type==='Boutique'||o.type==='Maison'&&p.home===o.id&&(!s.market.owners[o.id]||s.market.owners[o.id]===p.uid)))
  function ledger(s,b,income=0,cost=0){
   if(b.history[0]?.day!==day(s))b.history.unshift({day:day(s),income:0,cost:0})
@@ -5488,6 +5489,35 @@ const Hospitium=(()=>{
  const comfort=r=>Object.keys(r.items).length-1
  const rating=b=>b.ratings?Math.round(b.stars*10/b.ratings)/10:0
  const names=['Jade','Lucien','Cléo','Émile','Maïa','Oscar','Léonie','Sacha','Nora','Basile']
+ const sights=['Musée','Théâtre','Monument','Marché','Moulin','Restaurant','Boutique','Bibliothèque','Académie','Château','Fontaine','Puits','Ferme','Forge','École','Temple','Cathédrale','Jardin','Bergerie','Pépinière','Taverne','Atelier','Université','Palais']
+ const places=s=>s.objects.filter(o=>sights.includes(o.type)||s.shops?.[o.id]||s.dining?.[o.id])
+ const ready=(s,b)=>!!b.route&&b.route.steps.every(id=>venue(s,id))
+ function ticket(s,b){
+  return {inn:b.id,site:b.site,name:b.route.name,start:E.day(s),guide:b.guided?person(s,b.guide.uid)?.name:null,
+   stops:b.route.steps.map(id=>({id,label:venue(s,id).type})),done:0}
+ }
+ function stamp(s,v,o,npc=false){
+  const t=v.tour,step=t?.stops[t.done]
+  if(!step||step.id!==o?.id)return
+  step.day=E.day(s);t.done++
+  if(t.done<t.stops.length)return 'Tampon · '+step.label+' · '+t.done+'/'+t.stops.length
+  delete v.tour
+  t.end=E.day(s)
+  if(!npc){
+   const book=v.passport??=[]
+   book.unshift(t);book.length=Math.min(12,book.length)
+   return 'Circuit terminé · '+t.name+' · Carnet mis à jour'
+  }
+  const b=s.inns?.[t.site]
+  if(b?.id!==t.inn)return
+  const p=person(s,b.owner),tip=p?Math.min(3,v.coins):0
+  if(tip){v.coins-=tip;p.coins+=tip;E.ledger(s,b,tip);s.market.turnover+=tip}
+  b.tours=(b.tours||0)+1;b.tips=(b.tips||0)+tip
+  const log=b.excursions??=[]
+  log.unshift({day:t.end,name:v.name,origin:v.origin,route:t.name,guide:t.guide,tip})
+  log.length=Math.min(8,log.length)
+  v.toured=true
+ }
  function staff(s,controlled){
   if(!s.inns)return
   for(const b of all(s)){
@@ -5498,7 +5528,7 @@ const Hospitium=(()=>{
    }
    const owner=person(s,b.owner),reception=active('desk')
    b.open=!!(owner&&(reception||controlled(owner.uid)&&!owner.custody&&!owner.voyaging)&&!s.energy?.off.includes(b.site))
-   b.cleaner=active('maid')
+   b.cleaner=active('maid');b.guided=active('guide')
   }
  }
  function close(s,b){
@@ -5548,7 +5578,7 @@ const Hospitium=(()=>{
     }
     if(t.until>d&&v)continue
     if(t.origin){
-     const score=Math.max(1,Math.min(5,2+Math.min(2,comfort(r))+Number(!!t.meals)+Number(b.cleaner)-Number(r.rate>7)))
+     const score=Math.max(1,Math.min(5,2+Math.min(2,comfort(r))+Number(!!t.meals)+Number(b.cleaner)+Number(!!v?.toured)-Number(r.rate>7)))
      review(b,t.name,score,t.meals?'Petit-déjeuner servi · '+t.origin:'Séjour à '+r.name+' · '+t.origin)
      if(v){
       const port=s.objects.find(o=>o.type==='Port')
@@ -5582,6 +5612,9 @@ const Hospitium=(()=>{
    const shop=E.all(s).find(x=>x.lots.length),meal=C.all(s).find(x=>x.menu.length)
    const sight=s.objects.find(o=>['Musée','Théâtre','Monument','Marché','Moulin'].includes(o.type))
    v.stops=[sight?.id,shop?.site,meal?.site,b.site].filter(Boolean)
+   if(b.guided&&ready(s,b)){
+    v.tour=ticket(s,b);v.stops=[...b.route.steps,b.site]
+   }
    ;(s.travellers??=[]).push(v)
    const row=s.culture.history.at(-1)
    if(row?.day===d){row.tourists++;row.origins.push({name:partner.name,n:1})}
@@ -5607,6 +5640,7 @@ const Hospitium=(()=>{
     if(lot)E.sale(s,shop,lot,v,true)
    }
    if(meal&&C.active(s,meal)&&meal.menu.length)C.sale(s,meal,meal.menu[0],v,true)
+   if(v.tour&&v.at)stamp(s,v,venue(s,v.at),true)
    if(!v.stops.length){v.hidden=true;continue}
    v.at=v.stops.shift()
    const dest=venue(s,v.at)
@@ -5616,7 +5650,8 @@ const Hospitium=(()=>{
   }
   if(s.travellers.some(v=>v.gone))s.travellers=s.travellers.filter(v=>!v.gone)
  }
- function act(s,p,h,a,{controlled,residents,record}){
+ function act(s,p,h,a,{controlled,residents,record,direct,walk}){
+  if(a.kind==='cancelTour'&&p.tour){delete p.tour;h.notice='Circuit quitté.';return}
   if(p.voyaging||p.custody||!Number.isInteger(a.site))return 'Établissement indisponible.'
   const d=E.day(s),b=s.inns?.[a.site]
   const pay=(n,to)=>{p.coins-=n;p.savings=Math.min(p.savings||0,p.coins);if(to)to.coins+=n;else s.civitas.treasury+=n}
@@ -5639,10 +5674,27 @@ const Hospitium=(()=>{
    if(!r||a.rate!==r.rate||all(s).some(v=>roomOf(v,p))||!reserve(s,b,r,p,a.nights))return 'Réservation impossible. Vérifie le prix, les places et tes pièces.'
    h.notice='Chambre réservée jusqu’au jour '+r.stay.until+' exclu.';return
   }
+  if(a.kind==='start'){
+   if(p.tour||!ready(s,b)||b.route.version!==a.version)return 'Circuit indisponible ou déjà en cours.'
+   p.tour=ticket(s,b);h.notice='Carnet ouvert · '+p.tour.name;return
+  }
   if(p.uid!==b.owner)return 'Gestion réservée au propriétaire.'
+  if(a.kind==='route'){
+   const ids=a.steps,allowed=places(s)
+   if(typeof a.name!=='string'||!/^[\p{L}\p{N} ’'&-]{2,28}$/u.test(a.name.trim()))return 'Nom de 2 à 28 caractères.'
+   if(!Array.isArray(ids)||ids.length<2||ids.length>5||new Set(ids).size!==ids.length||!ids.every(id=>allowed.some(o=>o.id===id)))return 'Choisis deux à cinq lieux différents.'
+   let prev=venue(s,b.site)
+   for(const id of [...ids,b.site]){
+    const dest=venue(s,id)
+    if(!prev||!dest||!walk(dest.x,dest.y)||!direct(prev,dest).length)return 'Trajet impraticable. Modifie les étapes.'
+    prev=dest
+   }
+   b.route={name:a.name.trim(),steps:ids.slice(),version:(b.route?.version||0)+1}
+   h.notice='Circuit publié.';return
+  }
   if(a.kind==='hire'){
    const v=person(s,a.target),role=a.role
-   if(!['desk','maid'].includes(role)||b[role]||!v||!E.eligible(s,v)||residents.has(v.uid)||controlled(v.uid)||p.coins<6)return 'Poste ou employé indisponible.'
+   if(!['desk','maid','guide'].includes(role)||b[role]||!v||!E.eligible(s,v)||residents.has(v.uid)||controlled(v.uid)||p.coins<6)return 'Poste ou employé indisponible.'
    pay(6,v);E.ledger(s,b,0,6);b[role]={uid:v.uid,until:d+3}
    if(role==='maid')for(const q of b.rooms)q.dirty=false
    staff(s,controlled);h.notice=v.name+' rejoint l’équipe.';return
@@ -5674,7 +5726,7 @@ const Hospitium=(()=>{
    delete x.display;delete r.stock[a.item];delete r.items[a.item];h.notice='Meuble libéré.'
   }else return 'Action inconnue.'
  }
- return {all,mine,sites,roomOf,comfort,rating,staff,daily,welcome,move,act}
+ return {places,ready,stamp,all,mine,sites,roomOf,comfort,rating,staff,daily,welcome,move,act}
 })()
 if(typeof module!=='undefined')module.exports=Hospitium
 
@@ -6183,7 +6235,7 @@ function routine(p,phase){
    p.task='Discute avec '+friend.name
   }else if(o&&distance(p,o)<=18){
    if(resource(o.type)){h.notice=o.type+' · Prêt à travailler';return}
-   h.room={x:120,y:91};h.dest=null;h.inside=o.id;p.task='À l’intérieur · '+o.type;h.notice=o.type
+   h.room={x:120,y:91};h.dest=null;h.inside=o.id;p.task='À l’intérieur · '+o.type;h.notice=Lodging.stamp(S,p,o)||o.type
   }else{h.talk=null;h.site=null;h.notice='Choisis un lieu ou un habitant.'}
  }
  function pilotStep(p,h,elapsed){
@@ -6285,7 +6337,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
-  if(a.op==='inn')return Lodging.act(S,p,h,a,{controlled,residents,record})
+  if(a.op==='inn')return Lodging.act(S,p,h,a,{controlled,residents,record,direct,walk})
   if(a.op==='culina')return Kitchens.act(S,p,h,a,{pilots,rooms,controlled,residents,record})
   if(a.op==='store')return Stores.act(S,p,h,a,{controlled,residents,record})
   if(a.op==='fair')return Fairs.act(S,p,h,a)
@@ -7692,7 +7744,8 @@ function draw(){
  if(o.origin&&o.stops){
   human(round(x),round(y),o.id,o.path.length?time:0)
   r(x+4,y-8,8,7,dark);r(x+5,y-7,6,5,'#c56833');r(x+7,y-7,1,5,cream)
-  r(x-6,y-15,12,2,'#ffcb71');r(x-4,y-18,8,3,'#cf803c')
+  if(o.tour&&!o.leaving){r(x+6,y-25,1,16,dark);r(x+7,y-25,9,6,'#145769');r(x+8,y-24,6,2,cream)}
+   r(x-6,y-15,12,2,'#ffcb71');r(x-4,y-18,8,3,'#cf803c')
   continue
  }
  if(o.kiosk){FairView.stand(x,y,o.kiosk,time,o.guest);continue}
@@ -11527,7 +11580,7 @@ const Kitchen=(()=>{
 </script><script>
 const StayView=(()=>{
  const H=Hospitium,E=Emporium,O=Officina,modal=$('innBook'),body=$('innBody')
- let tab,stamp,focusSite,room
+ let tab,stamp,focusSite,room,draft
  function node(parent,tag,text,cls){
   const n=document.createElement(tag);parent.append(n)
   if(text!=null)n.textContent=text
@@ -11549,7 +11602,41 @@ const StayView=(()=>{
   return e
  }
 
+ function itinerary(box,ids,done=0){
+  const c=node(box,'canvas',null,'itinerary'),g=c.getContext('2d')
+  c.width=600;c.height=210;c.setAttribute('role','img')
+  const stops=ids.map(id=>S.objects.find(o=>o.id===id)).filter(Boolean)
+  const title=stops.map((o,i)=>(i+1)+' · '+o.type).join('   →   ')
+  c.setAttribute('aria-label',title||'Carte de l’île')
+  const xs=stops.map(o=>o.x),ys=stops.map(o=>o.y)
+  const left=Math.min(...xs),top=Math.min(...ys),w=Math.max(...xs)-left,h=Math.max(...ys)-top
+  const k=stops.length?Math.min(3,498/(w||1),134/(h||1)):0.58
+  const x0=stops.length?300-(left+w/2)*k:114,y0=stops.length?105-(top+h/2)*k:0
+  g.fillStyle='#4599ac';g.fillRect(0,0,600,210)
+  g.imageSmoothingEnabled=false;g.drawImage(land,x0,y0,640*k,360*k)
+  g.fillStyle='#13393935';g.fillRect(0,0,600,210)
+  const pins=[]
+  for(const o of stops){
+   const x=o.x*k+x0,y=o.y*k+y0
+   let px=x,py=y
+   for(let j=0;j<90&&pins.some(v=>Math.hypot(v.x-px,v.y-py)<35);j++){
+    px=x+Math.sin(j*2.4)*Math.sqrt(j+1)*11;py=y+Math.cos(j*2.4)*Math.sqrt(j+1)*11
+    px=Math.max(20,Math.min(580,px));py=Math.max(20,Math.min(190,py))
+   }
+   pins.push({x:px,y:py,tx:x,ty:y})
+  }
+  g.beginPath();for(const v of pins)g.lineTo(v.x,v.y)
+  g.lineJoin='round';g.lineWidth=7;g.strokeStyle='#143d42';g.stroke()
+  g.setLineDash([6,4]);g.lineWidth=3;g.strokeStyle='#ffecb6';g.stroke();g.setLineDash([])
+  for(const [i,v] of pins.entries()){
+   g.beginPath();g.moveTo(v.tx,v.ty);g.lineTo(v.x,v.y);g.stroke()
+   g.beginPath();g.arc(v.x,v.y,15,0,Math.PI*2);g.fillStyle=i<done?'#147064':'#a83922';g.fill();g.stroke()
+   g.fillStyle='#fff9dc';g.font='bold 17px sans-serif';g.textAlign='center';g.fillText(i<done?'✓':i+1,v.x,v.y+6)
+  }
+  if(title)node(box,'p',title,'routeLine')
+ }
  function open(site){
+  draft=null
   const b=H.mine(S,Persona.player)
   tab=b&&(!site||site===b.site)?1:0;room=0;focusSite=site;stamp=''
   $('innNotice').textContent='';modal.showModal();update();modal.scrollTop=0
@@ -11561,19 +11648,89 @@ const StayView=(()=>{
  function update(){
   if(!modal.open)return
   const p=Persona.player,b=H.mine(S,p),all=H.all(S),d=E.day(S)
-  if(!b)tab=0
-  const key=JSON.stringify([tab,room,d,p?.uid,p?.coins,p?.energy<4,p?.workshop,p?.kitchen?.dishes,p?.lastStay,S.inns,S.objects.length,tab===2?Persona.reserved:null])
+  if(!b&&tab<4||!p&&tab===5)tab=0
+  const key=JSON.stringify([tab,room,d,p?.uid,p?.coins,p?.energy<4,p?.workshop,p?.kitchen?.dishes,p?.lastStay,S.inns,S.objects.length,p?.tour,p?.passport,tab===4?S.travellers?.map(v=>[v.id,v.tour?.done,v.leaving]):null,tab===2||tab===4?Persona.reserved:null])
   if(key===stamp)return
   stamp=key
   const nav=$('innTabs');nav.replaceChildren();body.replaceChildren()
-  $('innTitle').textContent=(tab?b.name:'Auberges et hôtels')+(p?' · '+p.coins+' pièces':'')
+  modal.querySelector('small').textContent=tab>=4?'PEREGRINATIO':'HOSPITIUM'
+  $('innTitle').textContent=(tab===4?'Circuits de l’île':tab===5?'Carnet de '+p.name:tab?b.name:'Auberges et hôtels')+(p?' · '+p.coins+' pièces':'')
   function send(kind,args={},inn=b){
    $('innNotice').textContent=''
    Persona.send('inn',{kind,site:inn?.site,inn:inn?.id,room,...args})
    if(!coop){save();update()}
   }
   function go(i){tab=i;stamp='';update();modal.scrollTop=0}
-  if(b)['Séjours','Chambres','Service','Bilan'].forEach((t,i)=>btn(nav,t,()=>go(i),false,i===tab))
+  ;['Séjours','Chambres','Service','Bilan','Circuits','Carnet'].forEach((t,i)=>{
+   if(!i||b||i===4||i===5&&p)btn(nav,t,()=>go(i),false,i===tab)
+  })
+  if(tab===4){
+   const routes=all.filter(v=>v.route)
+   if(!routes.length)note(card('Balades sur l’île',true),'Un hôtelier peut publier un circuit de deux à cinq lieux. Les balades sont gratuites et accessibles sans réservation.')
+   for(const v of routes){
+    const a=card(v.route.name+' · '+v.name,true)
+    if(H.ready(S,v)){
+     itinerary(a,v.route.steps)
+     note(a,v.guided?'Guide des voyageurs · '+S.people.find(q=>q.uid===v.guide.uid)?.name:'Visite libre')
+     if(!p)note(a,'Incarne un adulte pour commencer la visite.')
+     else if(p.tour)btn(a,'Ouvrir mon carnet',()=>go(5),false,true)
+     else btn(a,'Commencer la visite',()=>send('start',{version:v.route.version},v),false,true)
+    }else note(a,'Circuit interrompu. Un lieu a disparu.')
+   }
+   if(!b)return
+   const edit=card('Tracer un circuit',true),places=H.places(S)
+   if(places.length<2)note(edit,'Construis deux lieux à visiter, par exemple un moulin et un marché.')
+   else{
+    draft??={name:b.route?.name||'Les chemins du village',steps:b.route?.steps.slice()||places.slice(0,2).map(o=>o.id)}
+    const name=node(edit,'input');name.value=draft.name;name.maxLength=28;name.setAttribute('aria-label','Nom du circuit')
+    name.oninput=()=>draft.name=name.value
+    const list=node(edit,'div',null,'routeStops')
+    const options=[[0,'Sans étape'],...places.map(o=>[o.id,o.type+' n° '+o.id])]
+    for(let i=0;i<5;i++){
+     const field=node(list,'label',i+1+' ')
+     const e=pick(field,'Étape '+(i+1),options,draft.steps[i]||0)
+     e.onchange=()=>draft.steps[i]=+e.value
+    }
+    btn(edit,'Publier le circuit',()=>send('route',{name:draft.name,steps:draft.steps.filter(Boolean)}),false,true)
+    note(edit,'Choisis de deux à cinq lieux différents dans l’ordre de visite. Les circuits déjà commencés gardent leur itinéraire.')
+   }
+   const team=card('Guide touristique')
+   note(team,'Le guide organise le parcours des nouveaux voyageurs de l’hôtel. Chaque visite terminée peut rapporter jusqu’à trois pièces de pourboire.')
+   if(b.guide)note(team,S.people.find(v=>v.uid===b.guide.uid)?.name+' · '+(b.guided?'En service':'Indisponible')+' jusqu’au jour '+(b.guide.until-1)+' inclus')
+   else{
+    const list=S.people.filter(v=>!Persona.reserved.includes(v.uid)&&E.eligible(S,v))
+    if(list.length){
+     const who=pick(team,'Guide',list.map(v=>[v.uid,v.name+' · '+v.job]))
+     btn(team,'Engager · 3 jours · 6 pièces',()=>send('hire',{role:'guide',target:+who.value}),p.coins<6,true)
+    }else note(team,'Aucun guide disponible.')
+   }
+   const log=card('Excursions des voyageurs')
+   note(log,(b.tours||0)+' visites terminées · '+(b.tips||0)+' pièces reçues')
+   for(const v of S.travellers||[])if(v.tour?.inn===b.id&&!v.leaving)note(log,v.name+' · '+v.tour.name+' · '+v.tour.done+'/'+v.tour.stops.length)
+   for(const x of b.excursions||[])note(log,'J'+x.day+' · '+x.name+' de '+x.origin+' · '+x.route+' avec '+x.guide+' · +'+x.tip)
+   return
+  }
+  if(tab===5){
+   const t=p.tour
+   if(t){
+    const a=card(t.name+' · '+t.done+'/'+t.stops.length,true)
+    const next=t.stops[t.done]
+    itinerary(a,t.stops.map(x=>x.id),t.done)
+    if(S.objects.some(o=>o.id===next.id))btn(a,'Rejoindre · '+next.label,()=>{modal.close();Persona.send('walk',{site:next.id})},false,true)
+    else note(a,'Le prochain lieu a disparu. Quitte cette visite pour en choisir une autre.')
+    btn(a,'Quitter la visite',()=>{if(confirm('Abandonner ce circuit et ses tampons en cours ?'))send('cancelTour')})
+    note(a,'Entre dans chaque lieu dans l’ordre pour recevoir son tampon.')
+    for(const x of t.stops)if(x.day)node(a,'span',x.label+' · J'+x.day,'postmark')
+   }else btn(card('Carnet de voyage',true),'Choisir un circuit',()=>go(4),false,true)
+   for(const v of p.passport||[]){
+    const a=card(v.name)
+    note(a,'Du jour '+v.start+' au jour '+v.end)
+    for(const x of v.stops)node(a,'span',x.label+' · J'+x.day,'postmark')
+   }
+   note(card('Souvenirs de l’île',true),'Le carnet conserve les douze dernières visites terminées de ce personnage.')
+   return
+  }
+
   if(!tab){
    const current=p&&all.find(v=>H.roomOf(v,p))
    if(current){
@@ -12604,7 +12761,7 @@ const Persona=(()=>{
   const o=S.objects.find(v=>v.id===h.site)
   if(h.trip)voyage(p,h.trip)
   else if(h.inside&&o)interior(o,p)
-  const key=[S.inns?.[h.inside]?.id,Hospitium.roomOf(S.inns?.[h.inside],p)?.stay.until,S.fair?.day,h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  const key=[p.tour?.done,p.tour?.name,S.inns?.[h.inside]?.id,Hospitium.roomOf(S.inns?.[h.inside],p)?.stay.until,S.fair?.day,h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
   if(stamp===key)return
   stamp=key
   const row=$('heroActions')
@@ -12615,6 +12772,10 @@ const Persona=(()=>{
   }
   $('room').hidden=!h.trip&&!(h.inside&&o)
   if(h.trip)return
+  if(!h.goal&&p.tour){
+   const next=p.tour.stops[p.tour.done]
+   if(S.objects.some(o=>o.id===next.id))btn('Étape '+(p.tour.done+1)+' · '+next.label,()=>send('walk',{site:next.id}))
+  }
   if(!h.goal)btn('Séjours',()=>StayView.open())
   if(!h.goal)btn('Cuisine',()=>Kitchen.open())
   if(!h.goal)btn('Boutiques',()=>Shops.open())

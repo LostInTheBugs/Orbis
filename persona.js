@@ -159,7 +159,7 @@ const Persona=(()=>{
   const o=S.objects.find(v=>v.id===h.site)
   if(h.trip)voyage(p,h.trip)
   else if(h.inside&&o)interior(o,p)
-  const key=[S.inns?.[h.inside]?.id,Hospitium.roomOf(S.inns?.[h.inside],p)?.stay.until,S.fair?.day,h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  const key=[p.tour?.done,p.tour?.name,S.inns?.[h.inside]?.id,Hospitium.roomOf(S.inns?.[h.inside],p)?.stay.until,S.fair?.day,h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
   if(stamp===key)return
   stamp=key
   const row=$('heroActions')
@@ -170,6 +170,10 @@ const Persona=(()=>{
   }
   $('room').hidden=!h.trip&&!(h.inside&&o)
   if(h.trip)return
+  if(!h.goal&&p.tour){
+   const next=p.tour.stops[p.tour.done]
+   if(S.objects.some(o=>o.id===next.id))btn('Étape '+(p.tour.done+1)+' · '+next.label,()=>send('walk',{site:next.id}))
+  }
   if(!h.goal)btn('Séjours',()=>StayView.open())
   if(!h.goal)btn('Cuisine',()=>Kitchen.open())
   if(!h.goal)btn('Boutiques',()=>Shops.open())

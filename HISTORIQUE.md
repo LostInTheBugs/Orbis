@@ -6,11 +6,11 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Hospitium 0.57.1](#v0-57-1).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Peregrinatio 0.58.0](#v0-58-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.58.0 | **Peregrinatio** | Circuits touristiques, guides et carnets de voyage |
+| 0.59.0 | **Spectacula** | Spectacles, artistes de rue et soirées au théâtre |
 
 ## Versions publiées
 
@@ -18,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.58.0](#v0-58-0) | **Peregrinatio** | Circuits touristiques, guides et carnets de voyage |
 | [0.57.1](#v0-57-1) | **Hospitium** | Renouvellement des générations et suivi de la population |
 | [0.57.0](#v0-57-0) | **Hospitium** | Auberges, chambres personnalisées et séjours de voyageurs |
 | [0.56.0](#v0-56-0) | **Culina** | Recettes, spécialités locales et restaurants de village |
@@ -78,6 +79,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-58-0"></a>
+
+### 0.58.0 · Peregrinatio — Circuits touristiques, guides et carnets de voyage
+
+- **Circuits** — Les hôteliers publient sur la carte une promenade de deux à cinq étapes.
+- **Carnet** — Suivez gratuitement le parcours avec votre personnage. Les tampons datés racontent vos douze dernières visites.
+- **Guides** — Engagez un guide pour organiser les visites des voyageurs des îles partenaires.
+- **Excursions** — Repérez les visiteurs au fanion sur la carte et consultez les circuits terminés et les pourboires depuis votre établissement.
+
+[Guide de Peregrinatio](README.md#peregrinatio-0580--circuits-touristiques-guides-et-carnets-de-voyage) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-57-1"></a>
 

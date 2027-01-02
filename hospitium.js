@@ -11,6 +11,35 @@ const Hospitium=(()=>{
  const comfort=r=>Object.keys(r.items).length-1
  const rating=b=>b.ratings?Math.round(b.stars*10/b.ratings)/10:0
  const names=['Jade','Lucien','Cléo','Émile','Maïa','Oscar','Léonie','Sacha','Nora','Basile']
+ const sights=['Musée','Théâtre','Monument','Marché','Moulin','Restaurant','Boutique','Bibliothèque','Académie','Château','Fontaine','Puits','Ferme','Forge','École','Temple','Cathédrale','Jardin','Bergerie','Pépinière','Taverne','Atelier','Université','Palais']
+ const places=s=>s.objects.filter(o=>sights.includes(o.type)||s.shops?.[o.id]||s.dining?.[o.id])
+ const ready=(s,b)=>!!b.route&&b.route.steps.every(id=>venue(s,id))
+ function ticket(s,b){
+  return {inn:b.id,site:b.site,name:b.route.name,start:E.day(s),guide:b.guided?person(s,b.guide.uid)?.name:null,
+   stops:b.route.steps.map(id=>({id,label:venue(s,id).type})),done:0}
+ }
+ function stamp(s,v,o,npc=false){
+  const t=v.tour,step=t?.stops[t.done]
+  if(!step||step.id!==o?.id)return
+  step.day=E.day(s);t.done++
+  if(t.done<t.stops.length)return 'Tampon · '+step.label+' · '+t.done+'/'+t.stops.length
+  delete v.tour
+  t.end=E.day(s)
+  if(!npc){
+   const book=v.passport??=[]
+   book.unshift(t);book.length=Math.min(12,book.length)
+   return 'Circuit terminé · '+t.name+' · Carnet mis à jour'
+  }
+  const b=s.inns?.[t.site]
+  if(b?.id!==t.inn)return
+  const p=person(s,b.owner),tip=p?Math.min(3,v.coins):0
+  if(tip){v.coins-=tip;p.coins+=tip;E.ledger(s,b,tip);s.market.turnover+=tip}
+  b.tours=(b.tours||0)+1;b.tips=(b.tips||0)+tip
+  const log=b.excursions??=[]
+  log.unshift({day:t.end,name:v.name,origin:v.origin,route:t.name,guide:t.guide,tip})
+  log.length=Math.min(8,log.length)
+  v.toured=true
+ }
  function staff(s,controlled){
   if(!s.inns)return
   for(const b of all(s)){
@@ -21,7 +50,7 @@ const Hospitium=(()=>{
    }
    const owner=person(s,b.owner),reception=active('desk')
    b.open=!!(owner&&(reception||controlled(owner.uid)&&!owner.custody&&!owner.voyaging)&&!s.energy?.off.includes(b.site))
-   b.cleaner=active('maid')
+   b.cleaner=active('maid');b.guided=active('guide')
   }
  }
  function close(s,b){
@@ -71,7 +100,7 @@ const Hospitium=(()=>{
     }
     if(t.until>d&&v)continue
     if(t.origin){
-     const score=Math.max(1,Math.min(5,2+Math.min(2,comfort(r))+Number(!!t.meals)+Number(b.cleaner)-Number(r.rate>7)))
+     const score=Math.max(1,Math.min(5,2+Math.min(2,comfort(r))+Number(!!t.meals)+Number(b.cleaner)+Number(!!v?.toured)-Number(r.rate>7)))
      review(b,t.name,score,t.meals?'Petit-déjeuner servi · '+t.origin:'Séjour à '+r.name+' · '+t.origin)
      if(v){
       const port=s.objects.find(o=>o.type==='Port')
@@ -105,6 +134,9 @@ const Hospitium=(()=>{
    const shop=E.all(s).find(x=>x.lots.length),meal=C.all(s).find(x=>x.menu.length)
    const sight=s.objects.find(o=>['Musée','Théâtre','Monument','Marché','Moulin'].includes(o.type))
    v.stops=[sight?.id,shop?.site,meal?.site,b.site].filter(Boolean)
+   if(b.guided&&ready(s,b)){
+    v.tour=ticket(s,b);v.stops=[...b.route.steps,b.site]
+   }
    ;(s.travellers??=[]).push(v)
    const row=s.culture.history.at(-1)
    if(row?.day===d){row.tourists++;row.origins.push({name:partner.name,n:1})}
@@ -130,6 +162,7 @@ const Hospitium=(()=>{
     if(lot)E.sale(s,shop,lot,v,true)
    }
    if(meal&&C.active(s,meal)&&meal.menu.length)C.sale(s,meal,meal.menu[0],v,true)
+   if(v.tour&&v.at)stamp(s,v,venue(s,v.at),true)
    if(!v.stops.length){v.hidden=true;continue}
    v.at=v.stops.shift()
    const dest=venue(s,v.at)
@@ -139,7 +172,8 @@ const Hospitium=(()=>{
   }
   if(s.travellers.some(v=>v.gone))s.travellers=s.travellers.filter(v=>!v.gone)
  }
- function act(s,p,h,a,{controlled,residents,record}){
+ function act(s,p,h,a,{controlled,residents,record,direct,walk}){
+  if(a.kind==='cancelTour'&&p.tour){delete p.tour;h.notice='Circuit quitté.';return}
   if(p.voyaging||p.custody||!Number.isInteger(a.site))return 'Établissement indisponible.'
   const d=E.day(s),b=s.inns?.[a.site]
   const pay=(n,to)=>{p.coins-=n;p.savings=Math.min(p.savings||0,p.coins);if(to)to.coins+=n;else s.civitas.treasury+=n}
@@ -162,10 +196,27 @@ const Hospitium=(()=>{
    if(!r||a.rate!==r.rate||all(s).some(v=>roomOf(v,p))||!reserve(s,b,r,p,a.nights))return 'Réservation impossible. Vérifie le prix, les places et tes pièces.'
    h.notice='Chambre réservée jusqu’au jour '+r.stay.until+' exclu.';return
   }
+  if(a.kind==='start'){
+   if(p.tour||!ready(s,b)||b.route.version!==a.version)return 'Circuit indisponible ou déjà en cours.'
+   p.tour=ticket(s,b);h.notice='Carnet ouvert · '+p.tour.name;return
+  }
   if(p.uid!==b.owner)return 'Gestion réservée au propriétaire.'
+  if(a.kind==='route'){
+   const ids=a.steps,allowed=places(s)
+   if(typeof a.name!=='string'||!/^[\p{L}\p{N} ’'&-]{2,28}$/u.test(a.name.trim()))return 'Nom de 2 à 28 caractères.'
+   if(!Array.isArray(ids)||ids.length<2||ids.length>5||new Set(ids).size!==ids.length||!ids.every(id=>allowed.some(o=>o.id===id)))return 'Choisis deux à cinq lieux différents.'
+   let prev=venue(s,b.site)
+   for(const id of [...ids,b.site]){
+    const dest=venue(s,id)
+    if(!prev||!dest||!walk(dest.x,dest.y)||!direct(prev,dest).length)return 'Trajet impraticable. Modifie les étapes.'
+    prev=dest
+   }
+   b.route={name:a.name.trim(),steps:ids.slice(),version:(b.route?.version||0)+1}
+   h.notice='Circuit publié.';return
+  }
   if(a.kind==='hire'){
    const v=person(s,a.target),role=a.role
-   if(!['desk','maid'].includes(role)||b[role]||!v||!E.eligible(s,v)||residents.has(v.uid)||controlled(v.uid)||p.coins<6)return 'Poste ou employé indisponible.'
+   if(!['desk','maid','guide'].includes(role)||b[role]||!v||!E.eligible(s,v)||residents.has(v.uid)||controlled(v.uid)||p.coins<6)return 'Poste ou employé indisponible.'
    pay(6,v);E.ledger(s,b,0,6);b[role]={uid:v.uid,until:d+3}
    if(role==='maid')for(const q of b.rooms)q.dirty=false
    staff(s,controlled);h.notice=v.name+' rejoint l’équipe.';return
@@ -197,6 +248,6 @@ const Hospitium=(()=>{
    delete x.display;delete r.stock[a.item];delete r.items[a.item];h.notice='Meuble libéré.'
   }else return 'Action inconnue.'
  }
- return {all,mine,sites,roomOf,comfort,rating,staff,daily,welcome,move,act}
+ return {places,ready,stamp,all,mine,sites,roomOf,comfort,rating,staff,daily,welcome,move,act}
 })()
 if(typeof module!=='undefined')module.exports=Hospitium

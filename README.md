@@ -8,6 +8,24 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Peregrinatio 0.58.0 · Circuits touristiques, guides et carnets de voyage
+
+Dans **Menu du village → Séjours → Circuits**, découvrez les promenades proposées par les hôteliers de l’île. La carte relie les étapes dans l’ordre de visite. Votre personnage suit le terrain pour les rejoindre.
+
+![Le carnet de Lison après deux étapes de la promenade des arts](Peregrinatio.png)
+
+### Suivre un circuit
+
+Incarnez un adulte et choisissez **Commencer la visite**. La visite est gratuite et ne demande aucune réservation. Ouvrez **Carnet** et rejoignez le premier lieu. Les étapes suivantes sont accessibles directement dans les actions du personnage. Chaque entrée dans le bon établissement ajoute un tampon daté. Vous pouvez faire une pause et reprendre après une sauvegarde. Les douze dernières visites terminées restent dans le carnet du personnage.
+
+Un personnage suit un seul circuit à la fois. Si une étape disparaît, utilisez **Quitter la visite** pour abandonner le parcours. L’hôtelier peut publier une nouvelle version sans changer l’ordre des visites en cours.
+
+### Recevoir des voyageurs
+
+Prenez la direction d’une auberge ou d’un hôtel dans **Séjours**. Dans **Circuits**, nommez votre parcours et sélectionnez deux à cinq lieux différents et accessibles. Par exemple, reliez le moulin, le musée, le marché et le théâtre. Chaque établissement propose un seul circuit à la fois.
+
+Engagez un guide pour six pièces et trois jours. À leur arrivée, les nouveaux voyageurs d’Hospitium bénéficient du circuit si le guide est disponible. Un fanion indique les voyageurs en visite sur la carte. Le guide organise le parcours sans se déplacer avec eux. Les visiteurs peuvent acheter des produits et manger aux étapes commerciales. Une visite terminée rapporte jusqu’à trois pièces selon le budget restant du voyageur et améliore son avis. Le registre conserve les huit dernières excursions terminées et le total des pourboires, inclus dans les recettes de l’établissement.
+
 ## Hospitium 0.57.1 · Renouvellement des générations
 
 Dans **Administration du monde → Population et activité**, comparez les effectifs et les rythmes de chaque serveur. Une alerte signale les différences de durée du jour ou de vieillissement. Les réglages restent propres à chaque serveur.

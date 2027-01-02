@@ -502,7 +502,7 @@ function routine(p,phase){
    p.task='Discute avec '+friend.name
   }else if(o&&distance(p,o)<=18){
    if(resource(o.type)){h.notice=o.type+' · Prêt à travailler';return}
-   h.room={x:120,y:91};h.dest=null;h.inside=o.id;p.task='À l’intérieur · '+o.type;h.notice=o.type
+   h.room={x:120,y:91};h.dest=null;h.inside=o.id;p.task='À l’intérieur · '+o.type;h.notice=Lodging.stamp(S,p,o)||o.type
   }else{h.talk=null;h.site=null;h.notice='Choisis un lieu ou un habitant.'}
  }
  function pilotStep(p,h,elapsed){
@@ -604,7 +604,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
-  if(a.op==='inn')return Lodging.act(S,p,h,a,{controlled,residents,record})
+  if(a.op==='inn')return Lodging.act(S,p,h,a,{controlled,residents,record,direct,walk})
   if(a.op==='culina')return Kitchens.act(S,p,h,a,{pilots,rooms,controlled,residents,record})
   if(a.op==='store')return Stores.act(S,p,h,a,{controlled,residents,record})
   if(a.op==='fair')return Fairs.act(S,p,h,a)

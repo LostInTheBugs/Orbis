@@ -1,6 +1,6 @@
 const StayView=(()=>{
  const H=Hospitium,E=Emporium,O=Officina,modal=$('innBook'),body=$('innBody')
- let tab,stamp,focusSite,room
+ let tab,stamp,focusSite,room,draft
  function node(parent,tag,text,cls){
   const n=document.createElement(tag);parent.append(n)
   if(text!=null)n.textContent=text
@@ -22,7 +22,41 @@ const StayView=(()=>{
   return e
  }
 
+ function itinerary(box,ids,done=0){
+  const c=node(box,'canvas',null,'itinerary'),g=c.getContext('2d')
+  c.width=600;c.height=210;c.setAttribute('role','img')
+  const stops=ids.map(id=>S.objects.find(o=>o.id===id)).filter(Boolean)
+  const title=stops.map((o,i)=>(i+1)+' · '+o.type).join('   →   ')
+  c.setAttribute('aria-label',title||'Carte de l’île')
+  const xs=stops.map(o=>o.x),ys=stops.map(o=>o.y)
+  const left=Math.min(...xs),top=Math.min(...ys),w=Math.max(...xs)-left,h=Math.max(...ys)-top
+  const k=stops.length?Math.min(3,498/(w||1),134/(h||1)):0.58
+  const x0=stops.length?300-(left+w/2)*k:114,y0=stops.length?105-(top+h/2)*k:0
+  g.fillStyle='#4599ac';g.fillRect(0,0,600,210)
+  g.imageSmoothingEnabled=false;g.drawImage(land,x0,y0,640*k,360*k)
+  g.fillStyle='#13393935';g.fillRect(0,0,600,210)
+  const pins=[]
+  for(const o of stops){
+   const x=o.x*k+x0,y=o.y*k+y0
+   let px=x,py=y
+   for(let j=0;j<90&&pins.some(v=>Math.hypot(v.x-px,v.y-py)<35);j++){
+    px=x+Math.sin(j*2.4)*Math.sqrt(j+1)*11;py=y+Math.cos(j*2.4)*Math.sqrt(j+1)*11
+    px=Math.max(20,Math.min(580,px));py=Math.max(20,Math.min(190,py))
+   }
+   pins.push({x:px,y:py,tx:x,ty:y})
+  }
+  g.beginPath();for(const v of pins)g.lineTo(v.x,v.y)
+  g.lineJoin='round';g.lineWidth=7;g.strokeStyle='#143d42';g.stroke()
+  g.setLineDash([6,4]);g.lineWidth=3;g.strokeStyle='#ffecb6';g.stroke();g.setLineDash([])
+  for(const [i,v] of pins.entries()){
+   g.beginPath();g.moveTo(v.tx,v.ty);g.lineTo(v.x,v.y);g.stroke()
+   g.beginPath();g.arc(v.x,v.y,15,0,Math.PI*2);g.fillStyle=i<done?'#147064':'#a83922';g.fill();g.stroke()
+   g.fillStyle='#fff9dc';g.font='bold 17px sans-serif';g.textAlign='center';g.fillText(i<done?'✓':i+1,v.x,v.y+6)
+  }
+  if(title)node(box,'p',title,'routeLine')
+ }
  function open(site){
+  draft=null
   const b=H.mine(S,Persona.player)
   tab=b&&(!site||site===b.site)?1:0;room=0;focusSite=site;stamp=''
   $('innNotice').textContent='';modal.showModal();update();modal.scrollTop=0
@@ -34,19 +68,89 @@ const StayView=(()=>{
  function update(){
   if(!modal.open)return
   const p=Persona.player,b=H.mine(S,p),all=H.all(S),d=E.day(S)
-  if(!b)tab=0
-  const key=JSON.stringify([tab,room,d,p?.uid,p?.coins,p?.energy<4,p?.workshop,p?.kitchen?.dishes,p?.lastStay,S.inns,S.objects.length,tab===2?Persona.reserved:null])
+  if(!b&&tab<4||!p&&tab===5)tab=0
+  const key=JSON.stringify([tab,room,d,p?.uid,p?.coins,p?.energy<4,p?.workshop,p?.kitchen?.dishes,p?.lastStay,S.inns,S.objects.length,p?.tour,p?.passport,tab===4?S.travellers?.map(v=>[v.id,v.tour?.done,v.leaving]):null,tab===2||tab===4?Persona.reserved:null])
   if(key===stamp)return
   stamp=key
   const nav=$('innTabs');nav.replaceChildren();body.replaceChildren()
-  $('innTitle').textContent=(tab?b.name:'Auberges et hôtels')+(p?' · '+p.coins+' pièces':'')
+  modal.querySelector('small').textContent=tab>=4?'PEREGRINATIO':'HOSPITIUM'
+  $('innTitle').textContent=(tab===4?'Circuits de l’île':tab===5?'Carnet de '+p.name:tab?b.name:'Auberges et hôtels')+(p?' · '+p.coins+' pièces':'')
   function send(kind,args={},inn=b){
    $('innNotice').textContent=''
    Persona.send('inn',{kind,site:inn?.site,inn:inn?.id,room,...args})
    if(!coop){save();update()}
   }
   function go(i){tab=i;stamp='';update();modal.scrollTop=0}
-  if(b)['Séjours','Chambres','Service','Bilan'].forEach((t,i)=>btn(nav,t,()=>go(i),false,i===tab))
+  ;['Séjours','Chambres','Service','Bilan','Circuits','Carnet'].forEach((t,i)=>{
+   if(!i||b||i===4||i===5&&p)btn(nav,t,()=>go(i),false,i===tab)
+  })
+  if(tab===4){
+   const routes=all.filter(v=>v.route)
+   if(!routes.length)note(card('Balades sur l’île',true),'Un hôtelier peut publier un circuit de deux à cinq lieux. Les balades sont gratuites et accessibles sans réservation.')
+   for(const v of routes){
+    const a=card(v.route.name+' · '+v.name,true)
+    if(H.ready(S,v)){
+     itinerary(a,v.route.steps)
+     note(a,v.guided?'Guide des voyageurs · '+S.people.find(q=>q.uid===v.guide.uid)?.name:'Visite libre')
+     if(!p)note(a,'Incarne un adulte pour commencer la visite.')
+     else if(p.tour)btn(a,'Ouvrir mon carnet',()=>go(5),false,true)
+     else btn(a,'Commencer la visite',()=>send('start',{version:v.route.version},v),false,true)
+    }else note(a,'Circuit interrompu. Un lieu a disparu.')
+   }
+   if(!b)return
+   const edit=card('Tracer un circuit',true),places=H.places(S)
+   if(places.length<2)note(edit,'Construis deux lieux à visiter, par exemple un moulin et un marché.')
+   else{
+    draft??={name:b.route?.name||'Les chemins du village',steps:b.route?.steps.slice()||places.slice(0,2).map(o=>o.id)}
+    const name=node(edit,'input');name.value=draft.name;name.maxLength=28;name.setAttribute('aria-label','Nom du circuit')
+    name.oninput=()=>draft.name=name.value
+    const list=node(edit,'div',null,'routeStops')
+    const options=[[0,'Sans étape'],...places.map(o=>[o.id,o.type+' n° '+o.id])]
+    for(let i=0;i<5;i++){
+     const field=node(list,'label',i+1+' ')
+     const e=pick(field,'Étape '+(i+1),options,draft.steps[i]||0)
+     e.onchange=()=>draft.steps[i]=+e.value
+    }
+    btn(edit,'Publier le circuit',()=>send('route',{name:draft.name,steps:draft.steps.filter(Boolean)}),false,true)
+    note(edit,'Choisis de deux à cinq lieux différents dans l’ordre de visite. Les circuits déjà commencés gardent leur itinéraire.')
+   }
+   const team=card('Guide touristique')
+   note(team,'Le guide organise le parcours des nouveaux voyageurs de l’hôtel. Chaque visite terminée peut rapporter jusqu’à trois pièces de pourboire.')
+   if(b.guide)note(team,S.people.find(v=>v.uid===b.guide.uid)?.name+' · '+(b.guided?'En service':'Indisponible')+' jusqu’au jour '+(b.guide.until-1)+' inclus')
+   else{
+    const list=S.people.filter(v=>!Persona.reserved.includes(v.uid)&&E.eligible(S,v))
+    if(list.length){
+     const who=pick(team,'Guide',list.map(v=>[v.uid,v.name+' · '+v.job]))
+     btn(team,'Engager · 3 jours · 6 pièces',()=>send('hire',{role:'guide',target:+who.value}),p.coins<6,true)
+    }else note(team,'Aucun guide disponible.')
+   }
+   const log=card('Excursions des voyageurs')
+   note(log,(b.tours||0)+' visites terminées · '+(b.tips||0)+' pièces reçues')
+   for(const v of S.travellers||[])if(v.tour?.inn===b.id&&!v.leaving)note(log,v.name+' · '+v.tour.name+' · '+v.tour.done+'/'+v.tour.stops.length)
+   for(const x of b.excursions||[])note(log,'J'+x.day+' · '+x.name+' de '+x.origin+' · '+x.route+' avec '+x.guide+' · +'+x.tip)
+   return
+  }
+  if(tab===5){
+   const t=p.tour
+   if(t){
+    const a=card(t.name+' · '+t.done+'/'+t.stops.length,true)
+    const next=t.stops[t.done]
+    itinerary(a,t.stops.map(x=>x.id),t.done)
+    if(S.objects.some(o=>o.id===next.id))btn(a,'Rejoindre · '+next.label,()=>{modal.close();Persona.send('walk',{site:next.id})},false,true)
+    else note(a,'Le prochain lieu a disparu. Quitte cette visite pour en choisir une autre.')
+    btn(a,'Quitter la visite',()=>{if(confirm('Abandonner ce circuit et ses tampons en cours ?'))send('cancelTour')})
+    note(a,'Entre dans chaque lieu dans l’ordre pour recevoir son tampon.')
+    for(const x of t.stops)if(x.day)node(a,'span',x.label+' · J'+x.day,'postmark')
+   }else btn(card('Carnet de voyage',true),'Choisir un circuit',()=>go(4),false,true)
+   for(const v of p.passport||[]){
+    const a=card(v.name)
+    note(a,'Du jour '+v.start+' au jour '+v.end)
+    for(const x of v.stops)node(a,'span',x.label+' · J'+x.day,'postmark')
+   }
+   note(card('Souvenirs de l’île',true),'Le carnet conserve les douze dernières visites terminées de ce personnage.')
+   return
+  }
+
   if(!tab){
    const current=p&&all.find(v=>H.roomOf(v,p))
    if(current){

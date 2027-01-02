@@ -122,7 +122,8 @@ function draw(){
  if(o.origin&&o.stops){
   human(round(x),round(y),o.id,o.path.length?time:0)
   r(x+4,y-8,8,7,dark);r(x+5,y-7,6,5,'#c56833');r(x+7,y-7,1,5,cream)
-  r(x-6,y-15,12,2,'#ffcb71');r(x-4,y-18,8,3,'#cf803c')
+  if(o.tour&&!o.leaving){r(x+6,y-25,1,16,dark);r(x+7,y-25,9,6,'#145769');r(x+8,y-24,6,2,cream)}
+   r(x-6,y-15,12,2,'#ffcb71');r(x-4,y-18,8,3,'#cf803c')
   continue
  }
  if(o.kiosk){FairView.stand(x,y,o.kiosk,time,o.guest);continue}
