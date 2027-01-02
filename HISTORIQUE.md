@@ -85,7 +85,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Clientèle** — Les habitants comparent les prix, la qualité et leurs goûts. Un vendeur peut prendre le relais pendant votre absence.
 - **Comptes** — Suivez les achats des habitués et consultez les courbes de recettes, de frais et de solde sur trente jours.
 
-[Guide d’Emporium](README.md#emporium-0550--boutiques-personnelles-vitrines-et-clientèle-fidèle) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.55.0](https://github.com/LostInTheBugs/Orbis/commit/7c17e67) · [Guide d’Emporium](README.md#emporium-0550--boutiques-personnelles-vitrines-et-clientèle-fidèle) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-54-0"></a>
 
