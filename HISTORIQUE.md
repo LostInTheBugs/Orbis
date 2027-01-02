@@ -87,7 +87,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Séjours** — Réservez jusqu’à cinq nuits, profitez du petit-déjeuner de Culina et notez votre hébergement.
 - **Tourisme** — Suivez les visiteurs du port aux commerces, puis consultez les avis, le taux d’occupation et la courbe de trésorerie.
 
-[Guide d’Hospitium](README.md#hospitium-0570--auberges-chambres-personnalisées-et-séjours-de-voyageurs) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.57.0](https://github.com/LostInTheBugs/Orbis/commit/3709cca) · [Guide d’Hospitium](README.md#hospitium-0570--auberges-chambres-personnalisées-et-séjours-de-voyageurs) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-56-0"></a>
 
