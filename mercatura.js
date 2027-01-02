@@ -198,7 +198,7 @@ const Mercatura=(()=>{
   }
   const balance=housing(s,day,beds,controlled)
   for(const p of adults){
-   p.savings=bank?Math.floor(Math.max(0,p.coins-6)*.6):0
+   p.savings=bank?Math.floor(Math.max(0,p.coins-6)*((p.adventure?.percent??60)/100)):0
    if(bank)banking.interest(s,p)
   }
   report(s,day,jobs,balance)

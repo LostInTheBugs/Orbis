@@ -8,6 +8,20 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Persona II 0.50.0 · Vie de personnage et carrière citoyenne
+
+En solo ou comme fondateur, ouvrez **Village → Population → Créer mon personnage**. Choisissez un prénom, une tunique, des cheveux, une coiffe et un métier. Le nouvel habitant arrive à 18 ans. Il faut une place libre et 12 vivres en plus de deux jours de réserves. Une île peut accueillir un personnage créé de cette façon à la fois. Pour le retrouver, ouvrez la population puis choisissez **Retrouver**.
+
+![Création du personnage dans Persona II](PersonaII.png)
+
+Vous pouvez aussi **incarner un adulte existant**, y compris sur une île qui a atteint sa limite de population. Avec un compte citoyen invité, utilisez **Citoyen** pour rejoindre l’habitant qui vous est réservé. Cliquez sur son prénom ou ouvrez **Carnet → Ma vie · Persona II**. Le premier enregistrement fixe le prénom. La tenue reste modifiable.
+
+- **Métier** — Choisissez entre agriculture, bûcheronnage, mine, pêche et artisanat. Une reconversion coûte 3 pièces et conserve le savoir-faire acquis dans chaque métier. Une leçon par jour coûte 2 pièces et 10 points d’énergie pour 2 points de savoir-faire. Sur un emploi ordinaire, chaque tranche de 10 points rapporte une pièce supplémentaire par jour, dans la limite de 3.
+- **Budget** — Consultez votre salaire, vos impôts, le loyer et les sept derniers soldes quotidiens. Avec une banque, choisissez la part du solde au-delà de 6 pièces à épargner au prochain relevé. Cette épargne reste comprise dans votre bourse.
+- **Logement** — Louez une maison disponible pour 3 pièces pendant sept jours ou achetez-la au prix affiché. La capacité et les droits des occupants restent applicables.
+- **Voisins** — Acceptez une demande, récoltez la ressource et choisissez **Rejoindre le voisin**, puis **Rendre service**. L’unité rejoint les réserves du village, le lien progresse de 12 points au maximum et vous gagnez 3 points de réputation. Un service par jour.
+- **Politique** — Dès 8 points de réputation, déclarez votre candidature avec un programme avant la première réunion ou le premier vote. Il y a trois places. Vous pouvez tenir deux réunions par mandat, dans la limite d’une réunion par jour pour tout le village. Le scrutin de Civitas conserve une voix par compte et par élection. Devenir chef dans le jeu ne donne aucun droit d’administration.
+
 ## Historia 0.49.0 · Chroniques et mémoire du monde
 
 En solo ou en ligne, ouvrez **Village → Historia**, ou passez par le **Journal**. Chaque île conserve ses propres archives. Si deux civilisations signent un traité, chacune le date selon son calendrier.

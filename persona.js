@@ -10,12 +10,13 @@ const Persona=(()=>{
   document.body.classList.toggle('playing',!!h)
   held.clear();stamp=''
   select(0);toggleVillage(false)
+  Life.close()
   if(h){
    previousView={camX,camY,z};z=innerWidth<600?3:2.45
    if(!coop&&!rate)speed(1)
    const prev=c
-   c=$('portrait').getContext('2d')
-   c.clearRect(0,0,24,24);human(12,21,player().id);c=prev
+   c=$('heroPortrait').getContext('2d')
+   c.clearRect(0,0,24,24);human(12,21,player().id,0,false,player().look);c=prev
    resize()
   }else if(before){$('missions').close();({camX,camY,z}=previousView);resize()}
  }
@@ -23,7 +24,8 @@ const Persona=(()=>{
   const a={command:'persona',uid:state?.uid,op,...params}
   if(coop)return online.enqueue(a)
   const error=island.control('solo',a)
-  if(error&&$('missions').open)$('bookStatus').textContent=error
+  if(error&&$('lifeBook').open)Life.error(error)
+  else if(error&&$('missions').open)$('bookStatus').textContent=error
   else if(error)toast(error)
   update()
  }
@@ -59,7 +61,7 @@ const Persona=(()=>{
    }
    r(173,59,47,22,dark);r(171,57,51,17,'#e7ab65')
    for(const x of [180,195,210]){oval(x,65,6,3,cream);oval(x,65,3,2,'#b85331')}
-   human(Math.round(state.room?.x??120),Math.round(state.room?.y??86),p.id)
+   human(Math.round(state.room?.x??120),Math.round(state.room?.y??86),p.id,0,false,p.look)
   }finally{c=prev}
  }
  let bookStamp=''
@@ -122,7 +124,7 @@ const Persona=(()=>{
    oval(218,48,35,13,'#ffe392');oval(223,40,29,12,'#8dc453')
    if(t.route==='reef'){rock(217,41);rock(205,46)}else tree(217,39)
    const x=22+Math.round(168*Math.sin(Math.PI*t.progress)),y=78+Math.round(5*Math.sin(20*t.progress))
-   ship(x,y,'#b75126');human(x-7,y-3,p.id)
+   ship(x,y,'#b75126');human(x-7,y-3,p.id,0,false,p.look)
   }finally{c=prev}
  }
  function update(){
@@ -131,6 +133,7 @@ const Persona=(()=>{
   if(!p)return
   const h=state,b=p.bag,a=p.adventure
   book()
+  Life.update(p,h)
   $('heroName').textContent=p.name+' · '+p.job
   $('heroLife').textContent='Énergie '+Math.round(p.energy)+' % · Faim '+Math.round(p.hunger)+' % · '+p.coins+' pièces'
   $('heroPack').textContent='Sac '+(b.food+b.wood+b.stone)+'/12 · '+b.food+' vivres · '+b.wood+' bois · '+b.stone+' pierre'
@@ -138,7 +141,7 @@ const Persona=(()=>{
   const o=S.objects.find(v=>v.id===h.site)
   if(h.trip)voyage(p,h.trip)
   else if(h.inside&&o)interior(o,p)
-  const key=[!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  const key=[!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
   if(stamp===key)return
   stamp=key
   const row=$('heroActions')
@@ -165,11 +168,20 @@ const Persona=(()=>{
    if(['Maison','Entrepôt','Marché'].includes(o.type))btn('Déposer au village',()=>send('give'))
    btn('Sortir',()=>send('outside'))
   }else if(h.talk){
+   if(a.errand?.uid===h.talk)btn('Rendre service',()=>send('assist'))
    for(const [topic,label] of [['mood','Ça va ?'],['job','Ton travail ?'],['village','Le village ?']])btn(label,()=>send('chat',{topic}))
    btn('Au revoir',()=>send('outside'))
   }else{
    if(o)btn('Travailler',()=>send('work'))
    const closest=list=>list.sort((a,b)=>distance(a,p)-distance(b,p))[0]
+   if(a.errand){
+    const q=a.errand
+    if(b[q.good])btn('Rejoindre le voisin',()=>send('walk',{talk:q.uid}))
+    else btn('Chercher · '+goods[q.good],()=>{
+     const site=closest(S.objects.filter(v=>v.type===({food:'Champ',wood:'Forêt',stone:'Rocher'})[q.good]&&v.ready<=S.time&&island.reachable(v)&&!S.people.some(w=>w.target===v.id)))
+     if(site)send('walk',{site:site.id});else toast('Aucun site prêt. Essaie le marché.')
+    })
+   }
    if(a.job){
     const j=a.job
     if(b[j.key]>=j.qty){
@@ -223,5 +235,5 @@ const Persona=(()=>{
  window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()))
  window.addEventListener('blur',()=>held.clear())
  $('civilMode').onclick=()=>send('leave')
- return {go,keys,update,play:uid=>send('play',{uid}),receive:enter,get active(){return !!state},get player(){return player()},get goal(){return state?.goal}}
+ return {go,keys,update,send,play:uid=>send('play',{uid}),receive:enter,get active(){return !!state},get player(){return player()},get goal(){return state?.goal}}
 })()

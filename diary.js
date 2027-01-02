@@ -9,7 +9,7 @@ const Diary=(()=>{
   oval(26,23,20,10,'#629746')
   oval(7,29,30,11,'#99c957')
   r(0,28,32,4,'#e6b062');r(4,24,2,1,'#fffada');r(28,25,2,1,'#ff6953')
-  human(16,28,p.id,0,p.age<16)
+  human(16,28,p.id,0,p.age<16,p.look)
   c=prev
  }
  function update(){

@@ -218,13 +218,14 @@ function farm(x,y,g=1){
  r(a,b-3,2,4,'#56732a');r(a-1,b-2,2,2,'#a4bf31')
  if(g>.3){r(a,b-6,2,5,g>.7?'#ef9824':'#c6da41');r(a-1,b-6,2,3,g>.7?'#ffe358':'#ebf369')}}
  }}
-function human(x,y,id,time=0,kid=false){
- let b=y-(kid?0:3),s=round(sin(time*12)),color=['#e55735','#368ecc','#b95aaa','#f29726','#249879'][id%5]
+function human(x,y,id,time=0,kid=false,look){
+ let b=y-(kid?0:3),s=round(sin(time*12)),color=look?Career.colors[look.color]:['#e55735','#368ecc','#b95aaa','#f29726','#249879'][id%5]
  oval(x,y,5,2,shade);r(x-3,y-3,2,4+s,dark);r(x+1,y-3,2,4-s,dark)
  r(x-4,b-6,8,y-b+5,dark);r(x-3,b-5,6,y-b+3,color);r(x-4,b-4,1,2,cream)
  r(x-4,b-12,8,8,dark);r(x-3,b-10,6,5,id%4==2?'#d78b55':'#ffce87');r(x-2,b-8,1,2,dark);r(x+1,b-8,1,2,dark)
- r(x-3,b-12,6,3,id%3?'#81422c':'#d48231');r(x-3,b-12,3,1,'#ffb451')
- if(id%3==0){r(x-5,b-11,10,2,wood);r(x-3,b-14,6,3,gold);r(x-5,b-11,10,1,cream)}
+ r(x-3,b-12,6,3,look?Career.hair[look.hair]:id%3?'#81422c':'#d48231');r(x-3,b-12,3,1,'#ffb451')
+ if(look?.hat===2){r(x-4,b-14,8,3,color);r(x-4,b-12,10,1,cream)}
+ if(look?look.hat===1:id%3==0){r(x-5,b-11,10,2,wood);r(x-3,b-14,6,3,gold);r(x-5,b-11,10,1,cream)}
 }
 function soldier(x,y,unit=0,rank=0){
  const color=['#1b7781','#478338','#aa4536'][unit]

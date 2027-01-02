@@ -1,3 +1,4 @@
+const Careers=typeof module==='undefined'?Career:require('./career.js')
 const Archives=typeof module==='undefined'?Historia:require('./historia.js')
 const Faith=typeof module==='undefined'?Religio:require('./religio.js')
 const Courts=typeof module==='undefined'?Justitia:require('./justitia.js')
@@ -523,7 +524,21 @@ function routine(p,phase){
    }
   }
  }
- function control(owner,a){
+ function control(owner,a,account=owner){
+  if(a.op==='createHero'){
+   const error=Careers.validate(S,a)
+   if(error)return error
+   if(!Careers.jobs.includes(a.job)||seats.has(owner)||S.people.some(v=>v.founderHero))return 'Un personnage créé peut vivre sur cette île à la fois.'
+   const home=availableHouse()
+   if(!home||S.people.length>=capacity())return 'Aucune place disponible dans le village.'
+   if(S.food<12+2*S.people.length)return 'Garde deux jours de réserve et 12 vivres pour le voyage.'
+   person(home.x,home.y+4)
+   const hero=S.people.at(-1)
+   Object.assign(hero,{name:a.name.trim(),age:18,home:home.id,job:a.job,look:Careers.style(a),founderHero:true})
+   identity(hero);soul.init(hero,'arrival');S.food-=12
+   record(hero.name+' rejoint le village · '+hero.job,'people')
+   return control(owner,{op:'play',uid:hero.uid},account)
+  }
   if(a.op==='leave'){release(owner);return}
   if(a.op==='play'){
    const p=S.people.find(v=>v.uid===a.uid)
@@ -536,6 +551,7 @@ function routine(p,phase){
    const h={uid:p.uid,path:[],notice:'Clique sur la carte ou déplace-toi avec les flèches ou ZQSD.'}
    seats.set(owner,h);pilots.set(p.uid,h)
    p.adventure??={xp:{food:0,wood:0,stone:0,fish:0,sail:0},gear:[],rep:0,completed:0}
+   p.adventure.balance??=p.coins
    p.bag??={food:0,wood:0,stone:0}
    p.path=[];p.target=null;p.wait=0;p.task='Explore le village'
    return
@@ -569,6 +585,10 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
+  if(['customize','profession','lesson','saving','rent','buyHouse','errand','dropErrand','assist','stand','rally','ballot'].includes(a.op)){
+   if(p.custody||p.voyaging)return 'Personnage indisponible.'
+   return Careers.act(S,p,h,a,{day:day(),beds:age().beds,assembly,account,record,soul,distance})
+  }
   if(a.op==='chat'){
    const v=S.people.find(v=>v.uid===h.talk)
    if(!v||distance(p,v)>28)return 'Cette personne s’est éloignée.'
@@ -720,6 +740,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  Urban.census(S,day())
  Civil.advance(S,record)
+ Careers.daily(S,day())
  Archives.sample(S,day())
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 

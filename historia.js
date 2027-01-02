@@ -3,7 +3,7 @@ const Historia=(()=>{
  function category(text){
   if(/fondé |^Fondation |Nouvel âge|^Indépendance/i.test(text))return 'era'
   if(/découverte|^Ouverture du laboratoire|^Expédition/i.test(text))return 'discovery'
-  if(/prend la tête|^Cap de |^Élection|^Révolte/i.test(text))return 'people'
+  if(/prend la tête|se présente ·|^Cap de |^Élection|^Révolte/i.test(text))return 'people'
   if(/^(Militia|Raid|Pirates|Convoi protégé|Rivalité territoriale)/i.test(text))return 'war'
   if(/^(Foedus|Alliance|Fin d’une alliance|Traité|Pacte|Accord|Rupture|Frontière)/i.test(text))return 'pact'
  }

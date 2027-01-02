@@ -58,6 +58,7 @@ const online = (()=>{
     if(error&&$('council').open)$('politicalNotice').textContent=error
     if(error&&$('city').open)$('cityNotice').textContent=error
     else if(error&&$('council').open)$('civicMessage').textContent=error
+    else if(error&&$('lifeBook').open)Life.error(error)
     else if(error&&$('missions').open)$('bookStatus').textContent=error
     else if(error)toast(error)
     else if(lastLog && lastLog!==S.logs[0])toast(S.logs[0])
@@ -85,7 +86,7 @@ const online = (()=>{
         Persona.receive(null)
         badge.textContent='Déconnecté'
         Ocean.reset()
-        $("harbour").close();Annals.cancel();$("archives").close();$("anima").close();$("council").close();$("city").close()
+        $("harbour").close();Life.close();Annals.cancel();$("archives").close();$("anima").close();$("council").close();$("city").close()
         Chat.reset();Societas.reset()
         accounts.expired()
         return
@@ -106,7 +107,7 @@ const online = (()=>{
         connected=false
         lastLog=null
         queue.length=0
-        Annals.cancel();$("archives").close();$("anima").close();$("council").close()
+        Life.close();Annals.cancel();$("archives").close();$("anima").close();$("council").close()
         here=destination=next
         closePanel()
       }

@@ -104,7 +104,7 @@ const Anima=(()=>{
      }
     }
     const curious=has(m,'Curiosité')||has(m,'Ambition')
-    if(!changed&&!need&&p.age>=18&&day()-m.since>=5&&p.job!==m.wish&&jobs.includes(p.job)&&
+    if(!p.founderHero&&!p.adventure?.changed&&!changed&&!need&&p.age>=18&&day()-m.since>=5&&p.job!==m.wish&&jobs.includes(p.job)&&
        counts.get(p.job)>1&&(curious||p.joy<65)&&!p.target){
      const before=p.job
      p.job=m.wish;p.skill=0;m.since=day();changed=true

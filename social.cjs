@@ -153,15 +153,8 @@ function social({folder,users,clients,now=Date.now}){
    const recipient=a.op==='cancel'?s.people.find(v=>v.uid===j.payer)||p:p
    recipient.coins+=j.price;board.jobs.splice(board.jobs.indexOf(j),1)
   }else if(a.op==='buy'||a.op==='rent'){
-   const h=house(),buy=a.op==='buy',cost=buy?Aqua.price(s,h?.id):3
-   if(buy&&a.price!=null&&a.price!==cost)return fail('Le prix a changé. Consulte la nouvelle estimation.')
-   if(!h||p.coins<cost||p.deed===p.home||s.market.owners[h.id]||buy&&Object.values(s.market.owners).includes(p.uid))return fail('Logement ou fonds indisponibles.')
-   if(h.id!==p.home&&s.people.filter(v=>v.home===h.id).length>=g.age().beds)return fail('Ce logement est complet.')
-   if(!buy&&p.lease?.until>g.day())return fail('Bail encore actif.')
-   if(s.people.some(v=>v!==p&&v.lease?.house===h.id&&v.lease.until>g.day()))return fail('Maison déjà louée.')
-   spend(p,cost);s.civitas.treasury+=cost;p.home=h.id
-   if(buy){s.market.owners[h.id]=p.uid;p.deed=h.id;delete p.lease}
-   else p.lease={house:h.id,until:g.day()+7}
+   const error=require('./career.js').housing(s,p,a,g.day(),g.age().beds)
+   if(error)return fail(error)
   }else if(a.op==='vote'){
    const error=g.vote(p,a.candidate,u.name)
    if(error)return fail(error)

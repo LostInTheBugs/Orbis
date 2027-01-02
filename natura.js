@@ -99,7 +99,7 @@ const Natura=(()=>{
    for(const [type,job] of [['Bergerie','Berger'],['Pépinière','Forestier']]){
     const employee=s.people.find(p=>p.job===job)
     if(!find(type)||employee)continue
-    const worker=s.people.find(p=>p.age>=16&&p.job==='Bûcheron')||s.people.find(p=>p.age>=16&&p.job==='Agriculteur')
+    const worker=s.people.find(p=>!p.founderHero&&!p.adventure?.changed&&p.age>=16&&p.job==='Bûcheron')||s.people.find(p=>!p.founderHero&&!p.adventure?.changed&&p.age>=16&&p.job==='Agriculteur')
     if(worker){
      worker.former={job:worker.job,skill:worker.skill}
      worker.job=job;worker.skill=0

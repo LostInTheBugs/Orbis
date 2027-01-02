@@ -24,7 +24,7 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
   const worldKey=web?.worldKey||randomBytes(32).toString('hex')
   const adminPage=fs.readFileSync(path.join(__dirname,'nexus.html'),'utf8')
     .replace('__ONLINE__',web?'yes':'no')
-    .replace(/<script src="(terra|exploratio|maris|aetas|natura|anima|industria|mobilitas|cultura|scientia|religio|justitia|sanitas|aqua|energia|pecunia|mercatura|civitas|urbanus|historia|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
+    .replace(/<script src="(terra|exploratio|maris|aetas|natura|anima|industria|mobilitas|cultura|scientia|religio|justitia|sanitas|aqua|energia|pecunia|mercatura|civitas|urbanus|historia|career|engine|art|render|members|worlds|dashboard|network).js"><\/script>/g,(_,name)=>'<script>\n'+fs.readFileSync(path.join(__dirname,name+'.js'),'utf8')+'\n</script>')
   let lastArchive=Date.now(), archiveError=false, checking=false
   const personal=!!web||!!saved?.islands
   const clients=new Map()
@@ -332,11 +332,12 @@ function host({folder = path.join(__dirname, '.orbis'), port = 8787, address = '
     for (const action of actions) {
       if(!writable&&!(playable&&action?.command==='persona')){errors.push(target===home?'Les visiteurs peuvent seulement observer.':'Tu visites cette île. Retourne chez toi pour construire.');break}
       if(action?.command==='persona'){
+        if(action.op==='createHero'&&!writable){errors.push('Personnalise ton citoyen réservé.');continue}
         if(action.op==='play'){
           if(user.citizenOf&&(!resident||action.uid!==resident)){errors.push('Choisis ton propre personnage.');continue}
           if(!user.citizenOf&&users().some(u=>u.citizenOf===client&&u.resident===action.uid)){errors.push('Ce personnage est réservé à un citoyen.');continue}
         }
-        const error=!target.rate&&!['leave','play'].includes(action.op)?'Île en pause.':island.control(client,action)
+        const error=!target.rate&&!['leave','play'].includes(action.op)?'Île en pause.':island.control(client,action,user.name)
         if(error)errors.push(error)
         else if(!['walk','outside','leave','play'].includes(action.op))dirty=true
         continue

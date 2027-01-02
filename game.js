@@ -69,6 +69,13 @@ function logbook(){closePanel();panel('Journal du village','<button onclick="Ann
 function villagers(){
  closePanel()
  panel('Les habitants','<small>'+S.people.length+' habitants · '+island.capacity()+' places</small><p>'+goal()+'</p><label>Habitants visibles <select id="crowd"><option value="15">15</option><option value="40">40</option><option value="80">80</option><option value="0">Tous</option></select></label><div id="roster"></div>')
+ if(!coop||!Ocean.readonly&&accounts.user?.role!=='visitor'){
+  const hero=S.people.find(v=>v.founderHero)
+  const b=document.createElement('button');b.id='newHero'
+  b.textContent=hero?'Retrouver '+hero.name:'Créer mon personnage'
+  b.onclick=()=>hero?Persona.play(hero.uid):Life.open(true)
+  $('roster').before(b)
+ }
  $('crowd').value=String(Crowd.limit)
  $('crowd').onchange=()=>Crowd.set(Number($('crowd').value))
  for(const p of S.people){
@@ -288,7 +295,7 @@ world.addEventListener('pointermove',e=>{
  if(before>8)zoomAt({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2},spacing()/before)
 })
 for(const event of ['pointerup','pointercancel','lostpointercapture'])world.addEventListener(event,e=>touches.delete(e.pointerId))
-window.onkeydown=e=>{if(document.body.classList.contains('photo')){if(e.key==='Escape')photoMode(false);return}if($('archives').open||$('city').open||$('chatWindow').open||$('socialView').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
+window.onkeydown=e=>{if(document.body.classList.contains('photo')){if(e.key==='Escape')photoMode(false);return}if($('lifeBook').open||$('archives').open||$('city').open||$('chatWindow').open||$('socialView').open||Persona.active)return;if($('login').open||Worlds.active()||Ocean.active||Harbour.active||Ages.active||Almanac.active||Diary.active||Council.active)return;if(e.code=='Space'){e.preventDefault();speed(rate?0:1)}if(e.key=='Escape')select(0)}
 window.onresize=resize
 if(!coop)try{S=JSON.parse(localStorage.getItem(key))}catch{}
 initial(S)

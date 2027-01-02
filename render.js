@@ -154,7 +154,7 @@ function draw(){
    for(const a of [-4,4]){oval(u+a,v-1,2,2,dark);r(u+a,v-1,1,1,cream)}
   }
   if(o.transit==='cart')transitVehicle(o.transit,x,y,o.path[0]?.x<x,time)
-  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16)
+  else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16,o.look)
   if(o.guard&&o.transit!=='cart')soldier(round(x),round(y),o.corps,o.drill)
   if(o.builder){r(x-4,y-16,9,3,gold);r(x-5,y-14,11,1,cream);if(o.task==='Travaille sur le chantier'){const a=round(4*sin(time*9));line(x+4,y-6,x+9,y-10+a,wood,2);r(x+7,y-11+a,6,3,dark)}}
  }
@@ -230,7 +230,7 @@ function draw(){
   const dest=Persona.goal
   if(dest){oval(dest.x,dest.y,6,3,'#ffec8c');oval(dest.x,dest.y,4,2,'#945822')}
   oval(marker.x,marker.y,7,3,'#ffc946');oval(marker.x,marker.y,5,2,'#62412a')
-  human(round(marker.x),round(marker.y),hero.id,dest?water:0)
+  human(round(marker.x),round(marker.y),hero.id,dest?water:0,false,hero.look)
  }
  if(marker){let {x,y}=marker;for(let i=0;i<5;i++)r(x-4+i,y-25+i,9-i*2,1,i?'#ffde45':dark)}
  if(coop&&!document.body.classList.contains("photo")){online.drawCursors();Societas.bubbles()}

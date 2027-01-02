@@ -6,11 +6,11 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Historia 0.49.0](#v0-49-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Persona II 0.50.0](#v0-50-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.50.0 | **Persona II** | Une vie de personnage plus riche en mode citoyen |
+| 0.51.0 | **Familia** | Vie de famille et transmission entre générations |
 
 ## Versions publiées
 
@@ -18,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.50.0](#v0-50-0) | **Persona II** | Création de personnage, métiers, logement, entraide et carrière politique |
 | [0.49.0](#v0-49-0) | **Historia** | Frise chronologique, dynasties, courbes et stèles commémoratives |
 | [0.48.0](#v0-48-0) | **Foedus II** | Conseils diplomatiques, défense mutuelle, libre-échange et entraide |
 | [0.47.0](#v0-47-0) | **Militia** | Garnison, entraînement, missions défensives et duels amicaux |
@@ -69,6 +70,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-50-0"></a>
+
+### 0.50.0 · Persona II — Vie de personnage et carrière citoyenne
+
+- **Portrait** — Créez un nouvel adulte ou personnalisez votre habitant avec un prénom, une tunique, une coiffure et une coiffe.
+- **Vie quotidienne** — Apprenez un métier, suivez vos revenus et choisissez entre location et achat de votre maison.
+- **Entraide** — Apportez aux voisins les ressources demandées pour tisser des liens et gagner en réputation.
+- **Politique** — Défendez un programme dès 8 points de réputation, organisez des réunions et participez aux élections du village.
+
+[Guide de Persona II](README.md#persona-ii-0500--vie-de-personnage-et-carrière-citoyenne) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-49-0"></a>
 

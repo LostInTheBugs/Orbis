@@ -65,7 +65,7 @@ const Civitas=(()=>{
   function platforms(voters,need){
    const list=shortlist(voters),used=new Set()
    for(const a of list){
-    const fixed=law(politics.programs?.[a.p.uid])
+    const fixed=law(politics.programs?.[a.p.uid]||politics.declared?.[a.p.uid])
     if(fixed){a.law=fixed;used.add(bloc(fixed.id))}
    }
    for(const a of list){
@@ -146,7 +146,7 @@ const Civitas=(()=>{
      4*(s.anima[p.uid]?.traits||[]).includes('Sociabilité')+Math.min(10,Object.values(p.bonds).filter(n=>n>=8).length)
    const available=voters.filter(p=>!p.custody)
    const list=(available.length>=3?available:voters).map(p=>({p,merit:rank(p)})).sort((a,b)=>b.merit-a.merit||a.p.uid-b.p.uid)
-   const chosen=(c.slate||[]).map(uid=>list.find(v=>v.p.uid===uid)).filter(Boolean)
+   const chosen=(c.slate||Object.keys(politics.declared||{}).map(Number)).map(uid=>list.find(v=>v.p.uid===uid)).filter(Boolean)
    return [...new Set([...chosen,...list])].slice(0,3)
   }
   function candidates(){
@@ -154,6 +154,14 @@ const Civitas=(()=>{
    c=s.civitas;politics=c.politics
    const list=platforms(s.people.filter(p=>p.age>=18),priorities())
    return list.length<3?[]:list.map(({p,law,meetings})=>({uid:p.uid,name:p.name,job:p.job,law:law.id,meetings}))
+  }
+  function stand(p,id){
+   if(!law(id)||p.custody||p.age<18||!(p.adventure?.rep>=8))return 'Il faut 8 points de réputation pour se présenter.'
+   if(c.slate)return 'Liste déjà arrêtée pour ce scrutin.'
+   const declared=politics.declared??={}
+   if(declared[p.uid]||Object.keys(declared).length>=3)return 'Candidature déjà déclarée ou trois places réservées.'
+   declared[p.uid]=id
+   log(p.name+' se présente · '+law(id).name+'.')
   }
   function vote(p,uid,account){
    const list=candidates()
@@ -176,7 +184,7 @@ const Civitas=(()=>{
    const winner=candidates[0]
    c.chief=winner.p.uid;c.council=candidates.slice(1).map(a=>a.p.uid)
    c.election={day:day(),total:voters.length,results:candidates.map(a=>({id:a.p.uid,law:a.law.id,votes:a.votes,meetings:a.meetings}))}
-   politics.campaign=[];delete politics.programs;delete c.slate;delete c.choices;delete c.voted
+   politics.campaign=[];delete politics.declared;delete politics.programs;delete c.slate;delete c.choices;delete c.voted
    c.next=day()+term;c.unrest=0
    soul.remember(winner.p,'elected',winner.law.name)
    log(winner.p.name+' prend la tête du village avec '+winner.votes+' voix sur '+voters.length+'.')
@@ -265,7 +273,7 @@ const Civitas=(()=>{
     }
    }
   }
-  return {daily,propose,candidates,vote,action,demonstrate}
+  return {daily,propose,candidates,stand,vote,action,demonstrate}
  }
  return {laws,law,term,connect,parties,bloc}
 })()
