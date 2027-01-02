@@ -1,3 +1,4 @@
+const Workshops=typeof module==='undefined'?Officina:require('./officina.js')
 const Homes=typeof module==='undefined'?Domus:require('./domus.js')
 const Kin=typeof module==='undefined'?Familia:require('./familia.js')
 const Careers=typeof module==='undefined'?Career:require('./career.js')
@@ -596,6 +597,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
+  if(a.op==='officina')return Workshops.act(S,p,h,a,{day:day(),controlled,residents,record})
   if(a.op==='domus')return rooms.act(p,h,a,(site,q)=>control(owner,{op:'walk',uid:p.uid,site},account,q))
   if(a.op==='family')return Kin.actions(S,p,h,a,{day,record,soul,controlled,residents})
   if(['customize','profession','lesson','saving','rent','buyHouse','errand','dropErrand','assist','stand','rally','ballot'].includes(a.op)){
@@ -690,6 +692,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(S.people.length<=4)break
  if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
  for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
+ Workshops.refund(elder)
  Kin.beforeDeath(S,elder,residents,record)
  Bank.succession(S,elder)
  Factory.inherit(S,elder)
@@ -768,6 +771,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  Urban.census(S,day())
  Civil.advance(S,record)
+ Workshops.daily(S,day())
  Careers.daily(S,day())
  Archives.sample(S,day())
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}

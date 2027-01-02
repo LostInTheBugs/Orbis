@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.52.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.53.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -740,6 +740,13 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 #lifeBody .salonNav{display:flex;flex-wrap:wrap;gap:3px}
 #lifeBody .salonNav button{flex:auto;margin:0}
 #lifeTabs button{padding-inline:6px}
+
+#lifeBody .craftArt{width:100%;display:block;image-rendering:pixelated;margin:6px 0;border-radius:6px;background:#215154}
+#lifeBody .craftNav{display:flex;flex-wrap:wrap;gap:4px}
+#lifeBody .craftNav button{flex:auto;margin:0}
+#lifeTabs:not([hidden]){display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
+#lifeTabs button{padding-inline:1px;font-size:12px}
+@media(max-width:680px){#lifeTabs:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body>
 <dialog id="city" aria-labelledby="cityTitle">
@@ -811,7 +818,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <p id="cityNotice" role="status"></p></dialog>
 <dialog id="lifeBook" aria-labelledby="lifeTitle">
 <div id="lifeHead"><canvas width="96" height="74" id="lifeArt" aria-label="Portrait du personnage"></canvas><div><small>PERSONA II</small><h2 id="lifeTitle">Mon personnage</h2><div id="lifeSummary"></div></div><button id="lifeClose" aria-label="Fermer ma fiche">×</button></div>
-<nav id="lifeTabs" aria-label="Vie du personnage"><button>Portrait</button><button>Métier</button><button>Budget</button><button>Logement</button><button>Voisins</button><button>Politique</button><button>Famille</button><button>Domus</button></nav>
+<nav id="lifeTabs" aria-label="Vie du personnage"><button>Portrait</button><button>Métier</button><button>Budget</button><button>Logement</button><button>Voisins</button><button>Politique</button><button>Famille</button><button>Domus</button><button>Atelier</button></nav>
 <section id="lifeBody"></section><div id="lifeStatus" role="status"></div>
 </dialog>
 <dialog id="missions" aria-labelledby="bookTitle">
@@ -4781,6 +4788,112 @@ const Domus=(()=>{
 if(typeof module!=='undefined')module.exports=Domus
 
 </script><script>
+const Officina=(()=>{
+ const homes=typeof module==='undefined'?Domus:require('./domus.js')
+ const trades=['Menuiserie','Forge','Poterie','Couture']
+ // Spécialité, bois (y compris les fibres), pierre
+ const recipes={shelf:[0,4,0],desk:[0,3,1],lamp:[1,1,1],clock:[1,2,2],fern:[2,1,1],globe:[2,1,2],sofa:[3,3,1],cradle:[3,2,0]}
+ const items=Object.keys(recipes),grades=['Simple','Soigné','Exceptionnel']
+ const name=k=>k==='fern'?'Fougère en pot':homes.catalog[k][0]
+ const read=p=>p.workshop||{xp:[0,0,0,0],stock:[],serial:0,sales:0}
+ const price=(k,q)=>homes.catalog[k][1]+2+q*3
+ const quality=(w,k)=>Math.min(2,Math.floor(readXP(w,k)/4))
+ const readXP=(w,k)=>w.xp[recipes[k][0]]+(w.pro?2:0)
+ const valid=k=>typeof k==='string'&&Object.hasOwn(recipes,k)
+ function refund(p){
+  const w=p.workshop
+  if(w?.order){p.coins+=w.order.fee;delete w.order}
+ }
+ function daily(s,day){
+  for(const p of s.people)if(p.workshop?.order?.until<=day)refund(p)
+ }
+ function clients(s,p,day,reserved){
+  const list=s.people.filter(v=>v!==p&&!v.adventure&&!v.voyaging&&!v.custody&&v.age>=18&&!reserved.has(v.uid)&&v.purchaseDay!==day)
+  return list.map(v=>{
+   const item=items[(day+v.uid)%items.length]
+   return {uid:v.uid,name:v.name,item,fee:price(item,0)}
+  }).filter((o,i)=>list[i].coins>=o.fee+10).slice(0,4)
+ }
+ function act(s,p,h,a,{day,controlled,residents,record}){
+  if(p.custody||p.voyaging)return 'Personnage indisponible.'
+  const w=read(p),k=a.item,home=p.home&&h.inside===p.home
+  const site=s.objects.find(o=>o.id===h.inside)?.type
+  const shop=site==='Marché'||site==='Boutique'
+  const give=n=>{p.coins-=n;p.savings=Math.min(p.savings||0,p.coins)}
+  const finish=text=>{p.workshop=w;h.notice=text}
+  if(a.kind==='cancel'){
+   if(!w.order||w.order.id!==a.id)return 'Commande terminée.'
+   refund(p);return finish('Commande retirée et montant remboursé.')
+  }
+  if(a.kind==='post'){
+   if(!valid(k)||!Number.isInteger(a.grade)||!grades[a.grade])return 'Modèle ou qualité invalide.'
+   const fee=price(k,a.grade)+2
+   if(w.order||w.stock.length>=12||p.coins<fee)return 'Une commande à la fois. Vérifie ton stock et tes pièces.'
+   give(fee);w.order={id:++w.serial,item:k,grade:a.grade,fee,until:day+3}
+   return finish('Commande publiée · '+fee+' pièces réservées.')
+  }
+  if(a.kind==='upgrade'){
+   if(!home||w.pro||p.coins<15)return 'Amélioration à domicile · 15 pièces.'
+   give(15);s.market.till+=15;s.market.turnover+=15;w.pro=true
+   record(p.name+' ouvre un atelier professionnel.','trade')
+   return finish('Atelier professionnel · +2 de maîtrise dans chaque spécialité.')
+  }
+  if(a.kind==='make'){
+   if(!valid(k)||!home)return 'Rentre chez toi et choisis un modèle.'
+   const [trade,wood,stone]=recipes[k],cost=w.pro?4:7
+   if(p.energy<cost||p.bag.wood<wood||p.bag.stone<stone)return 'Énergie ou matériaux insuffisants.'
+   if(w.stock.length+(w.order?1:0)>=12)return 'Réserve pleine.'
+   p.bag.wood-=wood;p.bag.stone-=stone;p.energy-=cost
+   const grade=quality(w,k)
+   w.stock.push({id:++w.serial,item:k,grade,maker:p.name})
+   w.xp[trade]=Math.min(10,w.xp[trade]+1)
+   return finish(name(k)+' · '+grades[grade]+' · '+trades[trade]+' '+w.xp[trade]+'/10')
+  }
+  if(a.kind==='teach'){
+   const v=s.people.find(v=>v.uid===a.target),t=a.trade
+   if(!home||!v||v.age>=16||v.voyaging||v.custody||!s.family[v.uid]?.parents.includes(p.uid)||!Number.isInteger(t)||!trades[t])return 'Choisis ton enfant et une spécialité.'
+   const child=read(v)
+   if(child.xp[t]>=w.xp[t]||p.energy<5||v.taught===day)return 'Une leçon par jour. Il faut 5 points d’énergie et une maîtrise supérieure.'
+   p.energy-=5;v.taught=day;child.xp[t]++;v.workshop=child
+   v.education=Math.min(100,(v.education||0)+3)
+   return finish(v.name+' progresse en '+trades[t].toLowerCase()+'.')
+  }
+  const i=w.stock.findIndex(x=>x.id===a.id),x=w.stock[i]
+  if(!x)return 'Objet indisponible.'
+  if(a.kind==='install'){
+   if(!home)return 'Rentre chez toi.'
+   const d=homes.room(s,p.home)
+   if(Object.hasOwn(d.items,x.item))return 'Ce modèle est déjà dans la maison.'
+   d.items[x.item]=-1;d.version++;(s.domus??={})[p.home]=d
+   w.stock.splice(i,1);return finish('Meuble rangé · ouvre Domus pour le placer.')
+  }
+  let fee=price(x.item,x.grade)
+  if(a.kind==='sell'){
+   if(!shop||s.market.till<fee)return 'Rejoins un marché ou une boutique avec une caisse suffisante.'
+   s.market.till-=fee
+  }else if(a.kind==='deliver'){
+   const buyer=s.people.find(v=>v.uid===a.target),o=buyer?.workshop?.order
+   if(!buyer||buyer===p||!o||o.id!==a.order||o.until<=day||o.item!==x.item||o.grade>x.grade||buyer.workshop.stock.length>=12)return 'Commande indisponible ou qualité insuffisante.'
+   fee=o.fee
+   buyer.workshop.stock.push({...x,id:++buyer.workshop.serial})
+   delete buyer.workshop.order
+  }else if(a.kind==='local'){
+   const offer=clients(s,p,day,residents).find(o=>o.uid===a.target&&o.item===x.item)
+   if(!offer||controlled(a.target)||a.day!==day)return 'La demande a changé.'
+   const v=s.people.find(v=>v.uid===a.target)
+   fee=offer.fee;v.coins-=fee;v.savings=Math.min(v.savings||0,v.coins)
+   v.purchaseDay=day;v.joy=Math.min(100,v.joy+4+x.grade*2)
+  }else return 'Action inconnue.'
+  w.stock.splice(i,1);w.sales++;p.coins+=fee;p.adventure.rep++
+  s.market.turnover+=fee
+  return finish(name(x.item)+' livré · +'+fee+' pièces · +1 réputation')
+ }
+ return {trades,recipes,items,grades,name,read,price,quality,act,daily,refund,clients}
+})()
+if(typeof module!=='undefined')module.exports=Officina
+
+</script><script>
+const Workshops=typeof module==='undefined'?Officina:require('./officina.js')
 const Homes=typeof module==='undefined'?Domus:require('./domus.js')
 const Kin=typeof module==='undefined'?Familia:require('./familia.js')
 const Careers=typeof module==='undefined'?Career:require('./career.js')
@@ -5379,6 +5492,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
+  if(a.op==='officina')return Workshops.act(S,p,h,a,{day:day(),controlled,residents,record})
   if(a.op==='domus')return rooms.act(p,h,a,(site,q)=>control(owner,{op:'walk',uid:p.uid,site},account,q))
   if(a.op==='family')return Kin.actions(S,p,h,a,{day,record,soul,controlled,residents})
   if(['customize','profession','lesson','saving','rent','buyHouse','errand','dropErrand','assist','stand','rally','ballot'].includes(a.op)){
@@ -5473,6 +5587,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(S.people.length<=4)break
  if(elder.bag)for(const k of Object.keys(goods))S[k]+=elder.bag[k]
  for(const [owner,h] of seats)if(h.uid===elder.uid)release(owner)
+ Workshops.refund(elder)
  Kin.beforeDeath(S,elder,residents,record)
  Bank.succession(S,elder)
  Factory.inherit(S,elder)
@@ -5551,6 +5666,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  Urban.census(S,day())
  Civil.advance(S,record)
+ Workshops.daily(S,day())
  Careers.daily(S,day())
  Archives.sample(S,day())
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
@@ -10210,7 +10326,130 @@ const Lounge=(()=>{
   const home=S.people.filter(v=>v.home===h.inside&&v.uid!==p.uid&&!v.voyaging&&!v.custody&&!others.some(q=>q.uid===v.uid)&&(h.domus.nursery?v.age<16:v.age>=16)).slice(0,4)
   return [...home.map((v,i)=>({...v,x:[35,205,64,178][i],y:87+i%2*8})),...others,{...p,x:h.room?.x??120,y:h.room?.y??91}]
  }
- return {paint,occupants}
+ return {paint,occupants,furniture}
+})()
+
+</script><script>
+const Atelier=(()=>{
+ const O=Officina
+ let page,item,grade
+ function reset(){page=0;item='shelf';grade=0}
+ const orders=p=>S.people.filter(v=>v!==p&&v.workshop?.order).map(v=>({target:v.uid,name:v.name,...v.workshop.order}))
+ const kids=p=>S.people.filter(v=>v.age<16&&S.family[v.uid]?.parents.includes(p.uid))
+ function signature(p,h,reserved){
+  return [p.workshop,p.bag,h.inside,!!h.goal,!!h.trip,Math.floor(p.energy),page===1?S.market.till:null,page===2?[orders(p),O.clients(S,p,day(),new Set(reserved))]:null,page===3?kids(p).map(v=>[v.uid,v.taught,v.workshop]):null]
+ }
+ function art(canvas,k){
+  canvas.width=240;canvas.height=64
+  const prev=c;c=canvas.getContext('2d')
+  try{
+   const dark='#382732',gold='#ffd589',wood='#99543d'
+   r(0,0,240,64,dark)
+   for(let i=0;i<20;i++){r(i*12,0,11,52,i%3?'#28595a':'#245154');r(i*12,0,1,52,'#3b7470')}
+   for(const x of [6,79,156,227]){r(x,0,7,54,wood);r(x,0,2,54,'#d7894f');r(x+6,0,1,54,dark)}
+   r(17,4,58,39,dark);r(19,6,54,35,'#83cbd2');oval(34,17,7,7,gold)
+   for(let i=0;i<7;i++)oval(23+7*i,33,5,7+i%3*3,i%2?'#497c53':'#76a453')
+   r(44,4,3,38,wood);r(18,21,56,3,wood);r(14,41,63,3,'#ecaa68')
+   r(89,0,61,51,'#754239');r(91,1,57,50,'#ac6541')
+   for(let i=0;i<8;i++)r(91,3+i*6,57,1,wood)
+   oval(120,26,27,24,'#ffb93944')
+   r(166,12,57,3,wood);r(166,11,57,1,gold)
+   for(let i=0;i<4;i++){
+    const x=172+i*13
+    r(x,13,3,20,'#e0ad68');r(x-1,12,5,4,dark)
+    if(i%2){r(x-4,17,11,6,dark);r(x-4,17,10,4,'#acc4ca')}
+    else{r(x-2,27,7,12,'#b4d7d4');r(x,27,2,11,'#ebf3e7')}
+   }
+   r(0,51,240,13,'#663635');r(0,51,240,4,'#da8753');r(0,51,240,1,gold)
+   for(const x of [8,62,168,216]){r(x,57,15,7,wood);r(x+5,58,4,2,gold)}
+   for(let i=0;i<3;i++){r(27+i*3,48-3*i,35,3,wood);r(27+i*3,48-3*i,35,1,gold)}
+   Lounge.furniture(k,120,50,'#447f83')
+   for(let i=0;i<3;i++){r(188+i*7,42,6,9,dark);r(189+i*7,43,4,6,['#f69067',gold,'#75bbc0'][i])}
+  }finally{c=prev}
+ }
+ function draw({p,h,reserved,el,note,card,button,pick,line,send,refresh,close}){
+  const w=O.read(p),home=p.home&&h.inside===p.home
+  const [trade,wood,stone]=O.recipes[item],q=O.quality(w,item)
+  const act=(kind,args={})=>send('officina',{kind,...args})
+  const top=card((w.pro?'Atelier professionnel':'Atelier personnel')+' · '+w.sales+' ventes',true)
+  const nav=el(top,'div',null,'craftNav')
+  ;['Fabriquer','Stock · '+w.stock.length+'/12','Commandes','Transmettre'].forEach((label,i)=>button(nav,label,()=>{page=i;refresh()},false,page===i))
+  const go=(box,label,site)=>button(box,label,()=>{close();send('walk',{site})},!site||!!h.goal||!!h.trip,true)
+  const choose=b=>{
+   const sel=pick(b,'Modèle',O.items.map(k=>[k,O.trades[O.recipes[k][0]]+' · '+O.name(k)]),item)
+   sel.onchange=()=>{item=sel.value;refresh()}
+  }
+  if(page===0){
+   art(el(top,'canvas',null,'craftArt'),item)
+   const b=card('Établi'),a=card('Maîtrise')
+   choose(b)
+   line(b,'Qualité',O.grades[q]);line(b,'Valeur au marché',O.price(item,q)+' pièces')
+   line(b,'Bois du sac',p.bag.wood+' / '+wood)
+   if(stone)line(b,'Pierre du sac',p.bag.stone+' / '+stone)
+   if(!home)go(b,'Rentrer chez moi',p.home)
+   else button(b,'Fabriquer · '+(w.pro?4:7)+' énergie',()=>act('make',{item}),p.bag.wood<wood||p.bag.stone<stone||p.energy<(w.pro?4:7),true)
+   for(const [t,label] of O.trades.entries()){
+    line(a,label,w.xp[t]+'/10')
+    const bar=el(a,'progress');bar.max=10;bar.value=w.xp[t]
+   }
+   note(a,'Qualité soignée dès 4 points, exceptionnelle dès 8.'+(w.pro?' Bonus professionnel de 2 points.':''))
+   if(!w.pro){
+    button(b,'Atelier pro · 15 pièces',()=>act('upgrade'),!home||p.coins<15)
+    note(b,'Bonus de 2 points pour la qualité et coût réduit à 4 points d’énergie.')
+   }
+  }else if(page===1){
+   const shop=S.objects.find(o=>['Marché','Boutique'].includes(o.type)&&o.id===h.inside)
+   const dest=S.objects.find(o=>['Marché','Boutique'].includes(o.type))
+   note(top,'Caisse du marché · '+S.market.till+' pièces. Chaque vente rapporte un point de réputation.')
+   if(!shop&&dest)go(top,'Rejoindre le commerce',dest.id)
+   if(!dest)note(top,'Construis un marché ou une boutique pour vendre sur place.')
+   if(!home)go(top,'Rentrer chez moi',p.home)
+   if(!w.stock.length)note(top,'Tes créations et tes commandes livrées apparaîtront ici.')
+   for(const {item:k,grade:g,id,maker} of w.stock){
+    const b=card(O.name(k)+' · '+O.grades[g]),price=O.price(k,g)
+    note(b,'Création de '+maker)
+    button(b,'Ranger dans Domus',()=>act('install',{id}),!home||Object.hasOwn(Domus.room(S,p.home).items,k))
+    button(b,'Vendre · '+price+' pièces',()=>act('sell',{id}),!shop||S.market.till<price)
+   }
+  }else if(page===2){
+   const b=card('Ma commande'),o=w.order
+   if(o){
+    line(b,O.name(o.item),O.grades[o.grade])
+    note(b,o.fee+' pièces réservées · expiration au jour '+o.until)
+    button(b,'Annuler et récupérer mes pièces',()=>act('cancel',{id:o.id}))
+   }else{
+    choose(b)
+    const sel=pick(b,'Qualité minimale',O.grades.map((v,i)=>[i,v]),grade)
+    sel.onchange=()=>{grade=+sel.value;refresh()}
+    const fee=O.price(item,grade)+2
+    button(b,'Publier · '+fee+' pièces',()=>act('post',{item,grade}),p.coins<fee||w.stock.length>=12,true)
+    note(b,'Les autres personnages de cette île ont trois jours pour livrer. Sans livraison, tes pièces te sont rendues.')
+   }
+   const a=card('Demandes de l’île')
+   const requests=[...orders(p),...O.clients(S,p,day(),new Set(reserved))]
+   if(!requests.length)note(a,'Aucune demande disponible pour le moment.')
+   for(const req of requests){
+    const x=w.stock.filter(z=>z.item===req.item&&z.grade>=(req.grade||0)).sort((l,r)=>l.grade-r.grade)[0]
+    line(a,req.name,O.name(req.item))
+    note(a,req.uid?'Voisin · aujourd’hui':O.grades[req.grade]+' minimum · avant le jour '+req.until)
+    if(x)button(a,'Livrer · '+req.fee+' pièces',()=>act(req.uid?'local':'deliver',{id:x.id,target:req.uid||req.target,order:req.id,day:day()}),false,true)
+    else button(a,'Préparer · '+req.fee+' pièces',()=>{item=req.item;page=0;refresh()})
+   }
+  }else{
+   const list=kids(p)
+   note(top,'Un enfant de moins de 16 ans peut apprendre une spécialité que tu maîtrises mieux que lui. Une leçon par jour, partagée avec Famille, coûte 5 points d’énergie.')
+   if(!home)go(top,'Rentrer chez moi',p.home)
+   if(!list.length)note(top,'Tu n’as pas encore d’enfant de moins de 16 ans.')
+   for(const v of list){
+    const b=card(v.name+' · '+v.age+' ans')
+    O.trades.forEach((label,t)=>{
+     const n=O.read(v).xp[t]
+     button(b,label+' · '+n+'/10',()=>act('teach',{trade:t,target:v.uid}),!home||w.xp[t]<=n||p.energy<5||v.taught===day())
+    })
+   }
+  }
+ }
+ return {reset,draw,signature}
 })()
 
 </script><script>
@@ -10608,18 +10847,21 @@ const Life=(()=>{
  function domus(p){
   Furnish.draw({p,h:currentSeat,el,note,card,button,pick,line,send,refresh:()=>render(Persona.player),close})
  }
+ function workshop(p){
+  Atelier.draw({p,h:currentSeat,reserved,el,note,card,button,pick,line,send,refresh:()=>render(Persona.player),close})
+ }
  function render(p){
-  $('lifeHead').querySelector('small').textContent=tab===7?'DOMUS':tab===6?'FAMILIA':'PERSONA II'
+  $('lifeHead').querySelector('small').textContent=tab===8?'OFFICINA':tab===7?'DOMUS':tab===6?'FAMILIA':'PERSONA II'
   body.replaceChildren()
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
-  ;[identity,profession,budget,housing,neighbors,politics,family,domus][tab](p,p?.adventure)
+  ;[identity,profession,budget,housing,neighbors,politics,family,domus,workshop][tab](p,p?.adventure)
  }
  function update(p,h){
   paintHero(p)
   currentSeat=h;reserved=h.reserved||[]
   if(!modal.open||creating)return
   const a=p.adventure
-  const key=JSON.stringify([tab,tab===7?[p.bag,h.inside,!!h.goal,h.domus?.nursery,h.domus?.others,h.domus?.guests,S.domus?.[p.home]?.version,S.market.owners[p.home]]:null,tab===6?Kinship.signature(p,reserved):null,day(),p.name,p.job,p.skill,p.coins,p.home,p.look,a,h.notice,S.civitas.slate,S.civitas.politics.declared,S.civitas.choices])
+  const key=JSON.stringify([tab,tab===8?Atelier.signature(p,h,reserved):null,tab===7?[p.bag,h.inside,!!h.goal,h.domus?.nursery,h.domus?.others,h.domus?.guests,S.domus?.[p.home]?.version,S.market.owners[p.home]]:null,tab===6?Kinship.signature(p,reserved):null,day(),p.name,p.job,p.skill,p.coins,p.home,p.look,a,h.notice,S.civitas.slate,S.civitas.politics.declared,S.civitas.choices])
   if(key===stamp)return
   stamp=key
   $('lifeTitle').textContent=p.name
@@ -10629,7 +10871,7 @@ const Life=(()=>{
  }
  function close(){modal.close()}
  function open(create=false,start=0){
-  Kinship.reset();Furnish.reset();creating=create;tab=start;stamp=''
+  Kinship.reset();Furnish.reset();Atelier.reset();creating=create;tab=start;stamp=''
   const p=create?null:Persona.player
   if(!create&&!p)return
   preview={...(p?.look||{color:4,hair:0,hat:1})}
@@ -10812,6 +11054,7 @@ const Persona=(()=>{
   }
   if(h.goal)btn('Arrêter',()=>send('outside'))
   else if(h.inside&&o){
+   if(o.id===p.home||['Marché','Boutique'].includes(o.type))btn('Atelier',()=>Life.open(false,8))
    if(o.id===p.home)btn('Domus',()=>Life.open(false,7))
    if(S.domus?.[o.id]?.expanded)btn(h.domus.nursery?'Pièce de vie':'Chambre des enfants',()=>send('domus',{kind:'room'}))
    if(a.job&&(a.job.group==='town'?o.id===p.home:a.job.place===o.type))btn('Livrer la commande',()=>send('deliver'))

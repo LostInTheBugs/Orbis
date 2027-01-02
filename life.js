@@ -185,18 +185,21 @@ const Life=(()=>{
  function domus(p){
   Furnish.draw({p,h:currentSeat,el,note,card,button,pick,line,send,refresh:()=>render(Persona.player),close})
  }
+ function workshop(p){
+  Atelier.draw({p,h:currentSeat,reserved,el,note,card,button,pick,line,send,refresh:()=>render(Persona.player),close})
+ }
  function render(p){
-  $('lifeHead').querySelector('small').textContent=tab===7?'DOMUS':tab===6?'FAMILIA':'PERSONA II'
+  $('lifeHead').querySelector('small').textContent=tab===8?'OFFICINA':tab===7?'DOMUS':tab===6?'FAMILIA':'PERSONA II'
   body.replaceChildren()
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
-  ;[identity,profession,budget,housing,neighbors,politics,family,domus][tab](p,p?.adventure)
+  ;[identity,profession,budget,housing,neighbors,politics,family,domus,workshop][tab](p,p?.adventure)
  }
  function update(p,h){
   paintHero(p)
   currentSeat=h;reserved=h.reserved||[]
   if(!modal.open||creating)return
   const a=p.adventure
-  const key=JSON.stringify([tab,tab===7?[p.bag,h.inside,!!h.goal,h.domus?.nursery,h.domus?.others,h.domus?.guests,S.domus?.[p.home]?.version,S.market.owners[p.home]]:null,tab===6?Kinship.signature(p,reserved):null,day(),p.name,p.job,p.skill,p.coins,p.home,p.look,a,h.notice,S.civitas.slate,S.civitas.politics.declared,S.civitas.choices])
+  const key=JSON.stringify([tab,tab===8?Atelier.signature(p,h,reserved):null,tab===7?[p.bag,h.inside,!!h.goal,h.domus?.nursery,h.domus?.others,h.domus?.guests,S.domus?.[p.home]?.version,S.market.owners[p.home]]:null,tab===6?Kinship.signature(p,reserved):null,day(),p.name,p.job,p.skill,p.coins,p.home,p.look,a,h.notice,S.civitas.slate,S.civitas.politics.declared,S.civitas.choices])
   if(key===stamp)return
   stamp=key
   $('lifeTitle').textContent=p.name
@@ -206,7 +209,7 @@ const Life=(()=>{
  }
  function close(){modal.close()}
  function open(create=false,start=0){
-  Kinship.reset();Furnish.reset();creating=create;tab=start;stamp=''
+  Kinship.reset();Furnish.reset();Atelier.reset();creating=create;tab=start;stamp=''
   const p=create?null:Persona.player
   if(!create&&!p)return
   preview={...(p?.look||{color:4,hair:0,hat:1})}

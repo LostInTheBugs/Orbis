@@ -6,11 +6,11 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Domus 0.52.0](#v0-52-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Officina 0.53.0](#v0-53-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.53.0 | **Officina** | Artisanat, ateliers et commandes sur mesure |
+| 0.54.0 | **Nundinae** | Foires artisanales, étals et concours de village |
 
 ## Versions publiées
 
@@ -18,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.53.0](#v0-53-0) | **Officina** | Artisanat, ateliers et commandes sur mesure |
 | [0.52.0](#v0-52-0) | **Domus** | Intérieurs, mobilier, chambres des enfants et invitations |
 | [0.51.0](#v0-51-0) | **Familia** | Couples, mariage, enfants, arbre familial et succession |
 | [0.50.0](#v0-50-0) | **Persona II** | Création de personnage, métiers, logement, entraide et carrière politique |
@@ -72,6 +73,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-53-0"></a>
+
+### 0.53.0 · Officina — Artisanat, ateliers et commandes sur mesure
+
+- **Atelier** — Fabriquez huit modèles en menuiserie, forge, poterie ou couture. Améliorez votre établi pour économiser votre énergie.
+- **Qualité** — Progressez dans chaque spécialité et transmettez votre savoir-faire à vos enfants.
+- **Commerce** — Vendez au marché ou en boutique et répondez aux demandes quotidiennes des voisins. Vous pouvez aussi ranger vos créations dans Domus.
+- **Commandes** — Demandez un modèle et une qualité minimale aux autres personnages de l’île. Les pièces réservées sont versées à la livraison ou rendues après trois jours.
+
+[Guide d’Officina](README.md#officina-0530--artisanat-ateliers-et-commandes-sur-mesure) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-52-0"></a>
 

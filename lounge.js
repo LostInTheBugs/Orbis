@@ -129,5 +129,5 @@ const Lounge=(()=>{
   const home=S.people.filter(v=>v.home===h.inside&&v.uid!==p.uid&&!v.voyaging&&!v.custody&&!others.some(q=>q.uid===v.uid)&&(h.domus.nursery?v.age<16:v.age>=16)).slice(0,4)
   return [...home.map((v,i)=>({...v,x:[35,205,64,178][i],y:87+i%2*8})),...others,{...p,x:h.room?.x??120,y:h.room?.y??91}]
  }
- return {paint,occupants}
+ return {paint,occupants,furniture}
 })()

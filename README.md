@@ -8,6 +8,25 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Officina 0.53.0 · Artisanat, ateliers et commandes sur mesure
+
+Incarnez un adulte, puis ouvrez **Chez moi → Atelier**. Vous pouvez aussi cliquer sur son prénom et choisir **Atelier** pour consulter les commandes depuis le village.
+
+![Atelier de Lison et fabrication d’une horloge](Officina.png)
+
+- **Fabriquer** — À domicile, choisissez un modèle. L’aperçu indique les matériaux à réunir dans votre sac, la qualité et le prix de vente. Chaque fabrication consomme 7 points d’énergie et donne un point dans la spécialité, jusqu’à 10.
+- **Progresser** — La qualité dépend de votre maîtrise avant fabrication. Elle passe de simple à soignée à 4 points, puis à exceptionnelle à 8. L’atelier personnel est gratuit. Pour 15 pièces, l’atelier professionnel ajoute 2 points au calcul de la qualité et ramène la dépense à 4 points d’énergie.
+- **Stock** — Conservez jusqu’à 12 objets. Chez vous, rangez un modèle absent dans Domus, puis choisissez sa place dans **Aménager**. Ce transfert est définitif. Au marché ou à la boutique, vendez vos créations si la caisse du commerce le permet. Chaque vente ou livraison rapporte un point de réputation.
+- **Commandes** — Choisissez un modèle et une qualité minimale. Le prix affiché et une place de stock sont réservés pour trois jours de jeu. Un autre personnage de la même île peut livrer depuis son stock. Le jeu sélectionne la pièce de plus faible qualité qui convient. Vous récupérez vos pièces en cas d’annulation ou d’expiration. Une seule commande en cours par personnage. Les demandes des voisins non joueurs changent chaque jour.
+- **Transmettre** — Chez vous, enseignez une spécialité à votre enfant de moins de 16 ans. Une leçon coûte 5 points d’énergie et rapporte à l’enfant 1 point de maîtrise et 3 points d’instruction. Cette leçon partage la limite quotidienne de Famille.
+
+| Spécialité | Premier modèle | Second modèle |
+|---|---|---|
+| Menuiserie | Bibliothèque | Pupitre |
+| Forge | Lampadaire | Horloge |
+| Poterie | Fougère en pot | Globe |
+| Couture | Canapé | Berceau |
+
 ## Domus 0.52.0 · Maisons personnalisables et vie du foyer
 
 Incarnez un adulte et choisissez **Chez moi → Domus**. Depuis le village, cliquez aussi sur le prénom de votre personnage puis sur **Domus → Rentrer chez moi**.

@@ -163,6 +163,7 @@ const Persona=(()=>{
   }
   if(h.goal)btn('Arrêter',()=>send('outside'))
   else if(h.inside&&o){
+   if(o.id===p.home||['Marché','Boutique'].includes(o.type))btn('Atelier',()=>Life.open(false,8))
    if(o.id===p.home)btn('Domus',()=>Life.open(false,7))
    if(S.domus?.[o.id]?.expanded)btn(h.domus.nursery?'Pièce de vie':'Chambre des enfants',()=>send('domus',{kind:'room'}))
    if(a.job&&(a.job.group==='town'?o.id===p.home:a.job.place===o.type))btn('Livrer la commande',()=>send('deliver'))
