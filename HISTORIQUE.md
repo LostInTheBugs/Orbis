@@ -86,7 +86,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Restaurants et tavernes** — Composez la carte, ajustez les prix et embauchez un cuisinier et un serveur. Les habitants se déplacent pour dîner.
 - **Foires** — Présentez un plat, votez et retrouvez les lauréats de la Cuillère d’or dans le palmarès.
 
-[Guide de Culina](README.md#culina-0560--recettes-spécialités-locales-et-restaurants-de-village) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.56.0](https://github.com/LostInTheBugs/Orbis/commit/522faa9) · [Guide de Culina](README.md#culina-0560--recettes-spécialités-locales-et-restaurants-de-village) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-55-0"></a>
 
