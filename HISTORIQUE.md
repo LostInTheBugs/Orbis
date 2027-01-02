@@ -6,11 +6,11 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Nundinae 0.54.0](#v0-54-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Emporium 0.55.0](#v0-55-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.55.0 | **Emporium** | Boutiques personnelles, vitrines et clientèle fidèle |
+| 0.56.0 | **Culina** | Recettes, spécialités locales et restaurants de village |
 
 ## Versions publiées
 
@@ -18,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.55.0](#v0-55-0) | **Emporium** | Boutiques personnelles, vitrines et clientèle fidèle |
 | [0.54.0](#v0-54-0) | **Nundinae** | Foires artisanales, étals et concours de village |
 | [0.53.0](#v0-53-0) | **Officina** | Artisanat, ateliers et commandes sur mesure |
 | [0.52.0](#v0-52-0) | **Domus** | Intérieurs, mobilier, chambres des enfants et invitations |
@@ -74,6 +75,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-55-0"></a>
+
+### 0.55.0 · Emporium — Boutiques personnelles, vitrines et clientèle fidèle
+
+- **Mon commerce** — Louez ou achetez un local, personnalisez son enseigne, sa couleur et ses horaires.
+- **Vitrine** — Exposez quatre créations Officina et ajustez leurs prix. Les objets exposés sont réservés à la boutique.
+- **Clientèle** — Les habitants comparent les prix, la qualité et leurs goûts. Un vendeur peut prendre le relais pendant votre absence.
+- **Comptes** — Suivez les achats des habitués et consultez les courbes de recettes, de frais et de solde sur trente jours.
+
+[Guide d’Emporium](README.md#emporium-0550--boutiques-personnelles-vitrines-et-clientèle-fidèle) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-54-0"></a>
 

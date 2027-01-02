@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.54.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.55.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -748,22 +748,33 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 #lifeTabs button{padding-inline:1px;font-size:12px}
 @media(max-width:680px){#lifeTabs:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-#fairBook{padding:0;width:min(670px,94vw);max-height:92dvh;border:3px solid #482f29;border-radius:16px;background:#ffedc5;color:#482f29;font-size:14px}
-#fairBook::backdrop{background:#102e36ac}
-#fairBook .fairHead{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;color:#ffefc4;background:#153e41}
-#fairBook small{color:#ffd27b;font-weight:bold;letter-spacing:3px}
-#fairBook h2,#fairBook h3{margin:2px 0 6px;font:bold 24px Georgia}
-#fairBook h3{color:#165458;font-size:18px}
-#fairArt{image-rendering:pixelated;width:100%;display:block}
-#fairBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
-#fairBody section{border:1px solid #e6ad65;border-radius:10px;background:#fff9e8;padding:11px;overflow-wrap:anywhere}
-#fairBody .wide{grid-column:1/-1}
-#fairBody p{margin:5px 0 8px;line-height:1.4}
-#fairBook button,#fairBook select{padding:8px;margin:2px;border-radius:7px;border:1px solid #a3693e;background:#ffda90;color:#462e29;font-weight:bold;max-width:100%}
-#fairBook button.primary{background:#19585b;color:#fff4d5;border-color:#153e41}
-#fairBook button:disabled{opacity:.55}
-#fairNotice:not(:empty){position:sticky;bottom:0;background:#153e41;color:#fff4d5;padding:10px 16px}
-@media(max-width:540px){#fairBody{grid-template-columns:minmax(0,1fr)}}
+:is(#fairBook,#shops){padding:0;width:min(670px,94vw);max-height:92dvh;border:3px solid #482f29;border-radius:16px;background:#ffedc5;color:#482f29;font-size:14px}
+:is(#fairBook,#shops)::backdrop{background:#102e36ac}
+:is(#fairBook,#shops) .fairHead{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;color:#ffefc4;background:#153e41}
+:is(#fairBook,#shops) small{color:#ffd27b;font-weight:bold;letter-spacing:3px}
+:is(#fairBook,#shops) h2,:is(#fairBook,#shops) h3{margin:2px 0 6px;font:bold 24px Georgia}
+:is(#fairBook,#shops) h3{color:#165458;font-size:18px}
+:is(#fairArt,#shopArt){image-rendering:pixelated;width:100%;display:block}
+:is(#fairBody,#shopBody){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
+:is(#fairBody,#shopBody) section{border:1px solid #e6ad65;border-radius:10px;background:#fff9e8;padding:11px;overflow-wrap:anywhere}
+:is(#fairBody,#shopBody) .wide{grid-column:1/-1}
+:is(#fairBody,#shopBody) p{margin:5px 0 8px;line-height:1.4}
+:is(#fairBook,#shops) button,:is(#fairBook,#shops) select{padding:8px;margin:2px;border-radius:7px;border:1px solid #a3693e;background:#ffda90;color:#462e29;font-weight:bold;max-width:100%}
+:is(#fairBook,#shops) button.primary{background:#19585b;color:#fff4d5;border-color:#153e41}
+:is(#fairBook,#shops) button:disabled{opacity:.55}
+:is(#fairNotice,#shopNotice):not(:empty){position:sticky;bottom:0;background:#153e41;color:#fff4d5;padding:10px 16px}
+@media(max-width:540px){:is(#fairBody,#shopBody){grid-template-columns:minmax(0,1fr)}}
+
+#shopTabs{display:flex;padding:7px;background:#edd19a}
+#shopTabs button{flex:1;padding:8px 2px}
+#shopBody input{border:1px solid #a3693e;border-radius:6px;padding:8px;max-width:100%;font:inherit;background:#fffdf5;color:#482f29}
+#shopBody label{display:block;margin-bottom:6px}
+#shopBody .amount{font:bold 23px Georgia;color:#145754}
+#shopBody .shopLine{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid #ebd5ac;padding:5px 0}
+#shopBody .trend{width:100%;display:block}
+#shopBody .summary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px}
+#shopBody .summary span{display:block;font-size:12px}
+@media(max-width:450px){#shopTabs button{font-size:11px}}
 </style></head>
 <body>
 <dialog id="city" aria-labelledby="cityTitle">
@@ -833,6 +844,12 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <details id="demography" style="margin:12px 0"><summary style="cursor:pointer">Démographie · 180 derniers jours</summary><canvas id="censusChart" width="900" height="170" style="width:100%;background:#fffaf0;border-radius:10px;margin-top:8px"></canvas><input id="censusDay" type="range" min="0" style="width:100%" aria-label="Jour du recensement"><small id="censusValue"></small><label id="soloCap">Plafond en solo <select id="soloLimit"><option>360</option><option>500</option><option>750</option><option>1000</option></select></label></details>
 <div id="cityPolicy"><div><b>Voirie</b><small id="cityRoads"></small><button id="cityPave">Paver les chemins</button></div><div><b>Nouveaux quartiers</b><small id="cityGrowth"></small><button id="cityAuto"></button></div></div>
 <p id="cityNotice" role="status"></p></dialog>
+<dialog id="shops" aria-labelledby="shopTitle">
+<div class="fairHead"><div><small>EMPORIUM</small><h2 id="shopTitle">Boutiques</h2></div><button aria-label="Fermer les boutiques" onclick="this.closest('dialog').close()">×</button></div>
+<nav id="shopTabs" aria-label="Boutiques"></nav>
+<canvas id="shopArt" width="300" height="72" aria-label="Devanture et vitrine"></canvas>
+<div id="shopBody"></div><div id="shopNotice" role="status"></div>
+</dialog>
 <dialog id="fairBook" aria-labelledby="fairTitle">
 <div class="fairHead"><div><small>NUNDINAE</small><h2 id="fairTitle">Foire artisanale</h2></div><button aria-label="Fermer la foire" onclick="this.closest('dialog').close()">×</button></div>
 <canvas id="fairArt" width="300" height="66" aria-label="Étals sur la place du village"></canvas>
@@ -887,6 +904,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <button id="cityButton" data-info="Quartiers et services">Urbanus</button>
 <button id="openHistory" data-info="Frise, dynasties et stèles" onclick="Annals.open()">Historia</button>
 <button id="photoMode" data-info="Cadrer et enregistrer">Mode photo</button>
+<button id="menuShops" data-info="Vitrines et commerces" onclick="Shops.open()">Boutiques</button>
 <button id="menuFair" data-info="Calendrier et concours" onclick="FairView.open()">Foire</button>
 <button id="menuLife" data-info="Familles et carnets" onclick="villagers()">Population</button>
 <button id="menuHelp" data-info="Aide et options" onclick="menu()">Ma partie</button>
@@ -4883,6 +4901,7 @@ const Officina=(()=>{
   }
   const i=w.stock.findIndex(x=>x.id===a.id),x=w.stock[i]
   if(!x)return 'Objet indisponible.'
+  if(x.display)return 'Retire d’abord cet objet de la vitrine.'
   if(s.fair?.stalls.some(l=>l.uid===p.uid&&!l.sold&&l.stockId===x.id))return 'Retire d’abord cet objet de la foire.'
   if(a.kind==='install'){
    if(!home)return 'Rentre chez toi.'
@@ -5004,7 +5023,7 @@ const Nundinae=(()=>{
  }
  function visit(s,p,route,hour){
   const f=s.fair
-  if(!f||p.fairDay===f.day||hour<8||hour>=21||p.hunger>=90||p.summons||p.haul||p.builder||p.prayer||p.outing||f.visits>=32)return false
+  if(!f||p.shopTrip||p.fairDay===f.day||hour<8||hour>=21||p.hunger>=90||p.summons||p.haul||p.builder||p.prayer||p.outing||f.visits>=32)return false
   const own=f.stalls.findIndex(l=>l.uid===p.uid)
   if(own<0&&s.people.length>30&&(p.uid+f.day)%Math.ceil(s.people.length/24)!==0)return false
   const point=f.points[(own<0?p.uid:own)%f.points.length]
@@ -5045,7 +5064,7 @@ const Nundinae=(()=>{
   if(!f||f.day!==a.day||p.custody||p.voyaging)return 'La foire est terminée.'
   const w=O.read(p),mine=f.stalls.find(l=>l.uid===p.uid),l=f.stalls.find(l=>l.id===a.id)
   if(a.kind==='list'){
-   const x=w.stock.find(x=>x.id===a.stockId)
+   const x=w.stock.find(x=>!x.display&&x.id===a.stockId)
    if(mine||!x||!Number.isInteger(a.color)||!colors[a.color]||![-1,0,2].includes(a.margin))return 'Choisis un objet, une toile et un prix. Un étal par personne.'
    f.stalls.push({id:++f.serial,uid:p.uid,name:p.name,item:x.item,grade:x.grade,maker:x.maker,stockId:x.id,color:a.color,price:fee(x,a.margin),votes:0})
    h.notice='Étal ouvert · inscription au concours.'
@@ -5067,6 +5086,177 @@ const Nundinae=(()=>{
 if(typeof module!=='undefined')module.exports=Nundinae
 
 </script><script>
+const Emporium=(()=>{
+ const O=typeof module==='undefined'?Officina:require('./officina.js')
+ const tones=['Émeraude','Grenat','Indigo','Ambre']
+ const colors=['#187064','#ac4141','#47558c','#be711e']
+ const all=s=>Object.values(s.shops||{})
+ const mine=(s,p)=>all(s).find(b=>b.owner===p?.uid)
+ const employee=(s,v)=>all(s).some(b=>b.clerk===v.uid)
+ const day=s=>1+Math.floor(s.time/50)
+ const hour=s=>Math.floor(s.realHour??((8+24*s.time/50)%24))
+ const person=(s,id)=>s.people.find(p=>p.uid===id)
+ const open=(s,b)=>!!b.staffed&&hour(s)>=b.start&&hour(s)<b.end&&(!b.until||b.until>day(s))
+ const base=x=>O.price(x.item,x.grade)
+ const exposed=(s,p,id)=>s.fair?.stalls.some(l=>l.uid===p.uid&&!l.sold&&l.stockId===id)
+ const available=(s,p)=>O.read(p).stock.filter(x=>!x.display&&!exposed(s,p,x.id))
+ const eligible=(s,v)=>v.age>=18&&!v.voyaging&&!v.custody&&!v.adventure&&!v.heirOf&&!v.guard&&!v.legal&&!v.builder&&!v.haul&&v.factory==null&&!employee(s,v)
+ const sites=(s,p)=>s.objects.filter(o=>!s.shops?.[o.id]&&(o.type==='Boutique'||o.type==='Maison'&&p.home===o.id&&(!s.market.owners[o.id]||s.market.owners[o.id]===p.uid)))
+ function ledger(s,b,income=0,cost=0){
+  if(b.history[0]?.day!==day(s))b.history.unshift({day:day(s),income:0,cost:0})
+  b.history.length=Math.min(30,b.history.length)
+  b.history[0].income+=income;b.history[0].cost+=cost;b.income+=income;b.cost+=cost
+ }
+ function close(s,b){
+  const owner=person(s,b.owner)
+  for(const x of owner?.workshop?.stock||[])if(x.display===b.site)delete x.display
+  if(owner)owner.lastShop={name:b.name,day:day(s),income:b.income,cost:b.cost,sales:b.sales,history:b.history}
+  delete s.shops[b.site]
+  if(!all(s).length)s.shops=null
+ }
+ function staff(s,controlled){
+  if(!s.shops)return
+  for(const b of all(s)){
+   const v=person(s,b.clerk),p=person(s,b.owner)
+   if(b.clerk&&(!v||b.contract<=day(s))){delete b.clerk;delete b.contract}
+   b.staffed=!!(p&&!p.custody&&!p.voyaging&&controlled(b.owner)||b.clerk&&!controlled(v.uid)&&!v.custody&&!v.voyaging)
+  }
+ }
+ function daily(s,controlled,record){
+  for(const b of all(s)){
+   if(!person(s,b.owner)||b.until&&b.until<=day(s)||!s.objects.some(o=>o.id===b.site)){
+    close(s,b);record('Fermeture de la boutique '+b.name+'.');continue
+   }
+   ledger(s,b)
+  }
+  staff(s,controlled)
+ }
+ function sale(s,b,l,v,npc){
+  const p=person(s,b.owner),w=p?.workshop,x=w?.stock.find(x=>x.id===l.stock&&x.display===b.site)
+  if(!x||!open(s,b)||v===p||v.coins<l.price||!b.lots.includes(l))return false
+  const pack=O.read(v)
+  if(!npc&&pack.stock.length+Number(!!pack.order)>=12)return false
+  if(npc){
+   if(v.purchaseDay===day(s)||v.coins<l.price+10)return false
+   v.purchaseDay=day(s);v.joy=Math.min(100,v.joy+4+x.grade);v.parcel=day(s)
+  }else pack.stock.push({id:++pack.serial,item:x.item,grade:x.grade,maker:x.maker})
+  if(!npc)v.workshop=pack
+  w.stock.splice(w.stock.indexOf(x),1);b.lots.splice(b.lots.indexOf(l),1)
+  v.coins-=l.price;v.savings=Math.min(v.savings||0,v.coins);p.coins+=l.price
+  p.adventure.rep++;w.sales++;s.market.turnover+=l.price;s.market.sold++
+  ledger(s,b,l.price);b.sales++
+  v.patron={shop:b.id,count:v.patron?.shop===b.id?v.patron.count+1:1}
+  if(v.patron.count>1)b.repeat++
+  b.receipts.unshift({day:day(s),name:v.name,item:x.item,price:l.price,count:v.patron.count})
+  b.receipts.length=Math.min(b.receipts.length,8)
+  return true
+ }
+ function act(s,p,h,a,{controlled,residents,record}){
+  if(p.custody||p.voyaging)return 'Personnage indisponible.'
+  if(!Number.isInteger(a.site))return 'Local invalide.'
+  const b=s.shops?.[a.site],d=day(s)
+  const spend=(n,shop,v)=>{
+   p.coins-=n;p.savings=Math.min(p.savings||0,p.coins)
+   if(v)v.coins+=n
+   else s.civitas.treasury+=n
+   ledger(s,shop,0,n)
+  }
+  if(a.kind==='rent'||a.kind==='own'){
+   const site=sites(s,p).find(o=>o.id===a.site),rent=a.kind==='rent',cost=rent?5:30
+   if(mine(s,p)||!site||p.coins<cost)return 'Local ou fonds indisponibles.'
+   s.shopSerial=(s.shopSerial||0)+1
+   const shop={id:s.shopSerial,site:site.id,owner:p.uid,name:'Chez '+p.name,color:0,start:8,end:20,until:rent?d+7:null,
+    staffed:true,lots:[],serial:0,sales:0,repeat:0,income:0,cost:0,history:[],receipts:[]}
+   spend(cost,shop);(s.shops??={})[site.id]=shop
+   record(p.name+' ouvre une boutique.','people');h.notice='Boutique ouverte.';return
+  }
+  if(!b||a.shop!==b.id)return 'Boutique indisponible.'
+  staff(s,controlled)
+  const l=b.lots.find(x=>x.id===a.lot)
+  if(a.kind==='buy'){
+   if(!l||a.price!==l.price||!sale(s,b,l,p,false))return 'Achat impossible. Vérifie le prix, les horaires et ton stock.'
+   h.notice='Achat ajouté à ton stock Officina.';return
+  }
+  if(b.owner!==p.uid)return 'Gestion réservée au propriétaire.'
+  if(a.kind==='settings'){
+   if(typeof a.name!=='string'||!/^[\p{L}\p{N} ’'&-]{2,26}$/u.test(a.name.trim())||!Number.isInteger(a.color)||!tones[a.color]||
+    !Number.isInteger(a.start)||!Number.isInteger(a.end)||a.start<0||a.end>24||a.start>=a.end)return 'Nom de 2 à 26 caractères et horaires dans la même journée.'
+   Object.assign(b,{name:a.name.trim(),color:a.color,start:a.start,end:a.end})
+   h.notice='Devanture et horaires enregistrés.'
+  }else if(a.kind==='list'||a.kind==='price'){
+   const x=a.kind==='list'?available(s,p).find(v=>v.id===a.stock):p.workshop?.stock.find(v=>v.id===l?.stock)
+   if(!x||!Number.isInteger(a.price)||a.price<base(x)-1||a.price>base(x)+4)return 'Objet ou tarif indisponible.'
+   if(a.kind==='list'){
+    if(b.lots.length>=4)return 'Quatre places en vitrine.'
+    x.display=b.site
+    b.lots.push({id:++b.serial,stock:x.id,item:x.item,grade:x.grade,price:a.price})
+   }else l.price=a.price
+   h.notice='Vitrine mise à jour.'
+  }else if(a.kind==='remove'){
+   if(!l)return 'Objet déjà retiré.'
+   const x=p.workshop.stock.find(v=>v.id===l.stock)
+   if(x)delete x.display
+   b.lots.splice(b.lots.indexOf(l),1);h.notice='Objet retiré de la vitrine.'
+  }else if(a.kind==='hire'){
+   const v=person(s,a.target)
+   if(!v||!eligible(s,v)||residents.has(v.uid)||controlled(v.uid)||b.clerk||p.coins<6||b.until&&b.until<d+3)return 'Vendeur indisponible ou moins de trois jours de bail restants.'
+   b.clerk=v.uid;b.contract=d+3;spend(6,b,v);b.staffed=true
+   h.notice=v.name+' tient la boutique jusqu’au jour '+b.contract+' exclu.'
+  }else if(a.kind==='extend'||a.kind==='purchase'){
+   const cost=a.kind==='extend'?5:30
+   if(!b.until||b.until!==a.until||p.coins<cost)return 'Bail ou fonds indisponibles.'
+   spend(cost,b);b.until=cost===5?b.until+7:null;h.notice='Contrat mis à jour.'
+  }else if(a.kind==='close'){
+   close(s,b);h.notice='Boutique fermée. Les invendus sont libérés.'
+  }else return 'Action inconnue.'
+ }
+ function choose(s,v){
+  let best=null,high=-Infinity
+  const favorite=v.uid%O.trades.length
+  for(const b of all(s)){
+   if(!open(s,b)||b.owner===v.uid||b.clerk===v.uid)continue
+   for(const l of b.lots){
+    if(v.coins<l.price+10)continue
+    const loyalty=v.patron?.shop===b.id?Math.min(4,v.patron.count*2):0
+    const value=(O.recipes[l.item][0]===favorite?6:0)+l.grade*3+loyalty-l.price
+    if(value>high){high=value;best={shop:b.id,site:b.site,lot:l.id,price:l.price}}
+   }
+  }
+  return best
+ }
+ function visit(s,v,route,residents){
+  if(!s.shops||v.voyaging||v.custody||v.haul||v.builder||v.prayer||v.outing||v.summons||v.fairTrip||v.adventure&&!employee(s,v)||residents.has(v.uid)||v.heirOf||v.age<18)return false
+  const d=day(s),shift=d*24+hour(s)
+  if(v.shopCheck===shift)return false
+  v.shopCheck=shift
+  const clerk=all(s).find(b=>b.clerk===v.uid)
+  if(!clerk&&(v.coins<13||v.purchaseDay===d||v.shopVisit===d))return false
+  const trip=clerk?(open(s,clerk)&&v.shopVisit!==d?{site:clerk.site,shop:clerk.id,work:true}:null):choose(s,v)
+  if(!trip)return false
+  const dest=s.objects.find(o=>o.id===trip.site)
+  if(!dest)return false
+  const path=route(v,dest)
+  if(!path.length)return false
+  v.shopTrip=trip;v.shopVisit=d;v.path=path;v.task=clerk?'Va tenir la boutique':'Compare les vitrines'
+  return true
+ }
+ function arrive(s,v,route,residents){
+  const t=v.shopTrip,b=s.shops?.[t.site],dest=s.objects.find(o=>o.id===t.site)
+  delete v.shopTrip
+  if(!dest||t.shop!==b?.id||!open(s,b)||Math.hypot(v.x-dest.x,v.y-dest.y)>5)return
+  if(t.work&&b.clerk===v.uid){v.task='Tient la boutique';v.wait=5;return}
+  const l=b.lots.find(x=>x.id===t.lot)
+  if(!l||t.price!==l.price||v.adventure||v.heirOf||residents.has(v.uid)||!sale(s,b,l,v,true))return
+  v.task='Rapporte ses achats'
+  const home=s.objects.find(o=>o.id===v.home)
+  if(home)v.path=route(v,home)
+ }
+ return {all,mine,employee,day,hour,open,eligible,sites,available,base,tones,colors,act,daily,staff,visit,arrive,choose}
+})()
+if(typeof module!=='undefined')module.exports=Emporium
+
+</script><script>
+const Stores=typeof module==='undefined'?Emporium:require('./emporium.js')
 const Fairs=typeof module==='undefined'?Nundinae:require('./nundinae.js')
 const Workshops=typeof module==='undefined'?Officina:require('./officina.js')
 const Homes=typeof module==='undefined'?Domus:require('./domus.js')
@@ -5470,7 +5660,7 @@ function routine(p,phase){
   const p=S.people.find(v=>v.uid===seat.uid)
   if(p){p.task='Reprend sa routine';p.path=[];p.wait=0;p.target=null;delete p.phase;delete p.nextShift}
   rooms.leave(seat)
-  pilots.delete(seat.uid);seats.delete(owner)
+  pilots.delete(seat.uid);seats.delete(owner);Stores.staff(S,controlled)
  }
  // Les offres et tous les prix sont déterminés par le village.
  const recipes={axe:['Hache',2,1],pick:['Pioche',1,2],rod:['Canne à pêche',1,0],coat:['Veste de travail',0,0,4]}
@@ -5629,9 +5819,10 @@ function routine(p,phase){
    if(controlled(p.uid))return 'Cet habitant est déjà incarné.'
    release(owner)
    const h={uid:p.uid,path:[],notice:'Clique sur la carte ou déplace-toi avec les flèches ou ZQSD.'}
-   delete p.fairTrip;delete p.parcel
+   delete p.fairTrip;delete p.parcel;delete p.shopTrip
    seats.set(owner,h);pilots.set(p.uid,h)
    p.adventure??={xp:{food:0,wood:0,stone:0,fish:0,sail:0},gear:[],rep:0,completed:0}
+   Stores.staff(S,controlled)
    p.adventure.balance??=p.coins
    p.bag??={food:0,wood:0,stone:0}
    p.path=[];p.target=null;p.wait=0;p.task='Explore le village'
@@ -5668,6 +5859,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
+  if(a.op==='store')return Stores.act(S,p,h,a,{controlled,residents,record})
   if(a.op==='fair')return Fairs.act(S,p,h,a)
   if(a.op==='officina')return Workshops.act(S,p,h,a,{day:day(),controlled,residents,record})
   if(a.op==='domus')return rooms.act(p,h,a,(site,q)=>control(owner,{op:'walk',uid:p.uid,site},account,q))
@@ -5844,12 +6036,14 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  Urban.census(S,day())
  Civil.advance(S,record)
+ Stores.daily(S,controlled,record)
  Workshops.daily(S,day())
  Careers.daily(S,day())
  Archives.sample(S,day())
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
+ if(S.shops)Stores.staff(S,controlled)
  if(!S.fair&&Fairs.next(S,day())===day())Fairs.open(S,day(),{walk,reachable,controlled,residents,record})
  Marine.tick(S,day()!==old,record,elapsed)
  Urban.advance(S,travel,controlled)
@@ -5867,7 +6061,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(live){
    const {phase}=schedule(p,realHour)
    if(phase!==p.phase){
-    p.phase=phase;p.path=[];p.target=null;p.wait=0
+    p.phase=phase;delete p.shopTrip;p.path=[];p.target=null;p.wait=0
    }
  }else if(p.phase){delete p.phase;delete p.nextShift;p.wait=0}
  p.wait-=travel;if(p.wait>0)continue
@@ -5892,11 +6086,11 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    p.x=b.x;p.y=b.y;step-=d;p.path.shift();b=p.path[0];d=distance(p,b)
    if(!b.lane){step=0;break}
  }
- if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose';if(p.fairTrip)Fairs.arrive(S,p,residents,route);else delete p.parcel;if(p.prayer)Faith.arrive(S,p,soul.remember);if(p.outing)Arts.arrive(S,p,soul.remember)}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
+ if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose';if(p.shopTrip)Stores.arrive(S,p,route,residents);else if(p.fairTrip)Fairs.arrive(S,p,residents,route);else delete p.parcel;if(p.prayer)Faith.arrive(S,p,soul.remember);if(p.outing)Arts.arrive(S,p,soul.remember)}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;if(S.fair&&(!live||p.phase!=='sleep')&&Fairs.visit(S,p,route,sky.hours))continue;if(p.summons&&Courts.interview(S,p,route))continue;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
+ else{p.target=null;if(S.fair&&(!live||p.phase!=='sleep')&&Fairs.visit(S,p,route,sky.hours))continue;if(S.shops&&(!live||p.phase!=='sleep')&&Stores.visit(S,p,route,residents))continue;if(p.summons&&Courts.interview(S,p,route))continue;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
  }
  }}
 
@@ -5917,6 +6111,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  let o=hit(p)
  if(!o&&Transit.onBusRoute(S,p))return 'Retire d’abord la ligne de bus dans Mobilitas.'
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
+ if(S.shops?.[o.id])return 'Ferme d’abord la boutique dans Emporium.'
  if(Factory.chains.some((r,i)=>S.industry.firms[i]&&(o.type==='Marché'||r.sites.includes(o.type)&&o.type!=='Forêt'&&ofType(o.type).length===1)))return 'Ferme d’abord l’entreprise dans Mercatura.'
  if(o.type==='Chantier'){
   delete S.urban.sites[o.id]
@@ -6040,6 +6235,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Education.init(S);Arts.init(S)
  const assembly=Politics.connect(S,day,record,soul)
  const rooms=Homes.connect(S,{day,pilots,record})
+ if(typeof module!=='undefined'||typeof coop!=='undefined'&&!coop)Stores.staff(S,controlled)
  Archives.init(S,day())
  return {state:S,residents,beds,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
@@ -7087,10 +7283,18 @@ function draw(){
   }
   if(o.transit==='cart')transitVehicle(o.transit,x,y,o.path[0]?.x<x,time)
   else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16,o.look)
+  if(o.shopTrip){r(x-3,y-20,7,4,cream);r(x-1,y-19,3,2,'#ac6337')}
   if(o.parcel){r(x+3,y-7,7,6,dark);r(x+4,y-6,5,4,'#e89344');r(x+6,y-6,1,4,cream)}
   if(o.task==='Discute à la foire'){r(x-6,y-24,13,6,cream);for(let i=-1;i<2;i++)r(x+i*3,y-22,1,2,dark)}
   if(o.guard&&o.transit!=='cart')soldier(round(x),round(y),o.corps,o.drill)
   if(o.builder){r(x-4,y-16,9,3,gold);r(x-5,y-14,11,1,cream);if(o.task==='Travaille sur le chantier'){const a=round(4*sin(time*9));line(x+4,y-6,x+9,y-10+a,wood,2);r(x+7,y-11+a,6,3,dark)}}
+ }
+ if(type&&S.shops?.[o.id]){
+  const b=S.shops[o.id],cloth=Emporium.colors[b.color]
+  r(x-13,y-14,26,10,dark);r(x-12,y-11,24,6,Emporium.open(S,b)?'#ffcd68':'#875a46')
+  for(let i=0;i<8;i++)r(x-12+i*3,y-14,3,5,i%2?cream:cloth)
+  for(let i=0;i<b.lots.length;i++)r(x-10+i*6,y-8,4,3,cloth)
+  r(x-13,y-4,26,2,cloth)
  }
  }
  for(let i=0;i<5;i++){
@@ -8598,6 +8802,7 @@ const online = (()=>{
     if(error&&$('council').open)$('politicalNotice').textContent=error
     if(error&&$('city').open)$('cityNotice').textContent=error
     else if(error&&$('council').open)$('civicMessage').textContent=error
+    else if(error&&$('shops').open)$('shopNotice').textContent=error
     else if(error&&$('fairBook').open)$('fairNotice').textContent=error
     else if(error&&$('lifeBook').open)Life.error(error)
     else if(error&&$('missions').open)$('bookStatus').textContent=error
@@ -10617,10 +10822,11 @@ const FairView=(()=>{
   }
   if(p&&f&&!f.stalls.some(l=>l.uid===p.uid)){
    const box=card('Mon étal',true)
-   if(!w.stock.length)note(box,'Fabrique un objet dans ton atelier pour participer au concours.')
+   const free=w.stock.filter(x=>!x.display)
+   if(!free.length)note(box,'Fabrique un objet dans ton atelier pour participer au concours.')
    else{
-    const x=w.stock.find(v=>v.id===stockId)||w.stock[0]
-    select(box,'Création',w.stock.map(v=>[v.id,O.name(v.item)+' · '+O.grades[v.grade]]),x.id,v=>stockId=v)
+    const x=free.find(v=>v.id===stockId)||free[0]
+    select(box,'Création',free.map(v=>[v.id,O.name(v.item)+' · '+O.grades[v.grade]]),x.id,v=>stockId=v)
     select(box,'Toile',N.colors.map((v,i)=>[i,v]),color,v=>color=v)
     select(box,'Prix',[-1,0,2].map(n=>[n,N.fee(x,n)+' pièces']),margin,v=>margin=v)
     button(box,'Ouvrir mon étal',()=>send('list',{stockId:x.id,color,margin}),false,true)
@@ -10645,6 +10851,212 @@ const FairView=(()=>{
   for(const row of S.fairHistory||[])note(history,'Jour '+row.day+' · '+(row.winner?row.winner+' · '+O.name(row.model)+' · '+row.points+' pts':'Sans lauréat')+' · '+row.sales+' ventes · '+row.total+' pièces')
  }
  return {places,stand,open,update}
+})()
+
+</script><script>
+const Shops=(()=>{
+ const E=Emporium,O=Officina,modal=$('shops'),body=$('shopBody')
+ let tab,stamp,focusSite,chosen,draft
+ function node(parent,tag,text,cls){
+  const n=document.createElement(tag);parent.append(n)
+  if(text!=null)n.textContent=text
+  if(cls)n.className=cls
+  return n
+ }
+ function card(title,wide=false){
+  const b=node(body,'section',null,wide?'wide':'')
+  node(b,'h3',title);return b
+ }
+ function note(b,t){return node(b,'p',t)}
+ function btn(b,t,fn,off=false,primary=false){
+  const e=node(b,'button',t,primary?'primary':'');e.onclick=fn;e.disabled=off;return e
+ }
+ function pick(b,title,options,value){
+  const e=node(b,'select');e.setAttribute('aria-label',title)
+  for(const [id,label] of options)e.add(new Option(label,id))
+  if(value!=null)e.value=value
+  return e
+ }
+ const prices=x=>Array.from({length:6},(_,i)=>{const n=E.base(x)-1+i;return [n,n+' pièces']})
+ function front(b){
+  const prev=c;c=$('shopArt').getContext('2d')
+  try{
+   const ink='#412b31',wood='#86442f',cream='#ffedbe',gold='#e6a759',trim=E.colors[b?.color??0]
+   r(0,0,300,72,'#b76a48')
+   for(let j=0;j<10;j++)for(let i=-1;i<20;i++)r(i*16+j%2*8,j*7,15,6,(i+j)%3?'#d58857':'#ce794f')
+   r(0,61,300,11,'#aa856b');r(0,61,300,2,'#765349')
+   for(let j=0;j<3;j++)for(let i=-1;i<16;i++)r(i*21+j%2*10,64+j*3,20,2,'#d7b783')
+   r(23,0,254,62,ink);r(26,2,248,58,trim)
+   for(const x of [33,196]){
+    r(x,15,71,41,ink);r(x+2,18,67,35,'#ffd57e')
+    r(x+3,18,65,33,'#f4b35e');r(x+4,18,63,29,'#ffe095')
+    for(let i=0;i<2;i++){
+     const l=b?.lots[i+(x===33?0:2)]
+     if(l||!b){
+      c.save();c.translate(x+18+i*34,50);c.scale(.74,.74)
+      Lounge.furniture(l?.item||['shelf','lamp','fern','sofa'][i+(x===33?0:2)],0,0,trim);c.restore()
+     }
+    }
+    r(x+34,16,3,38,wood);r(x-2,54,75,3,ink);r(x-2,54,75,1,gold)
+    for(let i=0;i<10;i++){r(x+3+i,35-i,3,3,'#ffffff6b');r(x+42+i,39-i,2,2,'#ffffff6b')}
+   }
+   r(110,16,80,46,ink);r(113,18,74,43,wood)
+   for(const x of [116,152]){
+    r(x,23,32,35,ink);r(x+2,25,28,30,trim);r(x+4,27,24,17,'#7ba9a4')
+    r(x+15,27,2,17,wood);r(x+4,34,24,2,wood)
+    r(x+4,47,24,6,wood);r(x===116?142:155,46,3,3,cream)
+   }
+   r(106,60,88,4,ink);r(106,60,88,2,gold)
+   for(let i=0;i<26;i++){
+    const x=20+i*10,k=i%2?cream:trim
+    r(x,4,10,14,k);r(x+1,18,8,2,k);r(x,13,10,2,'#482b3040')
+   }
+   r(86,1,128,20,ink);r(88,3,124,16,gold);r(89,4,122,14,'#173f42')
+   c.fillStyle=cream;c.font='bold 10px Georgia';c.textAlign='center';c.fillText(b?.name||'La rue des artisans',150,14,115)
+   for(const x of [14,285]){
+    r(x-6,49,12,13,wood);r(x-8,48,16,3,ink)
+    for(let i=-1;i<=1;i++){oval(x+i*5,42+Math.abs(i)*3,5,7,'#38643e');oval(x+i*5,40+Math.abs(i)*3,4,4,'#7b9f4b');r(x+i*5,39+Math.abs(i)*3,3,3,i?'#ffde72':'#ee633e')}
+   }
+   human(95,65,4);human(206,66,2)
+  }finally{c=prev}
+ }
+ function chart(b,shop){
+  const rows=shop.history.slice().reverse().map(v=>({...v,net:v.income-v.cost})),canvas=node(b,'canvas',null,'trend')
+  canvas.width=600;canvas.height=144
+  const ctx=canvas.getContext('2d'),peak=Math.max(1,...rows.flatMap(v=>[v.income,v.cost]))
+  const low=Math.min(0,...rows.map(v=>v.net)),y=v=>116-(v-low)*96/(peak-low)
+  const x=i=>36+i*538/Math.max(1,rows.length-1)
+  ctx.font='13px sans-serif';ctx.fillStyle='#70453a'
+  for(const n of new Set([peak,0,low])){
+   ctx.fillStyle='#70453a';ctx.fillText(String(n),3,y(n)+3)
+   ctx.fillStyle=n===0?'#ac8661':'#e2cbad';ctx.fillRect(32,y(n),553,1)
+  }
+  for(const [k,col] of [['income','#16716a'],['cost','#c14c2b'],['net','#414486']]){
+   ctx.setLineDash(k==='net'?[5,4]:[])
+   ctx.fillStyle=ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath()
+   rows.forEach((v,i)=>ctx.lineTo(x(i),y(v[k])));ctx.stroke()
+   rows.forEach((v,i)=>{ctx.beginPath();ctx.arc(x(i),y(v[k]),k==='net'?2.5:4,0,Math.PI*2);ctx.fill()})
+  }
+  ctx.fillStyle='#70453a';ctx.fillText('Jour '+rows[0].day,32,138)
+  if(rows.length>1)ctx.fillText('Jour '+rows.at(-1).day,520,138)
+  const tip=note(b,'')
+  function show(i){const v=rows[i];tip.textContent='Jour '+v.day+' · Recettes '+v.income+' · Frais '+v.cost+' · Solde '+(v.income-v.cost)}
+  show(rows.length-1)
+  canvas.onpointermove=canvas.onpointerdown=e=>show(Math.max(0,Math.min(rows.length-1,Math.round((e.offsetX*600/canvas.clientWidth-36)*(rows.length-1)/538))))
+ }
+ function books(shop){
+  const a=card('Depuis l’ouverture · '+shop.name,true)
+  const summary=node(a,'div',null,'summary')
+  for(const [label,n] of [['Recettes',shop.income],['Frais',shop.cost],['Solde',shop.income-shop.cost],['Ventes',shop.sales]]){
+   const el=node(summary,'div');node(el,'span',label);node(el,'b',n,'amount')
+  }
+  note(a,'Le solde déduit le local et les salaires. Les matériaux et les achats personnels sont exclus.')
+  const b=card('Activité sur 30 jours',true)
+  note(b,'Recettes en vert · frais en rouge · solde en pointillés bleus')
+  chart(b,shop)
+  if(shop.receipts){
+   const sales=card('Dernières ventes · '+shop.repeat+' achats de clients fidèles',true)
+   for(const v of shop.receipts)note(sales,'J'+v.day+' · '+v.name+' · '+O.name(v.item)+' · '+v.price+' pièces'+(v.count>1?' · visite №'+v.count:''))
+  }
+ }
+ function open(site){
+  const b=E.mine(S,Persona.player)
+  tab=b&&(!site||b.site===site)?1:0;focusSite=site;stamp='';chosen=null;draft=null
+  $('shopNotice').textContent='';modal.showModal();update();modal.scrollTop=0
+ }
+ function update(){
+  if(!modal.open)return
+  const p=Persona.player,shop=E.mine(S,p),stores=E.all(S),d=day()
+  if(!shop&&tab!==0&&!(tab===3&&p?.lastShop))tab=0
+  const key=JSON.stringify([tab,d,E.hour(S),p?.uid,p?.coins,p?.workshop,S.fair?.version,stores,S.objects.length,p?.home,tab===2?Persona.reserved:null])
+  if(key===stamp)return
+  stamp=key
+  const nav=$('shopTabs');nav.replaceChildren();body.replaceChildren()
+  function go(i){tab=i;stamp='';focusSite=null;update();modal.scrollTop=0}
+  ;['La rue','Vitrine','Gestion','Comptes'].forEach((t,i)=>{
+   if(!i||shop||i===3&&p?.lastShop)btn(nav,t,()=>go(i),false,i===tab)
+  })
+  const hero=tab?shop:stores.find(b=>b.site===focusSite)||stores[0]
+  $('shopTitle').textContent=(hero?.name||'Boutiques')+' · '+E.hour(S)+' h'+(p?' · '+p.coins+' pièces':'')
+  front(hero)
+  function send(kind,args={},b=shop){
+   $('shopNotice').textContent=''
+   Persona.send('store',{kind,site:b?.site,shop:b?.id,...args})
+   if(!coop){save();update()}
+  }
+  if(!tab){
+   if(p&&!shop){
+    const b=card('Ouvrir mon commerce',true)
+    const sites=E.sites(S,p)
+    if(!sites.length)note(b,'Aucun local libre. Construis une boutique ou libère une devanture.')
+    else{
+     const site=pick(b,'Local',sites.map(o=>[o.id,(o.type==='Maison'?'Chez moi':'Boutique')+' №'+o.id]))
+     btn(b,'Louer 7 jours · 5 pièces',()=>send('rent',{site:+site.value}),p.coins<5,true)
+     btn(b,'Acheter · 30 pièces',()=>send('own',{site:+site.value}),p.coins<30)
+     note(b,'Un commerce par personnage. L’achat concerne le local commercial uniquement.')
+    }
+   }else if(!p)note(card('Commerces de l’île',true),'Incarne un adulte pour ouvrir une boutique ou acheter une création.')
+   if(!stores.length)note(card('La rue des artisans',true),'Aucune vitrine ouverte pour le moment.')
+   for(const b of stores.sort((a,b)=>Number(b.site===focusSite)-Number(a.site===focusSite))){
+    const box=card(b.name)
+    box.style.borderTop='5px solid '+E.colors[b.color]
+    note(box,(E.open(S,b)?'Ouvert':b.staffed?'Fermé':'Sans vendeur')+' · '+b.start+' h – '+b.end+' h · №'+b.site)
+    if(!b.lots.length)note(box,'Vitrine vide')
+    for(const l of b.lots){
+     const row=node(box,'div',null,'shopLine')
+     node(row,'span',O.name(l.item)+' · '+O.grades[l.grade])
+     if(p&&b!==shop)btn(row,'Acheter · '+l.price+' pièces',()=>send('buy',{lot:l.id,price:l.price},b),!E.open(S,b)||p.coins<l.price||O.read(p).stock.length+Number(!!p.workshop?.order)>=12,true)
+     else node(row,'b',l.price+' pièces')
+    }
+    if(b===shop)btn(box,'Ma vitrine',()=>go(1),false,true)
+    if(!p)btn(box,'Voir la devanture',()=>{const o=S.objects.find(v=>v.id===b.site);if(o){modal.close();closePanel();camX=o.x;camY=o.y-10;z=2.5;resize()}})
+   }
+  }else if(tab===1){
+   const box=card('Exposer une création · '+shop.lots.length+'/4',true),free=E.available(S,p)
+   if(free.length&&shop.lots.length<4){
+    const x=free.find(x=>x.id===chosen)||free[0]
+    const item=pick(box,'Article',free.map(v=>[v.id,O.name(v.item)+' · '+O.grades[v.grade]]),x.id)
+    item.onchange=()=>{chosen=+item.value;stamp='';update()}
+    const price=pick(box,'Prix de vente',prices(x),E.base(x))
+    btn(box,'Exposer',()=>send('list',{stock:x.id,price:+price.value}),false,true)
+   }else note(box,free.length?'Vitrine complète.':'Fabrique un objet dans Atelier ou retire une création de la foire.')
+   btn(box,'Mon atelier',()=>{modal.close();Life.open(false,8)})
+   note(box,(shop.clerk?'Contrat jusqu’au jour '+(shop.contract-1)+' inclus.':'Engage un vendeur dans Gestion pour vendre en ton absence.'))
+   for(const l of shop.lots){
+    const b=card(O.name(l.item)+' · '+O.grades[l.grade])
+    const price=pick(b,'Tarif '+O.name(l.item),prices(l),l.price)
+    btn(b,'Modifier le prix',()=>send('price',{lot:l.id,price:+price.value}))
+    btn(b,'Retirer',()=>send('remove',{lot:l.id}))
+   }
+  }else if(tab===2){
+   const b=card('Enseigne et horaires')
+   if(draft?.id!==shop.id)draft={id:shop.id,name:shop.name,color:shop.color,start:shop.start,end:shop.end}
+   const input=node(node(b,'label','Enseigne '),'input');input.maxLength=26;input.value=draft.name
+   const color=pick(b,'Couleur',E.tones.map((v,i)=>[i,v]),draft.color)
+   const start=pick(b,'Ouverture',Array.from({length:24},(_,i)=>[i,i+' h']),draft.start)
+   const end=pick(b,'Fermeture',Array.from({length:24},(_,i)=>[i+1,i+1+' h']),draft.end)
+   const change=()=>{Object.assign(draft,{name:input.value,color:+color.value,start:+start.value,end:+end.value});front({...shop,...draft})}
+   input.oninput=color.onchange=start.onchange=end.onchange=change
+   btn(b,'Enregistrer',()=>{change();send('settings',draft)},false,true)
+   const team=card('Vendeur')
+   if(shop.clerk)note(team,S.people.find(v=>v.uid===shop.clerk)?.name+' · payé jusqu’au jour '+(shop.contract-1)+' inclus. Le vendeur prend le relais en ton absence, sauf si un joueur l’incarne ou s’il est indisponible.')
+   else{
+    const list=S.people.filter(v=>!Persona.reserved.includes(v.uid)&&E.eligible(S,v))
+    if(list.length){
+     const seller=pick(team,'Vendeur PNJ',list.map(v=>[v.uid,v.name+' · '+v.job]))
+     btn(team,'Embaucher · 6 pièces',()=>send('hire',{target:+seller.value}),p.coins<6||!!shop.until&&shop.until<d+3,true)
+    }else note(team,'Aucun vendeur disponible.')
+    note(team,'Trois jours, aujourd’hui inclus. Salaire versé à l’embauche, sans renouvellement automatique.')
+   }
+   const lease=card(shop.until?'Location jusqu’au jour '+(shop.until-1)+' inclus':'Local acheté',true)
+   if(shop.until){
+    btn(lease,'Prolonger 7 jours · 5 pièces',()=>send('extend',{until:shop.until}),p.coins<5)
+    btn(lease,'Acheter · 30 pièces',()=>send('purchase',{until:shop.until}),p.coins<30)
+   }
+   btn(lease,'Fermer définitivement',()=>{if(confirm('Libérer ce local sans remboursement et récupérer les invendus ?'))send('close')})
+  }else books(shop||p.lastShop)
+ }
+ return {open,update}
 })()
 
 </script><script>
@@ -10692,6 +11104,7 @@ const Atelier=(()=>{
   const top=card((w.pro?'Atelier professionnel':'Atelier personnel')+' · '+w.sales+' ventes',true)
   const nav=el(top,'div',null,'craftNav')
   ;['Fabriquer','Stock · '+w.stock.length+'/12','Commandes','Transmettre'].forEach((label,i)=>button(nav,label,()=>{page=i;refresh()},false,page===i))
+  button(nav,'Boutiques',()=>{close();Shops.open()})
   button(nav,'Foire',()=>{close();FairView.open()})
   const go=(box,label,site)=>button(box,label,()=>{close();send('walk',{site})},!site||!!h.goal||!!h.trip,true)
   const choose=b=>{
@@ -10724,9 +11137,10 @@ const Atelier=(()=>{
    if(!dest)note(top,'Construis un marché ou une boutique pour vendre sur place.')
    if(!home)go(top,'Rentrer chez moi',p.home)
    if(!w.stock.length)note(top,'Tes créations et tes commandes livrées apparaîtront ici.')
-   for(const {item:k,grade:g,id,maker} of w.stock){
+   for(const {item:k,grade:g,id,maker,display} of w.stock){
     const b=card(O.name(k)+' · '+O.grades[g]),price=O.price(k,g)
     note(b,'Création de '+maker)
+    if(display){note(b,'En vitrine · Emporium');continue}
     if(S.fair?.stalls.some(l=>l.uid===p.uid&&l.stockId===id)){note(b,'En vente à la foire');continue}
     button(b,'Ranger dans Domus',()=>act('install',{id}),!home||Object.hasOwn(Domus.room(S,p.home).items,k))
     button(b,'Vendre · '+price+' pièces',()=>act('sell',{id}),!shop||S.market.till<price)
@@ -10749,7 +11163,7 @@ const Atelier=(()=>{
    const requests=[...orders(p),...O.clients(S,p,day(),new Set(reserved))]
    if(!requests.length)note(a,'Aucune demande disponible pour le moment.')
    for(const req of requests){
-    const x=w.stock.filter(z=>!S.fair?.stalls.some(l=>l.uid===p.uid&&l.stockId===z.id)&&z.item===req.item&&z.grade>=(req.grade||0)).sort((l,r)=>l.grade-r.grade)[0]
+    const x=w.stock.filter(z=>!z.display&&!S.fair?.stalls.some(l=>l.uid===p.uid&&l.stockId===z.id)&&z.item===req.item&&z.grade>=(req.grade||0)).sort((l,r)=>l.grade-r.grade)[0]
     line(a,req.name,O.name(req.item))
     note(a,req.uid?'Voisin · aujourd’hui':O.grades[req.grade]+' minimum · avant le jour '+req.until)
     if(x)button(a,'Livrer · '+req.fee+' pièces',()=>act(req.uid?'local':'deliver',{id:x.id,target:req.uid||req.target,order:req.id,day:day()}),false,true)
@@ -11235,7 +11649,8 @@ const Persona=(()=>{
   const a={command:'persona',uid:state?.uid,op,...params}
   if(coop)return online.enqueue(a)
   const error=island.control('solo',a)
-  if(error&&$('fairBook').open)$('fairNotice').textContent=error
+  if(error&&$('shops').open)$('shopNotice').textContent=error
+  else if(error&&$('fairBook').open)$('fairNotice').textContent=error
   else if(error&&$('lifeBook').open)Life.error(error)
   else if(error&&$('missions').open)$('bookStatus').textContent=error
   else if(error)toast(error)
@@ -11350,6 +11765,7 @@ const Persona=(()=>{
   const h=state,b=p.bag,a=p.adventure
   book()
   if($('fairBook').open&&h.notice&&h.notice!==lastFairNotice)$('fairNotice').textContent=h.notice
+  if($('shops').open&&h.notice&&h.notice!==lastFairNotice)$('shopNotice').textContent=h.notice
   lastFairNotice=h.notice
   Life.update(p,h)
   $('heroName').textContent=p.name+' · '+p.job
@@ -11370,6 +11786,7 @@ const Persona=(()=>{
   }
   $('room').hidden=!h.trip&&!(h.inside&&o)
   if(h.trip)return
+  if(!h.goal)btn('Boutiques',()=>Shops.open())
   if(S.fair&&!h.goal)btn('Foire',()=>FairView.open())
   if(h.domus?.invitation&&!h.goal){
    const {from}=h.domus.invitation
@@ -11462,7 +11879,7 @@ const Persona=(()=>{
  window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()))
  window.addEventListener('blur',()=>held.clear())
  $('civilMode').onclick=()=>send('leave')
- return {go,keys,update,send,play:uid=>send('play',{uid}),receive:enter,get active(){return !!state},get player(){return player()},get goal(){return state?.goal}}
+ return {go,keys,update,send,play:uid=>send('play',{uid}),receive:enter,get reserved(){return state?.reserved||[]},get active(){return !!state},get player(){return player()},get goal(){return state?.goal}}
 })()
 
 </script><script>
@@ -12533,6 +12950,10 @@ function locate(){following=!following;if(following){z=2;resize()}$("panel").que
 let templeFaith=null,cultureTool=false,studyTool=false,medical=false,transport=false,electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
 function select(i){Annals.cancel();templeFaith=null;cultureTool=studyTool=medical=transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
+ if(S.shops&&!selected&&!waterTool&&!design&&!Annals.event){
+  const shop=S.objects.find(o=>S.shops[o.id]&&Math.abs(o.x-p.x)<=13&&p.y>=o.y-14&&p.y<=o.y-5)
+  if(shop)return Shops.open(shop.id)
+ }
  if(S.fair&&!selected&&!waterTool&&!design&&!Annals.event&&FairView.places(S).some(o=>Math.abs(p.x-o.x)<17&&p.y>=o.y-29&&p.y<=o.y+2))return FairView.open()
  if(Persona.active)return Persona.go(p)
  if(Annals.event)return Annals.place(p)
@@ -12576,7 +12997,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){Persona.update();FairView.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();UrbanView.update();Diary.update();Council.update()}
+function hud(){Persona.update();Shops.update();FairView.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();UrbanView.update();Diary.update();Council.update()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 const photoMode=on=>{
  select(0);toggleVillage(false);document.body.classList.toggle('photo',on)

@@ -85,7 +85,7 @@ const Nundinae=(()=>{
  }
  function visit(s,p,route,hour){
   const f=s.fair
-  if(!f||p.fairDay===f.day||hour<8||hour>=21||p.hunger>=90||p.summons||p.haul||p.builder||p.prayer||p.outing||f.visits>=32)return false
+  if(!f||p.shopTrip||p.fairDay===f.day||hour<8||hour>=21||p.hunger>=90||p.summons||p.haul||p.builder||p.prayer||p.outing||f.visits>=32)return false
   const own=f.stalls.findIndex(l=>l.uid===p.uid)
   if(own<0&&s.people.length>30&&(p.uid+f.day)%Math.ceil(s.people.length/24)!==0)return false
   const point=f.points[(own<0?p.uid:own)%f.points.length]
@@ -126,7 +126,7 @@ const Nundinae=(()=>{
   if(!f||f.day!==a.day||p.custody||p.voyaging)return 'La foire est terminée.'
   const w=O.read(p),mine=f.stalls.find(l=>l.uid===p.uid),l=f.stalls.find(l=>l.id===a.id)
   if(a.kind==='list'){
-   const x=w.stock.find(x=>x.id===a.stockId)
+   const x=w.stock.find(x=>!x.display&&x.id===a.stockId)
    if(mine||!x||!Number.isInteger(a.color)||!colors[a.color]||![-1,0,2].includes(a.margin))return 'Choisis un objet, une toile et un prix. Un étal par personne.'
    f.stalls.push({id:++f.serial,uid:p.uid,name:p.name,item:x.item,grade:x.grade,maker:x.maker,stockId:x.id,color:a.color,price:fee(x,a.margin),votes:0})
    h.notice='Étal ouvert · inscription au concours.'

@@ -24,7 +24,8 @@ const Persona=(()=>{
   const a={command:'persona',uid:state?.uid,op,...params}
   if(coop)return online.enqueue(a)
   const error=island.control('solo',a)
-  if(error&&$('fairBook').open)$('fairNotice').textContent=error
+  if(error&&$('shops').open)$('shopNotice').textContent=error
+  else if(error&&$('fairBook').open)$('fairNotice').textContent=error
   else if(error&&$('lifeBook').open)Life.error(error)
   else if(error&&$('missions').open)$('bookStatus').textContent=error
   else if(error)toast(error)
@@ -139,6 +140,7 @@ const Persona=(()=>{
   const h=state,b=p.bag,a=p.adventure
   book()
   if($('fairBook').open&&h.notice&&h.notice!==lastFairNotice)$('fairNotice').textContent=h.notice
+  if($('shops').open&&h.notice&&h.notice!==lastFairNotice)$('shopNotice').textContent=h.notice
   lastFairNotice=h.notice
   Life.update(p,h)
   $('heroName').textContent=p.name+' · '+p.job
@@ -159,6 +161,7 @@ const Persona=(()=>{
   }
   $('room').hidden=!h.trip&&!(h.inside&&o)
   if(h.trip)return
+  if(!h.goal)btn('Boutiques',()=>Shops.open())
   if(S.fair&&!h.goal)btn('Foire',()=>FairView.open())
   if(h.domus?.invitation&&!h.goal){
    const {from}=h.domus.invitation
@@ -251,5 +254,5 @@ const Persona=(()=>{
  window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()))
  window.addEventListener('blur',()=>held.clear())
  $('civilMode').onclick=()=>send('leave')
- return {go,keys,update,send,play:uid=>send('play',{uid}),receive:enter,get active(){return !!state},get player(){return player()},get goal(){return state?.goal}}
+ return {go,keys,update,send,play:uid=>send('play',{uid}),receive:enter,get reserved(){return state?.reserved||[]},get active(){return !!state},get player(){return player()},get goal(){return state?.goal}}
 })()

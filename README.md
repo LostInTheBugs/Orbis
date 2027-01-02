@@ -8,6 +8,19 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Emporium 0.55.0 · Boutiques personnelles, vitrines et clientèle fidèle
+
+Ouvrez **Menu du village → Boutiques** pour parcourir les commerces de l’île et les retrouver sur la carte. Incarnez un adulte et choisissez **Boutiques** dans sa barre d’actions ou dans son atelier pour acheter et vendre.
+
+![La vitrine de Lison avec quatre créations Officina](Emporium.png)
+
+- **La rue** — Choisissez un bâtiment Boutique libre ou la devanture de votre domicile si personne d’autre ne possède la maison. Un personnage peut exploiter un seul commerce. Louez le local 5 pièces pour 7 jours de jeu ou achetez-le pour 30 pièces. Ce contrat concerne le commerce uniquement et ne modifie pas la propriété de la maison.
+- **Vitrine** — Exposez jusqu’à quatre objets Officina. Chaque prix peut aller d’une pièce sous la valeur de marché à quatre pièces au-dessus. Tant qu’un objet reste exposé, il est réservé à la boutique. Une vente transfère les pièces au commerçant. Les achats des joueurs rejoignent leur stock Officina.
+- **Gestion** — Donnez un nom à votre boutique, choisissez une des quatre couleurs et fixez des heures d’ouverture dans la même journée. Par défaut, la boutique ouvre à 8 h et ferme à 20 h. Un bail peut être prolongé ou converti en achat. En fin de bail ou à la fermeture, les invendus redeviennent disponibles sans remboursement des frais déjà payés.
+- **Vendeur** — Quand vous incarnez le propriétaire, vous tenez la boutique. Pour continuer à vendre en votre absence, engagez un PNJ pour 6 pièces versées à l’avance. Le contrat dure 3 jours de jeu, jour d’embauche compris, sans renouvellement automatique. Le vendeur doit rester disponible. Les ventes dépendent du stock, des horaires et de la demande. Le serveur doit continuer à simuler le monde.
+- **Clientèle** — Les voisins comparent les vitrines selon leur spécialité préférée, les prix, la qualité et leur fidélité. Ils se déplacent jusqu’au commerce choisi et conservent au moins 10 pièces après leur achat. Un achat à la foire compte dans leur limite quotidienne.
+- **Comptes** — Consultez les ventes, les retours de clients et le solde depuis l’ouverture. Survolez ou touchez le graphique pour lire les recettes, frais et soldes quotidiens sur 30 jours. Les frais incluent le local et les salaires. Les matériaux et les achats personnels sont exclus.
+
 ## Nundinae 0.54.0 · Foires artisanales, étals et concours de village
 
 Ouvrez **Menu du village → Foire** pour connaître la prochaine date. Pendant la foire, **Voir la place** centre la carte sur les étals. Cliquez sur une toile pour consulter les ventes. Les habitants viennent discuter, acheter et rapporter leurs emplettes à la maison.

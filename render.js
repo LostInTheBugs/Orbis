@@ -156,10 +156,18 @@ function draw(){
   }
   if(o.transit==='cart')transitVehicle(o.transit,x,y,o.path[0]?.x<x,time)
   else human(round(x),round(y),o.id,o.path.length?time:0,o.age<16,o.look)
+  if(o.shopTrip){r(x-3,y-20,7,4,cream);r(x-1,y-19,3,2,'#ac6337')}
   if(o.parcel){r(x+3,y-7,7,6,dark);r(x+4,y-6,5,4,'#e89344');r(x+6,y-6,1,4,cream)}
   if(o.task==='Discute à la foire'){r(x-6,y-24,13,6,cream);for(let i=-1;i<2;i++)r(x+i*3,y-22,1,2,dark)}
   if(o.guard&&o.transit!=='cart')soldier(round(x),round(y),o.corps,o.drill)
   if(o.builder){r(x-4,y-16,9,3,gold);r(x-5,y-14,11,1,cream);if(o.task==='Travaille sur le chantier'){const a=round(4*sin(time*9));line(x+4,y-6,x+9,y-10+a,wood,2);r(x+7,y-11+a,6,3,dark)}}
+ }
+ if(type&&S.shops?.[o.id]){
+  const b=S.shops[o.id],cloth=Emporium.colors[b.color]
+  r(x-13,y-14,26,10,dark);r(x-12,y-11,24,6,Emporium.open(S,b)?'#ffcd68':'#875a46')
+  for(let i=0;i<8;i++)r(x-12+i*3,y-14,3,5,i%2?cream:cloth)
+  for(let i=0;i<b.lots.length;i++)r(x-10+i*6,y-8,4,3,cloth)
+  r(x-13,y-4,26,2,cloth)
  }
  }
  for(let i=0;i<5;i++){

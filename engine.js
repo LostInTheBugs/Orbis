@@ -1,3 +1,4 @@
+const Stores=typeof module==='undefined'?Emporium:require('./emporium.js')
 const Fairs=typeof module==='undefined'?Nundinae:require('./nundinae.js')
 const Workshops=typeof module==='undefined'?Officina:require('./officina.js')
 const Homes=typeof module==='undefined'?Domus:require('./domus.js')
@@ -401,7 +402,7 @@ function routine(p,phase){
   const p=S.people.find(v=>v.uid===seat.uid)
   if(p){p.task='Reprend sa routine';p.path=[];p.wait=0;p.target=null;delete p.phase;delete p.nextShift}
   rooms.leave(seat)
-  pilots.delete(seat.uid);seats.delete(owner)
+  pilots.delete(seat.uid);seats.delete(owner);Stores.staff(S,controlled)
  }
  // Les offres et tous les prix sont déterminés par le village.
  const recipes={axe:['Hache',2,1],pick:['Pioche',1,2],rod:['Canne à pêche',1,0],coat:['Veste de travail',0,0,4]}
@@ -560,9 +561,10 @@ function routine(p,phase){
    if(controlled(p.uid))return 'Cet habitant est déjà incarné.'
    release(owner)
    const h={uid:p.uid,path:[],notice:'Clique sur la carte ou déplace-toi avec les flèches ou ZQSD.'}
-   delete p.fairTrip;delete p.parcel
+   delete p.fairTrip;delete p.parcel;delete p.shopTrip
    seats.set(owner,h);pilots.set(p.uid,h)
    p.adventure??={xp:{food:0,wood:0,stone:0,fish:0,sail:0},gear:[],rep:0,completed:0}
+   Stores.staff(S,controlled)
    p.adventure.balance??=p.coins
    p.bag??={food:0,wood:0,stone:0}
    p.path=[];p.target=null;p.wait=0;p.task='Explore le village'
@@ -599,6 +601,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
+  if(a.op==='store')return Stores.act(S,p,h,a,{controlled,residents,record})
   if(a.op==='fair')return Fairs.act(S,p,h,a)
   if(a.op==='officina')return Workshops.act(S,p,h,a,{day:day(),controlled,residents,record})
   if(a.op==='domus')return rooms.act(p,h,a,(site,q)=>control(owner,{op:'walk',uid:p.uid,site},account,q))
@@ -775,12 +778,14 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  Urban.census(S,day())
  Civil.advance(S,record)
+ Stores.daily(S,controlled,record)
  Workshops.daily(S,day())
  Careers.daily(S,day())
  Archives.sample(S,day())
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
+ if(S.shops)Stores.staff(S,controlled)
  if(!S.fair&&Fairs.next(S,day())===day())Fairs.open(S,day(),{walk,reachable,controlled,residents,record})
  Marine.tick(S,day()!==old,record,elapsed)
  Urban.advance(S,travel,controlled)
@@ -798,7 +803,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  if(live){
    const {phase}=schedule(p,realHour)
    if(phase!==p.phase){
-    p.phase=phase;p.path=[];p.target=null;p.wait=0
+    p.phase=phase;delete p.shopTrip;p.path=[];p.target=null;p.wait=0
    }
  }else if(p.phase){delete p.phase;delete p.nextShift;p.wait=0}
  p.wait-=travel;if(p.wait>0)continue
@@ -823,11 +828,11 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
    p.x=b.x;p.y=b.y;step-=d;p.path.shift();b=p.path[0];d=distance(p,b)
    if(!b.lane){step=0;break}
  }
- if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose';if(p.fairTrip)Fairs.arrive(S,p,residents,route);else delete p.parcel;if(p.prayer)Faith.arrive(S,p,soul.remember);if(p.outing)Arts.arrive(S,p,soul.remember)}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
+ if(d<=step){p.x=b.x;p.y=b.y;p.path.shift();if(!p.path.length){p.wait=live?4+p.uid%6:2;p.task=p.target?'Travaille sur place':live&&p.phase==='play'?'Joue dehors':'Se repose';if(p.shopTrip)Stores.arrive(S,p,route,residents);else if(p.fairTrip)Fairs.arrive(S,p,residents,route);else delete p.parcel;if(p.prayer)Faith.arrive(S,p,soul.remember);if(p.outing)Arts.arrive(S,p,soul.remember)}}else{p.x+=(b.x-p.x)*step/d;p.y+=(b.y-p.y)*step/d}
  }else{
  let o=S.objects.find(a=>a.id===p.target)
  if(o||p.target===-1)produce(p,o,sky)
- else{p.target=null;if(S.fair&&(!live||p.phase!=='sleep')&&Fairs.visit(S,p,route,sky.hours))continue;if(p.summons&&Courts.interview(S,p,route))continue;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
+ else{p.target=null;if(S.fair&&(!live||p.phase!=='sleep')&&Fairs.visit(S,p,route,sky.hours))continue;if(S.shops&&(!live||p.phase!=='sleep')&&Stores.visit(S,p,route,residents))continue;if(p.summons&&Courts.interview(S,p,route))continue;if((!live||p.phase==='work')&&Urban.construct(S,p,route))continue;if((!live||p.phase==='work')&&Factory.dispatch(S,p,route))continue;if((!live||p.phase==='work'||p.phase==='play')&&Education.visit(S,p,route))continue;if(live)routine(p,p.phase);else if(!visitShop(p,sky.hours>=16?'leisure':'work'))work(p)}
  }
  }}
 
@@ -848,6 +853,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  let o=hit(p)
  if(!o&&Transit.onBusRoute(S,p))return 'Retire d’abord la ligne de bus dans Mobilitas.'
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
+ if(S.shops?.[o.id])return 'Ferme d’abord la boutique dans Emporium.'
  if(Factory.chains.some((r,i)=>S.industry.firms[i]&&(o.type==='Marché'||r.sites.includes(o.type)&&o.type!=='Forêt'&&ofType(o.type).length===1)))return 'Ferme d’abord l’entreprise dans Mercatura.'
  if(o.type==='Chantier'){
   delete S.urban.sites[o.id]
@@ -971,6 +977,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Education.init(S);Arts.init(S)
  const assembly=Politics.connect(S,day,record,soul)
  const rooms=Homes.connect(S,{day,pilots,record})
+ if(typeof module!=='undefined'||typeof coop!=='undefined'&&!coop)Stores.staff(S,controlled)
  Archives.init(S,day())
  return {state:S,residents,beds,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }

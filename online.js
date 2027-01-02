@@ -58,6 +58,7 @@ const online = (()=>{
     if(error&&$('council').open)$('politicalNotice').textContent=error
     if(error&&$('city').open)$('cityNotice').textContent=error
     else if(error&&$('council').open)$('civicMessage').textContent=error
+    else if(error&&$('shops').open)$('shopNotice').textContent=error
     else if(error&&$('fairBook').open)$('fairNotice').textContent=error
     else if(error&&$('lifeBook').open)Life.error(error)
     else if(error&&$('missions').open)$('bookStatus').textContent=error

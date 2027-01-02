@@ -102,10 +102,11 @@ const FairView=(()=>{
   }
   if(p&&f&&!f.stalls.some(l=>l.uid===p.uid)){
    const box=card('Mon étal',true)
-   if(!w.stock.length)note(box,'Fabrique un objet dans ton atelier pour participer au concours.')
+   const free=w.stock.filter(x=>!x.display)
+   if(!free.length)note(box,'Fabrique un objet dans ton atelier pour participer au concours.')
    else{
-    const x=w.stock.find(v=>v.id===stockId)||w.stock[0]
-    select(box,'Création',w.stock.map(v=>[v.id,O.name(v.item)+' · '+O.grades[v.grade]]),x.id,v=>stockId=v)
+    const x=free.find(v=>v.id===stockId)||free[0]
+    select(box,'Création',free.map(v=>[v.id,O.name(v.item)+' · '+O.grades[v.grade]]),x.id,v=>stockId=v)
     select(box,'Toile',N.colors.map((v,i)=>[i,v]),color,v=>color=v)
     select(box,'Prix',[-1,0,2].map(n=>[n,N.fee(x,n)+' pièces']),margin,v=>margin=v)
     button(box,'Ouvrir mon étal',()=>send('list',{stockId:x.id,color,margin}),false,true)

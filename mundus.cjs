@@ -146,7 +146,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   if(!crisis)return false
   const home=b.game.houses().find(h=>d.people.filter(p=>p.home===h.id).length<b.game.beds(h.id))
   if(!home)return false
-  const p=s.people.find(v=>!s.fair?.stalls.some(l=>l.uid===v.uid)&&!v.workshop?.order&&!v.custody&&!v.legal&&!s.justice.cases.some(f=>!f.closed&&f.uid===v.uid)&&!v.loan&&v.factory==null&&!Object.values(s.industry.firms).some(f=>f.owner===v.uid||f.partner===v.uid)&&!v.founderHero&&!v.heirOf&&!v.heir&&!v.legacyFrom&&!v.voyaging&&!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
+  const p=s.people.find(v=>!v.shopTrip&&!Object.values(s.shops||{}).some(b=>b.owner===v.uid||b.clerk===v.uid)&&!s.fair?.stalls.some(l=>l.uid===v.uid)&&!v.workshop?.order&&!v.custody&&!v.legal&&!s.justice.cases.some(f=>!f.closed&&f.uid===v.uid)&&!v.loan&&v.factory==null&&!Object.values(s.industry.firms).some(f=>f.owner===v.uid||f.partner===v.uid)&&!v.founderHero&&!v.heirOf&&!v.heir&&!v.legacyFrom&&!v.voyaging&&!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
     !['Berger','Forestier'].includes(v.job)&&!v.migrated&&
     (v.joy<65||v.hunger>=95||s.anima[v.uid].traits.includes('Curiosité'))&&
     !s.people.some(child=>child.age<18&&s.family[child.uid].parents.includes(v.uid)))
