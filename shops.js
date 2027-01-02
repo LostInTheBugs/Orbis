@@ -200,5 +200,5 @@ const Shops=(()=>{
    btn(lease,'Fermer définitivement',()=>{if(confirm('Libérer ce local sans remboursement et récupérer les invendus ?'))send('close')})
   }else books(shop||p.lastShop)
  }
- return {open,update}
+ return {open,update,chart}
 })()

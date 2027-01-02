@@ -214,6 +214,10 @@ function locate(){following=!following;if(following){z=2;resize()}$("panel").que
 let templeFaith=null,cultureTool=false,studyTool=false,medical=false,transport=false,electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
 function select(i){Annals.cancel();templeFaith=null;cultureTool=studyTool=medical=transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
+ if(S.inns&&!selected&&!waterTool&&!design&&!Annals.event){
+  const inn=S.objects.find(o=>S.inns[o.id]&&Math.abs(o.x+15-p.x)<=8&&p.y>=o.y-25&&p.y<=o.y-10)
+  if(inn)return StayView.open(inn.id)
+ }
  if(S.shops&&!selected&&!waterTool&&!design&&!Annals.event){
   const shop=S.objects.find(o=>S.shops[o.id]&&Math.abs(o.x-p.x)<=13&&p.y>=o.y-14&&p.y<=o.y-5)
   if(shop)return Shops.open(shop.id)
@@ -261,7 +265,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){Persona.update();Kitchen.update();Shops.update();FairView.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();UrbanView.update();Diary.update();Council.update()}
+function hud(){Persona.update();StayView.update();Kitchen.update();Shops.update();FairView.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();UrbanView.update();Diary.update();Council.update()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 const photoMode=on=>{
  select(0);toggleVillage(false);document.body.classList.toggle('photo',on)

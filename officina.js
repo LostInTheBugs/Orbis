@@ -70,7 +70,7 @@ const Officina=(()=>{
   }
   const i=w.stock.findIndex(x=>x.id===a.id),x=w.stock[i]
   if(!x)return 'Objet indisponible.'
-  if(x.display)return 'Retire d’abord cet objet de la vitrine.'
+  if(x.display)return x.display<0?'Retire ce meuble de la chambre.':'Retire d’abord cet objet de la vitrine.'
   if(s.fair?.stalls.some(l=>l.uid===p.uid&&!l.sold&&l.stockId===x.id))return 'Retire d’abord cet objet de la foire.'
   if(a.kind==='install'){
    if(!home)return 'Rentre chez toi.'

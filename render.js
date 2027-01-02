@@ -112,14 +112,28 @@ function draw(){
  }
  const active=Crowd.list(S,marker?.uid)
  drawnPeople=coop?active.map(online.position):active
+ const visitors=(S.travellers||[]).filter(v=>!v.hidden).slice(0,6)
+ if(Crowd.limit&&visitors.length)drawnPeople=drawnPeople.slice(0,Math.max(1,Crowd.limit-visitors.length))
  const visiblePeople=drawnPeople
- let items=[...FairView.places(S),...streetLights,...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
+ let items=[...visitors,...FairView.places(S),...streetLights,...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
  for(let o of items){
  let {x,y,type,t}=o
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
+ if(o.origin&&o.stops){
+  human(round(x),round(y),o.id,o.path.length?time:0)
+  r(x+4,y-8,8,7,dark);r(x+5,y-7,6,5,'#c56833');r(x+7,y-7,1,5,cream)
+  r(x-6,y-15,12,2,'#ffcb71');r(x-4,y-18,8,3,'#cf803c')
+  continue
+ }
  if(o.kiosk){FairView.stand(x,y,o.kiosk,time,o.guest);continue}
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
+ if(type&&S.inns?.[o.id]){
+  if(type==='Hôtel')cultureBuilding(type,x,y,time);else civic(o)
+  r(x+13,y-22,2,20,wood);r(x+8,y-23,14,12,dark);r(x+9,y-22,12,10,S.inns[o.id].open?'#206855':'#855440')
+  r(x+11,y-20,2,6,cream);r(x+17,y-20,2,6,cream);r(x+12,y-18,6,2,cream)
+  continue
+ }
  if(type&&Object.hasOwn(Cultura.venues,type)){cultureBuilding(type,x,y,time);continue}
  if(type==='Stèle'){
   oval(x,y,13,4,shade)

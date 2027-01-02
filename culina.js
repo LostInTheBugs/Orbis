@@ -191,6 +191,6 @@ const Culina=(()=>{
    v.task='Dîne en ville';v.wait=4
   }
  }
- return {recipes,tastes,grades,local,taste,read,known,quality,all,mine,venues,active,price,score,awards,service,daily,act,visit,arrive}
+ return {sale,recipes,tastes,grades,local,taste,read,known,quality,all,mine,venues,active,price,score,awards,service,daily,act,visit,arrive}
 })()
 if(typeof module!=='undefined')module.exports=Culina

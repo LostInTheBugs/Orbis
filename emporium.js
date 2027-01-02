@@ -12,7 +12,7 @@ const Emporium=(()=>{
  const base=x=>O.price(x.item,x.grade)
  const exposed=(s,p,id)=>s.fair?.stalls.some(l=>l.uid===p.uid&&!l.sold&&l.stockId===id)
  const available=(s,p)=>O.read(p).stock.filter(x=>!x.display&&!exposed(s,p,x.id))
- const eligible=(s,v)=>v.age>=18&&!v.voyaging&&!v.custody&&!v.adventure&&!v.heirOf&&!v.guard&&!v.legal&&!v.builder&&!v.haul&&v.factory==null&&!employee(s,v)&&!Object.values(s.dining||{}).some(b=>b.chef?.uid===v.uid||b.waiter?.uid===v.uid)
+ const eligible=(s,v)=>v.age>=18&&!v.voyaging&&!v.custody&&!v.adventure&&!v.heirOf&&!v.guard&&!v.legal&&!v.builder&&!v.haul&&v.factory==null&&!employee(s,v)&&!Object.values(s.inns||{}).some(b=>b.desk?.uid===v.uid||b.maid?.uid===v.uid)&&!Object.values(s.dining||{}).some(b=>b.chef?.uid===v.uid||b.waiter?.uid===v.uid)
  const sites=(s,p)=>s.objects.filter(o=>!s.shops?.[o.id]&&(o.type==='Boutique'||o.type==='Maison'&&p.home===o.id&&(!s.market.owners[o.id]||s.market.owners[o.id]===p.uid)))
  function ledger(s,b,income=0,cost=0){
   if(b.history[0]?.day!==day(s))b.history.unshift({day:day(s),income:0,cost:0})
@@ -163,6 +163,6 @@ const Emporium=(()=>{
   const home=s.objects.find(o=>o.id===v.home)
   if(home)v.path=route(v,home)
  }
- return {ledger,all,mine,employee,day,hour,open,eligible,sites,available,base,tones,colors,act,daily,staff,visit,arrive,choose}
+ return {sale,ledger,all,mine,employee,day,hour,open,eligible,sites,available,base,tones,colors,act,daily,staff,visit,arrive,choose}
 })()
 if(typeof module!=='undefined')module.exports=Emporium

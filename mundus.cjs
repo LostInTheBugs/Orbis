@@ -146,7 +146,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
   if(!crisis)return false
   const home=b.game.houses().find(h=>d.people.filter(p=>p.home===h.id).length<b.game.beds(h.id))
   if(!home)return false
-  const p=s.people.find(v=>!v.dinnerTrip&&!Object.values(s.dining||{}).some(b=>b.owner===v.uid||b.chef?.uid===v.uid||b.waiter?.uid===v.uid)&&!v.shopTrip&&!Object.values(s.shops||{}).some(b=>b.owner===v.uid||b.clerk===v.uid)&&!s.fair?.stalls.some(l=>l.uid===v.uid)&&!v.workshop?.order&&!v.custody&&!v.legal&&!s.justice.cases.some(f=>!f.closed&&f.uid===v.uid)&&!v.loan&&v.factory==null&&!Object.values(s.industry.firms).some(f=>f.owner===v.uid||f.partner===v.uid)&&!v.founderHero&&!v.heirOf&&!v.heir&&!v.legacyFrom&&!v.voyaging&&!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
+  const p=s.people.find(v=>!Object.values(s.inns||{}).some(b=>b.owner===v.uid||b.desk?.uid===v.uid||b.maid?.uid===v.uid||b.rooms.some(r=>r.stay?.uid===v.uid))&&!v.dinnerTrip&&!Object.values(s.dining||{}).some(b=>b.owner===v.uid||b.chef?.uid===v.uid||b.waiter?.uid===v.uid)&&!v.shopTrip&&!Object.values(s.shops||{}).some(b=>b.owner===v.uid||b.clerk===v.uid)&&!s.fair?.stalls.some(l=>l.uid===v.uid)&&!v.workshop?.order&&!v.custody&&!v.legal&&!s.justice.cases.some(f=>!f.closed&&f.uid===v.uid)&&!v.loan&&v.factory==null&&!Object.values(s.industry.firms).some(f=>f.owner===v.uid||f.partner===v.uid)&&!v.founderHero&&!v.heirOf&&!v.heir&&!v.legacyFrom&&!v.voyaging&&!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
     !['Berger','Forestier'].includes(v.job)&&!v.migrated&&
     (v.joy<65||v.hunger>=95||s.anima[v.uid].traits.includes('Curiosité'))&&
     !s.people.some(child=>child.age<18&&s.family[child.uid].parents.includes(v.uid)))
@@ -213,7 +213,11 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
    Nundinae.welcome(s,b.game.state,b.game.state.placeName||nation(b)?.name||'Île '+b.slot)
    b.revision++
   }
-  if(guests.length)Cultura.tourism(s,guests.map(b=>({state:b.game.state,name:b.game.state.placeName||nation(b)?.name||'Île '+b.slot})))
+  if(guests.length){
+   const partners=guests.map(b=>({state:b.game.state,name:b.game.state.placeName||nation(b)?.name||'Île '+b.slot}))
+   Cultura.tourism(s,partners)
+   if(s.inns)t.game.welcome(partners)
+  }
   if(day%3===0&&opts(t).migration){
    for(const b of others.sort((a,b)=>opinion(t,b)-opinion(t,a)))if(migrate(t,b))break
   }

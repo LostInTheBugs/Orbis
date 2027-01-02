@@ -24,7 +24,8 @@ const Persona=(()=>{
   const a={command:'persona',uid:state?.uid,op,...params}
   if(coop)return online.enqueue(a)
   const error=island.control('solo',a)
-  if(error&&$('kitchen').open)$('kitchenNotice').textContent=error
+  if(error&&$('innBook').open)$('innNotice').textContent=error
+  else if(error&&$('kitchen').open)$('kitchenNotice').textContent=error
   else if(error&&$('shops').open)$('shopNotice').textContent=error
   else if(error&&$('fairBook').open)$('fairNotice').textContent=error
   else if(error&&$('lifeBook').open)Life.error(error)
@@ -38,6 +39,11 @@ const Persona=(()=>{
   send('walk',friend?{talk:friend.uid}:o?{site:o.id}:p)
  }
  function interior(o,p){
+  const guestRoom=Hospitium.roomOf(S.inns?.[o.id],p)
+  if(guestRoom){
+   $('roomName').textContent=guestRoom.name+' · départ jour '+guestRoom.stay.until
+   Lounge.paint($('inside'),guestRoom,false,[{...p,x:state.room?.x??120,y:state.room?.y??91}]);return
+  }
   if(o.type==='Maison'&&state.domus){
    $('roomName').textContent=(o.id===p.home?'Chez moi':'En visite')+' · '+(state.domus.nursery?'Chambre des enfants':'Pièce de vie')
    Lounge.paint($('inside'),Domus.room(S,o.id),state.domus.nursery,Lounge.occupants(p,state));return
@@ -143,6 +149,7 @@ const Persona=(()=>{
   if($('fairBook').open&&h.notice&&h.notice!==lastFairNotice)$('fairNotice').textContent=h.notice
   if($('shops').open&&h.notice&&h.notice!==lastFairNotice)$('shopNotice').textContent=h.notice
   if($('kitchen').open&&h.notice&&h.notice!==lastFairNotice)$('kitchenNotice').textContent=h.notice
+  if($('innBook').open&&h.notice&&h.notice!==lastFairNotice)$('innNotice').textContent=h.notice
   lastFairNotice=h.notice
   Life.update(p,h)
   $('heroName').textContent=p.name+' · '+p.job
@@ -152,7 +159,7 @@ const Persona=(()=>{
   const o=S.objects.find(v=>v.id===h.site)
   if(h.trip)voyage(p,h.trip)
   else if(h.inside&&o)interior(o,p)
-  const key=[S.fair?.day,h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  const key=[S.inns?.[h.inside]?.id,Hospitium.roomOf(S.inns?.[h.inside],p)?.stay.until,S.fair?.day,h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
   if(stamp===key)return
   stamp=key
   const row=$('heroActions')
@@ -163,6 +170,7 @@ const Persona=(()=>{
   }
   $('room').hidden=!h.trip&&!(h.inside&&o)
   if(h.trip)return
+  if(!h.goal)btn('Séjours',()=>StayView.open())
   if(!h.goal)btn('Cuisine',()=>Kitchen.open())
   if(!h.goal)btn('Boutiques',()=>Shops.open())
   if(S.fair&&!h.goal)btn('Foire',()=>FairView.open())
@@ -181,7 +189,10 @@ const Persona=(()=>{
     btn('Crique · 1 vivre',()=>send('sail',{route:'cove'}))
     btn('Récif · 1 vivre',()=>send('sail',{route:'reef'}))
    }
-   if(o.id===p.home||o.type==='Auberge'||o.type==='Hôtel')btn(o.id===p.home?'Se reposer':'Nuitée · 2 pièces',()=>send('rest'))
+   if(S.inns?.[o.id]){
+    if(Hospitium.roomOf(S.inns[o.id],p))btn('Dormir',()=>send('rest'))
+    else btn('Réception',()=>StayView.open(o.id))
+   }else if(o.id===p.home||o.type==='Auberge'||o.type==='Hôtel')btn(o.id===p.home?'Se reposer':'Nuitée · 2 pièces',()=>send('rest'))
    if(o.type==='Marché'){
     for(const [good,label] of Object.entries({food:'Vivres',wood:'Bois',stone:'Pierre'})){
      for(const op of ['sell','buy'])btn((op==='sell'?'Vendre ':'Acheter ')+label+' · '+S.market.prices[good]+' p.',()=>send(op,{good}))

@@ -6,11 +6,11 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Culina 0.56.0](#v0-56-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Hospitium 0.57.0](#v0-57-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.57.0 | **Hospitium** | Auberges, chambres personnalisées et séjours de voyageurs |
+| 0.58.0 | **Peregrinatio** | Circuits touristiques, guides et carnets de voyage |
 
 ## Versions publiées
 
@@ -18,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.57.0](#v0-57-0) | **Hospitium** | Auberges, chambres personnalisées et séjours de voyageurs |
 | [0.56.0](#v0-56-0) | **Culina** | Recettes, spécialités locales et restaurants de village |
 | [0.55.0](#v0-55-0) | **Emporium** | Boutiques personnelles, vitrines et clientèle fidèle |
 | [0.54.0](#v0-54-0) | **Nundinae** | Foires artisanales, étals et concours de village |
@@ -76,6 +77,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-57-0"></a>
+
+### 0.57.0 · Hospitium — Auberges, chambres personnalisées et séjours de voyageurs
+
+- **Accueil** — Gérez une auberge de deux chambres ou un hôtel de quatre chambres. Embauchez à la réception et à l’entretien.
+- **Chambres** — Choisissez la décoration, placez le mobilier d’Officina et fixez les tarifs à la nuit.
+- **Séjours** — Réservez jusqu’à cinq nuits, profitez du petit-déjeuner de Culina et notez votre hébergement.
+- **Tourisme** — Suivez les visiteurs du port aux commerces, puis consultez les avis, le taux d’occupation et la courbe de trésorerie.
+
+[Guide d’Hospitium](README.md#hospitium-0570--auberges-chambres-personnalisées-et-séjours-de-voyageurs) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-56-0"></a>
 

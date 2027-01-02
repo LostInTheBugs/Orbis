@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"><head><meta name="orbis-version" content="0.56.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
+<html lang="fr"><head><meta name="orbis-version" content="0.57.0"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,user-scalable=no"><title>Orbis · Belle-Rive</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;color:#482f29;font:bold 15px "Trebuchet MS",Arial,sans-serif;overflow:hidden;background:#36babc}#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas{image-rendering:pixelated}button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:6px}button:hover{background:#ffdf92}button:active{transform:translateY(2px)}.box{background:#fff0c8;border:3px solid #482f29;border-radius:11px;box-shadow:inset 0 3px #fffadf,inset 0 -4px #edba79,0 3px #75422c,0 6px #21313740;padding:7px;display:flex;align-items:center;gap:4px}header,footer{position:fixed;left:2%;right:2%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}header{top:18px}footer{bottom:22px;align-items:flex-end}header>*,footer>*{pointer-events:auto}.brand{font:bold 23px Georgia;padding:7px 13px 10px 8px;gap:8px}.brand span{font:16px Arial}.resources{padding:9px 5px 12px;gap:0}.resources button{padding:0 12px;font-size:18px;border-radius:0;height:29px}.resources button+button{border-left:2px solid #dfb879}.time{padding:6px 8px 9px}.time button,#zoom button{height:34px;min-width:34px}.time b{padding-right:10px}.on{background:#ffbc53!important;box-shadow:inset 0 0 0 2px #934725,inset 0 -5px #ed8c39,inset 0 4px #ffdf84}#bar{padding:6px 6px 9px;gap:3px}#bar button{flex-direction:column;gap:1px;width:75px;height:68px;font-size:13px}#journal{padding:8px 13px 11px}#zoom{font-size:23px;padding:4px 5px 7px}#zoom button:nth-child(2){font-size:20px}#toast,#hint,#panel{position:fixed;left:50%;transform:translateX(-50%);text-align:center;display:none;padding:11px 16px 14px;max-width:94vw;width:max-content}#toast{top:92px}#hint{bottom:122px;font-size:14px;pointer-events:none}#panel{top:100px;width:365px;text-align:left;line-height:1.55;padding:18px 22px 22px;max-height:calc(100dvh - 220px);overflow:auto}#panel h2{font: bold 23px Georgia;margin:0 0 10px}#panel p{font-weight:normal;margin:9px 0}#panel button{padding:7px 10px;background:#ffcd72;margin-top:8px}#panel .close{float:right;margin:0}#panel button:hover{background:#ffae47}#panel small{color:#92572e}#panel hr{border:1px solid #deb477}
 @media(max-width:920px){header{flex-wrap:wrap;gap:8px}.resources{order:3;position:absolute;top:59px;left:0}.resources button{font-size:14px;padding:0 6px}.resources canvas{width:24px}.resources{padding:3px 1px 6px}.brand{font-size:18px;padding:4px}.time{font-size:13px;gap:1px;padding:4px}.time button{min-width:27px}.time b{padding-right:2px}#bar{position:absolute;bottom:0;left:50%;transform:translateX(-50%);gap:0}#bar button{width:min(13vw,68px);font-size:min(2.65vw,12px);height:57px}#bar canvas{width:32px}#zoom,#journal{margin-bottom:86px}#journal{font-size:0;padding:4px;gap:0}#hint{bottom:161px}#panel,#toast{top:130px}#panel{max-height:calc(100dvh - 230px)}}
@@ -748,25 +748,25 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 #lifeTabs button{padding-inline:1px;font-size:12px}
 @media(max-width:680px){#lifeTabs:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-:is(#fairBook,#shops,#kitchen){padding:0;width:min(670px,94vw);max-height:92dvh;border:3px solid #482f29;border-radius:16px;background:#ffedc5;color:#482f29;font-size:14px}
-:is(#fairBook,#shops,#kitchen)::backdrop{background:#102e36ac}
-:is(#fairBook,#shops,#kitchen) .fairHead{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;color:#ffefc4;background:#153e41}
-:is(#fairBook,#shops,#kitchen) small{color:#ffd27b;font-weight:bold;letter-spacing:3px}
-:is(#fairBook,#shops,#kitchen) h2,:is(#fairBook,#shops,#kitchen) h3{margin:2px 0 6px;font:bold 24px Georgia}
-:is(#fairBook,#shops,#kitchen) h3{color:#165458;font-size:18px}
+:is(#fairBook,#shops,#kitchen,#innBook){padding:0;width:min(670px,94vw);max-height:92dvh;border:3px solid #482f29;border-radius:16px;background:#ffedc5;color:#482f29;font-size:14px}
+:is(#fairBook,#shops,#kitchen,#innBook)::backdrop{background:#102e36ac}
+:is(#fairBook,#shops,#kitchen,#innBook) .fairHead{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;color:#ffefc4;background:#153e41}
+:is(#fairBook,#shops,#kitchen,#innBook) small{color:#ffd27b;font-weight:bold;letter-spacing:3px}
+:is(#fairBook,#shops,#kitchen,#innBook) h2,:is(#fairBook,#shops,#kitchen,#innBook) h3{margin:2px 0 6px;font:bold 24px Georgia}
+:is(#fairBook,#shops,#kitchen,#innBook) h3{color:#165458;font-size:18px}
 :is(#fairArt,#shopArt,#kitchenArt){image-rendering:pixelated;width:100%;display:block}
-:is(#fairBody,#shopBody,#kitchenBody){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
-:is(#fairBody,#shopBody,#kitchenBody) section{border:1px solid #e6ad65;border-radius:10px;background:#fff9e8;padding:11px;overflow-wrap:anywhere}
-:is(#fairBody,#shopBody,#kitchenBody) .wide{grid-column:1/-1}
-:is(#fairBody,#shopBody,#kitchenBody) p{margin:5px 0 8px;line-height:1.4}
-:is(#fairBook,#shops,#kitchen) button,:is(#fairBook,#shops,#kitchen) select{padding:8px;margin:2px;border-radius:7px;border:1px solid #a3693e;background:#ffda90;color:#462e29;font-weight:bold;max-width:100%}
-:is(#fairBook,#shops,#kitchen) button.primary{background:#19585b;color:#fff4d5;border-color:#153e41}
-:is(#fairBook,#shops,#kitchen) button:disabled{opacity:.55}
-:is(#fairNotice,#shopNotice,#kitchenNotice):not(:empty){position:sticky;bottom:0;background:#153e41;color:#fff4d5;padding:10px 16px}
-@media(max-width:540px){:is(#fairBody,#shopBody,#kitchenBody){grid-template-columns:minmax(0,1fr)}}
+:is(#fairBody,#shopBody,#kitchenBody,#innBody){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
+:is(#fairBody,#shopBody,#kitchenBody,#innBody) section{border:1px solid #e6ad65;border-radius:10px;background:#fff9e8;padding:11px;overflow-wrap:anywhere}
+:is(#fairBody,#shopBody,#kitchenBody,#innBody) .wide{grid-column:1/-1}
+:is(#fairBody,#shopBody,#kitchenBody,#innBody) p{margin:5px 0 8px;line-height:1.4}
+:is(#fairBook,#shops,#kitchen,#innBook) button,:is(#fairBook,#shops,#kitchen,#innBook) select{padding:8px;margin:2px;border-radius:7px;border:1px solid #a3693e;background:#ffda90;color:#462e29;font-weight:bold;max-width:100%}
+:is(#fairBook,#shops,#kitchen,#innBook) button.primary{background:#19585b;color:#fff4d5;border-color:#153e41}
+:is(#fairBook,#shops,#kitchen,#innBook) button:disabled{opacity:.55}
+:is(#fairNotice,#shopNotice,#kitchenNotice,#innNotice):not(:empty){position:sticky;bottom:0;background:#153e41;color:#fff4d5;padding:10px 16px}
+@media(max-width:540px){:is(#fairBody,#shopBody,#kitchenBody,#innBody){grid-template-columns:minmax(0,1fr)}}
 
-:is(#shopTabs,#kitchenTabs){display:flex;padding:7px;background:#edd19a}
-:is(#shopTabs,#kitchenTabs) button{flex:1;padding:8px 2px}
+:is(#shopTabs,#kitchenTabs,#innTabs){display:flex;padding:7px;background:#edd19a}
+:is(#shopTabs,#kitchenTabs,#innTabs) button{flex:1;padding:8px 2px}
 #shopBody input{border:1px solid #a3693e;border-radius:6px;padding:8px;max-width:100%;font:inherit;background:#fffdf5;color:#482f29}
 #shopBody label{display:block;margin-bottom:6px}
 #shopBody .amount{font:bold 23px Georgia;color:#145754}
@@ -774,10 +774,11 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 #shopBody .trend{width:100%;display:block}
 #shopBody .summary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px}
 #shopBody .summary span{display:block;font-size:12px}
-@media(max-width:450px){:is(#shopTabs,#kitchenTabs) button{font-size:11px}}
+@media(max-width:450px){:is(#shopTabs,#kitchenTabs,#innTabs) button{font-size:11px}}
 
 #kitchenBody .cuisineLine{border-top:1px solid #e8c891;padding:6px 0;display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
 #kitchenBody .cuisineLine b{margin-right:auto}
+#innBody button{display:inline-block}#innBody canvas{display:block;width:100%;border-radius:6px;margin-bottom:8px}#innBody canvas.room{image-rendering:pixelated}#innBody input{width:140px;padding:8px;border:1px solid #bc8748;border-radius:6px}#innBody select{max-width:95%}#innBody progress{width:100%;accent-color:#197573}
 #kitchenBody progress{width:100%;accent-color:#197573}
 #kitchenBody .spice{border-top:4px solid #bc5936}
 #kitchenBody .cuisineLine button{padding:7px}
@@ -850,6 +851,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <details id="demography" style="margin:12px 0"><summary style="cursor:pointer">Démographie · 180 derniers jours</summary><canvas id="censusChart" width="900" height="170" style="width:100%;background:#fffaf0;border-radius:10px;margin-top:8px"></canvas><input id="censusDay" type="range" min="0" style="width:100%" aria-label="Jour du recensement"><small id="censusValue"></small><label id="soloCap">Plafond en solo <select id="soloLimit"><option>360</option><option>500</option><option>750</option><option>1000</option></select></label></details>
 <div id="cityPolicy"><div><b>Voirie</b><small id="cityRoads"></small><button id="cityPave">Paver les chemins</button></div><div><b>Nouveaux quartiers</b><small id="cityGrowth"></small><button id="cityAuto"></button></div></div>
 <p id="cityNotice" role="status"></p></dialog>
+<dialog id="innBook" aria-labelledby="innTitle"><div class="fairHead"><div><small>HOSPITIUM</small><h2 id="innTitle">Auberges et hôtels</h2></div><button aria-label="Fermer les séjours" onclick="this.closest('dialog').close()">×</button></div><nav id="innTabs" aria-label="Séjours"></nav><div id="innBody"></div><div id="innNotice" role="status"></div></dialog>
 <dialog id="kitchen" aria-labelledby="kitchenTitle">
 <div class="fairHead"><div><small>CULINA</small><h2 id="kitchenTitle">Cuisine</h2></div><button aria-label="Fermer la cuisine" onclick="this.closest('dialog').close()">×</button></div>
 <nav id="kitchenTabs" aria-label="Cuisine"></nav>
@@ -916,6 +918,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <button id="cityButton" data-info="Quartiers et services">Urbanus</button>
 <button id="openHistory" data-info="Frise, dynasties et stèles" onclick="Annals.open()">Historia</button>
 <button id="photoMode" data-info="Cadrer et enregistrer">Mode photo</button>
+<button id="menuInn" data-info="Chambres et voyageurs" onclick="StayView.open()">Séjours</button>
 <button id="menuKitchen" data-info="Recettes et restaurants" onclick="Kitchen.open(2)">Cuisine</button>
 <button id="menuShops" data-info="Vitrines et commerces" onclick="Shops.open()">Boutiques</button>
 <button id="menuFair" data-info="Calendrier et concours" onclick="FairView.open()">Foire</button>
@@ -2431,7 +2434,7 @@ const Cultura=(()=>{
   for(const o of sites(s)){
    const v=venues[o.type]
    if(v.theme)s.culture.scores[v.theme]+=o.type==='Monument'?1+Math.min(4,Math.floor((s.time-o.born)/500)):1
-   if(!v.role||!pool.length||s.dining?.[o.id])continue
+   if(!v.role||!pool.length||s.dining?.[o.id]||s.inns?.[o.id])continue
    const p=pool.shift()
    p.artist=v.role;p.venue=o.id
   }
@@ -2475,7 +2478,7 @@ const Cultura=(()=>{
   if(row.toured||!s.objects.some(o=>o.type==='Port'))return
   row.toured=true
   const places=sites(s)
-  let beds=places.filter(o=>o.type==='Hôtel'&&s.people.some(p=>p.venue===o.id)).length*venues.Hôtel.capacity
+  let beds=places.filter(o=>o.type==='Hôtel'&&!s.inns?.[o.id]&&s.people.some(p=>p.venue===o.id)).length*venues.Hôtel.capacity
   const appeal=places.filter(o=>venues[o.type].theme).length+Number(!!row.event)*3
   for(const {name,state} of partners){
    if(!beds||!appeal)break
@@ -4917,7 +4920,7 @@ const Officina=(()=>{
   }
   const i=w.stock.findIndex(x=>x.id===a.id),x=w.stock[i]
   if(!x)return 'Objet indisponible.'
-  if(x.display)return 'Retire d’abord cet objet de la vitrine.'
+  if(x.display)return x.display<0?'Retire ce meuble de la chambre.':'Retire d’abord cet objet de la vitrine.'
   if(s.fair?.stalls.some(l=>l.uid===p.uid&&!l.sold&&l.stockId===x.id))return 'Retire d’abord cet objet de la foire.'
   if(a.kind==='install'){
    if(!home)return 'Rentre chez toi.'
@@ -5117,7 +5120,7 @@ const Emporium=(()=>{
  const base=x=>O.price(x.item,x.grade)
  const exposed=(s,p,id)=>s.fair?.stalls.some(l=>l.uid===p.uid&&!l.sold&&l.stockId===id)
  const available=(s,p)=>O.read(p).stock.filter(x=>!x.display&&!exposed(s,p,x.id))
- const eligible=(s,v)=>v.age>=18&&!v.voyaging&&!v.custody&&!v.adventure&&!v.heirOf&&!v.guard&&!v.legal&&!v.builder&&!v.haul&&v.factory==null&&!employee(s,v)&&!Object.values(s.dining||{}).some(b=>b.chef?.uid===v.uid||b.waiter?.uid===v.uid)
+ const eligible=(s,v)=>v.age>=18&&!v.voyaging&&!v.custody&&!v.adventure&&!v.heirOf&&!v.guard&&!v.legal&&!v.builder&&!v.haul&&v.factory==null&&!employee(s,v)&&!Object.values(s.inns||{}).some(b=>b.desk?.uid===v.uid||b.maid?.uid===v.uid)&&!Object.values(s.dining||{}).some(b=>b.chef?.uid===v.uid||b.waiter?.uid===v.uid)
  const sites=(s,p)=>s.objects.filter(o=>!s.shops?.[o.id]&&(o.type==='Boutique'||o.type==='Maison'&&p.home===o.id&&(!s.market.owners[o.id]||s.market.owners[o.id]===p.uid)))
  function ledger(s,b,income=0,cost=0){
   if(b.history[0]?.day!==day(s))b.history.unshift({day:day(s),income:0,cost:0})
@@ -5268,7 +5271,7 @@ const Emporium=(()=>{
   const home=s.objects.find(o=>o.id===v.home)
   if(home)v.path=route(v,home)
  }
- return {ledger,all,mine,employee,day,hour,open,eligible,sites,available,base,tones,colors,act,daily,staff,visit,arrive,choose}
+ return {sale,ledger,all,mine,employee,day,hour,open,eligible,sites,available,base,tones,colors,act,daily,staff,visit,arrive,choose}
 })()
 if(typeof module!=='undefined')module.exports=Emporium
 
@@ -5466,11 +5469,216 @@ const Culina=(()=>{
    v.task='Dîne en ville';v.wait=4
   }
  }
- return {recipes,tastes,grades,local,taste,read,known,quality,all,mine,venues,active,price,score,awards,service,daily,act,visit,arrive}
+ return {sale,recipes,tastes,grades,local,taste,read,known,quality,all,mine,venues,active,price,score,awards,service,daily,act,visit,arrive}
 })()
 if(typeof module!=='undefined')module.exports=Culina
 
 </script><script>
+const Hospitium=(()=>{
+ const E=typeof module==='undefined'?Emporium:require('./emporium.js')
+ const C=typeof module==='undefined'?Culina:require('./culina.js')
+ const O=typeof module==='undefined'?Officina:require('./officina.js')
+ const all=s=>Object.values(s.inns||{})
+ const mine=(s,p)=>all(s).find(b=>b.owner===p?.uid)
+ const person=(s,id)=>s.people.find(p=>p.uid===id)
+ const venue=(s,id)=>s.objects.find(o=>o.id===id)
+ const sites=s=>s.objects.filter(o=>['Auberge','Hôtel'].includes(o.type)&&!s.inns?.[o.id])
+ const roomOf=(b,p)=>b?.rooms.find(r=>r.stay&&r.stay.uid===p.uid)
+ const comfort=r=>Object.keys(r.items).length-1
+ const rating=b=>b.ratings?Math.round(b.stars*10/b.ratings)/10:0
+ const names=['Jade','Lucien','Cléo','Émile','Maïa','Oscar','Léonie','Sacha','Nora','Basile']
+ function staff(s,controlled){
+  if(!s.inns)return
+  for(const b of all(s)){
+   const active=role=>{
+    const j=b[role],v=j&&person(s,j.uid)
+    if(!v||j.until<=E.day(s)){delete b[role];return false}
+    return !v.custody&&!v.voyaging&&!controlled(v.uid)
+   }
+   const owner=person(s,b.owner),reception=active('desk')
+   b.open=!!(owner&&(reception||controlled(owner.uid)&&!owner.custody&&!owner.voyaging)&&!s.energy?.off.includes(b.site))
+   b.cleaner=active('maid')
+  }
+ }
+ function close(s,b){
+  const p=person(s,b.owner)
+  for(const x of p?.workshop?.stock||[])if(x.display===-b.site)delete x.display
+  delete s.inns[b.site]
+  if(!all(s).length)s.inns=null
+ }
+ function review(b,name,stars,text){
+  b.stars+=stars;b.ratings++;b.reviews.unshift({name,stars,text})
+  b.reviews.length=Math.min(10,b.reviews.length)
+ }
+ function reserve(s,b,r,p,nights,origin){
+  const d=E.day(s),cost=r.rate*nights,owner=person(s,b.owner)
+  if(!owner||!b.open||r.stay||r.dirty||p===owner||!Number.isInteger(nights)||nights<1||nights>5||p.coins<cost)return false
+  p.coins-=cost;p.savings=Math.min(p.savings||0,p.coins);owner.coins+=cost
+  r.stay={uid:p.uid,name:p.name,from:d,until:d+nights,origin,meals:0}
+  b.bookings++;E.ledger(s,b,cost);s.market.turnover+=cost
+  return true
+ }
+ function daily(s,controlled,record,direct){
+  if(!s.inns)return
+  const d=E.day(s)
+  for(const b of all(s)){
+   if(b.lastDay===d)continue
+   b.lastDay=d
+   const occupied=b.rooms.filter(r=>r.stay).length
+   b.nights+=occupied
+   const prev=b.history[0]
+   if(prev)prev.occupied=occupied
+   E.ledger(s,b)
+   for(const r of b.rooms){
+    const t=r.stay
+    if(!t)continue
+    const v=t.origin?s.travellers?.find(v=>v.uid===t.uid):person(s,t.uid)
+    if(v&&!v.voyaging&&!v.custody){
+     v.energy=Math.min(100,v.energy+12+comfort(r)*3)
+     v.joy=Math.min(100,v.joy+comfort(r))
+     const dish=b.food[0]
+     if(dish){
+      v.hunger=Math.max(0,v.hunger-16)
+      v.health=Math.min(100,v.health+1+dish.grade)
+      v.joy=Math.min(100,v.joy+2+dish.grade+2*Number(C.taste(v)===C.recipes[dish.recipe][3]))
+      t.meals++;b.served++
+      if(!--dish.left)b.food.shift()
+     }
+    }
+    if(t.until>d&&v)continue
+    if(t.origin){
+     const score=Math.max(1,Math.min(5,2+Math.min(2,comfort(r))+Number(!!t.meals)+Number(b.cleaner)-Number(r.rate>7)))
+     review(b,t.name,score,t.meals?'Petit-déjeuner servi · '+t.origin:'Séjour à '+r.name+' · '+t.origin)
+     if(v){
+      const port=s.objects.find(o=>o.type==='Port')
+      v.hidden=false;v.stops=[];v.leaving=true;v.wait=0;v.path=port?direct(v,port):[]
+     }
+    }else if(v)v.lastStay={inn:b.id,site:b.site,name:b.name,room:r.name}
+    delete r.stay;r.dirty=!b.cleaner
+   }
+   if(!person(s,b.owner)&&!b.rooms.some(r=>r.stay)){close(s,b);record('Fermeture de '+b.name+'.')}
+  }
+  staff(s,controlled)
+ }
+ function welcome(s,partners,direct){
+  if(!s.inns)return
+  const port=s.objects.find(o=>o.type==='Port'),d=E.day(s)
+  if(!port||s.arrivalsDay===d||!s.inns)return
+  s.arrivalsDay=d
+  const choices=all(s).filter(b=>b.open).flatMap(b=>b.rooms.filter(r=>!r.stay&&!r.dirty).map(r=>({b,r,value:rating(b)+comfort(r)-r.rate/2}))).sort((a,b)=>b.value-a.value)
+  let count=0
+  for(const partner of partners){
+   if(!choices.length||count>=3)break
+   if(partner.state===s||!partner.state.objects.some(o=>o.type==='Port'))continue
+   const {b,r}=choices.shift(),site=venue(s,b.site)
+   if(!site)continue
+   const path=direct(port,site)
+   if(!path.length)continue
+   const id=(s.travellerSerial||0)+1,nights=1+(id+d)%3
+   const v={uid:1000000000+id,id,name:names[(id+d)%names.length],origin:partner.name,coins:32,health:85,joy:65,energy:65,hunger:45,x:port.x,y:port.y,path,wait:0,site:b.site,stops:[]}
+   if(!reserve(s,b,r,v,nights,partner.name))continue
+   s.travellerSerial=id
+   const shop=E.all(s).find(x=>x.lots.length),meal=C.all(s).find(x=>x.menu.length)
+   const sight=s.objects.find(o=>['Musée','Théâtre','Monument','Marché','Moulin'].includes(o.type))
+   v.stops=[sight?.id,shop?.site,meal?.site,b.site].filter(Boolean)
+   ;(s.travellers??=[]).push(v)
+   const row=s.culture.history.at(-1)
+   if(row?.day===d){row.tourists++;row.origins.push({name:partner.name,n:1})}
+   s.market.visitors++;count++
+  }
+ }
+ function move(s,dt,direct){
+  if(!s.travellers?.length)return
+  for(const v of s.travellers){
+   if(v.wait>0){v.wait-=dt;continue}
+   const pt=v.path[0]
+   if(pt){
+    const dx=pt.x-v.x,dy=pt.y-v.y,len=Math.hypot(dx,dy),step=dt*14
+    if(len<=step){v.x=pt.x;v.y=pt.y;v.path.shift()}
+    else{v.x+=step*dx/len;v.y+=step*dy/len}
+    continue
+   }
+   if(v.leaving){v.gone=true;continue}
+   if(v.hidden)continue
+   const shop=s.shops?.[v.at],meal=s.dining?.[v.at]
+   if(shop&&E.open(s,shop)){
+    const lot=shop.lots.find(x=>x.price+10<=v.coins)
+    if(lot)E.sale(s,shop,lot,v,true)
+   }
+   if(meal&&C.active(s,meal)&&meal.menu.length)C.sale(s,meal,meal.menu[0],v,true)
+   if(!v.stops.length){v.hidden=true;continue}
+   v.at=v.stops.shift()
+   const dest=venue(s,v.at)
+   v.path=dest?direct(v,dest):[]
+   if(!v.path.length)delete v.at
+   v.wait=1.5
+  }
+  if(s.travellers.some(v=>v.gone))s.travellers=s.travellers.filter(v=>!v.gone)
+ }
+ function act(s,p,h,a,{controlled,residents,record}){
+  if(p.voyaging||p.custody||!Number.isInteger(a.site))return 'Établissement indisponible.'
+  const d=E.day(s),b=s.inns?.[a.site]
+  const pay=(n,to)=>{p.coins-=n;p.savings=Math.min(p.savings||0,p.coins);if(to)to.coins+=n;else s.civitas.treasury+=n}
+  if(a.kind==='open'){
+   const o=sites(s).find(o=>o.id===a.site)
+   if(!o||mine(s,p)||p.coins<18)return 'Local libre et 18 pièces nécessaires.'
+   const inn={id:s.innSerial=(s.innSerial||0)+1,site:o.id,name:o.type+' de '+p.name,owner:p.uid,open:true,food:[],served:0,history:[],income:0,cost:0,nights:0,bookings:0,stars:0,ratings:0,reviews:[],since:d,
+    rooms:Array.from({length:o.type==='Hôtel'?4:2},(_,i)=>({name:['Les Pins','Le Rivage','La Roseraie','Les Étoiles'][i],rate:4,colors:[i,0],items:{bed:0}}))}
+   pay(18);E.ledger(s,inn,0,18);(s.inns??={})[o.id]=inn
+   record('Ouverture · '+inn.name,'people');h.notice='Accueil ouvert.';return
+  }
+  if(!b||a.inn!==b.id)return 'Établissement indisponible.'
+  staff(s,controlled)
+  const r=Number.isInteger(a.room)&&b.rooms[a.room]
+  if(a.kind==='review'){
+   if(p.lastStay?.inn!==b.id||!Number.isInteger(a.stars)||a.stars<1||a.stars>5)return 'Un avis par séjour terminé.'
+   review(b,p.name,a.stars,p.lastStay.room);delete p.lastStay;h.notice='Avis enregistré.';return
+  }
+  if(a.kind==='book'){
+   if(!r||a.rate!==r.rate||all(s).some(v=>roomOf(v,p))||!reserve(s,b,r,p,a.nights))return 'Réservation impossible. Vérifie le prix, les places et tes pièces.'
+   h.notice='Chambre réservée jusqu’au jour '+r.stay.until+' exclu.';return
+  }
+  if(p.uid!==b.owner)return 'Gestion réservée au propriétaire.'
+  if(a.kind==='hire'){
+   const v=person(s,a.target),role=a.role
+   if(!['desk','maid'].includes(role)||b[role]||!v||!E.eligible(s,v)||residents.has(v.uid)||controlled(v.uid)||p.coins<6)return 'Poste ou employé indisponible.'
+   pay(6,v);E.ledger(s,b,0,6);b[role]={uid:v.uid,until:d+3}
+   if(role==='maid')for(const q of b.rooms)q.dirty=false
+   staff(s,controlled);h.notice=v.name+' rejoint l’équipe.';return
+  }
+  if(a.kind==='food'){
+   const i=p.kitchen?.dishes.findIndex(x=>x.id===a.dish)
+   if(!(i>=0)||b.food.length>=8)return 'Sélectionne un plat disponible. Huit plats maximum.'
+   b.food.push({...p.kitchen.dishes.splice(i,1)[0],left:3});h.notice='Trois petits-déjeuners ajoutés.';return
+  }
+  if(a.kind==='close'){
+   if(b.rooms.some(q=>q.stay))return 'Des séjours sont encore en cours.'
+   close(s,b);h.notice='Établissement rendu au village.';return
+  }
+  if(!r||r.stay)return 'Chambre occupée ou indisponible.'
+  if(a.kind==='clean'){
+   if(!r.dirty||p.energy<4)return 'Chambre déjà prête ou énergie insuffisante.'
+   p.energy-=4;r.dirty=false;h.notice='Chambre prête.'
+  }else if(a.kind==='edit'){
+   if(typeof a.name!=='string'||!/^[\p{L}\p{N} ’'&-]{2,24}$/u.test(a.name.trim())||!Number.isInteger(a.rate)||a.rate<2||a.rate>12||!Number.isInteger(a.color)||a.color<0||a.color>3)return 'Nom de 2 à 24 caractères et tarif de 2 à 12 pièces.'
+   r.name=a.name.trim();r.rate=a.rate;r.colors[0]=a.color;h.notice='Chambre mise à jour.'
+  }else if(a.kind==='place'){
+   const x=E.available(s,p).find(v=>v.id===a.stock)
+   if(!x||Object.hasOwn(r.items,x.item)||!Number.isInteger(a.slot)||a.slot<1||a.slot>5||Object.values(r.items).includes(a.slot))return 'Choisis un meuble et une place libre.'
+   x.display=-b.site;r.items[x.item]=a.slot;(r.stock??={})[x.item]=x.id;h.notice=O.name(x.item)+' installé.'
+  }else if(a.kind==='remove'){
+   if(typeof a.item!=='string'||!r.stock||!Object.hasOwn(r.stock,a.item))return 'Meuble absent.'
+   const x=p.workshop.stock.find(x=>x.id===r.stock[a.item]&&x.display===-b.site)
+   if(!x)return 'Meuble indisponible.'
+   delete x.display;delete r.stock[a.item];delete r.items[a.item];h.notice='Meuble libéré.'
+  }else return 'Action inconnue.'
+ }
+ return {all,mine,sites,roomOf,comfort,rating,staff,daily,welcome,move,act}
+})()
+if(typeof module!=='undefined')module.exports=Hospitium
+
+</script><script>
+const Lodging=typeof module==='undefined'?Hospitium:require('./hospitium.js')
 const Kitchens=typeof module==='undefined'?Culina:require('./culina.js')
 const Stores=typeof module==='undefined'?Emporium:require('./emporium.js')
 const Fairs=typeof module==='undefined'?Nundinae:require('./nundinae.js')
@@ -5876,7 +6084,7 @@ function routine(p,phase){
   const p=S.people.find(v=>v.uid===seat.uid)
   if(p){p.task='Reprend sa routine';p.path=[];p.wait=0;p.target=null;delete p.phase;delete p.nextShift}
   rooms.leave(seat)
-  pilots.delete(seat.uid);seats.delete(owner);Stores.staff(S,controlled);Kitchens.service(S,controlled)
+  pilots.delete(seat.uid);seats.delete(owner);Stores.staff(S,controlled);Kitchens.service(S,controlled);Lodging.staff(S,controlled)
  }
  // Les offres et tous les prix sont déterminés par le village.
  const recipes={axe:['Hache',2,1],pick:['Pioche',1,2],rod:['Canne à pêche',1,0],coat:['Veste de travail',0,0,4]}
@@ -6038,7 +6246,7 @@ function routine(p,phase){
    delete p.fairTrip;delete p.parcel;delete p.dinnerTrip;delete p.shopTrip
    seats.set(owner,h);pilots.set(p.uid,h)
    p.adventure??={xp:{food:0,wood:0,stone:0,fish:0,sail:0},gear:[],rep:0,completed:0}
-   Stores.staff(S,controlled);Kitchens.service(S,controlled)
+   Stores.staff(S,controlled);Kitchens.service(S,controlled);Lodging.staff(S,controlled)
    p.adventure.balance??=p.coins
    p.bag??={food:0,wood:0,stone:0}
    p.path=[];p.target=null;p.wait=0;p.task='Explore le village'
@@ -6075,6 +6283,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
+  if(a.op==='inn')return Lodging.act(S,p,h,a,{controlled,residents,record})
   if(a.op==='culina')return Kitchens.act(S,p,h,a,{pilots,rooms,controlled,residents,record})
   if(a.op==='store')return Stores.act(S,p,h,a,{controlled,residents,record})
   if(a.op==='fair')return Fairs.act(S,p,h,a)
@@ -6115,7 +6324,11 @@ function routine(p,phase){
   if(h.inside!==o.id)return 'Entre dans le bâtiment.'
   if(a.op==='rest'&&(o.id===p.home||o.type==='Auberge'||o.type==='Hôtel')){
    if(p.energy>=99)return 'Tu es déjà reposé.'
-   if(o.id!==p.home){
+   if(S.inns?.[o.id]){
+    const room=Lodging.roomOf(S.inns[o.id],p)
+    if(!room||room.stay.rest===day())return 'Réserve une chambre. Un repos par nuit.'
+    room.stay.rest=day()
+   }else if(o.id!==p.home){
     if(p.coins<2)return 'La nuitée coûte 2 pièces.'
     p.coins-=2;S.market.till+=2;S.market.turnover+=2
    }
@@ -6255,12 +6468,15 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Civil.advance(S,record)
  Stores.daily(S,controlled,record)
  Kitchens.daily(S,controlled)
+ Lodging.daily(S,controlled,record,direct)
  Workshops.daily(S,day())
  Careers.daily(S,day())
  Archives.sample(S,day())
  if(S.people.length>=[12,20,30][S.level]){S.level++;S.wood+=15;record('Cap de '+S.people.length+' habitants atteint ! +15 bois')}
 
  }
+ if(S.inns)Lodging.staff(S,controlled)
+ if(S.travellers?.length)Lodging.move(S,travel,direct)
  if(S.dining)Kitchens.service(S,controlled,true)
  if(S.shops)Stores.staff(S,controlled)
  if(!S.fair&&Fairs.next(S,day())===day())Fairs.open(S,day(),{walk,reachable,controlled,residents,record})
@@ -6330,6 +6546,7 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  let o=hit(p)
  if(!o&&Transit.onBusRoute(S,p))return 'Retire d’abord la ligne de bus dans Mobilitas.'
  if(!o){S.roads=S.roads.filter(a=>distance(a,p)>9);return}
+ if(S.inns?.[o.id])return 'Ferme d’abord cet établissement dans Hospitium.'
  if(S.dining?.[o.id])return 'Ferme d’abord cet établissement dans Culina.'
  if(S.shops?.[o.id])return 'Ferme d’abord la boutique dans Emporium.'
  if(Factory.chains.some((r,i)=>S.industry.firms[i]&&(o.type==='Marché'||r.sites.includes(o.type)&&o.type!=='Forêt'&&ofType(o.type).length===1)))return 'Ferme d’abord l’entreprise dans Mercatura.'
@@ -6455,9 +6672,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Education.init(S);Arts.init(S)
  const assembly=Politics.connect(S,day,record,soul)
  const rooms=Homes.connect(S,{day,pilots,record})
- if(typeof module!=='undefined'||typeof coop!=='undefined'&&!coop){Stores.staff(S,controlled);Kitchens.service(S,controlled)}
+ if(typeof module!=='undefined'||typeof coop!=='undefined'&&!coop){Stores.staff(S,controlled);Kitchens.service(S,controlled);Lodging.staff(S,controlled)}
  Archives.init(S,day())
- return {state:S,residents,beds,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,residents,beds,welcome:partners=>Lodging.welcome(S,partners,direct),bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}
 
@@ -7459,14 +7676,28 @@ function draw(){
  }
  const active=Crowd.list(S,marker?.uid)
  drawnPeople=coop?active.map(online.position):active
+ const visitors=(S.travellers||[]).filter(v=>!v.hidden).slice(0,6)
+ if(Crowd.limit&&visitors.length)drawnPeople=drawnPeople.slice(0,Math.max(1,Crowd.limit-visitors.length))
  const visiblePeople=drawnPeople
- let items=[...FairView.places(S),...streetLights,...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
+ let items=[...visitors,...FairView.places(S),...streetLights,...S.objects,...visiblePeople,...S.natura.animals].sort((a,b)=>a.y-b.y)
  for(let o of items){
  let {x,y,type,t}=o
  if(o.task==='Dort à la maison'&&o.uid!==marker?.uid)continue
+ if(o.origin&&o.stops){
+  human(round(x),round(y),o.id,o.path.length?time:0)
+  r(x+4,y-8,8,7,dark);r(x+5,y-7,6,5,'#c56833');r(x+7,y-7,1,5,cream)
+  r(x-6,y-15,12,2,'#ffcb71');r(x-4,y-18,8,3,'#cf803c')
+  continue
+ }
  if(o.kiosk){FairView.stand(x,y,o.kiosk,time,o.guest);continue}
  if(o.species){fauna(o,time);continue}
  if(type==='Chantier'){scaffold(x,y,S.urban.sites[o.id]?.progress||0,time);continue}
+ if(type&&S.inns?.[o.id]){
+  if(type==='Hôtel')cultureBuilding(type,x,y,time);else civic(o)
+  r(x+13,y-22,2,20,wood);r(x+8,y-23,14,12,dark);r(x+9,y-22,12,10,S.inns[o.id].open?'#206855':'#855440')
+  r(x+11,y-20,2,6,cream);r(x+17,y-20,2,6,cream);r(x+12,y-18,6,2,cream)
+  continue
+ }
  if(type&&Object.hasOwn(Cultura.venues,type)){cultureBuilding(type,x,y,time);continue}
  if(type==='Stèle'){
   oval(x,y,13,4,shade)
@@ -9028,6 +9259,7 @@ const online = (()=>{
     if(error&&$('council').open)$('politicalNotice').textContent=error
     if(error&&$('city').open)$('cityNotice').textContent=error
     else if(error&&$('council').open)$('civicMessage').textContent=error
+    else if(error&&$('innBook').open)$('innNotice').textContent=error
     else if(error&&$('kitchen').open)$('kitchenNotice').textContent=error
     else if(error&&$('shops').open)$('shopNotice').textContent=error
     else if(error&&$('fairBook').open)$('fairNotice').textContent=error
@@ -11287,6 +11519,155 @@ const Kitchen=(()=>{
 })()
 
 </script><script>
+const StayView=(()=>{
+ const H=Hospitium,E=Emporium,O=Officina,modal=$('innBook'),body=$('innBody')
+ let tab,stamp,focusSite,room
+ function node(parent,tag,text,cls){
+  const n=document.createElement(tag);parent.append(n)
+  if(text!=null)n.textContent=text
+  if(cls)n.className=cls
+  return n
+ }
+ function card(title,wide=false){
+  const b=node(body,'section',null,wide?'wide':'')
+  node(b,'h3',title);return b
+ }
+ function note(b,t){return node(b,'p',t)}
+ function btn(b,t,fn,off=false,primary=false){
+  const e=node(b,'button',t,primary?'primary':'');e.onclick=fn;e.disabled=off;return e
+ }
+ function pick(b,title,options,value){
+  const e=node(b,'select');e.setAttribute('aria-label',title)
+  for(const [id,label] of options)e.add(new Option(label,id))
+  if(value!=null)e.value=value
+  return e
+ }
+
+ function open(site){
+  const b=H.mine(S,Persona.player)
+  tab=b&&(!site||site===b.site)?1:0;room=0;focusSite=site;stamp=''
+  $('innNotice').textContent='';modal.showModal();update();modal.scrollTop=0
+ }
+ const stars=b=>b.ratings?'★ '+H.rating(b)+' / 5 · '+b.ratings+' avis':'Sans avis'
+ function picture(b,r){
+  const c=node(b,'canvas',null,'room');c.width=240;c.height=112;Lounge.paint(c,r,false)
+ }
+ function update(){
+  if(!modal.open)return
+  const p=Persona.player,b=H.mine(S,p),all=H.all(S),d=E.day(S)
+  if(!b)tab=0
+  const key=JSON.stringify([tab,room,d,p?.uid,p?.coins,p?.energy<4,p?.workshop,p?.kitchen?.dishes,p?.lastStay,S.inns,S.objects.length,tab===2?Persona.reserved:null])
+  if(key===stamp)return
+  stamp=key
+  const nav=$('innTabs');nav.replaceChildren();body.replaceChildren()
+  $('innTitle').textContent=(tab?b.name:'Auberges et hôtels')+(p?' · '+p.coins+' pièces':'')
+  function send(kind,args={},inn=b){
+   $('innNotice').textContent=''
+   Persona.send('inn',{kind,site:inn?.site,inn:inn?.id,room,...args})
+   if(!coop){save();update()}
+  }
+  function go(i){tab=i;stamp='';update();modal.scrollTop=0}
+  if(b)['Séjours','Chambres','Service','Bilan'].forEach((t,i)=>btn(nav,t,()=>go(i),false,i===tab))
+  if(!tab){
+   const current=p&&all.find(v=>H.roomOf(v,p))
+   if(current){
+    const r=H.roomOf(current,p),a=card('Ma chambre · '+r.name,true)
+    note(a,current.name+' · Départ au jour '+r.stay.until+' · '+r.stay.meals+' petits-déjeuners reçus')
+    btn(a,'Rejoindre ma chambre',()=>{modal.close();Persona.send('walk',{site:current.site})},false,true)
+   }
+   const last=p?.lastStay
+   if(last&&S.inns?.[last.site]?.id===last.inn){
+    const a=card('Évaluer mon séjour · '+last.name,true)
+    for(let i=1;i<=5;i++)btn(a,i+' ★',()=>send('review',{stars:i},S.inns[last.site]))
+   }
+   if(!b){
+    const a=card(p?'Devenir hôtelier':'Le registre des séjours',true)
+    const sites=H.sites(S).sort((a,b)=>Number(b.id===focusSite)-Number(a.id===focusSite))
+    if(!p)note(a,'Incarne un adulte pour réserver une chambre ou gérer un établissement.')
+    if(!sites.length)note(a,'Aucun bâtiment libre. Construis une auberge ou un hôtel pour ouvrir des chambres.')
+    else if(p){
+     const site=pick(a,'Local',sites.map(o=>[o.id,o.type+' n° '+o.id+' · '+(o.type==='Hôtel'?4:2)+' chambres']))
+     btn(a,'Ouvrir · 18 pièces',()=>send('open',{site:+site.value}),p.coins<18,true)
+    }
+   }
+   for(const inn of all.sort((a,b)=>Number(b.site===focusSite)-Number(a.site===focusSite))){
+    const a=card(inn.name+' · '+(inn.open?'Accueil ouvert':'Accueil fermé'),true)
+    note(a,stars(inn)+' · '+inn.food.reduce((n,x)=>n+x.left,0)+' petits-déjeuners en réserve')
+    if(inn.reviews.length){
+     const box=node(a,'details');node(box,'summary','Derniers avis')
+     for(const v of inn.reviews)note(box,v.name+' · '+'★'.repeat(v.stars)+' · '+v.text)
+    }
+    inn.rooms.forEach((r,i)=>{
+     const q=card(r.name+' · '+r.rate+' pièces / nuit')
+     picture(q,r);note(q,'Confort '+H.comfort(r)+'/5 · '+(r.stay?'Occupée jusqu’au jour '+r.stay.until:r.dirty?'Ménage en attente':'Libre'))
+     if(!r.stay&&!r.dirty&&inn.open&&p&&inn!==b&&!current){
+      const nights=pick(q,'Durée',[1,2,3,4,5].map(n=>[n,n+' nuit'+(n>1?'s':'')+' · '+r.rate*n+' pièces']))
+      const book=btn(q,'Réserver',()=>send('book',{room:i,rate:r.rate,nights:+nights.value},inn),false,true)
+      nights.onchange=()=>book.disabled=r.rate*nights.value>p.coins;nights.onchange()
+     }
+    })
+   }
+  }else if(tab===1){
+   const a=card('Chambres · '+stars(b),true)
+   b.rooms.forEach((r,i)=>btn(a,r.name,()=>{room=i;update()},false,i===room))
+   const r=b.rooms[room],q=card(r.name+' · '+r.rate+' pièces / nuit')
+   picture(q,r);note(q,'Confort '+H.comfort(r)+'/5 · Lit inclus')
+   const t=r.stay
+   if(t){
+    const info=card('En séjour · '+t.name)
+    note(info,(t.origin||'Habitant du village')+' · Jour '+t.from+' au jour '+t.until+' · '+t.meals+' petits-déjeuners servis')
+    return
+   }
+   if(r.dirty)btn(q,'Nettoyer · 4 énergie',()=>send('clean'),p.energy<4,true)
+   const name=node(q,'input');name.value=r.name;name.maxLength=24;name.setAttribute('aria-label','Nom de la chambre')
+   const color=pick(q,'Ambiance',Domus.themes.map((v,i)=>[i,v]),r.colors[0])
+   const rate=pick(q,'Prix par nuit',Array.from({length:11},(_,i)=>[i+2,i+2+' pièces / nuit']),r.rate)
+   btn(q,'Enregistrer',()=>send('edit',{name:name.value,color:+color.value,rate:+rate.value}),false,true)
+   const f=card('Mobilier · Officina')
+   for(const item of Object.keys(r.stock||{}))btn(f,'Retirer · '+O.name(item),()=>send('remove',{item}))
+   const stock=E.available(S,p).filter(x=>!Object.hasOwn(r.items,x.item)),free=[1,2,3,4,5].filter(n=>!Object.values(r.items).includes(n))
+   note(f,'Les meubles installés restent réservés à cette chambre. Le confort améliore la récupération chaque nuit.')
+   if(stock.length&&free.length){
+    const obj=pick(f,'Meuble',stock.map(x=>[x.id,O.name(x.item)])),slot=pick(f,'Emplacement',free.map(n=>[n,'Place '+n]))
+    btn(f,'Installer',()=>send('place',{stock:+obj.value,slot:+slot.value}),false,true)
+   }else note(f,free.length?'Fabrique d’autres meubles dans ton atelier.':'Chambre entièrement meublée.')
+  }else if(tab===2){
+   note(card(b.open?'Accueil ouvert':'Accueil fermé',true),'La réception prend le relais quand tu quittes ton personnage. Le ménage prépare les chambres après chaque départ. Chaque contrat dure trois jours, payés à l’embauche.')
+   for(const role of ['desk','maid']){
+    const q=card(role==='desk'?'Réception':'Entretien'),job=b[role]
+    if(job)note(q,S.people.find(v=>v.uid===job.uid)?.name+' · Jusqu’au jour '+(job.until-1)+' inclus')
+    else{
+     const list=S.people.filter(v=>!Persona.reserved.includes(v.uid)&&E.eligible(S,v))
+     if(!list.length){note(q,'Aucun candidat disponible.');continue}
+     const who=pick(q,'Employé',list.map(v=>[v.uid,v.name+' · '+v.job]))
+     btn(q,'Embaucher · 6 pièces',()=>send('hire',{role,target:+who.value}),p.coins<6,true)
+    }
+   }
+   const a=card('Petit-déjeuner · Culina',true)
+   note(a,b.food.reduce((n,x)=>n+x.left,0)+' portions disponibles · Un plat fournit trois portions, servies chaque matin dans la limite des stocks.')
+   if(p.kitchen?.dishes.length){
+    const dish=pick(a,'Plat',p.kitchen.dishes.map(x=>[x.id,Culina.recipes[x.recipe][0]+' · '+Culina.grades[x.grade]]))
+    btn(a,'Ajouter au buffet',()=>send('food',{dish:+dish.value}),b.food.length>=8,true)
+   }else note(a,'Prépare un plat dans ta cuisine pour garnir le buffet.')
+   btn(card('Fin de gestion',true),'Fermer définitivement',()=>{if(confirm('Rendre le bâtiment sans remboursement et perdre le buffet restant ? Les meubles seront libérés.'))send('close')},b.rooms.some(r=>r.stay))
+  }else{
+   const n=b.rooms.filter(r=>r.stay).length,total=(d-b.since)*b.rooms.length
+   const a=card('Occupation · '+n+' / '+b.rooms.length)
+   const bar=node(a,'progress');bar.max=b.rooms.length;bar.value=n
+   note(a,b.bookings+' réservations · '+b.nights+' nuitées · '+b.served+' petits-déjeuners')
+   if(total)note(a,'Occupation moyenne depuis l’ouverture · '+Math.round(b.nights*100/total)+' %')
+   const q=card('Solde · '+(b.income-b.cost)+' pièces')
+   note(q,'Recettes '+b.income+' · Ouverture et salaires '+b.cost)
+   note(q,'Hors coût des meubles et des plats.')
+   Shops.chart(card('Journal de caisse · 30 derniers jours',true),b)
+   const f=card(stars(b),true)
+   for(const v of b.reviews)note(f,v.name+' · '+'★'.repeat(v.stars)+' · '+v.text)
+  }
+ }
+ return {open,update}
+})()
+
+</script><script>
 const Shops=(()=>{
  const E=Emporium,O=Officina,modal=$('shops'),body=$('shopBody')
  let tab,stamp,focusSite,chosen,draft
@@ -11489,7 +11870,7 @@ const Shops=(()=>{
    btn(lease,'Fermer définitivement',()=>{if(confirm('Libérer ce local sans remboursement et récupérer les invendus ?'))send('close')})
   }else books(shop||p.lastShop)
  }
- return {open,update}
+ return {open,update,chart}
 })()
 
 </script><script>
@@ -11573,7 +11954,7 @@ const Atelier=(()=>{
    for(const {item:k,grade:g,id,maker,display} of w.stock){
     const b=card(O.name(k)+' · '+O.grades[g]),price=O.price(k,g)
     note(b,'Création de '+maker)
-    if(display){note(b,'En vitrine · Emporium');continue}
+    if(display){note(b,display<0?'En chambre · Hospitium':'En vitrine · Emporium');continue}
     if(S.fair?.stalls.some(l=>l.uid===p.uid&&l.stockId===id)){note(b,'En vente à la foire');continue}
     button(b,'Ranger dans Domus',()=>act('install',{id}),!home||Object.hasOwn(Domus.room(S,p.home).items,k))
     button(b,'Vendre · '+price+' pièces',()=>act('sell',{id}),!shop||S.market.till<price)
@@ -12082,7 +12463,8 @@ const Persona=(()=>{
   const a={command:'persona',uid:state?.uid,op,...params}
   if(coop)return online.enqueue(a)
   const error=island.control('solo',a)
-  if(error&&$('kitchen').open)$('kitchenNotice').textContent=error
+  if(error&&$('innBook').open)$('innNotice').textContent=error
+  else if(error&&$('kitchen').open)$('kitchenNotice').textContent=error
   else if(error&&$('shops').open)$('shopNotice').textContent=error
   else if(error&&$('fairBook').open)$('fairNotice').textContent=error
   else if(error&&$('lifeBook').open)Life.error(error)
@@ -12096,6 +12478,11 @@ const Persona=(()=>{
   send('walk',friend?{talk:friend.uid}:o?{site:o.id}:p)
  }
  function interior(o,p){
+  const guestRoom=Hospitium.roomOf(S.inns?.[o.id],p)
+  if(guestRoom){
+   $('roomName').textContent=guestRoom.name+' · départ jour '+guestRoom.stay.until
+   Lounge.paint($('inside'),guestRoom,false,[{...p,x:state.room?.x??120,y:state.room?.y??91}]);return
+  }
   if(o.type==='Maison'&&state.domus){
    $('roomName').textContent=(o.id===p.home?'Chez moi':'En visite')+' · '+(state.domus.nursery?'Chambre des enfants':'Pièce de vie')
    Lounge.paint($('inside'),Domus.room(S,o.id),state.domus.nursery,Lounge.occupants(p,state));return
@@ -12201,6 +12588,7 @@ const Persona=(()=>{
   if($('fairBook').open&&h.notice&&h.notice!==lastFairNotice)$('fairNotice').textContent=h.notice
   if($('shops').open&&h.notice&&h.notice!==lastFairNotice)$('shopNotice').textContent=h.notice
   if($('kitchen').open&&h.notice&&h.notice!==lastFairNotice)$('kitchenNotice').textContent=h.notice
+  if($('innBook').open&&h.notice&&h.notice!==lastFairNotice)$('innNotice').textContent=h.notice
   lastFairNotice=h.notice
   Life.update(p,h)
   $('heroName').textContent=p.name+' · '+p.job
@@ -12210,7 +12598,7 @@ const Persona=(()=>{
   const o=S.objects.find(v=>v.id===h.site)
   if(h.trip)voyage(p,h.trip)
   else if(h.inside&&o)interior(o,p)
-  const key=[S.fair?.day,h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  const key=[S.inns?.[h.inside]?.id,Hospitium.roomOf(S.inns?.[h.inside],p)?.stay.until,S.fair?.day,h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
   if(stamp===key)return
   stamp=key
   const row=$('heroActions')
@@ -12221,6 +12609,7 @@ const Persona=(()=>{
   }
   $('room').hidden=!h.trip&&!(h.inside&&o)
   if(h.trip)return
+  if(!h.goal)btn('Séjours',()=>StayView.open())
   if(!h.goal)btn('Cuisine',()=>Kitchen.open())
   if(!h.goal)btn('Boutiques',()=>Shops.open())
   if(S.fair&&!h.goal)btn('Foire',()=>FairView.open())
@@ -12239,7 +12628,10 @@ const Persona=(()=>{
     btn('Crique · 1 vivre',()=>send('sail',{route:'cove'}))
     btn('Récif · 1 vivre',()=>send('sail',{route:'reef'}))
    }
-   if(o.id===p.home||o.type==='Auberge'||o.type==='Hôtel')btn(o.id===p.home?'Se reposer':'Nuitée · 2 pièces',()=>send('rest'))
+   if(S.inns?.[o.id]){
+    if(Hospitium.roomOf(S.inns[o.id],p))btn('Dormir',()=>send('rest'))
+    else btn('Réception',()=>StayView.open(o.id))
+   }else if(o.id===p.home||o.type==='Auberge'||o.type==='Hôtel')btn(o.id===p.home?'Se reposer':'Nuitée · 2 pièces',()=>send('rest'))
    if(o.type==='Marché'){
     for(const [good,label] of Object.entries({food:'Vivres',wood:'Bois',stone:'Pierre'})){
      for(const op of ['sell','buy'])btn((op==='sell'?'Vendre ':'Acheter ')+label+' · '+S.market.prices[good]+' p.',()=>send(op,{good}))
@@ -13386,6 +13778,10 @@ function locate(){following=!following;if(following){z=2;resize()}$("panel").que
 let templeFaith=null,cultureTool=false,studyTool=false,medical=false,transport=false,electric=false,design=null,waterTool=null,pipeStart=null,waterData,waterLayer
 function select(i){Annals.cancel();templeFaith=null;cultureTool=studyTool=medical=transport=electric=false;waterTool=pipeStart=waterData=null;design=null;selected=i;closePanel();[...$('bar').children].forEach((b,j)=>b.classList.toggle('on',i===j));$('hint').textContent=(i===1?tips[i].replace('4 places',island.age().beds+' places'):i>=10?Aetas.plans[i-10].type+' · Choisis une clairière':tips[i]||Maris.plans[i-7].type+' · Choisis un emplacement en vert');$('hint').style.display=i?'block':'none';world.style.cursor=i?'crosshair':'grab'}
 function clickMap(p){
+ if(S.inns&&!selected&&!waterTool&&!design&&!Annals.event){
+  const inn=S.objects.find(o=>S.inns[o.id]&&Math.abs(o.x+15-p.x)<=8&&p.y>=o.y-25&&p.y<=o.y-10)
+  if(inn)return StayView.open(inn.id)
+ }
  if(S.shops&&!selected&&!waterTool&&!design&&!Annals.event){
   const shop=S.objects.find(o=>S.shops[o.id]&&Math.abs(o.x-p.x)<=13&&p.y>=o.y-14&&p.y<=o.y-5)
   if(shop)return Shops.open(shop.id)
@@ -13433,7 +13829,7 @@ document.querySelectorAll('i').forEach(i=>i.replaceWith(icon(i.dataset.icon,i.da
 function button(parent,k,fn,label){let el=document.createElement('button');el.title=k;el.append(icon(k,label?40:32),document.createElement('span'));el.lastChild.textContent=label||'';el.onclick=fn;$(parent).append(el);return el}
 labels.forEach((k,i)=>button('bar',k,()=>select(i),k).title=tips[i])
 let counters=['Habitants','Vivres','Bois','Bonheur'].map((k,i)=>button('stats',k,()=>{if(i===0)return villagers();if(i===1)return economy();closePanel();panel(k,[null,null,'Une maison coûte 12 bois et un champ 6. Les habitants ramassent le bois en forêt.','Des réserves abondantes rendent les habitants heureux. Les naissances nécessitent 70 % de bonheur.'][i])}))
-function hud(){Persona.update();Kitchen.update();Shops.update();FairView.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();UrbanView.update();Diary.update();Council.update()}
+function hud(){Persona.update();StayView.update();Kitchen.update();Shops.update();FairView.update();Worlds.hud();[S.people.length,S.food,S.wood,S.mood+'%'].forEach((v,i)=>counters[i].lastChild.textContent=v);$('day').textContent='Jour '+day();if(refresh)refresh();Harbour.update();Ages.update();MarketView.update();UrbanView.update();Diary.update();Council.update()}
 function point(e){return {x:round((e.clientX/innerWidth-.5)*view.width+camX),y:round((e.clientY/innerHeight-.5)*view.height+camY)}}
 const photoMode=on=>{
  select(0);toggleVillage(false);document.body.classList.toggle('photo',on)

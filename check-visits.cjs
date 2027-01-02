@@ -7,9 +7,9 @@ const {once}=require('node:events')
 ;(async()=>{
   const browser=await chromium.launch({channel:'msedge',headless:true})
   const folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'orbis-edge-'))
-  const world=require('./engine.js').createIsland().state
+  const game=require('./engine.js').createIsland();game.add('Auberge',316,206);const world=game.state
   world.time=50.1
-  world.people[0].coins=70;world.people[4].coins=40;world.people[0].bag={food:4,wood:4,stone:0}
+  world.people[0].coins=110;world.people[4].coins=60;world.people[0].bag={food:4,wood:4,stone:0}
   fs.writeFileSync(path.join(folder,'village.json'),JSON.stringify({world,format:1,rate:1}))
   const server=host({folder,port:0})
   const errors=[]
@@ -47,6 +47,15 @@ const {once}=require('node:events')
       await p.locator('#persona').waitFor()
     }
     const act=(p,label)=>p.locator('#heroActions').getByText(label,{exact:true})
+    await act(a,'Séjours').click()
+    await a.getByText('Ouvrir · 18 pièces').click()
+    await a.locator('#innTabs').getByText('Chambres').click()
+    await act(b,'Séjours').click()
+    await b.locator('#innBody select[aria-label="Durée"]').first().selectOption('2')
+    await b.locator('#innBody button').getByText('Réserver',{exact:true}).first().click()
+    await a.getByText('En séjour · Alma').waitFor()
+    await b.getByText('Rejoindre ma chambre').waitFor()
+    for(const p of pages)await p.getByLabel('Fermer les séjours').click()
     await act(a,'Chez moi').click()
     await act(a,'Cuisine').click()
     const food=(p,t)=>p.locator('#kitchen').getByText(t,{exact:true})

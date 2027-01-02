@@ -8,6 +8,18 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Hospitium 0.57.0 · Auberges, chambres personnalisées et séjours de voyageurs
+
+Dans **Menu du village → Séjours**, consultez les établissements de votre île. Incarnez un adulte pour réserver ou prendre la direction d’un bâtiment libre. Sur la carte, cliquez sur le **H** de l’établissement.
+
+![Chambre d’hôtel aménagée avec les meubles d’Officina](Hospitium.png)
+
+- **Ouvrir** coûte 18 pièces pour deux chambres en auberge ou quatre à l’hôtel. Chaque propriétaire gère un seul établissement. Dans **Chambres**, choisissez le nom, la couleur et le prix de chaque chambre libre, de 2 à 12 pièces par nuit. Le lit est fourni. Ajoutez jusqu’à cinq meubles différents d’Officina. Chaque meuble reste réservé dans votre stock jusqu’au retrait.
+- **Réserver** débite immédiatement une à cinq nuits. Un seul séjour est possible à la fois. Rejoignez votre chambre depuis Séjours pour vous reposer une fois par jour. Chaque nuit rend de l’énergie selon le confort. Au départ, évaluez votre dernier séjour de une à cinq étoiles.
+- **Service** propose deux contrats de trois jours à six pièces chacun. La réception garde l’accueil ouvert en votre absence. L’entretien prépare les chambres après le départ des clients. Sans employé, nettoyez pour quatre points d’énergie. Un plat de Culina ajouté au buffet fournit trois petits-déjeuners inclus, servis selon le stock.
+- **Voyageurs**. Les îles partenaires du même archipel avec un port et des échanges commerciaux ouverts peuvent envoyer jusqu’à trois visiteurs au total par jour. Ces PNJ temporaires disposent de leur propre budget. Ils peuvent visiter le village, acheter en boutique, manger au restaurant et regagner le port. Ils ne changent pas la population résidente.
+- **Bilan** affiche les nuitées, l’occupation, les avis et les flux de caisse sur trente jours. Le solde retranche les frais d’ouverture et les salaires, hors meubles et cuisine. La fermeture impose le départ du dernier client, libère les meubles et supprime le buffet sans remboursement.
+
 ## Culina 0.56.0 · Recettes, spécialités locales et restaurants de village
 
 Ouvrez **Menu du village → Cuisine** pour consulter les cartes et le concours. Pour préparer un plat, incarnez un adulte, prenez des vivres dans votre sac et choisissez **Chez moi → Cuisine → Recettes**.

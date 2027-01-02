@@ -78,7 +78,7 @@ const Atelier=(()=>{
    for(const {item:k,grade:g,id,maker,display} of w.stock){
     const b=card(O.name(k)+' · '+O.grades[g]),price=O.price(k,g)
     note(b,'Création de '+maker)
-    if(display){note(b,'En vitrine · Emporium');continue}
+    if(display){note(b,display<0?'En chambre · Hospitium':'En vitrine · Emporium');continue}
     if(S.fair?.stalls.some(l=>l.uid===p.uid&&l.stockId===id)){note(b,'En vente à la foire');continue}
     button(b,'Ranger dans Domus',()=>act('install',{id}),!home||Object.hasOwn(Domus.room(S,p.home).items,k))
     button(b,'Vendre · '+price+' pièces',()=>act('sell',{id}),!shop||S.market.till<price)

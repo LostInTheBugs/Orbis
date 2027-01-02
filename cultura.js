@@ -77,7 +77,7 @@ const Cultura=(()=>{
   for(const o of sites(s)){
    const v=venues[o.type]
    if(v.theme)s.culture.scores[v.theme]+=o.type==='Monument'?1+Math.min(4,Math.floor((s.time-o.born)/500)):1
-   if(!v.role||!pool.length||s.dining?.[o.id])continue
+   if(!v.role||!pool.length||s.dining?.[o.id]||s.inns?.[o.id])continue
    const p=pool.shift()
    p.artist=v.role;p.venue=o.id
   }
@@ -121,7 +121,7 @@ const Cultura=(()=>{
   if(row.toured||!s.objects.some(o=>o.type==='Port'))return
   row.toured=true
   const places=sites(s)
-  let beds=places.filter(o=>o.type==='Hôtel'&&s.people.some(p=>p.venue===o.id)).length*venues.Hôtel.capacity
+  let beds=places.filter(o=>o.type==='Hôtel'&&!s.inns?.[o.id]&&s.people.some(p=>p.venue===o.id)).length*venues.Hôtel.capacity
   const appeal=places.filter(o=>venues[o.type].theme).length+Number(!!row.event)*3
   for(const {name,state} of partners){
    if(!beds||!appeal)break
