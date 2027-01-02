@@ -89,7 +89,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Guides** — Engagez un guide pour organiser les visites des voyageurs des îles partenaires.
 - **Excursions** — Repérez les visiteurs au fanion sur la carte et consultez les circuits terminés et les pourboires depuis votre établissement.
 
-[Guide de Peregrinatio](README.md#peregrinatio-0580--circuits-touristiques-guides-et-carnets-de-voyage) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.58.0](https://github.com/LostInTheBugs/Orbis/commit/74a0895) · [Guide de Peregrinatio](README.md#peregrinatio-0580--circuits-touristiques-guides-et-carnets-de-voyage) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-57-1"></a>
 
