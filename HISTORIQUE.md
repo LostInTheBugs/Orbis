@@ -83,7 +83,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Commerce** — Vendez au marché ou en boutique et répondez aux demandes quotidiennes des voisins. Vous pouvez aussi ranger vos créations dans Domus.
 - **Commandes** — Demandez un modèle et une qualité minimale aux autres personnages de l’île. Les pièces réservées sont versées à la livraison ou rendues après trois jours.
 
-[Guide d’Officina](README.md#officina-0530--artisanat-ateliers-et-commandes-sur-mesure) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.53.0](https://github.com/LostInTheBugs/Orbis/commit/2d21dc5) · [Guide d’Officina](README.md#officina-0530--artisanat-ateliers-et-commandes-sur-mesure) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-52-0"></a>
 
