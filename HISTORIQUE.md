@@ -81,7 +81,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Arbre familial** — Passez d’un portrait à l’autre pour parcourir les générations et retrouvez les grandes dates dans Historia.
 - **Succession** — Consultez les héritages et réservez un descendant adulte pour continuer à jouer après le décès du parent.
 
-[Guide de Familia](README.md#familia-0510--vie-de-famille-et-transmission-entre-générations) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.51.0](https://github.com/LostInTheBugs/Orbis/commit/c23c31e) · [Guide de Familia](README.md#familia-0510--vie-de-famille-et-transmission-entre-générations) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-50-0"></a>
 
