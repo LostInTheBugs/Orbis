@@ -82,7 +82,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 - **Foyer** — Le confort agit sur le bonheur. Partagez un repas, lisez avec les enfants et jouez en famille.
 - **Invitations** — Recevez les autres joueurs de votre île et faites-leur visiter votre maison.
 
-[Guide de Domus](README.md#domus-0520--maisons-personnalisables-et-vie-du-foyer) · [Retour au tableau](#versions-publiées)
+[Code de la version 0.52.0](https://github.com/LostInTheBugs/Orbis/commit/9d3c168) · [Guide de Domus](README.md#domus-0520--maisons-personnalisables-et-vie-du-foyer) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-51-0"></a>
 
