@@ -88,7 +88,7 @@ const Mercatura=(()=>{
     const score=h=>(Water.price(s,h.id)-40)*.6+Math.min(4,h.services)*2-(h.factory?3:0)-price(h)*(budget?4:1)
     let best=current
     for(const h of homes.values()){
-     if(h.count+family.length>beds||s.hamlets[h.id])continue
+     if(h.count+family.length>beds+(s.domus?.[h.id]?.expanded?2:0)||s.hamlets[h.id])continue
      if(score(h)>score(best))best=h
     }
     if(score(best)-score(current)<3)continue

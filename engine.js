@@ -1,3 +1,4 @@
+const Homes=typeof module==='undefined'?Domus:require('./domus.js')
 const Kin=typeof module==='undefined'?Familia:require('./familia.js')
 const Careers=typeof module==='undefined'?Career:require('./career.js')
 const Archives=typeof module==='undefined'?Historia:require('./historia.js')
@@ -163,10 +164,12 @@ function relatives(p){
  return set
 }
 const age=()=>Civil.ages[S.aetas.age]
-const capacity=()=>Math.min(S.populationLimit||360,S.aetas.caps?.population??1000,houses().length*age().beds)-(S.reserved||0)
+const beds=id=>age().beds+Homes.extra(S,id)
+const spaces=()=>houses().reduce((n,o)=>n+beds(o.id),0)
+const capacity=()=>Math.min(S.populationLimit||360,S.aetas.caps?.population??1000,spaces())-(S.reserved||0)
 const research=name=>Civil.research(S,name,record)
 function availableHouse(){
- return houses().find(h=>S.people.filter(p=>p.home===h.id).length<age().beds)
+ return houses().find(h=>S.people.filter(p=>p.home===h.id).length<beds(h.id))
 }
 function settlements(){
  for(const home of houses()){
@@ -213,7 +216,7 @@ function lifeDay(){
      soul.meet(p,friend)
    }
    const company=Object.values(p.bonds).reduce((a,b)=>a+Math.sign(b),0)
-   p.joy=clamp(round(.5*p.joy+.3*p.health+.2*p.energy+(fed?6+5*castle:-32)+Math.min(5,company)+(p.partner?3:0)))
+   p.joy=clamp(round(.5*p.joy+.3*p.health+.2*p.energy+(fed?6+5*castle:-32)+Math.min(5,company)+(p.partner?3:0)+Homes.comfort(S.domus?.[p.home],p.age<16)))
  }
  for(const p of adults){
    if(p.proposal?.until<=day())delete p.proposal
@@ -395,6 +398,7 @@ function routine(p,phase){
   if(!seat)return
   const p=S.people.find(v=>v.uid===seat.uid)
   if(p){p.task='Reprend sa routine';p.path=[];p.wait=0;p.target=null;delete p.phase;delete p.nextShift}
+  rooms.leave(seat)
   pilots.delete(seat.uid);seats.delete(owner)
  }
  // Les offres et tous les prix sont déterminés par le village.
@@ -475,7 +479,7 @@ function routine(p,phase){
   if(!seat)return null
   const p=S.people.find(v=>v.uid===seat.uid)
   if(!p){release(owner);return null}
-  return {reserved:[...residents,...pilots.keys()],room:seat.room,trip:seat.trip,offers:offers(p),uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
+  return {domus:rooms.report(p,seat),reserved:[...residents,...pilots.keys()],room:seat.room,trip:seat.trip,offers:offers(p),uid:seat.uid,inside:seat.inside,notice:seat.notice,goal:seat.path.at(-1),talk:seat.talk,site:seat.site}
  }
  function arrive(p,h){
   if(h.casting){
@@ -496,6 +500,7 @@ function routine(p,phase){
   }else{h.talk=null;h.site=null;h.notice='Choisis un lieu ou un habitant.'}
  }
  function pilotStep(p,h,elapsed){
+  if(h.visit)rooms.check(h)
   if(h.inside&&!S.objects.some(o=>o.id===h.inside)){h.inside=h.site=null;h.notice='Le bâtiment a disparu.'}
   if(h.trip){
    h.trip.progress=Math.min(1,h.trip.progress+elapsed/8)
@@ -512,7 +517,7 @@ function routine(p,phase){
    if(d<=step){
     h.room=h.dest;h.dest=null
     const site=S.objects.find(o=>o.id===h.inside)
-    h.notice=h.room.x<75?(['Maison','Auberge','Hôtel'].includes(site.type)?'Lit · reprends des forces':'Comptoir · '+site.type):h.room.x>160?'Table · '+packSize(p)+' unités dans le sac':'Cheminée · profite du feu.'
+    h.notice=site.type==='Maison'?(h.nursery?'Chambre des enfants':'Pièce de vie'):h.room.x<75?(['Maison','Auberge','Hôtel'].includes(site.type)?'Lit · reprends des forces':'Comptoir · '+site.type):h.room.x>160?'Table · '+packSize(p)+' unités dans le sac':'Cheminée · profite du feu.'
    }else for(const k of ['x','y'])h.room[k]+=(h.dest[k]-h.room[k])*step/d
   }
   let step=elapsed*(p.energy<10?18:36)
@@ -527,7 +532,7 @@ function routine(p,phase){
    }
   }
  }
- function control(owner,a,account=owner){
+ function control(owner,a,account=owner,visit=null){
   if(a.op==='createHero'){
    const error=Careers.validate(S,a)
    if(error)return error
@@ -569,18 +574,20 @@ function routine(p,phase){
   }
   if(a.op==='walk'){
    const o=a.site!=null&&S.objects.find(v=>v.id===a.site)
+   if(o&&o.type==='Maison'&&o.id!==p.home&&visit?.house!==o.id)return 'Attends une invitation pour entrer chez un voisin.'
    const friend=a.talk!=null&&S.people.find(v=>v.uid===a.talk&&v!==p)
    const dest=o||friend||a
    const {x,y}=dest
    if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>=640||y<0||y>=360||!walk(x,y))return 'Choisis un endroit sur la terre ferme.'
    const path=route(p,{x,y})
    if(!path.length)return 'Aucun chemin praticable.'
+   rooms.leave(h);if(visit)h.visit=visit
    h.casting=false;h.path=path;h.attempts=0;h.inside=null;h.site=o?.id;h.talk=friend?.uid
    h.notice='En route'+(o?' · '+o.type:friend?' · '+friend.name:'…');p.task=h.notice
    return
   }
   if(a.op==='outside'){
-   h.casting=false;h.site=h.inside=h.talk=null;h.path=[];arrive(p,h);return
+   rooms.leave(h);h.casting=false;h.site=h.inside=h.talk=null;h.path=[];arrive(p,h);return
   }
   if(a.op==='eat'){
    if(!p.bag.food)return 'Pas de vivres dans le sac.'
@@ -589,6 +596,7 @@ function routine(p,phase){
    return
   }
   if(h.path.length)return 'Attends la fin du trajet.'
+  if(a.op==='domus')return rooms.act(p,h,a,(site,q)=>control(owner,{op:'walk',uid:p.uid,site},account,q))
   if(a.op==='family')return Kin.actions(S,p,h,a,{day,record,soul,controlled,residents})
   if(['customize','profession','lesson','saving','rent','buyHouse','errand','dropErrand','assist','stand','rally','ballot'].includes(a.op)){
    if(p.custody||p.voyaging)return 'Personnage indisponible.'
@@ -741,6 +749,9 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  for(let n=0;n<age().growth&&couples.length&&S.mood>=70&&S.food>=12&&S.people.length<capacity();n++){
  let h=availableHouse()
  const parent=couples.splice(planned.length?couples.indexOf(planned.shift()):rnd(couples.length),1)[0]
+ for(const id of [parent.home,availableParents.get(parent.partner).home]){
+  if(Homes.extra(S,id)&&S.people.filter(v=>v.home===id).length<beds(id)){h=houses().find(o=>o.id===id);break}
+ }
  person(h.x,h.y+4,true)
  S.people.at(-1).home=h.id
  identity(S.people.at(-1),[parent.uid,parent.partner])
@@ -846,13 +857,13 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  }
  if(o.type=='Moulin')return ('Le moulin est protégé.')
  if(o.type==='Maison'&&(S.society?.guilds.some(g=>g.hall===o.id)||S.people.some(v=>v.home===o.id&&(v.lease?.until>day()||v.deed===o.id))))return 'Logement protégé ou siège de guilde.'
- if(o.type=='Maison'&&(houses().length-1)*age().beds<S.people.length+(S.reserved||0))return ('Ces habitants ont besoin de leur maison.')
+ if(o.type=='Maison'&&spaces()-beds(o.id)<S.people.length+(S.reserved||0))return ('Ces habitants ont besoin de leur maison.')
  if(o.type==='Caserne')for(const v of S.people)delete v.guard
  nature.remove(o.type)
  delete S.natura.uses[o.id]
  S.natura.settled=S.natura.settled.filter(id=>id!==o.id)
  S.objects=S.objects.filter(a=>a!==o)
- if(o.type=='Maison'){S.wood+=6;delete S.hamlets[o.id];delete S.urban.zones[o.id];delete S.urban.vacant[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
+ if(o.type=='Maison'){if(S.domus)delete S.domus[o.id];S.wood+=6;delete S.hamlets[o.id];delete S.urban.zones[o.id];delete S.urban.vacant[o.id];for(const v of S.people)if(v.home===o.id)v.home=availableHouse().id}
  if(o.type=='Champ')S.wood+=3
  return}
  if(h<14)return ('Choisis une zone herbeuse.')
@@ -950,7 +961,8 @@ function tick(dt,years=1,realHour=null,elapsed=dt){
  Rescue.init(S)
  Education.init(S);Arts.init(S)
  const assembly=Politics.connect(S,day,record,soul)
+ const rooms=Homes.connect(S,{day,pilots,record})
  Archives.init(S,day())
- return {state:S,residents,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
+ return {state:S,residents,beds,bank:a=>Bank.order(S,a,controlled),industry:a=>Factory.order(S,a,controlled),preview:a=>Urban.plan(S,a,{elevation,reachable,soil}),waterPreview:a=>Water.plan(S,a,{elevation,reachable,soil}),powerPreview:a=>Power.plan(S,a,{elevation,reachable,soil}),transportPreview:a=>Transit.plan(S,a,{walk,reachable,roadAt}),responseMap:k=>Rescue.coverage(S,k,{direct,walk,controlled}),healthPreview:a=>Rescue.plan(S,a,{elevation,reachable,soil}),studyPreview:a=>Education.plan(S,a,{elevation,reachable,soil}),culturePreview:a=>Arts.plan(S,a,{elevation,reachable,soil}),urban:a=>a.op==='historia'?Archives.monument(S,a,{elevation,reachable,soil,add,record}):a.op==='cultura'?Arts.build(S,a,{elevation,reachable,soil,add,record}):a.op==='scientia'?Education.build(S,a,{elevation,reachable,soil,add,record}):a.op==='sanitas'?Rescue.build(S,a,{elevation,reachable,soil,add,record}):a.op==='mobilitas'?Transit.build(S,a,{walk,reachable,roadAt,add,record,direct}):a.op==='energia'?Power.build(S,a,{elevation,reachable,soil,add,record}):a.op==='aqua'?Water.build(S,a,{elevation,reachable,soil,add,record}):a.op==='build'?Urban.build(S,a,{elevation,reachable,soil,add,record}):Urban.order(S,a,record),politics:assembly.action,candidates:assembly.candidates,vote:assembly.vote,control,release,controlled,persona,schedule,add,propose:assembly.propose,policy:nature.policy,capacity,age,research,govern,record,explore:()=>Marine.explore(S,record),tick,act,day,hit,houses,soil,reachable,elevation}
 }
 if(typeof module!=='undefined')module.exports={createIsland}

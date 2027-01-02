@@ -94,7 +94,7 @@ function social({folder,users,clients,now=Date.now}){
   const trades=activeDeals(t).filter(d=>priv(me,d)).map(d=>({id:d.id,name:list.find(v=>v.id===other(me,d))?.name,incoming:d.b===me,good:d.good,qty:d.qty,price:d.price}))
   return {contacts,letters,trades,remote,away:!!clients.get(me)?.manualAway,
    hero:p&&{uid:p.uid,name:p.name,coins:p.coins,bag:p.bag,home:p.home,lease:p.lease,
-    houses:t.game.houses().filter(h=>h.id===p.home||s.people.filter(v=>v.home===h.id).length<t.game.age().beds)
+    houses:t.game.houses().filter(h=>h.id===p.home||s.people.filter(v=>v.home===h.id).length<t.game.beds(h.id))
      .map(h=>({id:h.id,price:Aqua.price(s,h.id),owner:s.market.owners[h.id],mine:s.market.owners[h.id]===p.uid})),
     owner:Object.values(s.market.owners).includes(p.uid),day:t.game.day(),next:s.civitas.next,
     candidates:t.game.candidates(),vote:s.civitas.choices?.[p.uid]||s.civitas.voted?.includes(u.name),jobs:s.society?.jobs||[],guilds:s.society?.guilds||[]}}

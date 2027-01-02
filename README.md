@@ -8,6 +8,18 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Domus 0.52.0 · Maisons personnalisables et vie du foyer
+
+Incarnez un adulte et choisissez **Chez moi → Domus**. Depuis le village, cliquez aussi sur le prénom de votre personnage puis sur **Domus → Rentrer chez moi**.
+
+![La pièce de vie de Lison avec un décor Lagune](Domus.png)
+
+- **Aménager** — Cliquez dans la pièce ou choisissez un numéro de 1 à 6. Sur une place vide, sélectionnez un meuble pour voir son aperçu. Payez avec vos pièces ou fabriquez-le avec le bois et la pierre de votre sac. Vous pouvez ranger, déplacer et échanger les meubles. Chaque maison conserve son mobilier, à raison d’un exemplaire par modèle, même si les occupants déménagent.
+- **Chambre des enfants** — Pour 20 pièces, ajoutez une pièce avec des lits superposés et deux places d’habitation, dans la limite des plafonds du monde. Dans une maison privée, seul le propriétaire peut financer cette extension. Chaque pièce dispose de quatre teintes.
+- **Confort** — Chaque meuble installé au-delà des deux premiers ajoute un point au calcul quotidien du bonheur, jusqu’à six points. Avec la chambre, les moins de 16 ans gagnent deux points de plus.
+- **Foyer** — Servez un repas avec une table et deux vivres du sac, lisez avec une bibliothèque ou jouez avec un coffre à jouets. Chaque activité est disponible une fois par jour de jeu et par maison. Le repas réduit la faim, la lecture éduque les enfants et le jeu renforce les liens.
+- **Inviter** — Choisissez un autre joueur qui incarne un personnage sur la même île et habite ailleurs. Il peut accepter ou refuser dans sa barre d’actions. L’invitation expire le lendemain. Les visiteurs peuvent changer de pièce et profiter des activités. L’aménagement reste réservé aux habitants. La visite prend fin au départ de l’hôte ou du visiteur.
+
 ## Familia 0.51.0 · Vie de famille et transmission entre générations
 
 Incarnez un adulte, cliquez sur son prénom, puis ouvrez **Famille**. Vous pouvez aussi passer par **Carnet → Ma vie → Famille**. Le menu propose trois vues.

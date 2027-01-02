@@ -14,7 +14,7 @@ const Career=(()=>{
   const buy=a.op==='buy',cost=buy?water.price(s,h?.id):3
   if(buy&&a.price!=null&&a.price!==cost)return 'Le prix a changé. Consulte la nouvelle estimation.'
   if(!h||p.coins<cost||p.deed===p.home||s.market.owners[h.id]||buy&&Object.values(s.market.owners).includes(p.uid))return 'Logement ou fonds indisponibles.'
-  if(h.id!==p.home&&s.people.filter(v=>v.home===h.id).length>=beds)return 'Ce logement est complet.'
+  if(h.id!==p.home&&s.people.filter(v=>v.home===h.id).length>=beds+(s.domus?.[h.id]?.expanded?2:0))return 'Ce logement est complet.'
   if(!buy&&p.lease?.until>day)return 'Bail encore actif.'
   if(s.people.some(v=>v!==p&&v.lease?.house===h.id&&v.lease.until>day))return 'Maison déjà louée.'
   spend(p,cost);s.civitas.treasury+=cost;p.home=h.id

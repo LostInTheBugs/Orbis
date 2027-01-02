@@ -77,7 +77,7 @@ function land(sea,order){
   return true
  }
  if(!can.move||s.people.length>=g.capacity()||s.food<2*(s.people.length+1))return false
- const h=g.houses().find(h=>s.people.filter(p=>p.home===h.id).length<g.age().beds)
+ const h=g.houses().find(h=>s.people.filter(p=>p.home===h.id).length<g.beds(h.id))
  if(!h)return false
  const {name,age,job,skill,coins,health,energy,joy,hunger,traits,dream}=order.person,uid=++s.personId
  s.family[uid]={name,parents:[]}

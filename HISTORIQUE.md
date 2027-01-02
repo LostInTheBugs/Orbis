@@ -6,11 +6,11 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Familia 0.51.0](#v0-51-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Domus 0.52.0](#v0-52-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.52.0 | **Domus** | Maisons personnalisables, mobilier et vie du foyer |
+| 0.53.0 | **Officina** | Artisanat, ateliers et commandes sur mesure |
 
 ## Versions publiées
 
@@ -18,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.52.0](#v0-52-0) | **Domus** | Intérieurs, mobilier, chambres des enfants et invitations |
 | [0.51.0](#v0-51-0) | **Familia** | Couples, mariage, enfants, arbre familial et succession |
 | [0.50.0](#v0-50-0) | **Persona II** | Création de personnage, métiers, logement, entraide et carrière politique |
 | [0.49.0](#v0-49-0) | **Historia** | Frise chronologique, dynasties, courbes et stèles commémoratives |
@@ -71,6 +72,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-52-0"></a>
+
+### 0.52.0 · Domus — Maisons personnalisables et vie du foyer
+
+- **Intérieur** — Choisissez une teinte et disposez vos meubles sur six emplacements par pièce. Achetez ou fabriquez chaque meuble à partir de son aperçu.
+- **Chambre** — Agrandissez votre maison pour 20 pièces. Les deux places supplémentaires respectent les limites du monde.
+- **Foyer** — Le confort agit sur le bonheur. Partagez un repas, lisez avec les enfants et jouez en famille.
+- **Invitations** — Recevez les autres joueurs de votre île et faites-leur visiter votre maison.
+
+[Guide de Domus](README.md#domus-0520--maisons-personnalisables-et-vie-du-foyer) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-51-0"></a>
 

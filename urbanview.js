@@ -84,7 +84,7 @@ const UrbanView=(()=>{
   const h=rows.find(h=>h.id===chosen),lot=$('cityLot')
   lot.replaceChildren()
   if(!h)return
-  add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.age().beds+' places')
+  add(lot,'b',Urbanus.names[h.tier]+' · '+h.people.length+'/'+island.beds(h.id)+' places · confort +'+Domus.comfort(S.domus?.[h.id]))
   add(lot,'small',Urbanus.zones[h.zone]+' · '+h.ageDays+' j'+(h.empty>=12?' · Abandonné':h.empty>=5?' · Volets condamnés':''))
   if(layer==='education')add(lot,'small',h.people.filter(p=>p.campus).length+' en cours · '+h.people.filter(p=>p.degree).length+' diplômés dans ce logement')
   if(Sanitas.service[layer])add(lot,'small',layers[layer]+' · '+(h.delay==null?'Hors zone ou sans équipe':'Environ '+h.delay+' s de simulation')+' · '+h.people.filter(p=>p.ill).length+' malades')

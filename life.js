@@ -131,7 +131,7 @@ const Life=(()=>{
   if(p.deed===p.home)return note(other,'Ton acte de propriété protège ce logement.')
   const counts=new Map()
   for(const v of S.people)counts.set(v.home,(counts.get(v.home)||0)+1)
-  const homes=island.houses().filter(h=>!S.market.owners[h.id]&&(h.id===p.home||(counts.get(h.id)||0)<island.age().beds)&&!S.people.some(v=>v!==p&&v.lease?.house===h.id&&v.lease.until>day()))
+  const homes=island.houses().filter(h=>!S.market.owners[h.id]&&(h.id===p.home||(counts.get(h.id)||0)<island.beds(h.id))&&!S.people.some(v=>v!==p&&v.lease?.house===h.id&&v.lease.until>day()))
   if(!homes.length)return note(other,'Aucun logement libre pour le moment.')
   const sel=pick(other,'Adresse',homes.map(h=>[h.id,'Maison №'+h.id+(p.home===h.id?' · chez toi':'')]),homes.some(h=>h.id===p.home)?p.home:null)
   const actions=el(other,'div')
@@ -181,18 +181,22 @@ const Life=(()=>{
  function family(p){
   Kinship.draw({p,reserved,el,note,card,button,pick,line,send,refresh:()=>render(Persona.player)})
  }
+ let currentSeat
+ function domus(p){
+  Furnish.draw({p,h:currentSeat,el,note,card,button,pick,line,send,refresh:()=>render(Persona.player),close})
+ }
  function render(p){
-  $('lifeHead').querySelector('small').textContent=tab===6?'FAMILIA':'PERSONA II'
+  $('lifeHead').querySelector('small').textContent=tab===7?'DOMUS':tab===6?'FAMILIA':'PERSONA II'
   body.replaceChildren()
   tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
-  ;[identity,profession,budget,housing,neighbors,politics,family][tab](p,p?.adventure)
+  ;[identity,profession,budget,housing,neighbors,politics,family,domus][tab](p,p?.adventure)
  }
  function update(p,h){
   paintHero(p)
-  reserved=h.reserved||[]
+  currentSeat=h;reserved=h.reserved||[]
   if(!modal.open||creating)return
   const a=p.adventure
-  const key=JSON.stringify([tab===6?Kinship.signature(p,reserved):null,day(),p.name,p.job,p.skill,p.coins,p.home,p.look,a,h.notice,S.civitas.slate,S.civitas.politics.declared,S.civitas.choices])
+  const key=JSON.stringify([tab,tab===7?[p.bag,h.inside,!!h.goal,h.domus?.nursery,h.domus?.others,h.domus?.guests,S.domus?.[p.home]?.version,S.market.owners[p.home]]:null,tab===6?Kinship.signature(p,reserved):null,day(),p.name,p.job,p.skill,p.coins,p.home,p.look,a,h.notice,S.civitas.slate,S.civitas.politics.declared,S.civitas.choices])
   if(key===stamp)return
   stamp=key
   $('lifeTitle').textContent=p.name
@@ -201,8 +205,8 @@ const Life=(()=>{
   error(h.notice)
  }
  function close(){modal.close()}
- function open(create=false){
-  Kinship.reset();creating=create;tab=0;stamp=''
+ function open(create=false,start=0){
+  Kinship.reset();Furnish.reset();creating=create;tab=start;stamp=''
   const p=create?null:Persona.player
   if(!create&&!p)return
   preview={...(p?.look||{color:4,hair:0,hat:1})}

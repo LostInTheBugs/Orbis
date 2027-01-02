@@ -35,6 +35,10 @@ const Persona=(()=>{
   send('walk',friend?{talk:friend.uid}:o?{site:o.id}:p)
  }
  function interior(o,p){
+  if(o.type==='Maison'&&state.domus){
+   $('roomName').textContent=(o.id===p.home?'Chez moi':'En visite')+' · '+(state.domus.nursery?'Chambre des enfants':'Pièce de vie')
+   Lounge.paint($('inside'),Domus.room(S,o.id),state.domus.nursery,Lounge.occupants(p,state));return
+  }
   $('roomName').textContent=o.id===p.home?'Chez '+p.name:o.type
   const prev=c
   c=$('inside').getContext('2d')
@@ -141,7 +145,7 @@ const Persona=(()=>{
   const o=S.objects.find(v=>v.id===h.site)
   if(h.trip)voyage(p,h.trip)
   else if(h.inside&&o)interior(o,p)
-  const key=[!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
+  const key=[h.domus?.invitation?.from,h.domus?.nursery,S.domus?.[h.inside]?.version,p.home,!!h.trip,a.gear.length,a.job?.place,a.job?.key,a.errand?.uid,a.sailed,a.fished,day(),h.uid,h.inside,h.site,h.talk,!!h.goal,!!o,S.objects.length,b.food,S.market.prices.food,S.market.prices.wood,S.market.prices.stone].join('/')
   if(stamp===key)return
   stamp=key
   const row=$('heroActions')
@@ -152,8 +156,15 @@ const Persona=(()=>{
   }
   $('room').hidden=!h.trip&&!(h.inside&&o)
   if(h.trip)return
+  if(h.domus?.invitation&&!h.goal){
+   const {from}=h.domus.invitation
+   btn('Visiter '+S.people.find(v=>v.uid===from)?.name,()=>send('domus',{kind:'accept',from}))
+   btn('Refuser la visite',()=>send('domus',{kind:'decline',from}))
+  }
   if(h.goal)btn('Arrêter',()=>send('outside'))
   else if(h.inside&&o){
+   if(o.id===p.home)btn('Domus',()=>Life.open(false,7))
+   if(S.domus?.[o.id]?.expanded)btn(h.domus.nursery?'Pièce de vie':'Chambre des enfants',()=>send('domus',{kind:'room'}))
    if(a.job&&(a.job.group==='town'?o.id===p.home:a.job.place===o.type))btn('Livrer la commande',()=>send('deliver'))
    if(o.type==='Port'&&a.sailed!==day()){
     btn('Crique · 1 vivre',()=>send('sail',{route:'cove'}))

@@ -115,7 +115,7 @@ const Anima=(()=>{
     if(!moved&&s.natura.families&&places.length&&!s.hamlets[p.home]&&p.age>=18&&day()%3===0&&
        (m.dream===2||has(m,'Curiosité')&&p.joy<65)){
      const mate=byId.get(p.partner)
-     const home=places.find(h=>(residents.get(h.id)||0)+(mate?2:1)<=beds)
+     const home=places.find(h=>(residents.get(h.id)||0)+(mate?2:1)<=beds+(s.domus?.[h.id]?.expanded?2:0))
      if(home&&!(p.lease?.until>day()||p.deed===p.home)&&(!mate||!(mate.lease?.until>day()||mate.deed===mate.home)&&!s.hamlets[mate.home]&&mate.health>=50)){
       for(const v of mate?[p,mate]:[p]){
        v.home=home.id

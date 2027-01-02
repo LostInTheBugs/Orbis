@@ -132,7 +132,7 @@ function connect(saved,{all,find,territory,commerce,offers,pacts,between,enabled
     s.people.length<=12||d.people.length>=b.game.capacity()||d.food<2*d.people.length)return false
   const crisis=s.people.length>=t.game.capacity()||s.food<s.people.length||s.mood<55
   if(!crisis)return false
-  const home=b.game.houses().find(h=>d.people.filter(p=>p.home===h.id).length<b.game.age().beds)
+  const home=b.game.houses().find(h=>d.people.filter(p=>p.home===h.id).length<b.game.beds(h.id))
   if(!home)return false
   const p=s.people.find(v=>!v.custody&&!v.legal&&!s.justice.cases.some(f=>!f.closed&&f.uid===v.uid)&&!v.loan&&v.factory==null&&!Object.values(s.industry.firms).some(f=>f.owner===v.uid||f.partner===v.uid)&&!v.founderHero&&!v.heirOf&&!v.heir&&!v.legacyFrom&&!v.voyaging&&!t.residents?.has(v.uid)&&!t.game.controlled(v.uid)&&v.age>=18&&v.age<70&&!v.partner&&!v.guard&&v.uid!==s.civitas.chief&&!s.civitas.council.includes(v.uid)&&
     !['Berger','Forestier'].includes(v.job)&&!v.migrated&&
