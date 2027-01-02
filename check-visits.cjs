@@ -9,7 +9,7 @@ const {once}=require('node:events')
   const folder=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'orbis-edge-'))
   const world=require('./engine.js').createIsland().state
   world.time=50.1
-  world.people[0].coins=70;world.people[4].coins=40;world.people[0].bag={food:0,wood:4,stone:0}
+  world.people[0].coins=70;world.people[4].coins=40;world.people[0].bag={food:4,wood:4,stone:0}
   fs.writeFileSync(path.join(folder,'village.json'),JSON.stringify({world,format:1,rate:1}))
   const server=host({folder,port:0})
   const errors=[]
@@ -48,6 +48,17 @@ const {once}=require('node:events')
     }
     const act=(p,label)=>p.locator('#heroActions').getByText(label,{exact:true})
     await act(a,'Chez moi').click()
+    await act(a,'Cuisine').click()
+    const food=(p,t)=>p.locator('#kitchen').getByText(t,{exact:true})
+    await food(a,'Cuisiner').click()
+    await food(a,'À table').click()
+    await food(a,'Inviter Alma à dîner').click()
+    await act(b,'Dîner chez Lison').click()
+    await food(a,'Alma · à table').waitFor()
+    await food(a,'Servir le dîner').click()
+    await b.waitForFunction(()=>Persona.player.dined===day())
+    await act(b,'Sortir').click()
+    await a.getByLabel('Fermer la cuisine').click()
     await act(a,'Domus').click()
     await a.getByText('Chambre · 20 pièces').click()
     await a.getByText('Voir la chambre').waitFor()
@@ -96,7 +107,7 @@ const {once}=require('node:events')
     await b.locator('#shopBody').getByText('Vitrine vide').waitFor()
     assert.equal(await b.evaluate(()=>Persona.player.workshop.stock.at(-1).maker),'Lison')
     assert.deepEqual(errors,[])
-    console.log('Domus · visite en coopération, chambre, commande et achat après déconnexion du commerçant OK')
+    console.log('Domus · visite en coopération, dîner, chambre, commande et achat après déconnexion du commerçant OK')
   }finally{
     await browser.close()
     await new Promise(resolve=>server.close(resolve))

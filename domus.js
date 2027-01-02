@@ -31,7 +31,7 @@ const Domus=(()=>{
   }
   function check(h){
    const q=h.invitation
-   if(q&&(q.until<=day()||!hosting(q.from,q.house)))delete h.invitation
+   if(q&&(q.until<=day()||!hosting(q.from,q.house)||q.dinner&&(!who(q.from)?.kitchen?.dishes.some(x=>x.id===q.dinner)||room(s,q.house).meal===day())))delete h.invitation
    if(!h.visit&&h.inside&&s.objects.some(o=>o.id===h.inside&&o.type==="Maison")&&who(h.uid)?.home!==h.inside){leave(h);h.inside=h.site=null}
    if(h.visit&&!hosting(h.visit.from,h.visit.house)){
     h.path=[];h.inside=h.site=h.dest=null;delete h.visit;delete h.nursery;h.notice='Visite terminée.'
@@ -78,6 +78,7 @@ const Domus=(()=>{
     check(guest)
     if(guest.trip||guest.invitation||guest.visit||who(a.target)?.home===id)return 'Personnage indisponible ou déjà chez lui.'
     guest.invitation={from:p.uid,house:id,until:day()+1}
+    if(a.dinner&&p.kitchen?.dishes.some(x=>x.id===a.dinner))guest.invitation.dinner=a.dinner
     h.notice='Invitation envoyée à '+who(a.target).name+'.';return
    }
    if(a.version!==d.version)return 'Le foyer a changé. Vérifie le nouvel aménagement.'
@@ -122,12 +123,13 @@ const Domus=(()=>{
    }else if(['meal','read','game'].includes(a.kind)){
     const [title,needed]=({meal:['Repas partagé','table'],read:['Lecture','shelf'],game:['Jeu en famille','toys']})[a.kind]
     if(!placed(d,needed)||d[a.kind]===day())return 'Installe le meuble nécessaire. Une activité de chaque type par jour.'
+    if(a.kind==='meal'&&p.dined===day())return 'Tu as déjà pris ton repas.'
     if(a.kind==='meal'&&p.bag.food<2)return 'Prévois 2 vivres dans ton sac.'
     if(a.kind==='meal')p.bag.food-=2
-    const participants=s.people.filter(v=>!v.voyaging&&!v.custody&&(v.home===id||pilots.get(v.uid)?.inside===id))
+    const participants=s.people.filter(v=>(a.kind!=='meal'||v.dined!==day())&&!v.voyaging&&!v.custody&&(v.home===id||pilots.get(v.uid)?.inside===id))
     for(const v of participants){
      v.joy=Math.min(100,v.joy+(a.kind==='read'?2:5))
-     if(a.kind==='meal'){v.hunger=Math.max(0,v.hunger-25);v.energy=Math.min(100,v.energy+8)}
+     if(a.kind==='meal'){v.dined=day();v.hunger=Math.max(0,v.hunger-25);v.energy=Math.min(100,v.energy+8)}
      if(a.kind==='read'&&v.age<16)v.education=Math.min(100,(v.education||0)+3)
      if(a.kind==='game'&&v!==p)p.bonds[v.uid]=v.bonds[p.uid]=Math.min(100,(p.bonds[v.uid]||0)+3)
     }

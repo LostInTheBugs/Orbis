@@ -77,7 +77,7 @@ const Cultura=(()=>{
   for(const o of sites(s)){
    const v=venues[o.type]
    if(v.theme)s.culture.scores[v.theme]+=o.type==='Monument'?1+Math.min(4,Math.floor((s.time-o.born)/500)):1
-   if(!v.role||!pool.length)continue
+   if(!v.role||!pool.length||s.dining?.[o.id])continue
    const p=pool.shift()
    p.artist=v.role;p.venue=o.id
   }
@@ -87,7 +87,7 @@ const Cultura=(()=>{
   const row=today(s)
   if(row.empty&&row.uid===s.uid&&!row.event)return false
   const available=sites(s);row.empty=!available.length;row.uid=s.uid
-  const choices=available.filter(o=>venues[o.type].theme&&(row.entries[o.id]||0)<venues[o.type].capacity&&(o.type!=='Restaurant'||s.food>s.people.length))
+  const choices=available.filter(o=>!s.dining?.[o.id]&&venues[o.type].theme&&(row.entries[o.id]||0)<venues[o.type].capacity&&(o.type!=='Restaurant'||s.food>s.people.length))
   const host=s.objects.find(o=>o.id===row.host)
   if(host?.type==='Maison')choices.unshift(host)
   if(!choices.length)return false
@@ -107,7 +107,7 @@ const Cultura=(()=>{
   const v=venues[o.type],row=today(s),n=row.entries[o.id]||0
   if(v&&n>=v.capacity||!v&&row.host!==o.id)return
   if(o.type==='Restaurant'){
-   if(s.food<=s.people.length)return
+   if(s.dining?.[o.id]||s.food<=s.people.length)return
    s.food--;p.hunger=Math.max(0,p.hunger-15)
   }
   row.entries[o.id]=n+1;row.visits++

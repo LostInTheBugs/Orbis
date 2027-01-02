@@ -8,6 +8,27 @@ Bienvenue à Belle-Rive, le premier village d’Orbis. Huit habitants, trois mai
 
 ![Le village de Belle-Rive au premier jour](Apercu.png)
 
+## Culina 0.56.0 · Recettes, spécialités locales et restaurants de village
+
+Ouvrez **Menu du village → Cuisine** pour consulter les cartes et le concours. Pour préparer un plat, incarnez un adulte, prenez des vivres dans votre sac et choisissez **Chez moi → Cuisine → Recettes**.
+
+![La cuisine de Belle-Rive et le livre de recettes](Culina.png)
+
+| Recette | Vivres | Expérience requise | Goût |
+|---|---:|---:|---|
+| Soupe du potager | 2 | 0 | Jardin |
+| Galette au miel | 2 | 0 | Douceurs |
+| Chaudrée du port | 3 | 2 | Mer |
+| Tourte forestière | 3 | 4 | Jardin |
+| Tarte aux fruits | 3 | 6 | Douceurs |
+| Marmite des îles | 4 | 8 | Mer |
+
+- **Recettes** — La spécialité de votre île est accessible dès le départ. Chaque plat coûte 5 points d’énergie et rapporte 1 XP. La qualité augmente après deux puis quatre préparations de la même recette. Vous pouvez conserver six plats.
+- **À table** — Installez une table dans Domus. Choisissez un plat, invitez un autre joueur de votre île et attendez son arrivée avant de servir. Le repas réduit la faim, améliore la santé, l’énergie et le bonheur et renforce les liens. Les goûts personnels et la spécialité locale donnent un bonus de bonheur. Le dîner, le repas de Domus et le restaurant partagent la limite d’un repas par personnage et par jour.
+- **Restaurants** — Reprenez un restaurant ou une taverne libre pour 12 pièces. Un personnage peut exploiter un seul établissement. Chaque plat mis à la carte donne trois portions et vous en fixez le prix. Les restaurants servent de 10 h à 22 h et les tavernes de 16 h à minuit. Les voisins comparent les goûts, les prix et la qualité avant de se déplacer.
+- **Équipe** — Chaque poste coûte 6 pièces pour trois jours de jeu, jour d’embauche compris. Le serveur assure le service en votre absence. Le cuisinier peut préparer trois portions par jour avec les vivres que vous lui confiez, dans la limite de quatre plats à la carte. La réserve contient jusqu’à 24 vivres. Fermer rend ces vivres au village et supprime les portions invendues.
+- **Concours** — Pendant une foire, présentez un plat et votez pour un autre cuisinier. Le jury accorde 1 point de participation, 3 par niveau de qualité au-dessus de Maison, 2 pour la spécialité locale et 1 par vote. À la clôture, le lauréat reçoit la Cuillère d’or. Les résultats restent visibles dans le palmarès des huit dernières foires.
+
 ## Emporium 0.55.0 · Boutiques personnelles, vitrines et clientèle fidèle
 
 Ouvrez **Menu du village → Boutiques** pour parcourir les commerces de l’île et les retrouver sur la carte. Incarnez un adulte et choisissez **Boutiques** dans sa barre d’actions ou dans son atelier pour acheter et vendre.

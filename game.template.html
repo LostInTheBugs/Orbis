@@ -748,25 +748,25 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 #lifeTabs button{padding-inline:1px;font-size:12px}
 @media(max-width:680px){#lifeTabs:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-:is(#fairBook,#shops){padding:0;width:min(670px,94vw);max-height:92dvh;border:3px solid #482f29;border-radius:16px;background:#ffedc5;color:#482f29;font-size:14px}
-:is(#fairBook,#shops)::backdrop{background:#102e36ac}
-:is(#fairBook,#shops) .fairHead{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;color:#ffefc4;background:#153e41}
-:is(#fairBook,#shops) small{color:#ffd27b;font-weight:bold;letter-spacing:3px}
-:is(#fairBook,#shops) h2,:is(#fairBook,#shops) h3{margin:2px 0 6px;font:bold 24px Georgia}
-:is(#fairBook,#shops) h3{color:#165458;font-size:18px}
-:is(#fairArt,#shopArt){image-rendering:pixelated;width:100%;display:block}
-:is(#fairBody,#shopBody){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
-:is(#fairBody,#shopBody) section{border:1px solid #e6ad65;border-radius:10px;background:#fff9e8;padding:11px;overflow-wrap:anywhere}
-:is(#fairBody,#shopBody) .wide{grid-column:1/-1}
-:is(#fairBody,#shopBody) p{margin:5px 0 8px;line-height:1.4}
-:is(#fairBook,#shops) button,:is(#fairBook,#shops) select{padding:8px;margin:2px;border-radius:7px;border:1px solid #a3693e;background:#ffda90;color:#462e29;font-weight:bold;max-width:100%}
-:is(#fairBook,#shops) button.primary{background:#19585b;color:#fff4d5;border-color:#153e41}
-:is(#fairBook,#shops) button:disabled{opacity:.55}
-:is(#fairNotice,#shopNotice):not(:empty){position:sticky;bottom:0;background:#153e41;color:#fff4d5;padding:10px 16px}
-@media(max-width:540px){:is(#fairBody,#shopBody){grid-template-columns:minmax(0,1fr)}}
+:is(#fairBook,#shops,#kitchen){padding:0;width:min(670px,94vw);max-height:92dvh;border:3px solid #482f29;border-radius:16px;background:#ffedc5;color:#482f29;font-size:14px}
+:is(#fairBook,#shops,#kitchen)::backdrop{background:#102e36ac}
+:is(#fairBook,#shops,#kitchen) .fairHead{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;color:#ffefc4;background:#153e41}
+:is(#fairBook,#shops,#kitchen) small{color:#ffd27b;font-weight:bold;letter-spacing:3px}
+:is(#fairBook,#shops,#kitchen) h2,:is(#fairBook,#shops,#kitchen) h3{margin:2px 0 6px;font:bold 24px Georgia}
+:is(#fairBook,#shops,#kitchen) h3{color:#165458;font-size:18px}
+:is(#fairArt,#shopArt,#kitchenArt){image-rendering:pixelated;width:100%;display:block}
+:is(#fairBody,#shopBody,#kitchenBody){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}
+:is(#fairBody,#shopBody,#kitchenBody) section{border:1px solid #e6ad65;border-radius:10px;background:#fff9e8;padding:11px;overflow-wrap:anywhere}
+:is(#fairBody,#shopBody,#kitchenBody) .wide{grid-column:1/-1}
+:is(#fairBody,#shopBody,#kitchenBody) p{margin:5px 0 8px;line-height:1.4}
+:is(#fairBook,#shops,#kitchen) button,:is(#fairBook,#shops,#kitchen) select{padding:8px;margin:2px;border-radius:7px;border:1px solid #a3693e;background:#ffda90;color:#462e29;font-weight:bold;max-width:100%}
+:is(#fairBook,#shops,#kitchen) button.primary{background:#19585b;color:#fff4d5;border-color:#153e41}
+:is(#fairBook,#shops,#kitchen) button:disabled{opacity:.55}
+:is(#fairNotice,#shopNotice,#kitchenNotice):not(:empty){position:sticky;bottom:0;background:#153e41;color:#fff4d5;padding:10px 16px}
+@media(max-width:540px){:is(#fairBody,#shopBody,#kitchenBody){grid-template-columns:minmax(0,1fr)}}
 
-#shopTabs{display:flex;padding:7px;background:#edd19a}
-#shopTabs button{flex:1;padding:8px 2px}
+:is(#shopTabs,#kitchenTabs){display:flex;padding:7px;background:#edd19a}
+:is(#shopTabs,#kitchenTabs) button{flex:1;padding:8px 2px}
 #shopBody input{border:1px solid #a3693e;border-radius:6px;padding:8px;max-width:100%;font:inherit;background:#fffdf5;color:#482f29}
 #shopBody label{display:block;margin-bottom:6px}
 #shopBody .amount{font:bold 23px Georgia;color:#145754}
@@ -774,7 +774,13 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 #shopBody .trend{width:100%;display:block}
 #shopBody .summary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:9px}
 #shopBody .summary span{display:block;font-size:12px}
-@media(max-width:450px){#shopTabs button{font-size:11px}}
+@media(max-width:450px){:is(#shopTabs,#kitchenTabs) button{font-size:11px}}
+
+#kitchenBody .cuisineLine{border-top:1px solid #e8c891;padding:6px 0;display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#kitchenBody .cuisineLine b{margin-right:auto}
+#kitchenBody progress{width:100%;accent-color:#197573}
+#kitchenBody .spice{border-top:4px solid #bc5936}
+#kitchenBody .cuisineLine button{padding:7px}
 </style></head>
 <body>
 <dialog id="city" aria-labelledby="cityTitle">
@@ -844,6 +850,12 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <details id="demography" style="margin:12px 0"><summary style="cursor:pointer">Démographie · 180 derniers jours</summary><canvas id="censusChart" width="900" height="170" style="width:100%;background:#fffaf0;border-radius:10px;margin-top:8px"></canvas><input id="censusDay" type="range" min="0" style="width:100%" aria-label="Jour du recensement"><small id="censusValue"></small><label id="soloCap">Plafond en solo <select id="soloLimit"><option>360</option><option>500</option><option>750</option><option>1000</option></select></label></details>
 <div id="cityPolicy"><div><b>Voirie</b><small id="cityRoads"></small><button id="cityPave">Paver les chemins</button></div><div><b>Nouveaux quartiers</b><small id="cityGrowth"></small><button id="cityAuto"></button></div></div>
 <p id="cityNotice" role="status"></p></dialog>
+<dialog id="kitchen" aria-labelledby="kitchenTitle">
+<div class="fairHead"><div><small>CULINA</small><h2 id="kitchenTitle">Cuisine</h2></div><button aria-label="Fermer la cuisine" onclick="this.closest('dialog').close()">×</button></div>
+<nav id="kitchenTabs" aria-label="Cuisine"></nav>
+<canvas id="kitchenArt" width="300" height="72" aria-label="La cuisine du village"></canvas>
+<div id="kitchenBody"></div><div id="kitchenNotice" role="status"></div>
+</dialog>
 <dialog id="shops" aria-labelledby="shopTitle">
 <div class="fairHead"><div><small>EMPORIUM</small><h2 id="shopTitle">Boutiques</h2></div><button aria-label="Fermer les boutiques" onclick="this.closest('dialog').close()">×</button></div>
 <nav id="shopTabs" aria-label="Boutiques"></nav>
@@ -904,6 +916,7 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <button id="cityButton" data-info="Quartiers et services">Urbanus</button>
 <button id="openHistory" data-info="Frise, dynasties et stèles" onclick="Annals.open()">Historia</button>
 <button id="photoMode" data-info="Cadrer et enregistrer">Mode photo</button>
+<button id="menuKitchen" data-info="Recettes et restaurants" onclick="Kitchen.open(2)">Cuisine</button>
 <button id="menuShops" data-info="Vitrines et commerces" onclick="Shops.open()">Boutiques</button>
 <button id="menuFair" data-info="Calendrier et concours" onclick="FairView.open()">Foire</button>
 <button id="menuLife" data-info="Familles et carnets" onclick="villagers()">Population</button>
@@ -1052,4 +1065,4 @@ body.photo>:not(#world):not(#photoControls):not(dialog[open]){display:none!impor
 <button id="signin">Se connecter</button><button id="signup">Créer mon compte</button>
 </form>
 <div id="authError" role="alert"></div><a href="/atlas">Explorer Orbis Atlas</a><a href="/solo">Jouer en solo</a></dialog>
-<script src="terra.js"></script><script src="exploratio.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="historia.js"></script><script src="career.js"></script><script src="familia.js"></script><script src="domus.js"></script><script src="officina.js"></script><script src="nundinae.js"></script><script src="emporium.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="league.js"></script><script src="militia.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="lounge.js"></script><script src="fairview.js"></script><script src="shops.js"></script><script src="atelier.js"></script><script src="furnish.js"></script><script src="kinship.js"></script><script src="life.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="annals.js"></script><script src="game.js"></script></body></html>
+<script src="terra.js"></script><script src="exploratio.js"></script><script src="maris.js"></script><script src="aetas.js"></script><script src="natura.js"></script><script src="anima.js"></script><script src="industria.js"></script><script src="mobilitas.js"></script><script src="cultura.js"></script><script src="scientia.js"></script><script src="religio.js"></script><script src="justitia.js"></script><script src="sanitas.js"></script><script src="aqua.js"></script><script src="energia.js"></script><script src="pecunia.js"></script><script src="mercatura.js"></script><script src="civitas.js"></script><script src="urbanus.js"></script><script src="historia.js"></script><script src="career.js"></script><script src="familia.js"></script><script src="domus.js"></script><script src="officina.js"></script><script src="nundinae.js"></script><script src="emporium.js"></script><script src="culina.js"></script><script src="engine.js"></script><script src="art.js"></script><script src="render.js"></script><script src="worlds.js"></script><script src="members.js"></script><script src="accounts.js"></script><script src="league.js"></script><script src="militia.js"></script><script src="empire.js"></script><script src="ocean.js"></script><script src="online.js"></script><script src="harbour.js"></script><script src="ages.js"></script><script src="almanac.js"></script><script src="diary.js"></script><script src="council.js"></script><script src="market.js"></script><script src="terrarum.js"></script><script src="viae.js"></script><script src="societas.js"></script><script src="chat.js"></script><script src="lounge.js"></script><script src="fairview.js"></script><script src="kitchen.js"></script><script src="shops.js"></script><script src="atelier.js"></script><script src="furnish.js"></script><script src="kinship.js"></script><script src="life.js"></script><script src="persona.js"></script><script src="urbanview.js"></script><script src="annals.js"></script><script src="game.js"></script></body></html>

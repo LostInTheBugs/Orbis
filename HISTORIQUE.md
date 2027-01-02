@@ -6,11 +6,11 @@
 
 ## Feuille de route
 
-Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Emporium 0.55.0](#v0-55-0).
+Ces pistes de développement peuvent encore évoluer. La dernière version publiée est [Culina 0.56.0](#v0-56-0).
 
 | Version envisagée | Édition | Nouveautés proposées |
 |---|---|---|
-| 0.56.0 | **Culina** | Recettes, spécialités locales et restaurants de village |
+| 0.57.0 | **Hospitium** | Auberges, chambres personnalisées et séjours de voyageurs |
 
 ## Versions publiées
 
@@ -18,6 +18,7 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 
 | Version | Édition | Nouveautés |
 |---|---|---|
+| [0.56.0](#v0-56-0) | **Culina** | Recettes, spécialités locales et restaurants de village |
 | [0.55.0](#v0-55-0) | **Emporium** | Boutiques personnelles, vitrines et clientèle fidèle |
 | [0.54.0](#v0-54-0) | **Nundinae** | Foires artisanales, étals et concours de village |
 | [0.53.0](#v0-53-0) | **Officina** | Artisanat, ateliers et commandes sur mesure |
@@ -75,6 +76,17 @@ Choisissez un numéro pour lire la fiche de la version. Chaque fiche renvoie au 
 | [0.3.0](#v0-3-0) | **Nexus** | Tableau de bord local, sauvegardes, restauration et vérification des mises à jour |
 
 ## Notes détaillées
+
+<a name="v0-56-0"></a>
+
+### 0.56.0 · Culina — Recettes, spécialités locales et restaurants de village
+
+- **Cuisine** — Progressez dans six recettes et découvrez la spécialité de votre île.
+- **Dîner** — Recevez un joueur à votre table et partagez un plat avec vos proches. Les habitants ont des goûts individuels.
+- **Restaurants et tavernes** — Composez la carte, ajustez les prix et embauchez un cuisinier et un serveur. Les habitants se déplacent pour dîner.
+- **Foires** — Présentez un plat, votez et retrouvez les lauréats de la Cuillère d’or dans le palmarès.
+
+[Guide de Culina](README.md#culina-0560--recettes-spécialités-locales-et-restaurants-de-village) · [Retour au tableau](#versions-publiées)
 
 <a name="v0-55-0"></a>
 

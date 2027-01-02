@@ -126,6 +126,8 @@ const FairView=(()=>{
     if(mine&&!l.sold&&l.stockId)button(b,'Retirer mon objet',()=>send('withdraw',{id:l.id}))
    }
   }
+  const contest=card('Concours de cuisine',true)
+  button(contest,'Culina · plats et résultats',()=>{$('fairBook').close();Kitchen.open(3)})
   const history=card('Palmarès',true)
   if(!S.fairHistory?.length)note(history,'Les résultats seront annoncés à la fin de la première foire.')
   for(const row of S.fairHistory||[])note(history,'Jour '+row.day+' · '+(row.winner?row.winner+' · '+O.name(row.model)+' · '+row.points+' pts':'Sans lauréat')+' · '+row.sales+' ventes · '+row.total+' pièces')

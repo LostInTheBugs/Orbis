@@ -162,6 +162,12 @@ function draw(){
   if(o.guard&&o.transit!=='cart')soldier(round(x),round(y),o.corps,o.drill)
   if(o.builder){r(x-4,y-16,9,3,gold);r(x-5,y-14,11,1,cream);if(o.task==='Travaille sur le chantier'){const a=round(4*sin(time*9));line(x+4,y-6,x+9,y-10+a,wood,2);r(x+7,y-11+a,6,3,dark)}}
  }
+ if(type&&S.dining?.[o.id]){
+  const b=S.dining[o.id]
+  r(x+10,y-27,2,24,wood);r(x+6,y-26,15,12,dark);r(x+7,y-25,13,10,Culina.active(S,b)?'#f2b352':'#905e4a')
+  oval(x+13,y-20,4,3,cream);oval(x+13,y-20,2,2,'#ac4133')
+  if(Culina.active(S,b))for(let j=0;j<3;j++)r(x+10+j*3+sin(time*2+j),y-27-(time*4+j*3)%8,2,2,'#fff8dfba')
+ }
  if(type&&S.shops?.[o.id]){
   const b=S.shops[o.id],cloth=Emporium.colors[b.color]
   r(x-13,y-14,26,10,dark);r(x-12,y-11,24,6,Emporium.open(S,b)?'#ffcd68':'#875a46')

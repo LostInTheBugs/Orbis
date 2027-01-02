@@ -20,6 +20,7 @@ const Nundinae=(()=>{
    if(p.adventure)p.adventure.rep+=3
   }
   const row={day:f.day,visits:f.visits,sales:f.sales,total:f.total,winner:winner?.name,model:winner?.item,points:winner&&score(winner)}
+  if(f.courses)(typeof module==='undefined'?Culina:require('./culina.js')).awards(s,f,row,record)
   ;(s.fairHistory??=[]).unshift(row);s.fairHistory.length=Math.min(8,s.fairHistory.length)
   record('Foire · '+f.sales+' ventes'+(winner?' · ruban d’or pour '+winner.name:''),'people')
   s.fair=null

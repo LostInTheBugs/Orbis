@@ -187,6 +187,7 @@ const Mercatura=(()=>{
    return true
   }
   factory.sell(s,adults,controlled)
+  const publicTavern=b('Taverne')&&(!s.dining||s.objects.some(o=>o.type==='Taverne'&&!s.dining[o.id]))
   for(let i=0;i<adults.length;i++){
    const p=adults[(i+day)%adults.length]
    if(controlled(p.uid))continue
@@ -195,7 +196,7 @@ const Mercatura=(()=>{
    }
    if(market&&b('Boutique')&&!(p.clothedUntil>day)&&buy(p,'cloth'))p.clothedUntil=day+6
    if(p.clothedUntil>day)p.joy=Math.min(100,p.joy+2)
-   if(b('Taverne')&&p.coins>=4&&(day+p.uid)%3===0){
+   if(publicTavern&&p.coins>=4&&(day+p.uid)%3===0){
     p.coins-=2;m.till+=2;m.turnover+=2;p.joy=Math.min(100,p.joy+4);p.tavern=day
    }
    if(market&&!p.loan&&p.coins>=Water.price(s,p.home)+5&&p.home&&!m.owners[p.home]&&!s.people.some(v=>v.lease?.house===p.home&&v.lease.until>day)&&!Object.values(m.owners).includes(p.uid)){

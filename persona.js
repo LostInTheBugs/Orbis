@@ -24,7 +24,8 @@ const Persona=(()=>{
   const a={command:'persona',uid:state?.uid,op,...params}
   if(coop)return online.enqueue(a)
   const error=island.control('solo',a)
-  if(error&&$('shops').open)$('shopNotice').textContent=error
+  if(error&&$('kitchen').open)$('kitchenNotice').textContent=error
+  else if(error&&$('shops').open)$('shopNotice').textContent=error
   else if(error&&$('fairBook').open)$('fairNotice').textContent=error
   else if(error&&$('lifeBook').open)Life.error(error)
   else if(error&&$('missions').open)$('bookStatus').textContent=error
@@ -141,6 +142,7 @@ const Persona=(()=>{
   book()
   if($('fairBook').open&&h.notice&&h.notice!==lastFairNotice)$('fairNotice').textContent=h.notice
   if($('shops').open&&h.notice&&h.notice!==lastFairNotice)$('shopNotice').textContent=h.notice
+  if($('kitchen').open&&h.notice&&h.notice!==lastFairNotice)$('kitchenNotice').textContent=h.notice
   lastFairNotice=h.notice
   Life.update(p,h)
   $('heroName').textContent=p.name+' · '+p.job
@@ -161,11 +163,12 @@ const Persona=(()=>{
   }
   $('room').hidden=!h.trip&&!(h.inside&&o)
   if(h.trip)return
+  if(!h.goal)btn('Cuisine',()=>Kitchen.open())
   if(!h.goal)btn('Boutiques',()=>Shops.open())
   if(S.fair&&!h.goal)btn('Foire',()=>FairView.open())
   if(h.domus?.invitation&&!h.goal){
    const {from}=h.domus.invitation
-   btn('Visiter '+S.people.find(v=>v.uid===from)?.name,()=>send('domus',{kind:'accept',from}))
+   btn((h.domus.invitation.dinner?'Dîner chez ':'Visiter ')+S.people.find(v=>v.uid===from)?.name,()=>send('domus',{kind:'accept',from}))
    btn('Refuser la visite',()=>send('domus',{kind:'decline',from}))
   }
   if(h.goal)btn('Arrêter',()=>send('outside'))
@@ -254,5 +257,5 @@ const Persona=(()=>{
  window.addEventListener('keyup',e=>held.delete(e.key.toLowerCase()))
  window.addEventListener('blur',()=>held.clear())
  $('civilMode').onclick=()=>send('leave')
- return {go,keys,update,send,play:uid=>send('play',{uid}),receive:enter,get reserved(){return state?.reserved||[]},get active(){return !!state},get player(){return player()},get goal(){return state?.goal}}
+ return {go,keys,update,send,play:uid=>send('play',{uid}),receive:enter,get seat(){return state},get reserved(){return state?.reserved||[]},get active(){return !!state},get player(){return player()},get goal(){return state?.goal}}
 })()
